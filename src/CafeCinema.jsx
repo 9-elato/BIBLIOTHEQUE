@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import CinemaRecliner from './CinemaRecliner'
 import {Text} from '@react-three/drei'
 import React,{useRef,useEffect,useContext,useMemo} from 'react'
@@ -30,7 +31,7 @@ export default function CafeCinema({config,Sign}){
  </group>
  <group onClick={e=>{e.stopPropagation();open?.({type:'cafe-sign',cinemaLobby:true})}}>
  <B p={[-19.5,.58,16.5]} s={[4,1.16,1]} c="#423a31"/>
- {Array.from({length:5},(_,i)=><group key={i} position={[-21+i*.75,1.25,16.5]}>{i<3?<SoftPad p={[0,.12,0]} s={[.5,.24,.65]} c={i===0?'#eee3cd':'#b5a188'}/>:<mesh position={[0,.24,0]}><cylinderGeometry args={[.20,.15,.48,16]}/><meshStandardMaterial color={i===3?'#ead6a8':'#292b2c'}/></mesh>}</group>)}
+ {Array.from({length:5},(_,i)=><group key={i} position={[-21+i*.75,1.25,16.5]}>{i<3?<SoftPad p={[0,.12,0]} s={[.5,.24,.65]} c={i===0?'#eee3cd':'#b5a188'}/>:<mesh position={[0,.24,0]}><BlenderPropGeometry kind="cylinder" args={[.20,.15,.48,16]}/><meshStandardMaterial color={i===3?'#ead6a8':'#292b2c'}/></mesh>}</group>)}
  </group>
  {[config.filmPoster,...(config.posterGallery||[])].filter(Boolean).slice(0,6).map((url,i)=><group key={i} position={[-30+i*2.3,3,15.12]} scale={[1/CAFE_SCALE,1,1]} onClick={e=>{e.stopPropagation();open?.({type:'cafe-sign',text:i===0?config.filmTitle:'영화 포스터 컬렉션',image:url})}}><B p={[0,0,0]} s={[1.52,2.22,.06]} c="#171818"/><BookCoverMesh url={url} position={[0,0,.04]} size={[1.4,2.1]}/></group>)}
  <B p={[-23,3.25,30.8]} s={[6.4,6,.12]} c="#111111"/>
@@ -40,6 +41,6 @@ export default function CafeCinema({config,Sign}){
  </group>)}
  <mesh receiveShadow><bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array([-33.6,0,22.2,-16.4,0,22.2,-33.6,.36,23,-16.4,0,22.2,-16.4,.36,23,-33.6,.36,23,-33.6,.36,23,-16.4,.36,23,-33.6,.36,27,-16.4,.36,23,-16.4,.36,27,-33.6,.36,27,-33.6,.36,27,-16.4,.36,27,-33.6,0,27.8,-16.4,.36,27,-16.4,0,27.8,-33.6,0,27.8]),3]}/><bufferAttribute attach="attributes-normal" args={[new Float32Array(Array.from({length:18},()=>[0,1,0]).flat()),3]}/></bufferGeometry><meshStandardMaterial color="#66564b" roughness={1} side={2}/></mesh>
  <points userData={{noCameraCollision:true}}><bufferGeometry><bufferAttribute attach="attributes-position" args={[stars,3]}/></bufferGeometry><pointsMaterial color="#f1d8a5" size={.035} sizeAttenuation depthWrite={false}/></points>
- {[-30.8,-16.5].map(x=><mesh key={x} position={[x,.025,26.4]} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><planeGeometry args={[.035,8.1]}/><meshBasicMaterial color="#bd965b"/></mesh>)}
+ {[-30.8,-16.5].map(x=><mesh key={x} position={[x,.025,26.4]} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><BlenderPropGeometry kind="plane" args={[.035,8.1]}/><meshBasicMaterial color="#bd965b"/></mesh>)}
  </group>
 }

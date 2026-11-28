@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
 import {useLibraryModel} from './useLibraryModel'
 import React,{useRef,useMemo,Suspense,useState,useEffect} from 'react'
@@ -21,7 +22,7 @@ export default function SeaVeranda({door,time,weather,onExperience,playerPositio
 
   {[-20.2,-9.2].map(x=><group key={x}>
    <B p={[x,3.1,-13.8]} s={[.18,6.2,.22]} c="#554031"/>
-   {[-.18,0,.18].map(a=><mesh key={a} position={[x+a,2.1,-13.56]}><cylinderGeometry args={[.14,.20,4.1,8]}/><meshStandardMaterial color="#e6dcc9" roughness={1}/></mesh>)}
+   {[-.18,0,.18].map(a=><mesh key={a} position={[x+a,2.1,-13.56]}><BlenderPropGeometry kind="cylinder" args={[.14,.20,4.1,8]}/><meshStandardMaterial color="#e6dcc9" roughness={1}/></mesh>)}
   </group>)}
   {[-11.17,-9.23].map(x=><B key={x} p={[x,2.65,-6.65]} s={[.13,5.3,.3]} c="#50372b"/>)}
   <B p={[-10.2,5.3,-6.65]} s={[2.1,.16,.3]} c="#50372b"/>
@@ -32,8 +33,8 @@ export default function SeaVeranda({door,time,weather,onExperience,playerPositio
   </group>
   <Text position={[-10.2,3.45,-6.48]} fontSize={.16} color="#f0dfbb">바다 마루</Text>
   <group userData={{noBatch:true}} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;window.dispatchEvent(new CustomEvent('veranda-start',{detail:'tea'}))}} position={[-15,.6,-11]}>
-   <mesh><sphereGeometry args={[.19,16,10]}/><meshStandardMaterial color="#a4bbb1" roughness={.4}/></mesh>
-   {[-.45,.45].map(x=><mesh key={x} position={[x,-.02,.16]}><cylinderGeometry args={[.1,.07,.14,16]}/><meshStandardMaterial color="#e4d6be"/></mesh>)}
+   <mesh><BlenderPropGeometry kind="sphere" args={[.19,16,10]}/><meshStandardMaterial color="#a4bbb1" roughness={.4}/></mesh>
+   {[-.45,.45].map(x=><mesh key={x} position={[x,-.02,.16]}><BlenderPropGeometry kind="cylinder" args={[.1,.07,.14,16]}/><meshStandardMaterial color="#e4d6be"/></mesh>)}
    <Text position={[0,.35,0]} fontSize={.12} color="#f5e5c4">{message}</Text>
   </group>
   <group userData={{noBatch:true}} position={[-19,.5,-12.8]} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;window.dispatchEvent(new CustomEvent('veranda-start',{detail:'meditation'}))}}>

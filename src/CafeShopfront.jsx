@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React from 'react'
 import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
@@ -11,7 +12,7 @@ export default function CafeShopfront(){
   <B p={[-16,.425,18]} s={[.25,.85,6]} c={ink}/>
   <B p={[-16,5.925,18]} s={[.25,2.15,6]} c={ink}/>
   <mesh position={[SHOP_WINDOW.x,2.85,18]} rotation={[0,Math.PI/2,0]}>
-   <planeGeometry args={[5.5,4]}/><meshStandardMaterial color="#d0dcd5" transparent opacity={.04} roughness={.2} depthWrite={false} side={THREE.DoubleSide}/>
+   <BlenderPropGeometry kind="plane" args={[5.5,4]}/><meshStandardMaterial color="#d0dcd5" transparent opacity={.04} roughness={.2} depthWrite={false} side={THREE.DoubleSide}/>
   </mesh>
   {[15.15,18,20.7,23.8,30.85].map(z=><group key={z}>
    <B p={[-15.83,2.7,z]} s={[.35,5.4,.24]} c={ink}/>
@@ -34,12 +35,12 @@ export default function CafeShopfront(){
   {[20.5,24.1].map(z=><group key={z}>
    <B p={[-15.62,3.25,z]} s={[.5,.08,.08]} c={ink}/>
    <B p={[-15.38,3.05,z]} s={[.3,.52,.3]} c={ink}/>
-   <mesh position={[-15.2,3.05,z]}><boxGeometry args={[.045,.34,.21]}/><meshStandardMaterial color="#ffe5b1" emissive="#ffc774" emissiveIntensity={.8}/></mesh>
-   <mesh position={[-15.38,3.4,z]}><coneGeometry args={[.29,.22,4]}/><meshStandardMaterial color={ink}/></mesh>
+   <mesh position={[-15.2,3.05,z]}><BlenderPropGeometry kind="box" args={[.045,.34,.21]}/><meshStandardMaterial color="#ffe5b1" emissive="#ffc774" emissiveIntensity={.8}/></mesh>
+   <mesh position={[-15.38,3.4,z]}><BlenderPropGeometry kind="cone" args={[.29,.22,4]}/><meshStandardMaterial color={ink}/></mesh>
   </group>)}
   {[17.2,28.1].map(z=><group key={z}><B p={[-14.9,.48,z]} s={[.72,.16,2.5]} c={wood}/><B p={[-15.2,.91,z]} s={[.12,.72,2.5]} c={wood}/>{[-.9,.9].map(d=><B key={d} p={[-14.9,.2,z+d]} s={[.6,.4,.10]} c={ink}/>)}</group>)}
   <B p={[-16,.425,27.4]} s={[.25,.85,6.9]} c={ink}/><B p={[-16,5.925,27.4]} s={[.25,2.15,6.9]} c={ink}/>
-  <mesh position={[-16,2.85,27.4]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[6.6,4]}/><meshStandardMaterial color="#d0dcd5" transparent opacity={.04} roughness={.2} depthWrite={false} side={THREE.DoubleSide}/></mesh>
+  <mesh position={[-16,2.85,27.4]} rotation={[0,Math.PI/2,0]}><BlenderPropGeometry kind="plane" args={[6.6,4]}/><meshStandardMaterial color="#d0dcd5" transparent opacity={.04} roughness={.2} depthWrite={false} side={THREE.DoubleSide}/></mesh>
   {[.85,4.85].map(y=><B key={y} p={[-15.82,y,27.4]} s={[.37,.14,6.8]} c={ink}/>)}
   {[25.1,29.2].map(z=><group key={z}><B p={[-16.7,.85,z]} s={[.7,.1,1.2]} c={wood}/>{[0,1,2,3,4].map(i=><group key={i} rotation={[0,i*.09,0]} position={[-16.7,.94+i*.12,z]}><B p={[0,0,0]} s={[.49,.10,.67]} c={['#e5dac5','#363b37','#9d7b5b'][i%3]}/><B p={[.25,0,0]} s={[.012,.07,.61]} c="#e9e1d2"/></group>)}</group>)}
   {/* Upper book-lined wall, above existing curated shelves and goods. */}

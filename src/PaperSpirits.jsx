@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React,{useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
@@ -7,12 +8,12 @@ import {atticX} from './atticLayout'
 // Appearance is intentionally replaceable when the user's reference arrives.
 export function PaperSpiritAppearance({bookmark=false}){
  return <group>
-  <mesh rotation={[0,0,bookmark?-.12:.1]}><boxGeometry args={[bookmark?.17:.34,bookmark?.55:.3,.035]}/><meshStandardMaterial color={bookmark?'#9e5363':'#efe3bc'} roughness={.95}/></mesh>
+  <mesh rotation={[0,0,bookmark?-.12:.1]}><BlenderPropGeometry kind="box" args={[bookmark?.17:.34,bookmark?.55:.3,.035]}/><meshStandardMaterial color={bookmark?'#9e5363':'#efe3bc'} roughness={.95}/></mesh>
   {[-1,1].map(a=><group key={a}>
-   <mesh position={[a*.055,.025,.025]}><sphereGeometry args={[.018,8,6]}/><meshStandardMaterial color="#453c3a"/></mesh>
-   {!bookmark&&<mesh position={[a*.21,.04,0]} rotation={[0,a*.6,a*.35]}><planeGeometry args={[.18,.22]}/><meshStandardMaterial color="#e6d5b2" side={THREE.DoubleSide}/></mesh>}
+   <mesh position={[a*.055,.025,.025]}><BlenderPropGeometry kind="sphere" args={[.018,8,6]}/><meshStandardMaterial color="#453c3a"/></mesh>
+   {!bookmark&&<mesh position={[a*.21,.04,0]} rotation={[0,a*.6,a*.35]}><BlenderPropGeometry kind="plane" args={[.18,.22]}/><meshStandardMaterial color="#e6d5b2" side={THREE.DoubleSide}/></mesh>}
   </group>)}
-  <mesh position={[0,-.3,0]} rotation={[0,0,.15]}><boxGeometry args={[.025,.16,.02]}/><meshStandardMaterial color="#b9975b"/></mesh>
+  <mesh position={[0,-.3,0]} rotation={[0,0,.15]}><BlenderPropGeometry kind="box" args={[.025,.16,.02]}/><meshStandardMaterial color="#b9975b"/></mesh>
  </group>
 }
 const paths=[

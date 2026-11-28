@@ -1,10 +1,11 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {eastHallClosure} from './upperArchitecture'
 import {GALLERY_HEIGHT} from './navigation'
 import React,{useMemo,useEffect} from 'react'
 import * as THREE from 'three'
 
 function Piece({p,s,c='#654332',map,metal=0}){
- return <mesh position={p} castShadow receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={c} map={map} metalness={metal} roughness={metal ? .4 : .8}/></mesh>
+ return <mesh position={p} castShadow receiveShadow><BlenderPropGeometry kind="box" args={s}/><meshStandardMaterial color={c} map={map} metalness={metal} roughness={metal ? .4 : .8}/></mesh>
 }
 export default function LibraryDetails(){
  const wood=useMemo(()=>{
@@ -32,9 +33,9 @@ export default function LibraryDetails(){
    </group>))}
    <Piece p={[0,.23,0]} s={[3.5,.12,.15]} c="#68432b" map={wood}/>
    {/* Rear lamp leaves all six book places free. */}
-   <mesh position={[0,1.17,-1.08]}><cylinderGeometry args={[.15,.19,.06,20]}/><meshStandardMaterial color="#b39152" metalness={.6} roughness={.4}/></mesh>
+   <mesh position={[0,1.17,-1.08]}><BlenderPropGeometry kind="cylinder" args={[.15,.19,.06,20]}/><meshStandardMaterial color="#b39152" metalness={.6} roughness={.4}/></mesh>
    <Piece p={[0,1.38,-1.08]} s={[.045,.42,.045]} c="#b39152" metal={.6}/>
-   <mesh position={[0,1.6,-1.08]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.15,.15,.55,24,1,true,0,Math.PI]}/><meshStandardMaterial color="#355c46" side={THREE.DoubleSide} roughness={.38}/></mesh>
+   <mesh position={[0,1.6,-1.08]} rotation={[0,0,Math.PI/2]}><BlenderPropGeometry kind="cylinder" args={[.15,.15,.55,24,1,true,0,Math.PI]}/><meshStandardMaterial color="#355c46" side={THREE.DoubleSide} roughness={.38}/></mesh>
    <pointLight position={[0,1.48,-.98]} color="#ffe0a1" intensity={1.8} distance={3.5}/>
   </group>
   {/* Close the hall above the ground-floor openings; layered cornices frame the atrium. */}

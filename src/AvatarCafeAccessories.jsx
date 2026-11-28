@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React,{useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {Box3,Matrix4,Vector3} from 'three'
@@ -34,7 +35,7 @@ export default function AvatarCafeAccessories({model,character,player,pose}){
  return <group ref={root} userData={{noCameraCollision:true}}>
   <group ref={teaCup} visible={false}><CafeDrinkModel drink={{vessel:"mug",color:"#a58c52"}}/></group>
   {rig.feet.map((_,i)=><group key={i} ref={node=>feet.current[i]=node} visible={false}><SnowmanSlipper/></group>)}
-  <group ref={snackRoot} visible={false}><mesh ref={kernel}><icosahedronGeometry args={[.045,1]}/><meshStandardMaterial color="#f1deb0"/></mesh><group ref={soda}><CafeDrinkModel drink={{vessel:"glass",color:"#362820"}}/></group></group>
+  <group ref={snackRoot} visible={false}><mesh ref={kernel}><BlenderPropGeometry kind="sphere" args={[.045,1]}/><meshStandardMaterial color="#f1deb0"/></mesh><group ref={soda}><CafeDrinkModel drink={{vessel:"glass",color:"#362820"}}/></group></group>
   {drink&&<group ref={cup}><CafeDrinkModel drink={drink}/></group>}
  </group>
 }

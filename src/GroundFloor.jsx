@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
 import {WING_FURNITURE} from './stacksLayout'
 import StaticBatch from './StaticBatch'
@@ -19,13 +20,13 @@ const covers=['#7a4739','#536047','#7a6a46','#4b596c','#734d57','#a27a52']
 const click = action => action ? {onClick:e=>{e.stopPropagation();if(canReachEvent(e))action()},onPointerOver:()=>{document.body.style.cursor='pointer'},onPointerOut:()=>{document.body.style.cursor=''}} : {}
 
 export function Box({p,s,c=oak,rot=[0,0,0],metal=0,opacity=1,glow}) {
-  return <mesh position={p} rotation={rot} receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={c} metalness={metal} roughness={.72} transparent={opacity<1} opacity={opacity} depthWrite={opacity===1} emissive={glow||'#000'} emissiveIntensity={glow?.length?1.5:0}/></mesh>
+  return <mesh position={p} rotation={rot} receiveShadow><BlenderPropGeometry kind="box" args={s}/><meshStandardMaterial color={c} metalness={metal} roughness={.72} transparent={opacity<1} opacity={opacity} depthWrite={opacity===1} emissive={glow||'#000'} emissiveIntensity={glow?.length?1.5:0}/></mesh>
 }
 function Round({p,r=.2,c=gold,scale=[1,1,1]}) {
-  return <mesh position={p} scale={scale}><sphereGeometry args={[r,16,12]}/><meshStandardMaterial color={c} roughness={.55}/></mesh>
+  return <mesh position={p} scale={scale}><BlenderPropGeometry kind="sphere" args={[r,16,12]}/><meshStandardMaterial color={c} roughness={.55}/></mesh>
 }
 function Ring({p,r=.3,c=gold,rot=[0,0,0]}) {
-  return <mesh position={p} rotation={rot}><torusGeometry args={[r,.021,8,30]}/><meshStandardMaterial color={c} metalness={.45} roughness={.5}/></mesh>
+  return <mesh position={p} rotation={rot}><BlenderPropGeometry kind="torus" args={[r,.021,8,30]}/><meshStandardMaterial color={c} metalness={.45} roughness={.5}/></mesh>
 }
 function Plate({p,label,w=1.65,h=.32,c=gold,onClick}) {
   const texture=useMemo(()=>{
@@ -43,7 +44,7 @@ function Plate({p,label,w=1.65,h=.32,c=gold,onClick}) {
   useEffect(()=>()=>texture.dispose(),[texture])
   return <group position={p} {...click(onClick)}>
     <Box p={[0,0,0]} s={[w,h,.07]} c={c} metal={.42}/>
-    <mesh position={[0,0,.038]}><planeGeometry args={[w*.97,h*.93]}/><meshBasicMaterial map={texture}/></mesh>
+    <mesh position={[0,0,.038]}><BlenderPropGeometry kind="plane" args={[w*.97,h*.93]}/><meshBasicMaterial map={texture}/></mesh>
   </group>
 }
 function Floor({x,z,w,d,c=oak,opening=false}) {
@@ -195,7 +196,7 @@ function Stacks({layout,onGenre,onPick,heldBook}) {
     <Box p={[layout.end+5.5,10.4,0]} s={[13,.16,32]} c={cream}/>
     <StaticBatch revision={layout.end}><group>
      {WING_FURNITURE.map(f=><group key={f.id} position={[layout.end+f.x,0,f.z]} rotation={[0,f.turn,0]}>
-      <mesh position={[0,f.height/2,0]} scale={[f.w/2,f.height/2,f.d/2]}><sphereGeometry args={[1,20,12]}/><meshStandardMaterial color={f.kind==='floor'?'#c9b78c':'#567159'} roughness={.96}/></mesh>
+      <mesh position={[0,f.height/2,0]} scale={[f.w/2,f.height/2,f.d/2]}><BlenderPropGeometry kind="sphere" args={[1,20,12]}/><meshStandardMaterial color={f.kind==='floor'?'#c9b78c':'#567159'} roughness={.96}/></mesh>
       {['sofa','window'].includes(f.kind)&&<Box p={[0,f.height+.3,-f.d/2+.1]} s={[f.w,.6,.2]} c="#58705b"/>}
       {f.kind==='sofa'&&[-1,0,1].map(x=><Round key={x} p={[x,f.height+.23,-.3]} r={.29} c="#c6b283" scale={[1,1,.55]}/>)}
       {f.kind==='beanbag'&&<Round p={[0,.58,-.35]} r={.52} c="#65795c" scale={[1,.9,.7]}/>}

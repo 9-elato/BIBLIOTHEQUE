@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import AvatarCafeAccessories from './AvatarCafeAccessories'
 import {useSyncExternalStore} from 'react'
 import {subscribeDrink,drinkSnapshot} from './cafeDrink'
@@ -33,12 +34,12 @@ export function FloatingBook({book,pose}){
  return <group ref={root} position={[0,1,.86]} rotation={[.15,Math.PI,0]}>
   {[-1,1].map(side=><group key={side} ref={side<0?left:right} position={[side*.18,0,0]}>
    {side===1&&<BookCoverMesh url={book.cover} position={[0,0,-.026]} rotation={[0,Math.PI,0]} size={[.345,.505]} onColor={setBackColor}/>}
-   <mesh castShadow><boxGeometry args={[.36,.52,.045]}/><meshStandardMaterial color={backColor} roughness={.8}/></mesh>
-   <mesh position={[0,0,.023+pageDepth/2]}><boxGeometry args={[.33,.48,pageDepth]}/><meshStandardMaterial color="#f2e4c8" roughness={.92}/></mesh>
-   {[0,1,2,3,4].map(i=><mesh key={i} position={[0,.12-i*.055,.026+pageDepth]}><boxGeometry args={[i===4?.13:.23,.006,.003]}/><meshStandardMaterial color="#a69a81"/></mesh>)}
+   <mesh castShadow><BlenderPropGeometry kind="box" args={[.36,.52,.045]}/><meshStandardMaterial color={backColor} roughness={.8}/></mesh>
+   <mesh position={[0,0,.023+pageDepth/2]}><BlenderPropGeometry kind="box" args={[.33,.48,pageDepth]}/><meshStandardMaterial color="#f2e4c8" roughness={.92}/></mesh>
+   {[0,1,2,3,4].map(i=><mesh key={i} position={[0,.12-i*.055,.026+pageDepth]}><BlenderPropGeometry kind="box" args={[i===4?.13:.23,.006,.003]}/><meshStandardMaterial color="#a69a81"/></mesh>)}
   </group>)}
-  <mesh position={[0,0,.015]}><boxGeometry args={[.024,.53,.045+pageDepth]}/><meshStandardMaterial color="#b89b6c"/></mesh>
-  <group ref={leaf} position={[0,0,.03+pageDepth]}><mesh position={[-.16,0,0]}><planeGeometry args={[.32,.48]}/><meshStandardMaterial color="#f4e8d0" side={DoubleSide} roughness={.92}/></mesh></group>
+  <mesh position={[0,0,.015]}><BlenderPropGeometry kind="box" args={[.024,.53,.045+pageDepth]}/><meshStandardMaterial color="#b89b6c"/></mesh>
+  <group ref={leaf} position={[0,0,.03+pageDepth]}><mesh position={[-.16,0,0]}><BlenderPropGeometry kind="plane" args={[.32,.48]}/><meshStandardMaterial color="#f4e8d0" side={DoubleSide} roughness={.92}/></mesh></group>
  </group>
 }
 

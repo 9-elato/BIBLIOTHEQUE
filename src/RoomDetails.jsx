@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {ATTIC_SHELL_SCALE} from './atticLayout'
 import SolarMobile from './SolarMobile'
 import {Beanbag,CreamRugs,SofaBed,DetailedTelescope} from './AtticComfort'
@@ -27,7 +28,7 @@ export function UpperDetails({time}){const y=GALLERY_HEIGHT;return <group>
   {[-.86,0,.86].map(x=><B key={x} p={[x,2.08,.15]} s={[.055,1.28,.05]} c="#b99a68"/>)}
   <B p={[0,2.08,.16]} s={[2.7,.05,.05]} c="#b99a68"/>
   {[-1,1].map(a=><group key={a}>
-   {Array.from({length:4},(_,i)=><mesh key={i} position={[a*(1.47+i*.065),2.04,.21]}><cylinderGeometry args={[.06,.075,1.56,12]}/><meshStandardMaterial color={i%2?'#536955':'#657b63'} roughness={1}/></mesh>)}
+   {Array.from({length:4},(_,i)=><mesh key={i} position={[a*(1.47+i*.065),2.04,.21]}><BlenderPropGeometry kind="cylinder" args={[.06,.075,1.56,12]}/><meshStandardMaterial color={i%2?'#536955':'#657b63'} roughness={1}/></mesh>)}
    <B p={[a*1.56,1.66,.25]} s={[.3,.06,.12]} c="#b89c6a"/>
   </group>)}
   <B p={[0,2.86,.20]} s={[3.6,.055,.055]} c="#aa8a54"/>
@@ -67,8 +68,8 @@ export function AtticDetails({time}){return <group>
   {[-5.8,-4.5,-3.2,-1.9,-.6,.7,2,3.3,4.5].map(z=><B key={z} p={[3.91,.68,z]} s={[.08,.98,.055]} c="#a98a60"/>)}
   <group position={[3.94,2.13,-3.6]} rotation={[0,-Math.PI/2,0]}>
    <B s={[1.5,1.1,.08]} c="#ac8c55"/><B p={[0,0,.05]} s={[1.32,.92,.025]} c="#3d5065"/>
-   {[[.4,.21],[-.3,.27],[-.13,-.1],[.38,-.24],[-.5,-.21]].map(([x,y],i)=><mesh key={i} position={[x,y,.08]}><circleGeometry args={[.025,8]}/><meshBasicMaterial color="#dbc28b"/></mesh>)}
-   <mesh position={[.05,.15,.08]}><ringGeometry args={[.13,.15,32]}/><meshBasicMaterial color="#c4ac7e"/></mesh>
+   {[[.4,.21],[-.3,.27],[-.13,-.1],[.38,-.24],[-.5,-.21]].map(([x,y],i)=><mesh key={i} position={[x,y,.08]}><BlenderPropGeometry kind="circle" args={[.025,8]}/><meshBasicMaterial color="#dbc28b"/></mesh>)}
+   <mesh position={[.05,.15,.08]}><BlenderPropGeometry kind="ring" args={[.13,.15,32]}/><meshBasicMaterial color="#c4ac7e"/></mesh>
   </group>
   <WallSconce p={[3.98,2.1,4.3]} turn={-Math.PI/2} time={time}/>
   <WallSconce p={[-3.96,2.1,2.7]} turn={Math.PI/2} time={time}/>
@@ -85,7 +86,7 @@ export function HallDetails({time}){return <group>
  {[-5,5].map(x=><group key={x} position={[x,7.9,-6.77]}>
   <B s={[1.16,1.45,.08]} c="#af8c52"/>
   <B p={[0,0,.05]} s={[1.01,1.30,.03]} c="#5d7369"/>
-  <mesh position={[.12,.2,.08]}><circleGeometry args={[.24,24]}/><meshStandardMaterial color="#d1b77e"/></mesh>
+  <mesh position={[.12,.2,.08]}><BlenderPropGeometry kind="circle" args={[.24,24]}/><meshStandardMaterial color="#d1b77e"/></mesh>
   <B p={[0,-.28,.08]} s={[.8,.22,.02]} c="#3f544c" rot={[0,0,-.12]}/>
  </group>)}
  </group>}

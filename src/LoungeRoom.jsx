@@ -1,19 +1,20 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import StaticBatch from './StaticBatch'
 import {WindowLandscape} from './WindowLandscape'
 import React,{useMemo,useEffect,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
-import {RoundedBox} from '@react-three/drei'
+import BlenderShell from './BlenderShell.jsx'
 import * as THREE from 'three'
 import {SOFAS} from './layout'
 
 const wood='#513327',brass='#b89454',ivory='#d7c3a2'
 function Box({p,s,c=wood,r=.025,map,rot=[0,0,0],metal=0}){
- return <RoundedBox args={s} radius={Math.min(r,...s.map(v=>v*.4))} smoothness={2} position={p} rotation={rot} castShadow receiveShadow>
+ return <mesh position={p} rotation={rot} castShadow receiveShadow><BlenderShell size={s} radius={Math.min(r,...s.map(v=>v*.4))}/>
   <meshStandardMaterial color={c} map={map} roughness={metal?.37:.85} metalness={metal}/>
- </RoundedBox>
+ </mesh>
 }
 function Ball({p,s=[.1,.1,.1],c=brass,metal=0}){
- return <mesh position={p} scale={s} castShadow><sphereGeometry args={[1,14,10]}/><meshStandardMaterial color={c} roughness={metal?.36:.8} metalness={metal}/></mesh>
+ return <mesh position={p} scale={s} castShadow><BlenderPropGeometry kind="sphere" args={[1,14,10]}/><meshStandardMaterial color={c} roughness={metal?.36:.8} metalness={metal}/></mesh>
 }
 function textures(){
  const make=(size,draw)=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=size;draw(canvas.getContext('2d'),size);const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;return t}
@@ -37,7 +38,7 @@ function textures(){
 }
 function Foot({x,z,map}){
  const profile=useMemo(()=>[[.10,0],[.14,.04],[.11,.09],[.075,.17],[.12,.23],[.1,.29]].map(([x,y])=>new THREE.Vector2(x,y)),[])
- return <mesh position={[x,.04,z]} castShadow><latheGeometry args={[profile,14]}/><meshStandardMaterial color={wood} map={map} roughness={.7}/></mesh>
+ return <mesh position={[x,.04,z]} castShadow><BlenderPropGeometry kind="turned_foot"/><meshStandardMaterial color={wood} map={map} roughness={.7}/></mesh>
 }
 function UpholsteredSeat({item,maps}){
  const {x,z,seats,turn,color}=item,w=seats*.72+.35,chair=seats===1
@@ -54,7 +55,7 @@ function UpholsteredSeat({item,maps}){
   </group>})}
   {[-1,1].map(a=><group key={a}>
    <Box p={[a*(w/2-.09),.76,.04]} s={[.22,.42,1.03]} c={color} r={.085} map={maps.fabric}/>
-   <mesh position={[a*(w/2-.09),.97,.04]} rotation={[Math.PI/2,0,0]} castShadow><cylinderGeometry args={[.12,.12,.88,18]}/><meshStandardMaterial color={color} map={maps.fabric} roughness={.84}/></mesh>
+   <mesh position={[a*(w/2-.09),.97,.04]} rotation={[Math.PI/2,0,0]} castShadow><BlenderPropGeometry kind="cylinder" args={[.12,.12,.88,18]}/><meshStandardMaterial color={color} map={maps.fabric} roughness={.84}/></mesh>
    {Array.from({length:8},(_,i)=><Ball key={i} p={[a*(w/2+.025),.61,.42-i*.12]} s={[.018,.018,.018]} metal={.6}/>)}
    {chair&&<Box p={[a*(w/2-.08),1.32,-.20]} s={[.15,.63,.35]} c={color} map={maps.fabric} r={.07}/>}
   </group>)}
@@ -73,11 +74,11 @@ function Fire({time}){
   flames.current?.children.forEach((child,i)=>{child.scale.y=.88+.18*Math.sin(t*4.2+i*1.7);child.rotation.z=Math.sin(t*2.1+i)*.09})
  })
  return <group>
-  {[-.62,-.2,.22,.63].map((x,i)=><mesh key={i} position={[x,.29,.16]} rotation={[0,0,Math.PI/2]} castShadow><cylinderGeometry args={[.14,.16,.73,10]}/><meshStandardMaterial color={i%2?'#403026':'#59402c'} roughness={1}/></mesh>)}
+  {[-.62,-.2,.22,.63].map((x,i)=><mesh key={i} position={[x,.29,.16]} rotation={[0,0,Math.PI/2]} castShadow><BlenderPropGeometry kind="cylinder" args={[.14,.16,.73,10]}/><meshStandardMaterial color={i%2?'#403026':'#59402c'} roughness={1}/></mesh>)}
   <group ref={flames}>{[-.65,-.32,0,.34,.65].map((x,i)=><group key={i} position={[x,.3,.13]}>
    <Ball p={[0,.28,0]} s={[.16,.4+(i%2)*.12,.13]} c="#d36c29"/>
-   <mesh position={[0,.25,.07]} scale={[.11,.32,.1]}><sphereGeometry args={[1,12,9]}/><meshStandardMaterial color="#ffb650" emissive="#ff8e28" emissiveIntensity={2.2} roughness={1}/></mesh>
-   <mesh position={[0,.1,.1]} scale={[.08,.15,.07]}><sphereGeometry args={[1,12,9]}/><meshStandardMaterial color="#ffe0a0" emissive="#ffd27a" emissiveIntensity={2}/></mesh>
+   <mesh position={[0,.25,.07]} scale={[.11,.32,.1]}><BlenderPropGeometry kind="sphere" args={[1,12,9]}/><meshStandardMaterial color="#ffb650" emissive="#ff8e28" emissiveIntensity={2.2} roughness={1}/></mesh>
+   <mesh position={[0,.1,.1]} scale={[.08,.15,.07]}><BlenderPropGeometry kind="sphere" args={[1,12,9]}/><meshStandardMaterial color="#ffe0a0" emissive="#ffd27a" emissiveIntensity={2}/></mesh>
   </group>)}</group>
   <pointLight ref={light} position={[0,.9,.6]} color="#ffb86a" intensity={10} distance={9} decay={2} castShadow shadow-mapSize={[512,512]} shadow-bias={-.001}/>
  </group>
@@ -97,7 +98,7 @@ function Fireplace({maps,time}){
   <Box p={[0,.055,.34]} s={[4.28,.11,1.25]} c="#8c7762"/>
   <Box p={[0,3.95,-.33]} s={[3.15,1.96,.46]} c="#b19b80"/>
   <Box p={[0,3.96,-.05]} s={[1.74,1.47,.10]} c={brass}/>
-  <mesh position={[0,3.96,.01]}><planeGeometry args={[1.49,1.23]}/><meshStandardMaterial map={maps.portrait} roughness={.95}/></mesh>
+  <mesh position={[0,3.96,.01]}><BlenderPropGeometry kind="plane" args={[1.49,1.23]}/><meshStandardMaterial map={maps.portrait} roughness={.95}/></mesh>
   {[-1.55,1.55].map(x=><group key={x}>
    <Ball p={[x,3.13,.06]} s={[.13,.19,.13]} c="#60776b"/>
    <Box p={[x,3.34,.06]} s={[.09,.22,.09]} c="#dac9a7"/>
@@ -110,11 +111,11 @@ function Fireplace({maps,time}){
 }
 function Lamp({x,z,time}){
  return <group position={[x,0,z]}>
-  <mesh position={[0,.08,0]} castShadow><cylinderGeometry args={[.22,.28,.14,20]}/><meshStandardMaterial color={wood} roughness={.7}/></mesh>
+  <mesh position={[0,.08,0]} castShadow><BlenderPropGeometry kind="cylinder" args={[.22,.28,.14,20]}/><meshStandardMaterial color={wood} roughness={.7}/></mesh>
   <Box p={[0,.99,0]} s={[.055,1.85,.055]} c={brass} metal={.65}/>
   <Ball p={[0,1.83,0]} s={[.12,.19,.12]} metal={.5}/>
-  <mesh position={[0,2.14,0]} castShadow><cylinderGeometry args={[.22,.45,.53,28,1,true]}/><meshStandardMaterial color="#dbc6a0" side={THREE.DoubleSide} emissive="#e4ae66" emissiveIntensity={time==='evening'?.25:.12} roughness={.95}/></mesh>
-  {[1.875,2.405].map((y,i)=><mesh key={y} position={[0,y,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[i?.22:.45,.018,6,28]}/><meshStandardMaterial color={brass} metalness={.5} roughness={.4}/></mesh>)}
+  <mesh position={[0,2.14,0]} castShadow><BlenderPropGeometry kind="cylinder" args={[.22,.45,.53,28,1,true]}/><meshStandardMaterial color="#dbc6a0" side={THREE.DoubleSide} emissive="#e4ae66" emissiveIntensity={time==='evening'?.25:.12} roughness={.95}/></mesh>
+  {[1.875,2.405].map((y,i)=><mesh key={y} position={[0,y,0]} rotation={[Math.PI/2,0,0]}><BlenderPropGeometry kind="torus" args={[i?.22:.45,.018,6,28]}/><meshStandardMaterial color={brass} metalness={.5} roughness={.4}/></mesh>)}
   <pointLight position={[0,1.85,0]} intensity={time==='evening'?10:7} distance={6} color="#ffdfaa" decay={2}/>
  </group>
 }
@@ -150,17 +151,17 @@ export default function LoungeRoom({weather,time,event}){
    <Box p={[x,1.24,6.48]} s={[2.64,.15,.38]} c="#b29470"/>
   </group>)}
   {[-18.22,-7.98].map(x=><group key={x}>
-   {Array.from({length:5},(_,i)=><mesh key={i} position={[x+(i-2)*.11,2.95,6.32]} castShadow><cylinderGeometry args={[.12,.13,4.15,12]}/><meshStandardMaterial color="#694047" map={maps.fabric} roughness={1}/></mesh>)}
+   {Array.from({length:5},(_,i)=><mesh key={i} position={[x+(i-2)*.11,2.95,6.32]} castShadow><BlenderPropGeometry kind="cylinder" args={[.12,.13,4.15,12]}/><meshStandardMaterial color="#694047" map={maps.fabric} roughness={1}/></mesh>)}
    <Box p={[x,1.65,6.18]} s={[.58,.09,.06]} c={brass}/>
   </group>)}
   <Box p={[-13.15,5,6.35]} s={[11.2,.16,.26]} c={wood}/>
-  <mesh position={[-13.66,.025,-.25]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[7,7.2]}/><meshStandardMaterial map={maps.rug} roughness={1}/></mesh>
+  <mesh position={[-13.66,.025,-.25]} rotation={[-Math.PI/2,0,0]} receiveShadow><BlenderPropGeometry kind="plane" args={[7,7.2]}/><meshStandardMaterial map={maps.rug} roughness={1}/></mesh>
   {[-3.9,3.4].map(z=>Array.from({length:30},(_,i)=><Box key={`${z}/${i}`} p={[-17.05+i*.23,.029,z]} s={[.027,.012,.16]} c="#c1a67d"/>))}
   <Fireplace maps={maps} time={time}/>
   {SOFAS.map((item,i)=><UpholsteredSeat key={i} item={item} maps={maps}/>)}
   <Box p={[-13.4,.36,.15]} s={[1.75,.14,.85]} c="#704c31" map={maps.grain} r={.065}/>
   {[-.66,.66].flatMap(x=>[-.24,.24].map(z=><Foot key={`${x}/${z}`} x={-13.4+x} z={.15+z} map={maps.grain}/>))}
   <Lamp x={-17.9} z={-3.3} time={time}/><Lamp x={-8.25} z={4.9} time={time}/>
-  {[0,1,2,3,4,5].map(i=><mesh key={i} position={[-16.35+(i%3-1)*.29,.15+Math.floor(i/3)*.25,-5.8]} rotation={[Math.PI/2,0,0]} castShadow><cylinderGeometry args={[.123,.15,.67,12]}/><meshStandardMaterial color={i%2?'#624431':'#926c46'} roughness={1}/></mesh>)}
+  {[0,1,2,3,4,5].map(i=><mesh key={i} position={[-16.35+(i%3-1)*.29,.15+Math.floor(i/3)*.25,-5.8]} rotation={[Math.PI/2,0,0]} castShadow><BlenderPropGeometry kind="cylinder" args={[.123,.15,.67,12]}/><meshStandardMaterial color={i%2?'#624431':'#926c46'} roughness={1}/></mesh>)}
  </StaticBatch>
 }

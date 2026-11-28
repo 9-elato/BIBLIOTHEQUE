@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import StaticBatch from './StaticBatch'
 import React, {useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
@@ -9,26 +10,26 @@ import {advanceGuardedDoor,entranceDoorBlocks} from './doorMotion'
 // v2.3 architectural facade, functional two-leaf door, and a small vestibule.
 // The world uses +Z for the garden and -Z for the central library.
 const P={stone:'#d6cec0',stone2:'#e8dfcf',mortar:'#baa991',wood:'#513c32',woodTrim:'#8d654b',brass:'#b59055',slate:'#48505a',glass:'#759fa5',green:'#56724b'}
-function MeshBox({p,s,c,rot=[0,0,0],metalness=0,roughness=.8,onClick}){return <mesh position={p} rotation={rot} onClick={onClick} castShadow receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={c} roughness={roughness} metalness={metalness}/></mesh>}
-function Round({p,r,c}){return <mesh position={p} castShadow><sphereGeometry args={[r,12,10]}/><meshStandardMaterial color={c} roughness={.92}/></mesh>}
-function Column({p,r=0.08,h=1,c=P.wood}){return <mesh position={p} castShadow><cylinderGeometry args={[r,r,h,10]}/><meshStandardMaterial color={c} roughness={.85}/></mesh>}
+function MeshBox({p,s,c,rot=[0,0,0],metalness=0,roughness=.8,onClick}){return <mesh position={p} rotation={rot} onClick={onClick} castShadow receiveShadow><BlenderPropGeometry kind="box" args={s}/><meshStandardMaterial color={c} roughness={roughness} metalness={metalness}/></mesh>}
+function Round({p,r,c}){return <mesh position={p} castShadow><BlenderPropGeometry kind="sphere" args={[r,12,10]}/><meshStandardMaterial color={c} roughness={.92}/></mesh>}
+function Column({p,r=0.08,h=1,c=P.wood}){return <mesh position={p} castShadow><BlenderPropGeometry kind="cylinder" args={[r,r,h,10]}/><meshStandardMaterial color={c} roughness={.85}/></mesh>}
 function Arch({x=0,y=4,z=11.5,r=1.55,thick=.12,color=P.stone2,half=true}){const curve=new THREE.EllipseCurve(0,0,r,r*.64,0,Math.PI,false,0);const pts=curve.getPoints(32).map(v=>new THREE.Vector3(x+v.x,y+v.y,z));const path=new THREE.CatmullRomCurve3(pts);return <mesh castShadow><tubeGeometry args={[path,40,thick,8,false]}/><meshStandardMaterial color={color} roughness={.82}/></mesh>}
 function Window({x,y,z=11.55,w=1.7,h=2.45,arch=false}){return <group>
   {/* exterior stone reveal and deep wood sash, not a decal */}
   <MeshBox p={[x,y,z+.05]} s={[w+.40,h+.38,.27]} c={P.stone2}/>
   <MeshBox p={[x,y,z+.215]} s={[w+.12,h+.11,.12]} c={P.woodTrim}/>
   <MeshBox p={[x,y,z+.288]} s={[w-.10,h-.12,.025]} c={P.glass} roughness={.18}/>
-  <mesh position={[x,y,z+.312]}><planeGeometry args={[w-.14,h-.15]}/><meshStandardMaterial color={P.glass} transparent opacity={.36} roughness={.15} metalness={.12} emissive="#f7c77c" emissiveIntensity={.14}/></mesh>
+  <mesh position={[x,y,z+.312]}><BlenderPropGeometry kind="plane" args={[w-.14,h-.15]}/><meshStandardMaterial color={P.glass} transparent opacity={.36} roughness={.15} metalness={.12} emissive="#f7c77c" emissiveIntensity={.14}/></mesh>
   <MeshBox p={[x,y,z+.34]} s={[.065,h-.08,.105]} c={P.wood}/>
   <MeshBox p={[x,y,z+.34]} s={[w-.06,.065,.105]} c={P.wood}/>
   {[-1,1].map(i=><MeshBox key={i} p={[x+i*w/4,y,z+.34]} s={[.045,h-.10,.10]} c={P.woodTrim}/>)}
   <MeshBox p={[x,y-h/2-.22,z+.36]} s={[w+.6,.16,.55]} c={P.stone2}/>
   <MeshBox p={[x,y+h/2+.13,z+.21]} s={[w+.38,.12,.23]} c={P.mortar}/>
   {arch&&<Arch x={x} y={y+h/2+.08} z={z+.33} r={w/2+.12} thick={.07} color={P.stone2}/>}
-  <mesh position={[x,y,z+.32]}><planeGeometry args={[w*.5,h*.74]}/><meshBasicMaterial color="#fff3cb" transparent opacity={.055}/></mesh>
+  <mesh position={[x,y,z+.32]}><BlenderPropGeometry kind="plane" args={[w*.5,h*.74]}/><meshBasicMaterial color="#fff3cb" transparent opacity={.055}/></mesh>
  </group>}
-function WallLamp({x,y,z,evening}){return <group><MeshBox p={[x,y,z]} s={[.18,.40,.18]} c={P.brass} metalness={.55}/><MeshBox p={[x,y+.08,z+.10]} s={[.07,.07,.23]} c={P.brass} metalness={.55}/><Column p={[x,y+.35,z+.16]} h={.56} r={.045} c={P.brass}/><mesh position={[x,y+.63,z+.18]}><sphereGeometry args={[.20,12,10]}/><meshStandardMaterial color="#ffe9b8" emissive="#ffd08d" emissiveIntensity={evening?2.5:.8}/></mesh><pointLight position={[x,y+.55,z+.48]} color="#ffd9a2" intensity={evening?4:.7} distance={5}/></group>}
-function Planter({x,z}){return <group><mesh position={[x,.43,z]} castShadow><cylinderGeometry args={[.38,.27,.86,12]}/><meshStandardMaterial color="#ad816a"/></mesh><Column p={[x,1.2,z]} h={.9} r={.055} c="#725c40"/>{Array.from({length:9},(_,i)=>{const a=i*2.399,r=.20+(i%3)*.17;return <Round key={i} p={[x+Math.cos(a)*r,1.45+(i%3)*.18,z+Math.sin(a)*r]} r={.24} c={i%4===0?'#88965e':P.green}/>})}</group>}
+function WallLamp({x,y,z,evening}){return <group><MeshBox p={[x,y,z]} s={[.18,.40,.18]} c={P.brass} metalness={.55}/><MeshBox p={[x,y+.08,z+.10]} s={[.07,.07,.23]} c={P.brass} metalness={.55}/><Column p={[x,y+.35,z+.16]} h={.56} r={.045} c={P.brass}/><mesh position={[x,y+.63,z+.18]}><BlenderPropGeometry kind="sphere" args={[.20,12,10]}/><meshStandardMaterial color="#ffe9b8" emissive="#ffd08d" emissiveIntensity={evening?2.5:.8}/></mesh><pointLight position={[x,y+.55,z+.48]} color="#ffd9a2" intensity={evening?4:.7} distance={5}/></group>}
+function Planter({x,z}){return <group><mesh position={[x,.43,z]} castShadow><BlenderPropGeometry kind="cylinder" args={[.38,.27,.86,12]}/><meshStandardMaterial color="#ad816a"/></mesh><Column p={[x,1.2,z]} h={.9} r={.055} c="#725c40"/>{Array.from({length:9},(_,i)=>{const a=i*2.399,r=.20+(i%3)*.17;return <Round key={i} p={[x+Math.cos(a)*r,1.45+(i%3)*.18,z+Math.sin(a)*r]} r={.24} c={i%4===0?'#88965e':P.green}/>})}</group>}
 function FrontDoor({open,onToggle,door,playerPosition}){
  const left=useRef(),right=useRef();
  useFrame((_,dt)=>{
@@ -74,10 +75,10 @@ function Vestibule({evening}){return <group>
   {Array.from({length:6},(_,i)=><MeshBox key={i} p={[-2.5+i, .002,9.65]} s={[.018,.015,4.0]} c="#c1a99a"/>)}
   {[-2.8,2.8].map(x=><group key={x}><MeshBox p={[x,1.1,9.60]} s={[.17,2.2,4]} c="#795743"/><MeshBox p={[x,4.15,9.60]} s={[.15,3.9,4]} c="#e9decd"/></group>)}
   <MeshBox p={[0,6.17,9.65]} s={[5.9,.19,4.35]} c="#d2bda4"/>
-  <mesh position={[0,6.05,9.65]}><sphereGeometry args={[.36,16,12]}/><meshStandardMaterial color="#ffe6ae" emissive="#ffc477" emissiveIntensity={1.1}/></mesh><pointLight position={[0,5.8,9.65]} intensity={evening?3:1.1} distance={6} color="#ffe1b4"/>
+  <mesh position={[0,6.05,9.65]}><BlenderPropGeometry kind="sphere" args={[.36,16,12]}/><meshStandardMaterial color="#ffe6ae" emissive="#ffc477" emissiveIntensity={1.1}/></mesh><pointLight position={[0,5.8,9.65]} intensity={evening?3:1.1} distance={6} color="#ffe1b4"/>
   <MeshBox p={[-2.33,.85,9.55]} s={[.60,1.65,1.65]} c="#755440"/><MeshBox p={[-2.29,1.7,9.55]} s={[.64,.12,1.7]} c="#a8825e"/>
   <MeshBox p={[-2.23,2.53,9.55]} s={[.08,1.25,.98]} c={P.brass}/><MeshBox p={[-2.16,2.53,9.55]} s={[.045,1.05,.83]} c="#b3c0b6" metalness={.3}/>
-  <mesh position={[-1.55,.003,9.3]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[1.1,1.4]}/><meshStandardMaterial color="#7f6958"/></mesh>
+  <mesh position={[-1.55,.003,9.3]} rotation={[-Math.PI/2,0,0]}><BlenderPropGeometry kind="plane" args={[1.1,1.4]}/><meshStandardMaterial color="#7f6958"/></mesh>
   <Column p={[2.2,1.0,10]} h={2} r={.07} c="#5f4938"/>{[-.32,.32].map(x=><MeshBox key={x} p={[2.2+x,1.8,10]} s={[.64,.06,.10]} c="#6c503b"/>)}
   <MeshBox p={[2.29,.36,9.2]} s={[.32,.65,.32]} c="#89725b"/>
   {/* Flush threshold with the vestibule paving, no raised sill. */}<MeshBox p={[0,-.025,11.16]} s={[2.75,.05,.85]} c="#aa8360"/>

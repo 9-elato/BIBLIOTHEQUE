@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {createWindowGeometry} from './windowGeometry'
 import React,{useEffect} from 'react'
 import ForestVista from './ForestVista'
@@ -11,14 +12,14 @@ export default function StoryWindow({position,rotation=[0,0,0],width=1.5,height=
  return <group position={position} rotation={rotation}>
   <mesh geometry={arch}><meshStandardMaterial color="#e0cba8" side={2}/></mesh>
   <group position={[0,-.08,.025]}><WindowLandscape width={width-.18} height={height-.22} time={time} weather={weather} event={event} season={season}/></group>
-  {[-1,1].map(a=><mesh key={a} position={[a*(width/2+.05),-.05,.09]}><boxGeometry args={[.14,height,.17]}/><meshStandardMaterial color="#634531"/></mesh>)}
-  <mesh position={[0,base,.12]} rotation={[0,0,0]}><torusGeometry args={[r,.09,8,32,Math.PI]}/><meshStandardMaterial color="#dbc39c"/></mesh>
-  {[-.25,0,.25].map(a=><mesh key={a} position={[width*a,-.05,.12]}><boxGeometry args={[.035,height-.25,.04]}/><meshStandardMaterial color="#806144"/></mesh>)}
-  {[-.3,0,.3].map(a=><mesh key={a} position={[0,height*a,.13]}><boxGeometry args={[width,.04,.04]}/><meshStandardMaterial color="#806144"/></mesh>)}
-  <mesh position={[0,height/2+.18,.24]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.035,.035,width+1,12]}/><meshStandardMaterial color="#b59656" metalness={.7}/></mesh>
+  {[-1,1].map(a=><mesh key={a} position={[a*(width/2+.05),-.05,.09]}><BlenderPropGeometry kind="box" args={[.14,height,.17]}/><meshStandardMaterial color="#634531"/></mesh>)}
+  <mesh position={[0,base,.12]} rotation={[0,0,0]}><BlenderPropGeometry kind="torus" args={[r,.09,8,32,Math.PI]}/><meshStandardMaterial color="#dbc39c"/></mesh>
+  {[-.25,0,.25].map(a=><mesh key={a} position={[width*a,-.05,.12]}><BlenderPropGeometry kind="box" args={[.035,height-.25,.04]}/><meshStandardMaterial color="#806144"/></mesh>)}
+  {[-.3,0,.3].map(a=><mesh key={a} position={[0,height*a,.13]}><BlenderPropGeometry kind="box" args={[width,.04,.04]}/><meshStandardMaterial color="#806144"/></mesh>)}
+  <mesh position={[0,height/2+.18,.24]} rotation={[0,0,Math.PI/2]}><BlenderPropGeometry kind="cylinder" args={[.035,.035,width+1,12]}/><meshStandardMaterial color="#b59656" metalness={.7}/></mesh>
   {[-1,1].map(a=><group key={a}>
-   {[0,1,2,3].map(i=><mesh key={i} position={[a*(width/2+.12+i*.09),0,.22]}><cylinderGeometry args={[.07,.095,height,10]}/>{curtainFinish?<meshPhysicalMaterial color={curtain} {...curtainFinish}/>:<meshStandardMaterial color={curtain} roughness={1}/>}</mesh>)}
-   <mesh position={[a*(width/2+.25),-height*.15,.28]}><torusGeometry args={[.19,.025,8,16]}/><meshStandardMaterial color="#c6a35b" metalness={.6}/></mesh>
+   {[0,1,2,3].map(i=><mesh key={i} position={[a*(width/2+.12+i*.09),0,.22]}><BlenderPropGeometry kind="cylinder" args={[.07,.095,height,10]}/>{curtainFinish?<meshPhysicalMaterial color={curtain} {...curtainFinish}/>:<meshStandardMaterial color={curtain} roughness={1}/>}</mesh>)}
+   <mesh position={[a*(width/2+.25),-height*.15,.28]}><BlenderPropGeometry kind="torus" args={[.19,.025,8,16]}/><meshStandardMaterial color="#c6a35b" metalness={.6}/></mesh>
   </group>)}
  </group>
 }

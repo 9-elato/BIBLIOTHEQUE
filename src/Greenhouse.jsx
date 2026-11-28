@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {ambientUpdateDue} from './ambientUpdates.js'
 import {northBankHeight} from './coastTerrainMath.js'
 import StaticBatch from './StaticBatch'
@@ -14,12 +15,12 @@ import ForestTrees from './ForestTrees'
 import {GREENHOUSE_HEIGHT_SCALE,GREENHOUSE_DOOR_HEIGHT,GREENHOUSE_ALCOVE_PANELS,GREENHOUSE_EAST_ALCOVE_PANELS,GREENHOUSE_MEADOW_PORTAL,GREENHOUSE_ALCOVE_BACK,GREENHOUSE_ALCOVE_FRONT,GREENHOUSE_SIDE_PANELS,GREENHOUSE_GABLE,GARDEN_LEVEL,HERBS,TROPICALS,FLOWERS,GARDEN_SEATING,FOUNTAIN,POND} from './greenhouseLayout'
 const OUTSIDE_TREES=[[-14,0,-22],[-17,0,-30],[-9,0,-35],[0,0,-37],[10,0,-35],[16,0,-25]].map(([x,,z])=>[x,northBankHeight(x,z)/2,z])
 const iron='#254b3c',stone='#ded9c4',brass='#b79b58',rattan='#b7a07b'
-function Ball({p,s,c}){return <mesh position={p} scale={s}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color={c} roughness={.83}/></mesh>}
-function Tube({p,r,h,c=stone,top=r}){return <mesh position={p} receiveShadow><cylinderGeometry args={[top,r,h,24]}/><meshStandardMaterial color={c} roughness={.7}/></mesh>}
-function Ring({p,r,t=.04,c=iron,rot=[Math.PI/2,0,0],arc=Math.PI*2}){return <mesh position={p} rotation={rot}><torusGeometry args={[r,t,8,48,arc]}/><meshStandardMaterial color={c} metalness={.3} roughness={.5}/></mesh>}
+function Ball({p,s,c}){return <mesh position={p} scale={s}><BlenderPropGeometry kind="sphere" args={[1,12,8]}/><meshStandardMaterial color={c} roughness={.83}/></mesh>}
+function Tube({p,r,h,c=stone,top=r}){return <mesh position={p} receiveShadow><BlenderPropGeometry kind="cylinder" args={[top,r,h,24]}/><meshStandardMaterial color={c} roughness={.7}/></mesh>}
+function Ring({p,r,t=.04,c=iron,rot=[Math.PI/2,0,0],arc=Math.PI*2}){return <mesh position={p} rotation={rot}><BlenderPropGeometry kind="torus" args={[r,t,8,48,arc]}/><meshStandardMaterial color={c} metalness={.3} roughness={.5}/></mesh>}
 function Label({text}){
  const map=useMemo(()=>{const c=document.createElement('canvas');c.width=256;c.height=80;const x=c.getContext('2d');x.fillStyle='#ad955c';x.fillRect(0,0,256,80);x.strokeStyle='#5d583b';x.strokeRect(5,5,246,70);x.font='bold 31px sans-serif';x.textAlign='center';x.fillStyle='#243b2c';x.fillText(text,128,50);return new THREE.CanvasTexture(c)},[text])
- useEffect(()=>()=>map.dispose(),[map]);return <mesh position={[0,.45,.34]} rotation={[-.4,0,0]}><planeGeometry args={[.52,.16]}/><meshStandardMaterial map={map}/></mesh>
+ useEffect(()=>()=>map.dispose(),[map]);return <mesh position={[0,.45,.34]} rotation={[-.4,0,0]}><BlenderPropGeometry kind="plane" args={[.52,.16]}/><meshStandardMaterial map={map}/></mesh>
 }
 function Plant({type='monstera',scale=1,x=0,z=0}){
  const ref=useRef(),last=useRef(null);const palm=type==='palm',fern=type==='fern',banana=type==='banana';const height=palm?2.8:banana?2.1:fern?.65:1.15
@@ -39,14 +40,14 @@ function Seat({s}){const bench=s.style==='bench',sofa=s.style==='sofa',w=bench?2
  {!bench&&<><Ball p={[0,.64,0]} s={[w*.49,.15,.44]} c="#a9b89a"/><Ball p={[0,.95,-.26]} s={[w*.45,.34,.17]} c="#afbb9f"/><Ball p={[w*.2,1.03,-.02]} s={[.25,.24,.12]} c="#e3d7b7"/>{[0,1,2,3,4].map(i=><Ball key={'petal'+i} p={[w*.2+Math.sin(i*1.257)*.07,1.03+Math.cos(i*1.257)*.07,.095]} s={[.045,.045,.012]} c="#bba6ad"/>)}{[-1,1].map(a=><B key={a} p={[a*w/2,.83,0]} s={[.08,.12,.88]} c={rattan}/>)}</>}
  </group>}
 function Water({pond=false,active=false}){const rings=useRef(),last=useRef(null);useFrame(({clock})=>{if(!ambientUpdateDue(rings.current,clock.elapsedTime,last.current))return;last.current=clock.elapsedTime;rings.current.children.forEach((m,i)=>{const k=(clock.elapsedTime*.15+i*.24)%1;m.scale.setScalar(.2+k*.8);m.material.opacity=(1-k)*.3})});const p=pond?POND:FOUNTAIN;return <group position={[p.x,0,p.z]}>
- <Tube p={[0,pond?.12:.25,0]} r={p.radius} h={pond?.24:.5}/><Tube p={[0,pond?.25:.51,0]} r={p.radius-.12} h={.025} c="#739a93"/>{pond&&<mesh rotation={[-Math.PI/2,0,0]} position={[0,.267,0]}><circleGeometry args={[p.radius-.13,48]}/>{active?<MeshReflectorMaterial resolution={128} mirror={.45} mixStrength={.5} color="#8aa89b" metalness={.25} roughness={.28}/>:<meshStandardMaterial color="#8aa89b" metalness={.25} roughness={.28}/>}</mesh>}<Ring p={[0,pond?.27:.53,0]} r={p.radius-.06} t={.09} c={stone}/>
- <group ref={rings} position={[0,pond?.27:.53,0]}>{[0,1,2,3].map(i=><mesh key={i} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[p.radius*.85,p.radius*.85+.015,48]}/><meshBasicMaterial color="#d2e4d1" transparent opacity={.2} depthWrite={false}/></mesh>)}</group>
- {pond?<>{[-.6,.15,.6].map((x,i)=><group key={x} position={[x,.29,(i%2?.3:-.3)]}><Tube p={[0,0,0]} r={.23} h={.018} c="#698658"/>{i===1&&<FlowersSmall/>}</group>)}{Array.from({length:9},(_,i)=><Ball key={i} p={[Math.sin(i*1.7)*1.18,.26,Math.cos(i*1.7)*1.18]} s={[.15,.08,.12]} c={i%2?'#9a9c7d':'#718365'}/>)}</>:<><Tube p={[0,1.03,0]} r={.21} top={.13} h={1}/><Tube p={[0,1.52,0]} r={.48} top={.56} h={.13}/><Tube p={[0,1.7,0]} r={.1} h={.3}/><Ball p={[0,1.96,0]} s={[.22,.16,.3]} c="#e3ddc8"/><Ball p={[0,2.12,-.19]} s={[.13,.13,.13]} c="#e3ddc8"/><B p={[0,2.09,-.34]} s={[.07,.06,.14]} c={brass}/>{[0,1,2,3,4,5].map(i=><mesh key={i} position={[Math.sin(i*Math.PI/3)*.48,1.02,Math.cos(i*Math.PI/3)*.48]}><cylinderGeometry args={[.025,.04,.96,8]}/><meshStandardMaterial color="#b1d9cf" transparent opacity={.4} roughness={.1}/></mesh>)}</>}
+ <Tube p={[0,pond?.12:.25,0]} r={p.radius} h={pond?.24:.5}/><Tube p={[0,pond?.25:.51,0]} r={p.radius-.12} h={.025} c="#739a93"/>{pond&&<mesh rotation={[-Math.PI/2,0,0]} position={[0,.267,0]}><BlenderPropGeometry kind="circle" args={[p.radius-.13,48]}/>{active?<MeshReflectorMaterial resolution={128} mirror={.45} mixStrength={.5} color="#8aa89b" metalness={.25} roughness={.28}/>:<meshStandardMaterial color="#8aa89b" metalness={.25} roughness={.28}/>}</mesh>}<Ring p={[0,pond?.27:.53,0]} r={p.radius-.06} t={.09} c={stone}/>
+ <group ref={rings} position={[0,pond?.27:.53,0]}>{[0,1,2,3].map(i=><mesh key={i} rotation={[-Math.PI/2,0,0]}><BlenderPropGeometry kind="ring" args={[p.radius*.85,p.radius*.85+.015,48]}/><meshBasicMaterial color="#d2e4d1" transparent opacity={.2} depthWrite={false}/></mesh>)}</group>
+ {pond?<>{[-.6,.15,.6].map((x,i)=><group key={x} position={[x,.29,(i%2?.3:-.3)]}><Tube p={[0,0,0]} r={.23} h={.018} c="#698658"/>{i===1&&<FlowersSmall/>}</group>)}{Array.from({length:9},(_,i)=><Ball key={i} p={[Math.sin(i*1.7)*1.18,.26,Math.cos(i*1.7)*1.18]} s={[.15,.08,.12]} c={i%2?'#9a9c7d':'#718365'}/>)}</>:<><Tube p={[0,1.03,0]} r={.21} top={.13} h={1}/><Tube p={[0,1.52,0]} r={.48} top={.56} h={.13}/><Tube p={[0,1.7,0]} r={.1} h={.3}/><Ball p={[0,1.96,0]} s={[.22,.16,.3]} c="#e3ddc8"/><Ball p={[0,2.12,-.19]} s={[.13,.13,.13]} c="#e3ddc8"/><B p={[0,2.09,-.34]} s={[.07,.06,.14]} c={brass}/>{[0,1,2,3,4,5].map(i=><mesh key={i} position={[Math.sin(i*Math.PI/3)*.48,1.02,Math.cos(i*Math.PI/3)*.48]}><BlenderPropGeometry kind="cylinder" args={[.025,.04,.96,8]}/><meshStandardMaterial color="#b1d9cf" transparent opacity={.4} roughness={.1}/></mesh>)}</>}
  </group>}
 function FlowersSmall(){return <group>{[0,1,2,3,4,5].map(i=><Ball key={i} p={[Math.sin(i)*.07,.045,Math.cos(i)*.07]} s={[.08,.055,.04]} c="#f0d4cd"/>)}</group>}
 function Glazing({x,z,w=2.2,turn=0,time,weather,event}){return <group position={[x,0,z]} rotation={[0,turn,0]}>
  <B p={[0,.45,0]} s={[w,.9,.18]} c={stone}/><B p={[0,.94,0]} s={[w+.06,.12,.3]} c="#ece5d2"/>
- <mesh position={[0,2.7,0]}><planeGeometry args={[w-.04,3.4]}/><meshStandardMaterial color="#d4e8de" transparent opacity={.07} side={THREE.DoubleSide} depthWrite={false}/></mesh>
+ <mesh position={[0,2.7,0]}><BlenderPropGeometry kind="plane" args={[w-.04,3.4]}/><meshStandardMaterial color="#d4e8de" transparent opacity={.07} side={THREE.DoubleSide} depthWrite={false}/></mesh>
  {Array.from({length:Math.ceil(w/1.2)+1},(_,i)=>-w/2+i*w/Math.ceil(w/1.2)).map(x=><B key={x} p={[x,2.65,.04]} s={[.06,3.5,.09]} c={iron}/>)}{[1,2.3,4.4].map(y=><B key={y} p={[0,y,.05]} s={[w,.06,.1]} c={iron}/>)}<B p={[0,2.7,.06]} s={[w,.025,.025]} c={brass}/>
  </group>}
 function MeadowStairPortal(){
@@ -55,7 +56,7 @@ function MeadowStairPortal(){
   {[-1,1].map(side=><B key={side} p={[side*(p.width/2+.04),p.height/2,0]} s={[.08,p.height,.15]} c={iron}/>)}
   <B p={[0,p.height+.04,0]} s={[p.width+.16,.08,.15]} c={iron}/>
   <B p={[0,top,0]} s={[p.width+.16,.08,.15]} c={iron}/>
-  <mesh position={[0,(top+p.height)/2,0]}><planeGeometry args={[p.width+.08,top-p.height]}/><meshStandardMaterial color="#c9e1d5" transparent opacity={.23} side={THREE.DoubleSide} depthWrite={false}/></mesh>
+  <mesh position={[0,(top+p.height)/2,0]}><BlenderPropGeometry kind="plane" args={[p.width+.08,top-p.height]}/><meshStandardMaterial color="#c9e1d5" transparent opacity={.23} side={THREE.DoubleSide} depthWrite={false}/></mesh>
  </group>
 }
 function GableClosure(){
@@ -102,14 +103,14 @@ export default function Greenhouse({time,weather,event,door,active,playerPositio
  {[-1,1].map(a=><B key={'entry-corner'+a} p={[a*5.35,2.175,-6.875]} s={[.10,4.35,.25]} c={iron}/>)}
  <GableClosure/><MeadowStairPortal/>
  <B p={[0,6.46,-18.55]} s={[.12,.13,23.7]} c={brass}/>
- <mesh position={[0,6.43,-14]} scale={[1.3,.8,1.8]}><sphereGeometry args={[1,24,12,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#badbd2" transparent opacity={.28} side={THREE.DoubleSide}/></mesh>
+ <mesh position={[0,6.43,-14]} scale={[1.3,.8,1.8]}><BlenderPropGeometry kind="sphere" args={[1,24,12,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#badbd2" transparent opacity={.28} side={THREE.DoubleSide}/></mesh>
  <Ring p={[0,6.45,-14]} r={1.3} c={brass}/>
  {[-1,1].map(a=><group key={a} position={[a*1.4,0,-6.95]}><B p={[0,1.75,0]} s={[.1,3.5,.15]} c={iron}/><group ref={a<0?left:right} userData={{noBatch:true}}><B p={[-a*.7,GREENHOUSE_DOOR_HEIGHT/2,0]} s={[1.34,GREENHOUSE_DOOR_HEIGHT-.05,.055]} c="#c9e4d7" opacity={.23}/>{[0,.7,1.4].map(x=><B key={x} p={[-a*x,GREENHOUSE_DOOR_HEIGHT/2,0]} s={[.04,GREENHOUSE_DOOR_HEIGHT,.08]} c={iron}/>)}{[.1,1.2,GREENHOUSE_DOOR_HEIGHT].map(y=><B key={y} p={[-a*.7,y,0]} s={[1.4,.045,.08]} c={iron}/>)}<B p={[-a*1.2,1.18,.09]} s={[.04,.28,.06]} c={brass}/></group></group>)}
  <group position={[0,GREENHOUSE_DOOR_HEIGHT,-6.95]} scale={[1,.46,1]}><Ring p={[0,0,0]} r={1.4} rot={[0,0,0]} arc={Math.PI}/></group>
  </group>
  <Ring p={[0,.04,-14]} r={2.05} t={.08} c="#7b8d7b"/>{Array.from({length:12},(_,i)=><B key={i} p={[Math.sin(i*Math.PI/6)*1.85,.03,-14+Math.cos(i*Math.PI/6)*1.85]} s={[.18,.025,.18]} rot={[0,i*Math.PI/6,0]} c={brass}/>)}
  <group userData={{noBatch:true}}><Water active={active}/><Water pond active={active}/></group>
- {[-1,1].map(a=><group key={'path'+a}>{[-12,-13,-14,-15,-16].map((z,i)=><mesh key={z} position={[a*(2.05+(i%2)*.1),.03,z]} rotation={[-Math.PI/2,0,i*.4]}><circleGeometry args={[.42,6]}/><meshStandardMaterial color={i%2?'#c4c3b4':'#ded9c8'}/></mesh>)}</group>)}
+ {[-1,1].map(a=><group key={'path'+a}>{[-12,-13,-14,-15,-16].map((z,i)=><mesh key={z} position={[a*(2.05+(i%2)*.1),.03,z]} rotation={[-Math.PI/2,0,i*.4]}><BlenderPropGeometry kind="circle" args={[.42,6]}/><meshStandardMaterial color={i%2?'#c4c3b4':'#ded9c8'}/></mesh>)}</group>)}
  {FLOWERS.map(([x,z],i)=><group key={'moss'+i}>{[0,1,2,3].map(j=><Ball key={j} p={[x+Math.sin(j*2)*.48,.045,z+Math.cos(j*2)*.5]} s={[.2,.04,.16]} c={j%2?'#7d8d68':'#adb09a'}/>)}</group>)}
  {TROPICALS.map(p=><group key={p.name} position={[p.x,0,p.z]}><Plant {...p}/></group>)}
  {HERBS.map(p=><group key={p.name} position={[p.x,0,p.z]}><Flowers {...p} herb/></group>)}

@@ -1,0 +1,83 @@
+{
+  "scope": "All currently implemented furniture, props and light fixture meshes. Existing GLB furniture retained; procedural furniture converted to Blender mesh templates. Live lighting and material controls remain in web code.",
+  "pipeline": [
+    "node scripts/prepare_custom_props.mjs",
+    "blender --background --python scripts/build_prop_primitives.py",
+    "blender --background --python scripts/build_furniture_shells.py"
+  ],
+  "sources": [
+    "assets/blender/furniture_shells.blend",
+    "assets/blender/prop_primitives.blend"
+  ],
+  "runtimeGeometry": [
+    "src/generated/furnitureShells.json",
+    "src/generated/propPrimitives.json"
+  ],
+  "modules": [
+    "AtmosphereDetails.jsx",
+    "AtticComfort.jsx",
+    "AtticCosmos.jsx",
+    "AtticGLB.jsx",
+    "AtticTerraceCinema.jsx",
+    "AtticTerracePortal.jsx",
+    "AvatarCafeAccessories.jsx",
+    "Basement.jsx",
+    "BlenderPropGeometry.jsx",
+    "BlenderShell.jsx",
+    "BookCafe.jsx",
+    "BookCover.jsx",
+    "CafeBarDetails.jsx",
+    "CafeCinema.jsx",
+    "CafeCoffeeBar.jsx",
+    "CafeDoorBell.jsx",
+    "CafeDrinkModel.jsx",
+    "CafeGoodsDetails.jsx",
+    "CafeLoungeChair.jsx",
+    "CafeMenuBoard.jsx",
+    "CafePrivateFloor.jsx",
+    "CafeShopfront.jsx",
+    "CafeSoftSeat.jsx",
+    "CinemaKit.jsx",
+    "CinemaRecliner.jsx",
+    "CoastalStudy.jsx",
+    "CozyTerrace.jsx",
+    "ForestSpring.jsx",
+    "GardenDetails.jsx",
+    "GhostGLB.jsx",
+    "Greenhouse.jsx",
+    "GreenhouseAtmosphere.jsx",
+    "GroundFloor.jsx",
+    "InteriorDetails.jsx",
+    "LibraryDetails.jsx",
+    "LoungeRoom.jsx",
+    "MainRoomDetails.jsx",
+    "ManorEntrance.jsx",
+    "Mezzanine.jsx",
+    "PaperSpirits.jsx",
+    "PlacedBooks.jsx",
+    "RoomDetails.jsx",
+    "SeaVeranda.jsx",
+    "SnowmanSlipper.jsx",
+    "SolarMobile.jsx",
+    "StorybookDecor.jsx",
+    "StudyRoom.jsx",
+    "TallStacks.jsx",
+    "WindowLandscape.jsx",
+    "WorldAdditions.jsx"
+  ],
+  "preservedGLB": [
+    "bookbar_furniture",
+    "reading_nook",
+    "terrace_furniture",
+    "veranda_furniture",
+    "starlight_attic",
+    "manor_estate"
+  ],
+  "proceduralExclusions": [
+    "Animated water and sky",
+    "Instanced foliage, terrain and weather",
+    "Architectural openings and parametric wall/roof geometry",
+    "Text, interaction markers and invisible hit surfaces"
+  ],
+  "validation": "Automated geometry, interaction, collision, environmental state tests and production build; no computer use or visual inspection."
+}

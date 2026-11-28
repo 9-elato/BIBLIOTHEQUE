@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import NaturalRocks from './NaturalRocks'
 import ForestTrees from './ForestTrees'
 import React,{useMemo,useEffect,useRef,useLayoutEffect} from 'react'
@@ -75,7 +76,7 @@ export default function ForestSpring({time,weather,active=true}){
  {Array.from({length:40},(_,i)=><B key={'deck'+i} p={[25.35,H+.07,1.6+i*.39]} s={[.9,.04,.37]} c={i%3?'#705d45':'#806b50'}/>)}
 
  <B p={[24.68,H+.53,4.8]} s={[.65,.14,.19]} c="#887148"/>
- <mesh position={[24.39,H+.32,4.8]}><cylinderGeometry args={[.025,.04,.33,8]}/><meshStandardMaterial color="#b3cbb4" transparent opacity={.4}/></mesh>
+ <mesh position={[24.39,H+.32,4.8]}><BlenderPropGeometry kind="cylinder" args={[.025,.04,.33,8]}/><meshStandardMaterial color="#b3cbb4" transparent opacity={.4}/></mesh>
  <B p={[26,H+2.43,0]} s={[.13,4.86,13.3]} c="#35453b"/>
  {Array.from({length:25},(_,i)=><B key={i} p={[25.92,H+.12+i*.19,0]} s={[.07,.025,13.25]} c="#637063"/>)}
 

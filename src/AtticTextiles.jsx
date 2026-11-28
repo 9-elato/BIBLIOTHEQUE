@@ -1,11 +1,11 @@
+import {propGeometry} from './propGeometry.js'
 import React,{useMemo,useEffect} from 'react'
 import * as THREE from 'three'
 import {paddedCloth,pillowGeometry} from './atticFabric'
 export default function AtticTextiles({fabric}){
  const objects=useMemo(()=>{
   const quilt=paddedCloth(2.35,1.7,.19),drape=paddedCloth(.43,1.2,.035,true),pillow=pillowGeometry()
-  const points=Array.from({length:65},(_,i)=>{const a=i/64*Math.PI*2;return new THREE.Vector3(Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.4*.46,0,Math.sign(Math.sin(a))*Math.abs(Math.sin(a))**.4*.34)})
-  const piping=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points,true),80,.008,5,true)
+  const piping=propGeometry('pillow_piping')
   return {quilt,drape,pillow,piping}
  },[])
  useEffect(()=>()=>Object.values(objects).forEach(g=>g.dispose()),[objects])

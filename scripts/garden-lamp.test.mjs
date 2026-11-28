@@ -40,7 +40,7 @@ test('garden lamp keeps one live light and updates glow after batching',async()=
    mounted=await mountBookcase(Lamp,props)
    const lights=[];mounted.scene.traverse(n=>{if(n.isPointLight)lights.push(n)})
    assert.equal(lights.length,1);assert.equal(lights[0].intensity,0)
-   const globe=()=>visibleMeshes(mounted.scene).find(n=>n.geometry.type==='SphereGeometry')
+   const globe=()=>visibleMeshes(mounted.scene).find(n=>n.geometry.userData.blenderAsset==='sphere')
    assert.equal(globe().material.emissiveIntensity,.05)
    const count=visibleMeshes(mounted.scene).length
    assert.ok(count<4+gardenLampSupports(kind,props.position[1]).length,'batch reduces separate fixture meshes')

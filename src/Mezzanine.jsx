@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {GALLERY_RAILS,READING_CLEAR_HEIGHT as RH} from './upperArchitecture'
 import React from 'react'
 import ReadingLounge from './ReadingLounge'
@@ -8,7 +9,7 @@ export {GALLERY_HEIGHT,ATTIC_HEIGHT} from './navigation'
 import * as THREE from 'three'
 
 const oak='#815539', trim='#c59b66', rail='#9b6746'
-function B({p,s,c=oak,rot=[0,0,0],onClick}){return <mesh position={p} rotation={rot} castShadow receiveShadow onClick={onClick}><boxGeometry args={s}/><meshStandardMaterial color={c} roughness={.78}/></mesh>}
+function B({p,s,c=oak,rot=[0,0,0],onClick}){return <mesh position={p} rotation={rot} castShadow receiveShadow onClick={onClick}><BlenderPropGeometry kind="box" args={s}/><meshStandardMaterial color={c} roughness={.78}/></mesh>}
 function Plate({title,p,rotation=[0,0,0]}){return <Text position={p} rotation={rotation} color="#f6dfad" fontSize={.21} anchorX="center" maxWidth={3.3}>{title}</Text>}
 function HandRail({axis='z',constant=0,start=-6.5,end=6.5,level=GALLERY_HEIGHT,omit=[]}){const alongZ=axis==='z',length=end-start,amount=Math.max(2,Math.ceil(length/.35));return <group>
   <B p={alongZ?[constant,level+1.12,(start+end)/2]:[(start+end)/2,level+1.12,constant]} s={alongZ?[.12,.12,length]:[length,.12,.12]} c={trim}/>
@@ -18,7 +19,7 @@ function HandRail({axis='z',constant=0,start=-6.5,end=6.5,level=GALLERY_HEIGHT,o
 function Rail({a,b,r=.045,color=trim}){
  const v=new THREE.Vector3(...b).sub(new THREE.Vector3(...a))
  const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize())
- return <mesh position={a.map((n,i)=>(n+b[i])/2)} quaternion={q} castShadow><cylinderGeometry args={[r,r,v.length(),10]}/><meshStandardMaterial color={color} roughness={.4}/></mesh>
+ return <mesh position={a.map((n,i)=>(n+b[i])/2)} quaternion={q} castShadow><BlenderPropGeometry kind="cylinder" args={[r,r,v.length(),10]}/><meshStandardMaterial color={color} roughness={.4}/></mesh>
 }
 function Staircase({stair}){
  const length=Math.hypot(stair.to[0]-stair.from[0],stair.to[2]-stair.from[2])
@@ -33,7 +34,7 @@ function Staircase({stair}){
   {[-1,1].map(side=><group key={side}>
    <Rail r={.11} color={oak} a={stairPoint(stair,0,side*(stair.width/2-.06)).map((v,i)=>i===1?v-.12:v)} b={stairPoint(stair,1,side*(stair.width/2-.06)).map((v,i)=>i===1?v-.12:v)}/>
    <Rail a={stairPoint(stair,0,side*(stair.width/2-.03)).map((v,i)=>i===1?v+1:v)} b={stairPoint(stair,1,side*(stair.width/2-.03)).map((v,i)=>i===1?v+1:v)}/>
-   {Array.from({length:stair.steps/2+1},(_,i)=>{const p=stairPoint(stair,Math.min(1,i*2/stair.steps),side*(stair.width/2-.03));return <group key={i}><B p={[p[0],p[1]+.48,p[2]]} s={[.07,.96,.07]} c={rail}/><mesh position={[p[0],p[1]+1.02,p[2]]}><sphereGeometry args={[.065,10,8]}/><meshStandardMaterial color="#b99458" metalness={.5} roughness={.4}/></mesh></group>})}
+   {Array.from({length:stair.steps/2+1},(_,i)=>{const p=stairPoint(stair,Math.min(1,i*2/stair.steps),side*(stair.width/2-.03));return <group key={i}><B p={[p[0],p[1]+.48,p[2]]} s={[.07,.96,.07]} c={rail}/><mesh position={[p[0],p[1]+1.02,p[2]]}><BlenderPropGeometry kind="sphere" args={[.065,10,8]}/><meshStandardMaterial color="#b99458" metalness={.5} roughness={.4}/></mesh></group>})}
   </group>)}
  </group>
 }
@@ -54,8 +55,8 @@ function UpperReadingRoom({time}){const y=GALLERY_HEIGHT;return <group>
   {/* Brass reading pendants hang from the ceiling rather than floating at the old height. */}
   {[-2.1,2.1].map(z=><group key={'reading-pendant'+z}>
    <B p={[10.25,y+(RH+4.45)/2,z]} s={[.025,RH-4.45,.025]} c={trim}/>
-   <mesh position={[10.25,y+4.32,z]}><cylinderGeometry args={[.17,.33,.24,18,1,true]}/><meshStandardMaterial color="#a58a55" side={THREE.DoubleSide} roughness={.45} metalness={.45}/></mesh>
-   <mesh position={[10.25,y+4.22,z]}><sphereGeometry args={[.085,12,8]}/><meshStandardMaterial color="#ffe9be" emissive="#ffd08d" emissiveIntensity={time==='evening'?1.1:.35}/></mesh>
+   <mesh position={[10.25,y+4.32,z]}><BlenderPropGeometry kind="cylinder" args={[.17,.33,.24,18,1,true]}/><meshStandardMaterial color="#a58a55" side={THREE.DoubleSide} roughness={.45} metalness={.45}/></mesh>
+   <mesh position={[10.25,y+4.22,z]}><BlenderPropGeometry kind="sphere" args={[.085,12,8]}/><meshStandardMaterial color="#ffe9be" emissive="#ffd08d" emissiveIntensity={time==='evening'?1.1:.35}/></mesh>
   </group>)}
   <ReadingLounge/>
  </group>}

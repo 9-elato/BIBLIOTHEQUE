@@ -1,3 +1,4 @@
+import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React,{useEffect,useMemo,useState} from 'react'
 import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
@@ -14,7 +15,7 @@ function Card({item,image,position,size}){
  if(image){const w=image.width/3,h=image.height/3,arts=item.arts||[item.art];arts.forEach((art,i)=>{if(art<0)return;const side=arts.length>1?164:280,left=arts.length>1?24+i*172:52,top=arts.length>1?173:117;x.drawImage(image,art%3*w,Math.floor(art/3)*h,w,h,left,top,side,side)})}
  x.fillStyle='#55504a';x.font='18px sans-serif';(item.description||'').split('+').forEach((v,i)=>x.fillText(v.trim(),24,410+i*24,336));x.strokeStyle=palette.accent;x.beginPath();x.moveTo(24,456);x.lineTo(360,456);x.stroke();x.fillStyle=palette.ink;x.font='20px Georgia, serif';x.fillText(item.price,24,487,336);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t},[item.name,item.price,item.description,item.art,item.set,image]);useEffect(()=>()=>texture.dispose(),[texture]);
- return <mesh position={position}><planeGeometry args={size}/><meshBasicMaterial map={texture}/></mesh>
+ return <mesh position={position}><BlenderPropGeometry kind="plane" args={size}/><meshBasicMaterial map={texture}/></mesh>
 }
 export default function CafeMenuBoard({menu,onOpen}){
  const [image,setImage]=useState(null);useEffect(()=>{let live=true;const img=new Image();img.onload=()=>{if(live)setImage(img)};img.src=artUrl;return()=>{live=false;img.onload=null}},[])
