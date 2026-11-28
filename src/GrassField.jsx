@@ -1,21 +1,24 @@
+import {SeasonContext} from './SeasonContext.js'
+import {seasonalTint} from './seasonPalette.js'
 import {nextVegetationPoll} from './vegetationSchedule.js'
 import useGraphicsQuality from './useGraphicsQuality'
-import React,{useMemo,useLayoutEffect,useRef,useEffect} from 'react'
+import React,{useMemo,useLayoutEffect,useRef,useEffect,useContext} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {seeded,windStrength,windEnvelope,windMaterial,grassDensity} from './vegetationWind'
 const flat=()=>0
 function Tile({x,z,height,exclude,assets,snow,quality}){
+ const season=useContext(SeasonContext)
  const ref=useRef(),last=useRef(-1),center=useMemo(()=>new THREE.Vector3(),[]),max=960
  useLayoutEffect(()=>{
-  const r=seeded(Math.round((x+300)*197+(z+300)*331)),o=new THREE.Object3D(),c=new THREE.Color();let count=0
+  const r=seeded(Math.round((x+300)*197+(z+300)*331)),o=new THREE.Object3D(),c=new THREE.Color(),tint=seasonalTint(season)?new THREE.Color(seasonalTint(season)):null;let count=0
   for(let i=0;i<max;i++){
    const px=x+r()*12,pz=z+r()*12;if(exclude?.(px,pz))continue
    o.position.set(px,height(px,pz),pz);o.rotation.set((r()-.5)*.25,r()*Math.PI*2,(r()-.5)*.35);o.scale.set(.55+r()*.9,.3+r()*.85,1);o.updateMatrix();ref.current.setMatrixAt(count,o.matrix)
-   c.setHSL(.20+r()*.10,snow?.16:.4+r()*.3,snow?.73:.23+r()*.17);ref.current.setColorAt(count++,c)
+   c.setHSL(.20+r()*.10,snow?.16:.4+r()*.3,snow?.73:.23+r()*.17);if(!snow&&tint)c.lerp(tint,.4);ref.current.setColorAt(count++,c)
   }
   ref.current.userData.total=count;ref.current.count=count;ref.current.instanceMatrix.needsUpdate=true;if(ref.current.instanceColor)ref.current.instanceColor.needsUpdate=true;ref.current.computeBoundingSphere();if(ref.current.boundingSphere)ref.current.boundingSphere.radius+=1
- },[x,z,height,exclude,snow])
+ },[x,z,height,exclude,snow,season])
  useFrame(({camera,clock},dt)=>{
   if(!ref.current)return
   if(clock.elapsedTime>=last.current){last.current=nextVegetationPoll(clock.elapsedTime,x,z,.2);center.set(x+6,height(x+6,z+6),z+6);ref.current.localToWorld(center);const d=camera.position.distanceTo(center);ref.current.visible=d<190;ref.current.castShadow=d<quality.grassShadow;ref.current.userData.target=Math.min(ref.current.userData.total,Math.ceil(max*(grassDensity(d-9)+.03)*quality.density))}

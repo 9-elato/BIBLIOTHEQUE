@@ -8,7 +8,7 @@ export function solarProfile(time='afternoon'){
 export function natureMood(time='afternoon',weather='sunny'){
  const solar=solarProfile(time)
  const evening=time==='evening'||time==='night',wet=weather==='rain',snow=weather==='snow',overcast=wet||snow
- return {evening,wet,snow,sunDirection:solar.direction,sunStrength:overcast?.25:solar.strength,sky:overcast?'#a4b7bc':solar.sky,horizon:overcast?'#ccd5ce':solar.horizon,fog:evening?'#647782':overcast?'#b8c7c4':'#b5cbc4',far:evening?'#60777a':overcast?'#97b0a6':'#93b4a3',mid:evening?'#354e49':snow?'#8d9e89':'#527c59',near:evening?'#1f3630':snow?'#657b63':'#2c5339',sea:evening?'#315b77':wet?'#4f7c8b':'#258db3',sun:overcast?'#dbe5e0':solar.color,wind:wet?.75:.28,fogNear:overcast?43:70,fogFar:overcast?145:185}
+ return {evening,wet,snow,sunDirection:solar.direction,sunStrength:overcast?.25:solar.strength,sky:overcast?(evening?'#465766':'#a4b7bc'):solar.sky,horizon:overcast?(evening?'#7f8589':'#ccd5ce'):solar.horizon,fog:evening?'#647782':overcast?'#b8c7c4':'#b5cbc4',far:evening?'#60777a':overcast?'#97b0a6':'#93b4a3',mid:evening?'#354e49':snow?'#8d9e89':'#527c59',near:evening?'#1f3630':snow?'#657b63':'#2c5339',sea:evening?'#315b77':wet?'#4f7c8b':'#258db3',sun:overcast?'#dbe5e0':solar.color,wind:wet?.75:.28,fogNear:overcast?43:70,fogFar:overcast?145:185}
 }
 export function sceneLighting({time,weather,outside=false,greenhouse=false,cozy=false}){
  const m=natureMood(time,weather)

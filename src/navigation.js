@@ -1,3 +1,4 @@
+import {estateTrunkBlocks} from './estateTreeLayout.js'
 import {CAFE_STAIR,cinemaGround,cinemaCurtainBlocks,cinemaFloor,cinemaInside,privateInside,cinemaSolids} from './cafeExpansion.js'
 import {READING_LOUNGE_SOLIDS} from './readingLoungeLayout.js'
 import {GALLERY_RAIL_SOLIDS} from './upperArchitecture.js'
@@ -135,7 +136,7 @@ export function walkHeight(x,z,previousY,world){
     const distance=Math.abs(y-previousY)
     if(distance<=.18&&distance<bestDistance){height=y;bestDistance=distance}
   }
-  return height===undefined||occupied(x,z,height)?null:height
+  return height===undefined||occupied(x,z,height)||(height<6&&estateTrunkBlocks(x,z,height,world.end))?null:height
 }
 function crossesRail(a,b){
   return STAIRS.some(stair=>{
@@ -175,6 +176,6 @@ export function floorName(x,z,y){
   if(y>GALLERY_HEIGHT+.12&&y<ATTIC_HEIGHT-.12)return '다락 계단'
   if(y>=ATTIC_HEIGHT-.12)return z>6.7?'별빛 테라스':'다락방'
   if(y>=GALLERY_HEIGHT-.12&&z<-6.7)return '실내 온실'
-  if(y>=GALLERY_HEIGHT-.12)return x>7.55?'열람실':'2층 갤러리'
+  if(y>=GALLERY_HEIGHT-.12)return x>7.55?'북바':'2층 갤러리'
   return null
 }

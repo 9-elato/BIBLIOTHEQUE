@@ -12,8 +12,6 @@ export default function AtmosphereDetails({time,weather,event,secretOpen}){
   {[-1,1].map(a=><group key={a}>
    <group position={[a*4.5,9.2,7.08]} rotation={[0,Math.PI,0]}><WindowLandscape width={2.8} height={3.1} time={time} weather={weather} event={event}/></group>
   </group>)}
-  {/* Window views also reach the reading room; their frame remains reusable. */}
-  {[-1,1].map(a=><group key={a} position={[11.2,9.28,a*4.72]} rotation={[0,a>0?Math.PI:0,0]}><WindowLandscape width={2.62} height={1.2} time={time} weather={weather} event={event}/></group>)}
   {event!=='none'&&[-6.65,7.05].map(z=><group key={z}>
    {Array.from({length:13},(_,i)=><mesh key={i} position={[-1.8+i*.3,4.1+.2*Math.sin(i*.5),z]}><sphereGeometry args={[.09,10,8]}/><meshStandardMaterial color={event==='christmas'?(i%2?'#5d7b55':'#cfae63'):'#bd743a'} emissive={i%2?'#000000':'#ffb050'} emissiveIntensity={dark?1:.25}/></mesh>)}
   </group>)}

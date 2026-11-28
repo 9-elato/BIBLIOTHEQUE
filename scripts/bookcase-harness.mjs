@@ -16,10 +16,10 @@ export async function bookcaseComponents(){
  const dir=await mkdtemp(path.join(output,'bookcase-test-'))
  const compile=async(unbatched)=>{
   const file=path.join(dir,unbatched?'before.mjs':'after.mjs')
-  await build({entryPoints:['src/GroundFloor.jsx'],bundle:true,platform:'node',format:'esm',packages:'external',outfile:file,logLevel:'silent',plugins:unbatched?[{
+  await build({stdin:{contents:"export {Bookcase} from './src/GroundFloor.jsx';export {setInteractionWorld} from './src/interactionReach.js'",resolveDir:process.cwd(),sourcefile:'bookcase-entry.js'},bundle:true,platform:'node',format:'esm',packages:'external',outfile:file,logLevel:'silent',plugins:unbatched?[{
    name:'reference-without-batching',setup(build){build.onLoad({filter:/[\\/]StaticBatch\.jsx$/},()=>({contents:"import React from 'react';export default function StaticBatch({children}){return <group>{children}</group>}",loader:'jsx'}))}
   }]:[]})
-  return (await import(pathToFileURL(file).href)).Bookcase
+  const module=await import(pathToFileURL(file).href);module.Bookcase.setInteractionWorld=module.setInteractionWorld;return module.Bookcase
  }
  return {before:await compile(true),after:await compile(false),dispose:()=>rm(dir,{recursive:true,force:true})}
 }
@@ -34,6 +34,7 @@ export async function mountBookcase(Component,props,{context={},browser=false}={
  await root.configure({gl,frameloop:'never',dpr:1,size:{width:400,height:400},onCreated:s=>{state=s}})
  const render=async(next)=>{await act(async()=>root.render(React.createElement(Component,next)));state.scene.updateMatrixWorld(true)}
  await render(props)
+ state.scene.userData.setInteractionWorld=Component.setInteractionWorld
  return {scene:state.scene,render,advance:seconds=>state.advance(seconds,false),async dispose(){await act(async()=>root.unmount());globalThis.document=previousDocument;globalThis.IS_REACT_ACT_ENVIRONMENT=previousAct;globalThis.window=previousWindow}}
 }
 export function visibleMeshes(scene){const result=[];scene.traverseVisible(n=>{if(n.isMesh)result.push(n)});return result}
@@ -45,7 +46,8 @@ export function pick(scene,target){
  const ray=new THREE.Raycaster(center.clone().addScaledVector(forward,3),forward.clone().negate())
  const hit=ray.intersectObjects(visibleMeshes(scene),false)[0]
  if(!hit)return null
- for(let n=hit.object;n;n=n.parent)if(n.__r3f?.handlers?.onClick){n.__r3f.handlers.onClick({stopPropagation(){}});return n}
+ scene.userData.setInteractionWorld?.({x:ray.ray.origin.x,z:ray.ray.origin.z,level:ray.ray.origin.y-1.1},scene)
+ for(let n=hit.object;n;n=n.parent)if(n.__r3f?.handlers?.onClick){n.__r3f.handlers.onClick({stopPropagation(){},point:hit.point,object:hit.object,eventObject:n});return n}
  return null
 }
 export function surfaceVertices(scene){

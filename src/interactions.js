@@ -1,3 +1,4 @@
+import {BOOK_BAR} from './readingLoungeLayout.js'
 import {cafeBrowseAction} from './cafeInteractionPoints.js'
 import {recordStorage} from './recordStorage.js'
 import {RESERVATION_KEY,hasRoomReservation} from './cafeReservations.js'
@@ -20,6 +21,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
     if(s.seated.transitionBlocked)return {type:'wait',label:'이동 공간이 막혀 잠시 멈췄습니다 · 공간이 비면 이어집니다'}
     return s.seated.phase&&s.seated.phase!=='seated'?null:{type:'stand',label:s.seated.exitBlocked?'하차 공간이 막혀 있습니다 · 공간을 비운 뒤 다시 시도':s.seated.seat?.bathing?'온천에서 천천히 나오기':heldBook?'책을 들고 일어나기':'일어나기'}
   }
+  if(Math.abs(s.level-BOOK_BAR.level)<.1&&near(BOOK_BAR.point.x,BOOK_BAR.point.z,1.1))return {type:'bookbar',label:'북바 음료 고르기'}
   if(s.level===0&&near(cafeX(-17.8),cafeZ(23.6),1))return {type:'cafeMail',label:'1년 뒤의 나에게 편지 보내기'}
   if(Math.abs(s.level)<.1&&near(cafeX(-19.5),cafeZ(cinemaZ(35)),3))return {type:'cinemaLobby',label:'슬리퍼·담요·관람 간식 준비'}
   if(Math.abs(s.level)<.1&&!cinemaCurtain.open&&near(cafeX(-23),cafeZ(cinemaZ(38.3)),3))return {type:'cinemaCurtain',label:'영화관 커튼 열기'}
@@ -45,7 +47,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   const game=GAME_SPOTS.find(g=>Math.abs(s.level-g.level)<.1&&near(g.x,g.z,1.65))
   if(game)return {type:'minigame',game:game.id,label:game.title+' 시작'}
   if(s.level===0&&near(-16.8,-1.8,1.3))return {type:'blanket',label:'라운지 담요 챙기기 / 내려놓기'}
-  if(s.level===0&&near(-13.4,.15,2))return {type:'board',label:'별자리 삼목 시작'}
+  if(s.level===0&&near(-13.4,.15,2))return {type:'board',label:'흑과 백 대결 시작'}
   const ladder=s.level===0?world?.ladders?.find(l=>near(l.x,l.z,1.9)):null
   if(ladder)return {type:'ladder',ladder,label:'사다리 타기 · 탑승 후 A/D 레일 사다리 이동'}
   if(heldBook&&canPlace){

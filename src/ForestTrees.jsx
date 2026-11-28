@@ -1,21 +1,20 @@
+import {SeasonContext} from './SeasonContext.js'
+import {seasonalTint} from './seasonPalette.js'
 import {nextVegetationPoll} from './vegetationSchedule.js'
 import {meadowHeight} from './meadowLayout'
 import {createForestTreeAssets} from './forestTreeAssets.js'
 import useGraphicsQuality from './useGraphicsQuality'
-import React,{useMemo,useLayoutEffect,useRef,useEffect} from 'react'
+import React,{useMemo,useLayoutEffect,useRef,useEffect,useContext} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {windStrength,windEnvelope,leafDensity,leafScale,easeLeafScale} from './vegetationWind'
 
-export function estateTrees(){return Array.from({length:90},(_,i)=>{
- const east=i<42,bank=i>=64
- const x=bank?8+(i*5.17)%33:east?30+(i*7.31)%34:-35+(i*5.17)%67,z=bank?19+(i*9.21)%26:east?-3+(i*11.67)%47:120+(i*7.13)%18
- return [x,z>=34?meadowHeight(x,z):x<28.2&&z>6.7&&z<27.1?-5.5:0,z]
-})}
+export {estateTreePositions as estateTrees} from './estateTreeLayout.js'
 function TreeCell({trees,seed,weather,quality}){
  const branches=useRef(),leaves=useRef(),root=useRef(),last=useRef(-1)
  const uniforms=useMemo(()=>({clock:{value:0},strength:{value:0},gust:{value:0},detail:{value:1}}),[])
  const assets=useMemo(()=>createForestTreeAssets(trees,seed,uniforms),[trees,seed,uniforms])
+ const season=useContext(SeasonContext)
  const snow=weather==='snow'
  useLayoutEffect(()=>{
   for(const [ref,matrices] of [[branches,assets.b],[leaves,assets.l]]){matrices.forEach((m,i)=>ref.current.setMatrixAt(i,m));ref.current.instanceMatrix.needsUpdate=true;ref.current.computeBoundingSphere();ref.current.boundingSphere.radius+=2}
@@ -23,8 +22,11 @@ function TreeCell({trees,seed,weather,quality}){
  useLayoutEffect(()=>{
   const mesh=leaves.current
   if(!mesh.instanceColor)mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(assets.colors.length),3)
-  mesh.instanceColor.array.set(snow?assets.snowColors:assets.colors);mesh.instanceColor.needsUpdate=true
- },[assets,snow])
+  mesh.instanceColor.array.set(snow?assets.snowColors:assets.colors)
+  const tint=seasonalTint(season)
+  if(!snow&&tint){const c=new THREE.Color(),t=new THREE.Color(tint);for(let i=0;i<mesh.instanceColor.count;i++){c.fromBufferAttribute(mesh.instanceColor,i).lerp(t,season==='autumn'?.7:.3);mesh.instanceColor.setXYZ(i,c.r,c.g,c.b)}}
+  mesh.instanceColor.needsUpdate=true
+ },[assets,snow,season])
  useEffect(()=>()=>{for(const key of ['bg','lg','bm','lm','bd','ld'])assets[key].dispose()},[assets])
  const center=useMemo(()=>new THREE.Vector3(trees.reduce((a,p)=>a+p[0],0)/trees.length,0,trees.reduce((a,p)=>a+p[2],0)/trees.length),[trees]),world=useMemo(()=>new THREE.Vector3(),[])
  useFrame(({clock,camera},dt)=>{

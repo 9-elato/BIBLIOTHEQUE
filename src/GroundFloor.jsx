@@ -1,3 +1,4 @@
+import {canReachEvent} from './interactionReach.js'
 import {WING_FURNITURE} from './stacksLayout'
 import StaticBatch from './StaticBatch'
 import {CORRIDOR_CEILING,PASSAGE_CEILING,underside,suspension} from './fixtureMounts'
@@ -15,7 +16,7 @@ import {BookCoverMesh,SpineTitle} from './BookCover'
 
 const cream='#cbb394', oak='#765036', gold='#c79c55'
 const covers=['#7a4739','#536047','#7a6a46','#4b596c','#734d57','#a27a52']
-const click = action => action ? {onClick:e=>{e.stopPropagation();action()},onPointerOver:()=>{document.body.style.cursor='pointer'},onPointerOut:()=>{document.body.style.cursor=''}} : {}
+const click = action => action ? {onClick:e=>{e.stopPropagation();if(canReachEvent(e))action()},onPointerOver:()=>{document.body.style.cursor='pointer'},onPointerOut:()=>{document.body.style.cursor=''}} : {}
 
 export function Box({p,s,c=oak,rot=[0,0,0],metal=0,opacity=1,glow}) {
   return <mesh position={p} rotation={rot} receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={c} metalness={metal} roughness={.72} transparent={opacity<1} opacity={opacity} depthWrite={opacity===1} emissive={glow||'#000'} emissiveIntensity={glow?.length?1.5:0}/></mesh>

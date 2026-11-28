@@ -29,7 +29,7 @@ function floors(end){
    ...GREENHOUSE_REGIONS.map((rect,i)=>room('greenhouse','실내 온실',rect,i===0?[0,-18.8]:null,'glass')),
    ...[[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[5.3,7.6,-4.45,4.9]].map((rect,i)=>room('mezzanine','2층 갤러리',rect,i===0?[-3.3,-5.55]:null)),
    room(null,'중앙 홀 상부',[-5.3,5.3,-4.45,4.9],[0,.7],'void'),
-   room('reading','열람실',[7.6,15,-5,5],[11.2,-2.7]),
+   room('reading','북바',[7.6,15,-5,5],[11.2,-2.7]),
   ],doors:[[[-1.35,-6.65],[1.35,-6.65]],[[8.4,-16.9],[8.4,-14.9]],[[7.6,-4.7],[7.6,4.7]]],
   links:[['stairs','중앙 계단'],['attic','다락 계단'],['eastmeadow','동쪽 잔디 들판']]},
   {bounds:[-26,-6,-8,13],rooms:[
@@ -42,7 +42,7 @@ function floors(end){
 }
 
 const floorNames=['1층','2층','3층','지하']
-const upperZones=['2층 갤러리','열람실','다락 계단','실내 온실','온실 계단']
+const upperZones=['2층 갤러리','북바','다락 계단','실내 온실','온실 계단']
 export function floorForZone(zone){return ['지하 숲 라운지','숲 온천','지하 계단'].includes(zone)?3:['다락방','별빛 테라스'].includes(zone)?2:upperZones.includes(zone)?1:0}
 
 function Rect({rect,...props}){
