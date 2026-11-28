@@ -5,20 +5,20 @@ import {seeded,windMaterial} from './vegetationWind.js'
 export function createForestTreeAssets(trees,seed,uniforms){
   const random=seeded(seed),b=[],l=[],rootsB=[],rootsL=[],colors=[],snowColors=[],o=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),c=new THREE.Color()
   const segment=(a,end,r,root)=>{const d=end.clone().sub(a);o.position.copy(a).add(end).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,d.clone().normalize());o.scale.set(r,d.length(),r);o.updateMatrix();b.push(o.matrix.clone());rootsB.push(...root)}
-  for(const [x,y,z] of trees){
-   const height=4+random()*6,radius=.12+random()*.24,root=[x,y,z,height],lean=(random()-.5)*.7
+  for(const [x,y,z,scale=1] of trees){
+   const height=(4+random()*6)*scale,radius=(.12+random()*.24)*scale,root=[x,y,z,height],lean=(random()-.5)*.7*scale
    segment(new THREE.Vector3(x,y,z),new THREE.Vector3(x+lean,y+height,z),radius,root)
    const branchCount=5+Math.floor(random()*4)
    for(let j=0;j<branchCount;j++){
-    const a=j*2.4+random(),level=.36+j/branchCount*.5,length=(.8+random()*1.2)*(1-level*.45)
+    const a=j*2.4+random(),level=.36+j/branchCount*.5,length=(.8+random()*1.2)*(1-level*.45)*scale
     const base=new THREE.Vector3(x+lean*level,y+height*level,z),tip=base.clone().add(new THREE.Vector3(Math.cos(a)*length,height*.15,Math.sin(a)*length))
     segment(base,tip,radius*(.25+random()*.2),root)
     const amount=28+Math.floor(random()*28)
     for(let k=0;k<amount;k++){
-     const angle=random()*Math.PI*2,r=Math.sqrt(random())*1.25
-     o.position.copy(tip).add(new THREE.Vector3(Math.cos(angle)*r,(random()-.4)*1.5,Math.sin(angle)*r))
+     const angle=random()*Math.PI*2,r=Math.sqrt(random())*1.25*scale
+     o.position.copy(tip).add(new THREE.Vector3(Math.cos(angle)*r,(random()-.4)*1.5*scale,Math.sin(angle)*r))
      o.rotation.set((random()-.5)*1.4,random()*Math.PI*2,(random()-.5)*.8)
-     o.scale.set(.16+random()*.22,.23+random()*.28,.7+random()*.6);o.updateMatrix();l.push(o.matrix.clone());rootsL.push(...root)
+     o.scale.set((.16+random()*.22)*scale,(.23+random()*.28)*scale,(.7+random()*.6)*scale);o.updateMatrix();l.push(o.matrix.clone());rootsL.push(...root)
      const hue=.24+random()*.09,saturation=.30+random()*.30,lightness=random()*.17,shade=.72+.28*Math.min(1,r)
      c.setHSL(hue,saturation,.21+lightness).multiplyScalar(shade);colors.push(c.clone())
      c.setHSL(hue,saturation,.65+lightness).multiplyScalar(shade);snowColors.push(c.clone())

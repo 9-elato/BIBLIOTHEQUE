@@ -1,3 +1,4 @@
+import {clickFloorTarget} from './clickFloorTarget.js'
 import {SeasonContext} from './SeasonContext.js'
 import {resolvedSeason} from './seasonPalette.js'
 import {setInteractionWorld} from './interactionReach.js'
@@ -222,12 +223,9 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       const hitTap=tap.current,valid=s.pointer===e.pointerId;tap.current=null;touch.current.delete(e.pointerId);if(valid)s.pointer=null
       if(!valid||!hitTap||hitTap.moved||e.target!==canvas||e.type==='pointercancel'||status.current.blocked||s.seated||s.ladder||tour.current?.running)return
       const rect=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera)
-      const hits=ray.intersectObjects(scene.children,true),hit=hits.find(h=>{let o=h.object;while(o){if(!o.visible||o.userData.player||o.userData.noCameraCollision)return false;o=o.parent}return true})
-      if(!hit?.face)return
-      const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);if(normal.y<.7)return
-      const level=walkHeight(hit.point.x,hit.point.z,hit.point.y/WORLD_HEIGHT_SCALE,status.current.world)
-      if(level===null||Math.abs(hit.point.y-level*WORLD_HEIGHT_SCALE)>.18)return
-      const request={planning:true};autoWalk.current=request;findClickPathAsync({x:s.x,z:s.z,level:s.level},{x:hit.point.x,z:hit.point.z,level},status.current.world,()=>autoWalk.current===request).then(path=>{if(autoWalk.current===request)autoWalk.current=path})
+      const goal=clickFloorTarget(ray.intersectObjects(scene.children,true),status.current.world)
+      if(!goal)return
+      const request={planning:true};autoWalk.current=request;findClickPathAsync({x:s.x,z:s.z,level:s.level},goal,status.current.world,()=>autoWalk.current===request).then(path=>{if(autoWalk.current===request)autoWalk.current=path})
     }
     const wheel=e=>{
       if(!e.ctrlKey||!canZoom())return

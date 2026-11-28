@@ -12,5 +12,5 @@ export function cafeGardenHeight(x,z){
 }
 export const CAFE_GARDEN_TREES=Array.from({length:7},(_,i)=>{
  const x=-36.8+Math.sin(i*2.1)*.45,z=14.6+i*2.55
- return [x,cafeGardenHeight(x,z),z]
+ return [x,cafeGardenHeight(x,z),z,.48]
 })
