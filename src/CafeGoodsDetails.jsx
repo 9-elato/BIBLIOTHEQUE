@@ -1,3 +1,4 @@
+import GoodsReferenceCard from './GoodsReferenceCard.jsx'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
 import React from 'react'
@@ -7,7 +8,7 @@ import StaticBatch from './StaticBatch'
 export default function CafeGoodsDetails({onSelect}){
  return <group position={[0,.10,0]}>
  {[
-  [-24.3,2.42,.29,.8,'티백 모양 책갈피'],[-23.54,2.31,.94,.4,'과일 모양 투명 책갈피'],
+  [-24.1,1.68,.4,.5,'눈사람 인형'],[-24.3,2.42,.29,.8,'티백 모양 책갈피'],[-23.54,2.31,.94,.4,'과일 모양 투명 책갈피'],
   [-22.53,2.46,.5,.83,'영화유령단 에코백'],[-21.95,2.37,.29,.58,'북커버'],
   [-21.6,2.37,.29,.58,'노트'],[-21.18,2.3,.33,.43,'달력'],[-20.78,2.37,.29,.58,'큐앤에이다이어리'],
   [-23.2,1.47,.62,.39,'눈사람 실내화'],[-22.75,1.35,.43,.22,'녹은 눈사람 모양 냉장고 마그넷'],
@@ -17,16 +18,9 @@ export default function CafeGoodsDetails({onSelect}){
  <B p={[-22.65,2.53,15.76]} s={[4.3,1.05,.06]} c="#e6dcc8"/>
  <B p={[-24.3,2.86,15.91]} s={[.025,.025,.30]} c="#72634d"/>
  <B p={[-22.65,2.05,15.85]} s={[4.3,.07,.85]} c="#947149"/>
- {/* Hanging tea-bag bookmark with string and paper tag. */}
- <mesh position={[-24.3,2.34,16.02]}><BlenderPropGeometry kind="box" args={[.23,.34,.025]}/><meshStandardMaterial color="#e8d8b7" transparent opacity={.65}/></mesh>
- {[0,1,2,3,4,5].map(i=><B key={i} p={[-24.37+(i%3)*.07,2.23+Math.floor(i/3)*.07,16.04]} s={[.035,.025,.01]} c="#6c7351"/>)}
- <B p={[-24.3,2.62,16.02]} s={[.008,.23,.008]} c="#e5d9bf"/><B p={[-24.3,2.77,16.02]} s={[.15,.12,.02]} c="#45665a"/>
- {/* Translucent fruit slices and radial segments. */}
- {['#dc9a4c','#dccd70','#91ad66'].map((color,i)=><group key={color} position={[-23.85+i*.31,2.31,16.03]}>
- <mesh><BlenderPropGeometry kind="circle" args={[.14,24]}/><meshStandardMaterial color={color} transparent opacity={.55} side={THREE.DoubleSide}/></mesh>
- <mesh><BlenderPropGeometry kind="ring" args={[.125,.14,24]}/><meshStandardMaterial color={color} side={THREE.DoubleSide}/></mesh>
- {Array.from({length:8},(_,n)=><group key={n} rotation={[0,0,n*Math.PI/4]}><B p={[0,.064,.005]} s={[.009,.11,.01]} c="#f4e9c9"/></group>)}
- </group>)}
+ {/* Reference collection: cream ghost tea tag and translucent fruit silhouettes. */}
+ <GoodsReferenceCard sheet="charms" position={[-24.3,2.45,16.05]} size={[.43,.65]}/>
+ <GoodsReferenceCard sheet="bookmarks" x={0} y={1} position={[-23.55,2.43,16.05]} size={[.78,.65]}/>
  {/* Canvas tote and two rounded handles. */}
  <B p={[-22.53,2.39,15.92]} s={[.48,.61,.13]} c="#e9ddbf"/>
  {[-.055,.055].map(z=><mesh key={z} position={[-22.53,2.75,15.92+z]}><BlenderPropGeometry kind="torus" args={[.15,.017,6,20,Math.PI]}/><meshStandardMaterial color="#d4c29c"/></mesh>)}

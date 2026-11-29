@@ -1,8 +1,10 @@
+import {REFERENCE_GOODS,goodsAsset} from './goodsReferences.js'
 import React from 'react'
 import {goodsKind} from './cafeGoods'
 function Ghost({x=160,y=150,scale=1,book=false}){return <g transform={`translate(${x} ${y}) scale(${scale})`}><path d="M-28 30V-12a28 28 0 0 1 56 0V30l-14-9-14 9-14-9Z" fill="#fffaf0"/><path d="M-9-9v6m18-6v6"/>{book&&<><path d="M-26 9l26 5 26-5v28L0 42l-26-5Z" fill="#d9cfba"/><path d="M0 14V42m-19-24 12 3m14 0 12-3"/></>}</g>}
 export default function CafeGoodsArt({name}){
- const kind=goodsKind(name)
+ const kind=goodsKind(name),reference=REFERENCE_GOODS[name]
+ if(reference){const [sheet,x,y]=reference;return <div className={'goods-photo goods-photo-'+sheet} role="img" aria-label={name+' 제품 디자인'}><img src={goodsAsset(sheet)} alt="" loading="lazy" style={{left:`${-x*100}%`,top:`${-y*100}%`}}/></div>}
  return <svg viewBox="0 0 320 300" role="img" aria-label={name+' 제품 디자인'} fill="none" stroke="#292824" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
  <ellipse cx="160" cy="260" rx="103" ry="9" fill="#e8dfcf" stroke="none"/>
  {kind==='tea'?<><path d="M105 110l20-20h70l20 20v126H105Z" fill="#e4d8bc" fillOpacity=".65"/><path d="M111 113v116h98V113m-84-14h70" strokeDasharray="2 4"/><path d="M160 90q-42-67 35-60q49 0 40 57"/><path d="M217 87h35v49h-35Z" fill="#f8f1e4"/><Ghost x={234} y={108} scale={.34}/>{Array.from({length:12},(_,i)=><path key={i} d="M0 0q-9-13 0-19q12 7 0 19Z" transform={`translate(${124+i%4*23} ${173+Math.floor(i/4)*24}) rotate(${i*37})`} fill="#797e59" stroke="none"/>)}</>:

@@ -1,3 +1,5 @@
+import CafeReferenceGoods from './CafeReferenceGoods.jsx'
+import {goodsAsset} from './goodsReferences.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
 import {CAFE_FLOOR_TILES} from './cafeGroundLayout.js'
@@ -76,7 +78,7 @@ export default function BookCafe({config,books,onOpen,time}){
  <B p={[-16.2,2.7,17.45]} s={[.07,1.72,1.18]} c="#292a28"/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',text:config.filmTitle,image:config.filmPoster})}}><BookCoverMesh url={config.filmPoster} position={[-16.15,2.7,17.45]} rotation={[0,Math.PI/2,0]} size={[1.1,1.62]}/></group>
  </group>
- <Sign text={'WANTED\n함께 읽을 유령을 찾습니다\n유령단 독서모임\n책 한 권 · 다른 생각들\n모임 일정은 책방지기에게'} position={[-16.14,2.7,18.75]} rotation={[0,Math.PI/2,0]} size={[1.1,1.65]} compact/>
+ <group onClick={e=>{e.stopPropagation();if(canReachEvent(e))onOpen({type:'cafe-sign',text:'WANTED · 유령단 모집 · 독서모임',image:goodsAsset('wanted')})}}><BookCoverMesh url={goodsAsset('wanted')} position={[-16.14,2.7,18.75]} rotation={[0,Math.PI/2,0]} size={[1.1,1.65]}/></group>
 
  <Sign text={config.title+'\n책 여는 시간 10:00 · 책 닫는 시간 20:00'} position={[-15.53,5.75,23]} rotation={[0,Math.PI/2,0]} size={[10,1.27]} dark fascia/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen('cafe-mail')}}>
@@ -118,12 +120,11 @@ export default function BookCafe({config,books,onOpen,time}){
  <B p={[-22.65,.65,15.85]} s={[4.3,1.3,.9]} c="#68523a"/>
  <Sign action={{type:'cafe-sign',goodsZone:true}} text={'GOODS ZONE · 유령단의 작은 흔적\n책갈피 · 에코백 · 문구\n클릭하여 굿즈 목록 펼치기'} position={[-22.6,3.48,16.31]} size={[3.7,1.1]}/>
  {[0,1,2].map(i=><B key={i} p={[-24+i*.32,1.46,15.9]} s={[.25,.08,.36]} c={['#e1c793','#c39596','#a6bca4'][i]}/>)}
- <mesh position={[-22.4,1.75,15.85]} scale={[.23,.33,.21]}><BlenderPropGeometry kind="sphere" args={[1,12,8]}/><meshStandardMaterial color="#f5ecd9"/></mesh>
- {[-.08,.08].map(x=><mesh key={x} position={[-22.4+x,1.82,16.04]}><BlenderPropGeometry kind="sphere" args={[.027,8,6]}/><meshStandardMaterial color="#272121"/></mesh>)}
+ <CafeReferenceGoods onSelect={goodsName=>onOpen({type:'cafe-sign',goodsName})}/>
  {/* Snowman slippers, melted magnet and reading ghost on the goods shelf. */}
  {[-.18,.18].map(dx=><group key={dx} position={[-23.2+dx,1.42,15.85]} scale={[.28,.28,.28]}><SnowmanSlipper/></group>)}
- <mesh position={[-22.75,1.45,16.1]} scale={[.21,.025,.14]}><BlenderPropGeometry kind="sphere" args={[1,16,8]}/><meshStandardMaterial color="#e4dccb"/></mesh>
- <B p={[-22.4,1.65,16.09]} s={[.3,.18,.04]} c="#527366"/>
+
+
  {[-.13,.13].map(x=><mesh key={x} position={[-21.3+x,1.57,16]} rotation={[0,0,.15]}><BlenderPropGeometry kind="torus" args={[.12,.018,6,14]}/><meshStandardMaterial color="#8e6738" metalness={.65} roughness={.35}/></mesh>)}
  <B p={[-21.3,1.57,16]} s={[.08,.02,.025]} c="#8e6738"/>
  <Sign text={config.eventTitle+'\n'+config.eventNote} position={[-33.8,3,22]} rotation={[0,Math.PI/2,0]} size={[2.8,1.6]}/>
