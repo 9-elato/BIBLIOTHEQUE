@@ -1,3 +1,4 @@
+import CharacterBookmarks from './CharacterBookmarks.jsx'
 import GoodsReferenceCard from './GoodsReferenceCard.jsx'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
@@ -7,6 +8,10 @@ import {Box as B} from './GroundFloor'
 import StaticBatch from './StaticBatch'
 export default function CafeGoodsDetails({onSelect}){
  return <group position={[0,.10,0]}>
+ <mesh position={[-22.75,2.45,15.94]} onClick={e=>{e.stopPropagation();if(canReachEvent(e))onSelect?.(null)}}><BlenderPropGeometry kind="plane" args={[5,2.5]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} side={THREE.DoubleSide}/></mesh>
+ <CharacterBookmarks onSelect={onSelect}/>
+ <B p={[-22.75,2.80,15.92]} s={[5,.07,.65]} c="#947149"/>
+
  {[
   [-24.1,1.68,.4,.5,'눈사람 인형'],[-24.3,2.42,.29,.8,'티백 모양 책갈피'],[-23.54,2.31,.94,.4,'과일 모양 투명 책갈피'],
   [-22.53,2.46,.5,.83,'영화유령단 에코백'],[-21.95,2.37,.29,.58,'북커버'],
@@ -15,9 +20,9 @@ export default function CafeGoodsDetails({onSelect}){
   [-22.4,1.62,.37,.65,'독서하는 유령 소형 조각상'],[-21.3,1.47,.6,.3,'여우의 삐뚤어진 안경 키링']
  ].map(([x,y,w,h,name])=><mesh key={name} position={[x,y,16.18]} userData={{noCameraCollision:true}} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onSelect?.(name)}}><BlenderPropGeometry kind="plane" args={[w,h]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} side={THREE.DoubleSide}/></mesh>)}
  <StaticBatch>
- <B p={[-22.65,2.53,15.76]} s={[4.3,1.05,.06]} c="#e6dcc8"/>
+ <B p={[-22.65,2.53,15.76]} s={[5,1.05,.06]} c="#e6dcc8"/>
  <B p={[-24.3,2.86,15.91]} s={[.025,.025,.30]} c="#72634d"/>
- <B p={[-22.65,2.05,15.85]} s={[4.3,.07,.85]} c="#947149"/>
+ <B p={[-22.65,2.05,15.85]} s={[5,.07,1.3]} c="#947149"/>
  {/* Reference collection: cream ghost tea tag and translucent fruit silhouettes. */}
  <GoodsReferenceCard sheet="charms" position={[-24.3,2.45,16.05]} size={[.43,.65]}/>
  <GoodsReferenceCard sheet="bookmarks" x={0} y={1} position={[-23.55,2.43,16.05]} size={[.78,.65]}/>

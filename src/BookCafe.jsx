@@ -23,7 +23,7 @@ import React,{useMemo,useEffect,useContext} from 'react'
 import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
 import {BookCoverMesh} from './BookCover'
-import {CAFE_LOCAL_SEATS,CAFE_SEAT_TURNS,CAFE_NOOKS,CAFE_DISPLAY_Z} from './cafeLayout'
+import {CAFE_BAR_PARTS,CAFE_LOCAL_SEATS,CAFE_SEAT_TURNS,CAFE_NOOKS,CAFE_DISPLAY_Z} from './cafeLayout'
 export function Sign({text,position,size=[2,1],rotation=[0,0,0],dark=false,fascia=false,compact=false,action}){
  const openSign=useContext(CafeSignContext)
  const texture=useMemo(()=>{const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*size[1]/size[0]);const x=c.getContext('2d'),h=c.height;
@@ -66,7 +66,7 @@ export default function BookCafe({config,books,onOpen,time}){
  </StaticBatch>
  <CafeFinish/><CafeShopfront/><CafeDoorBell/>
  <Sign text={'2F PRIVATE\n예약 전용 · 1인 공간\n← 계단으로 올라오세요'} position={[-33.84,2.1,30]} rotation={[0,Math.PI/2,0]} size={[1.2,.8]} dark compact action={{type:'cafe-sign',privateBooking:true}}/>
- <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',goodsZone:true})}}><CafeGoodsDetails onSelect={goodsName=>onOpen({type:'cafe-sign',goodsName})}/></group>
+ <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',goodsZone:true})}}><CafeGoodsDetails onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/></group>
  <B p={[-22.65,.015,16.65]} s={[4.4,.025,1.9]} c="#b8a68c"/>
  <B p={[-25,1.1,15.88]} s={[.12,2.2,1]} c="#40382f"/>
  <CafeCinema config={config} Sign={Sign}/><CafePrivateFloor Sign={Sign} onOpen={onOpen}/>
@@ -104,10 +104,7 @@ export default function BookCafe({config,books,onOpen,time}){
  <Sign action="cafe" text={'INVITATION\n유령단의 초대장'} position={[0,1.17,0]} rotation={[-Math.PI/2,0,Math.PI/2]} size={[.58,.45]}/>
  </group>
  </group>
- <B p={[-17.25,.65,18.25]} s={[1.2,1.3,4.3]} c="#252625"/>
- <B p={[-17.25,1.34,18.25]} s={[1.4,.12,4.5]} c="#d9cfbc"/>
-
-<B p={[-18.3,.65,19.85]} s={[3.3,1.3,1.1]} c="#252625"/><B p={[-18.3,1.34,19.85]} s={[3.5,.12,1.3]} c="#d9cfbc"/>
+ {CAFE_BAR_PARTS.map(({id,p,s,top})=><group key={id}><B p={p} s={s} c="#252625"/><B p={[p[0],1.34,p[2]]} s={top} c="#d9cfbc"/></group>)}
  {[18,22.6].map(z=><B key={z} p={[-27,.65,z]} s={[.12,1.3,1.8]} c="#292b29"/>)}
  <CafeCoffeeBar onOpen={onOpen} menu={config.menu}/>
  <group onClick={click}>
@@ -116,11 +113,11 @@ export default function BookCafe({config,books,onOpen,time}){
  <B p={[-27.5,.65,15.85]} s={[4.1,1.3,.9]} c="#68523a"/>
  {chosen.map((b,i)=><group key={b.id} position={[-29.1+(i%4)*1.05,1.8+Math.floor(i/4)*.85,15.85]}><B p={[0,0,0]} s={[.55,.7,.12]} c={b.color||'#39574d'}/><BookCoverMesh url={b.cover} position={[0,0,.07]} size={[.53,.68]}/></group>)}
  </group>
- <B p={[-22.65,1.36,15.85]} s={[4.3,.12,.9]} c="#947149"/>
- <B p={[-22.65,.65,15.85]} s={[4.3,1.3,.9]} c="#68523a"/>
- <Sign action={{type:'cafe-sign',goodsZone:true}} text={'GOODS ZONE · 유령단의 작은 흔적\n책갈피 · 에코백 · 문구\n클릭하여 굿즈 목록 펼치기'} position={[-22.6,3.48,16.31]} size={[3.7,1.1]}/>
+ <B p={[-22.75,1.36,15.9]} s={[5,.12,1.5]} c="#947149"/>
+ <B p={[-22.75,.65,15.9]} s={[5,1.3,1.5]} c="#68523a"/>
+ <Sign action={{type:'cafe-sign',goodsZone:true}} text={'GOODS ZONE · 유령단의 작은 흔적\n책갈피 · 에코백 · 문구\n클릭하여 굿즈 목록 펼치기'} position={[-22.75,4.2,16.31]} size={[4.7,.85]}/>
  {[0,1,2].map(i=><B key={i} p={[-24+i*.32,1.46,15.9]} s={[.25,.08,.36]} c={['#e1c793','#c39596','#a6bca4'][i]}/>)}
- <CafeReferenceGoods onSelect={goodsName=>onOpen({type:'cafe-sign',goodsName})}/>
+ <CafeReferenceGoods onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/>
  {/* Snowman slippers, melted magnet and reading ghost on the goods shelf. */}
  {[-.18,.18].map(dx=><group key={dx} position={[-23.2+dx,1.42,15.85]} scale={[.28,.28,.28]}><SnowmanSlipper/></group>)}
 
