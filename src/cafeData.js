@@ -18,6 +18,7 @@ export function upcomingScreenings(startTime,from=new Date(),count=6){
 export const CAFE_IDENTITY={name:'유령단',concept:'눈사람 유령이 남긴 흔적',open:'10:00',close:'20:00'}
 const NEW_GOODS=['눈사람 실내화','녹은 눈사람 모양 냉장고 마그넷','독서하는 유령 소형 조각상']
 export function cafeIdentity(config){
+ if('title' in config&&config.menuArtworkVersion!==2&&[LITERARY_MENU,LEGACY_CAFE_MENU,SINGLE_LITERARY_MENU,GHOST_MENU].includes(config.menu))config={...config,menu:GHOST_MENU,ghostMenuVersion:1,menuArtworkVersion:2}
  if('goods' in config&&config.goodsReferenceVersion!==2){const goods=(config.goods||'').split('\n').filter(Boolean);config={...config,goodsReferenceVersion:2,goods:[...new Set([...goods,...Object.keys(REFERENCE_GOODS)])].join('\n')}}
  if('eventTitle' in config&&config.eventPosterVersion!==20261126){
   const untouched=!config.eventPoster&&(!config.eventTitle||config.eventTitle===DEFAULT_CAFE.eventTitle)&&(!config.eventNote||config.eventNote===DEFAULT_CAFE.eventNote)

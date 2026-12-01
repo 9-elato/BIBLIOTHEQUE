@@ -82,6 +82,8 @@ export default function BookCafe({config,books,onOpen,time}){
 
  <Sign text={config.title+'\n책 여는 시간 10:00 · 책 닫는 시간 20:00'} position={[-15.53,5.75,23]} rotation={[0,Math.PI/2,0]} size={[10,1.27]} dark fascia/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen('cafe-mail')}}>
+ <B p={[-17.8,.075,23.85]} s={[.85,.15,.25]} c="#292b29"/>
+ <B p={[-17.8,.65,23.85]} s={[.13,1,.13]} c="#292b29"/>
  <B p={[-17.8,1.6,23.85]} s={[.85,.9,.25]} c="#292b29"/>
  <B p={[-17.8,1.85,23.715]} s={[.58,.055,.02]} c="#1d3029"/>
  <Sign action="cafe-mail" text={'느린 우편함\n1년 뒤의 나에게'} position={[-17.8,1.48,23.71]} rotation={[0,Math.PI,0]} size={[.72,.45]}/>
@@ -115,7 +117,6 @@ export default function BookCafe({config,books,onOpen,time}){
  </group>
  <B p={[-22.75,1.36,15.9]} s={[5,.12,1.5]} c="#947149"/>
  <B p={[-22.75,.65,15.9]} s={[5,1.3,1.5]} c="#68523a"/>
- <Sign action={{type:'cafe-sign',goodsZone:true}} text={'GOODS ZONE · 유령단의 작은 흔적\n책갈피 · 에코백 · 문구\n클릭하여 굿즈 목록 펼치기'} position={[-22.75,4.2,16.31]} size={[4.7,.85]}/>
  {[0,1,2].map(i=><B key={i} p={[-24+i*.32,1.46,15.9]} s={[.25,.08,.36]} c={['#e1c793','#c39596','#a6bca4'][i]}/>)}
  <CafeReferenceGoods onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/>
  {/* Snowman slippers, melted magnet and reading ghost on the goods shelf. */}

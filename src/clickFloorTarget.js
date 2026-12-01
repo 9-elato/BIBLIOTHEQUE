@@ -13,7 +13,7 @@ export function clickFloorTarget(hits,world){
   }
   if(hidden)continue
   if(interactive)return null
-  if(decor)continue
+  if(decor||hit.object.isPoints||hit.object.isLine)continue
   if(!hit.face)return null
   const matrix=hit.object.matrixWorld.clone()
   if(hit.object.isInstancedMesh&&hit.instanceId!=null){const instance=new Matrix4();hit.object.getMatrixAt(hit.instanceId,instance);matrix.multiply(instance)}
