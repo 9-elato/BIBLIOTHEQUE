@@ -1,4 +1,4 @@
-import {Box3,MathUtils,Vector3} from 'three'
+import {Box3,MathUtils,Vector3,MeshPhysicalMaterial} from 'three'
 import {avatarEyeMaterial,eyeOpenness} from './avatarEyes.js'
 // Measured from fox_librarian.glb at its 1.7m display height and 1.25 depth scale.
 export const FOX_MATCH={height:1.7,depth:2.2186747845*1.7/3.8635792658*1.25,eye:[.272*1.7/3.8635792658,.36*1.7/3.8635792658,.222*1.7/3.8635792658*1.25],eyeColor:[.006048833,.005605392,.005181517]}
@@ -45,7 +45,8 @@ export function prepareLabrador(scene){
   g.scale(FOX_MATCH.eye[0]/scale/size.x,FOX_MATCH.eye[1]/scale/size.y,FOX_MATCH.eye[2]/depthScale/size.z)
   g.translate(center.x,center.y,center.z);g.applyMatrix4(eye.matrixWorld.clone().invert());g.computeBoundingBox();g.computeBoundingSphere()
   eye.geometry=g;ownedGeometries.add(g)
-  eye.material=avatarEyeMaterial();ownedMaterials.add(eye.material);eyes.push({node:eye,scale:eye.scale.clone()})
+  eye.material=avatarEyeMaterial();eye.material.roughness=1;eye.material.specularIntensity=0;eye.material.envMapIntensity=0;eye.material.clearcoat=0
+  ownedMaterials.add(eye.material);eyes.push({node:eye,scale:eye.scale.clone()})
  }
  copy.scale.set(scale,scale,depthScale);copy.position.y=-bounds.min.y*scale
  const parts={}
@@ -57,6 +58,10 @@ export function prepareLabrador(scene){
  copy.traverse(o=>{
   if(!o.isMesh)return
   o.castShadow=true
+  if(/^(Nose \/|Eyes \/)/.test(o.material?.name||'')){
+   if(!materials.has(o.material))materials.set(o.material,new MeshPhysicalMaterial({name:'Labrador matte '+o.material.name,color:o.material.color.clone(),roughness:1,metalness:0,clearcoat:0,specularIntensity:0,envMapIntensity:0}))
+   o.material=materials.get(o.material);ownedMaterials.add(o.material);return
+  }
   const swatch=palette[o.material?.name]
   if(!swatch)return
   if(!materials.has(o.material))materials.set(o.material,recolorMaterial(o.material,swatch))

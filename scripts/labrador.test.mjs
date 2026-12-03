@@ -21,9 +21,9 @@ test('Labrador eyes and overall depth match the displayed fox dimensions',()=>{
   eye.material.color.toArray().forEach((v,i)=>assert.ok(Math.abs(v-FOX_MATCH.eyeColor[i])<1e-8))
  }
 })
-test('Labrador uses the same untextured onyx and blink timing as fox eyes',()=>{
+test('Labrador keeps fox blink timing with the requested matte untextured eyes',()=>{
  const model=prepareLabrador(gltf.scene),fox=avatarEyeMaterial()
- for(const {node} of model.eyes){assert.equal(node.material.roughness,fox.roughness);assert.equal(node.material.sheen,0);assert.equal(node.material.map,null);assert.equal(node.material.normalMap,null)}
+ for(const {node} of model.eyes){assert.equal(node.material.roughness,1);assert.equal(node.material.specularIntensity,0);assert.equal(node.material.sheen,0);assert.equal(node.material.map,null);assert.equal(node.material.normalMap,null)}
  for(const time of [0,4.72,4.9,9.62]){animateLabrador(model,time,1/60,false,false,0,.6);for(const e of model.eyes)assert.ok(Math.abs(e.node.scale.y/e.scale.y-eyeOpenness(time,.6))<1e-10)}
  animateLabrador(model,0,1/60,false,false,0);for(const e of model.eyes)assert.equal(e.node.scale.y,e.scale.y)
  disposeLabrador(model);fox.dispose()

@@ -19,8 +19,9 @@ export default function AtticTerracePortal(){
    {[2.2,4.8].map(y=><Box key={y} p={[0,y,.23]} s={[4.34,.14,.24]} c="#805d40"/>)}
    <mesh position={[0,3.5,.12]}><BlenderPropGeometry kind="plane" args={[4.2,2.6]}/><meshStandardMaterial color="#c7e1e3" transparent opacity={.08} depthWrite={false} roughness={.18} side={THREE.DoubleSide}/></mesh>
   </group>
-  {[-1,1].map(a=><group key={a}><Box p={[a*4.07,2.4,.1]} s={[.58,4.8,.22]} c="#d8c8ad"/><Box p={[a*3.8,2.4,.23]} s={[.14,4.8,.16]} c="#805d40"/></group>)}
-  <Box p={[0,4.8,.23]} s={[7.72,.18,.20]} c="#805d40"/>
+  {/* Structural end piers remain; the former window jambs and lintel are removed.
+      The large Blender canvas tent now forms the indoor/outdoor threshold. */}
+  {[-1,1].map(a=><Box key={a} p={[a*4.07,2.4,.1]} s={[.58,4.8,.22]} c="#d8c8ad"/>)}
   {/* One flush sill owns the complete indoor/outdoor joint. */}
   <Box p={[ATTIC_SILL.position[0],ATTIC_SILL.position[1],ATTIC_SILL.position[2]-6.5]} s={ATTIC_SILL.size} c="#a18a65"/>
   {[-1,1].map(a=>{const x=a*ATTIC_HALF_WIDTH/2,y=atticRoofY(x),angle=-a*Math.atan2(ATTIC_RIDGE-ATTIC_EAVE,ATTIC_HALF_WIDTH);return <Box key={'gable-cap'+a} p={[x,y, .12]} rot={[0,0,angle]} s={[Math.hypot(ATTIC_HALF_WIDTH,ATTIC_RIDGE-ATTIC_EAVE)+.08,.12,.38]} c="#795b41"/>})}

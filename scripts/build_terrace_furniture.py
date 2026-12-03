@@ -1,13 +1,22 @@
-import bpy, os, math
+import bpy, os, math, json
 from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)
 root=os.path.abspath('.')
+with open('src/atticRenovation.json') as f: cfg=json.load(f)
+def relocate(name,p):
+ x,y,z=p
+ if name.startswith('Sofa'):return (x-2.9,y,z+cfg['terraceSofaZ']-7.8)
+ if name.startswith('Table'):return (x-2.9,y,z+cfg['terraceTableZ']-9.65)
+ if name.startswith('Pouf'):return (x,y,z+cfg['terracePoufZ']-10.3)
+ if name.startswith('Console'):return (x,y,z+cfg['terraceConsoleZ']-8.4)
+ return p
 def mat(name,color,rough=.8,metal=0):
  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*color,1);p.inputs['Roughness'].default_value=rough;p.inputs['Metallic'].default_value=metal
  return m
 fabric=mat('Terrace cream linen',(.64,.55,.41),.95);edge=mat('Sewn piping',(.14,.24,.13));wood=mat('Oiled walnut',(.19,.105,.045),.55);gold=mat('Aged brass',(.4,.28,.1),.35,.65);pillow=mat('Warm linen',(.46,.36,.22))
 def box(name,p,s,m,r=.03):
+ p=relocate(name,p)
  bpy.ops.mesh.primitive_cube_add(size=1,location=(p[0],-p[2],p[1]));o=bpy.context.object;o.name=name;o.dimensions=(s[0],s[2],s[1]);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.data.materials.append(m)
  mod=o.modifiers.new('Soft finished edges','BEVEL');mod.width=r;mod.segments=3
  o.modifiers.new('Corner normals','WEIGHTED_NORMAL')
@@ -25,14 +34,14 @@ box('Sofa walnut frame',(-2.9,.28,7.8),(1.65,.5,1.65),wood,.065)
 box('Sofa left back',(-3.6,.77,7.8),(.25,.95,1.65),fabric,.10)
 box('Sofa rear back',(-2.9,.77,7.08),(1.65,.95,.25),fabric,.10)
 box('Sofa seat cushion',(-2.9,.60,7.85),(1.44,.36,1.32),fabric,.15)
-seam(-2.9,.735,7.85,1.36,1.24)
+seam(-5.8,.735,cfg['terraceSofaZ']+.05,1.36,1.24)
 for x in [-3.3,-2.7,-2.2]:
  o=box('Sofa pillow',(x,.97,7.28),(.55,.62,.30),pillow,.12);o.rotation_euler[1]=.08
 box('Table lower frame',(-2.5,.34,9.65),(1.1,.64,.8),wood,.05)
 box('Table top',(-2.5,.68,9.65),(1.14,.08,.84),wood,.035)
 for z in [9.32,9.98]:box('Table brass inlay',(-2.5,.724,z),(.9,.008,.012),gold,.003)
 box('Pouf soft body',(.35,.3,10.3),(1.1,.6,.64),fabric,.22)
-seam(.35,.49,10.3,1.02,.58)
+seam(.35,.49,cfg['terracePoufZ'],1.02,.58)
 box('Console cabinet',(7.05,.47,8.4),(.6,.9,2.1),wood,.045)
 box('Console top',(7.05,.96,8.4),(.65,.08,2.15),wood,.025)
 for z in [7.9,8.9]:

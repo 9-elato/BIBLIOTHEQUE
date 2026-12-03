@@ -1,8 +1,6 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {ATTIC_SHELL_SCALE} from './atticLayout'
 import SolarMobile from './SolarMobile'
-import {Beanbag,CreamRugs,SofaBed,DetailedTelescope} from './AtticComfort'
-import {originalAtticX} from './atticLayout'
 import React from 'react'
 import {CarvedBox as B,ReadingChair,AntiqueLamp,WovenRug,Folios,Quill,WallSconce} from './StorybookDecor'
 import {READING_CHAIRS} from './roomFurniture'
@@ -43,16 +41,9 @@ export function UpperDetails({time}){const y=GALLERY_HEIGHT;return <group>
  </group>}
 
 export function AtticDetails({time}){return <group>
- {READING_CHAIRS.filter(s=>s.level===10.6).map(s=><Beanbag key={s.id} item={{...s,x:originalAtticX(s.x)}}/>)}
  <group position={ATTIC_ORIGIN}>
-  <CreamRugs/><SofaBed/><DetailedTelescope/>
-  {/* The daybed remains accessible from the east. Decorative cushions stay at its back. */}
-  {[-.65,.35].map(z=><B key={z} p={[-2.95,1.02,z]} s={[.24,.4,.49]} c={z<0?'#7c616d':'#7b8b89'} r={.09} rot={[0,0,-.13]}/>)}
-  <B p={[-2.7,.88,-.92]} s={[.9,.055,.44]} c="#ad997b"/>
-  {Array.from({length:9},(_,i)=><B key={i} p={[-3.12+i*.1,.915,-.92]} s={[.025,.012,.42]} c="#d4c3a1"/>)}
-  <pointLight position={[-2,1.55,-4.1]} color="#ffd29b" intensity={time==='evening'?9:6} distance={7}/>
-  <AntiqueLamp p={[2.3,1.25,-5.4]} time={time}/>
-  <Folios p={[3.1,1.28,-5.4]}/>
+  <pointLight position={[-2.45,1.75,-2.3]} color="#ffd29b" intensity={time==='evening'?3:1.5} distance={5}/>
+  <pointLight position={[2.24,2.15,-5.47]} color="#ffdeb0" intensity={time==='evening'?3:1.5} distance={5}/>
   <group scale={[1,ATTIC_SHELL_SCALE,1]}>
   <B p={[0,2.13,-6.38]} s={[8.72,4.26,.13]} c="#c5b697"/>
   <mesh position={[0,4.26,-6.38]}>
@@ -71,8 +62,8 @@ export function AtticDetails({time}){return <group>
    {[[.4,.21],[-.3,.27],[-.13,-.1],[.38,-.24],[-.5,-.21]].map(([x,y],i)=><mesh key={i} position={[x,y,.08]}><BlenderPropGeometry kind="circle" args={[.025,8]}/><meshBasicMaterial color="#dbc28b"/></mesh>)}
    <mesh position={[.05,.15,.08]}><BlenderPropGeometry kind="ring" args={[.13,.15,32]}/><meshBasicMaterial color="#c4ac7e"/></mesh>
   </group>
-  <WallSconce p={[3.98,2.1,4.3]} turn={-Math.PI/2} time={time}/>
-  <WallSconce p={[-3.96,2.1,2.7]} turn={Math.PI/2} time={time}/>
+  <pointLight position={[3.6,2.15,4.15]} intensity={2} distance={4} color="#ffdfb1"/>
+  <pointLight position={[-3.6,2.15,-5.6]} intensity={2} distance={4} color="#ffdfb1"/>
   <SolarMobile/>
   <pointLight position={[-1.4,4.4,3.5]} color={time==='evening'?'#aebfe1':'#dbe2db'} intensity={time==='evening'?7:11} distance={10}/>
  </group>

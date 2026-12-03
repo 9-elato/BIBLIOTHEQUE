@@ -20,7 +20,7 @@ test('Blender terrace vertices are covered by exported collision footprints',asy
 test('terrace rails stop long steps and central passage stays clear',()=>{
  const p={x:atticX(-14),z:9,level}
  const stopped=movePlayer(p,0,20,world)
- assert.ok(stopped.z<10.6)
+ assert.ok(stopped.z<13.9)
  for(const x of [-17,-15,-12.8])for(const z of [6.4,6.6,7,8])assert.equal(walkHeight(atticX(x),z,level,world),level)
- assert.ok(!FURNITURE.some(o=>o.id==='telescope'))
+ assert.ok(FURNITURE.some(o=>o.id==='attic-telescope'))
 })

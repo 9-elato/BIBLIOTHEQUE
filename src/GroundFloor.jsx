@@ -186,8 +186,11 @@ function Stacks({layout,onGenre,onPick,heldBook}) {
   const w=layout.end-7.15,x=7.15+w/2
   return <group>
     <RoomFloor region="stacks" end={layout.end} c="#825e43"/>
-    <Wall x={x-.5} z={5.85} w={w-1} d={.26} h={10.3}/>
-    <Wall x={x-.5} z={-5.85} w={w-1} d={.26} h={10.3}/>
+    {/* The enlarged upstairs room owns the walls above its supporting slab. */}
+    {[-5.85,5.85].map(z=><group key={z}>
+      <Wall x={(7.15+18.6)/2} z={z} w={18.6-7.15} d={.26} h={6.94}/>
+      <Wall x={(18.6+layout.end-1)/2} z={z} w={layout.end-1-18.6} d={.26} h={10.3}/>
+    </group>)}
     <RoomFloor region="wing" end={layout.end}/>
     {[-16,16].map(z=><group key={z}>
       <Wall x={layout.end+5.5} z={z} w={13} d={.26} h={1.4}/>

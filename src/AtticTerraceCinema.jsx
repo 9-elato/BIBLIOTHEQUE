@@ -1,3 +1,4 @@
+import renovation from './atticRenovation.json'
 import {TERRACE_GUARD as GUARD} from './spaceFinishes.js'
 import {ATTIC_DECK_FLOORS,ATTIC_DECK_PLANKS,slab} from './floorSurfaces.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
@@ -23,13 +24,13 @@ export default function AtticTerraceCinema({time,weather}){
   <StaticBatch revision={time}>
   {ATTIC_DECK_FLOORS.map((rect,i)=><B key={'deck-'+i} {...slab(rect,0,.28)} c="#775944"/>)}
   {ATTIC_DECK_PLANKS.map(({rect,color},i)=><B key={'plank-'+i} {...slab(rect,.0205,.025)} c={color}/>)}
-  {[-7.9,7.9].map(x=><group key={x}><B p={[x,.62,8.8]} s={[.06,1.24,4.2]} c="#d0b998" opacity={GUARD.glassOpacity}/><B p={[x,1.2,8.8]} s={[.055,GUARD.capThickness,4.2]} c="#a88551"/>{[6.8,8.8,10.8].map(z=><B key={z} p={[x,.6,z]} s={[.1,1.2,.1]} c="#52483c"/>)}</group>)}
-  <B p={[0,1.2,10.85]} s={[15.9,GUARD.capThickness,.055]} c="#a88551"/>
-  {Array.from({length:GUARD.posts},(_,i)=><B key={i} p={[-7.9+i*(15.8/(GUARD.posts-1)),.6,10.85]} s={[GUARD.postWidth,1.2,GUARD.postWidth]} c="#52483c"/>)}
+  {[-7.9,7.9].map(x=><group key={x}><B p={[x,.62,(6.7+renovation.deckFront)/2]} s={[.06,1.24,renovation.deckFront-6.7]} c="#d0b998" opacity={GUARD.glassOpacity}/><B p={[x,1.2,(6.7+renovation.deckFront)/2]} s={[.055,GUARD.capThickness,renovation.deckFront-6.7]} c="#a88551"/>{[6.8,9.2,11.6,renovation.deckFront-.05].map(z=><B key={z} p={[x,.6,z]} s={[.1,1.2,.1]} c="#52483c"/>)}</group>)}
+  <B p={[0,1.2,renovation.deckFront-.05]} s={[15.9,GUARD.capThickness,.055]} c="#a88551"/>
+  {Array.from({length:GUARD.posts},(_,i)=><B key={i} p={[-7.9+i*(15.8/(GUARD.posts-1)),.6,renovation.deckFront-.05]} s={[GUARD.postWidth,1.2,GUARD.postWidth]} c="#52483c"/>)}
   {[-5.9,5.9].map(x=><B key={'rear-guard'+x} p={[x,.6,6.65]} s={[4,1.2,.10]} c="#775944"/>)}
-  <B p={[0,.60,10.85]} s={[15.8,1.15,.025]} c="#cfdee0" opacity={GUARD.glassOpacity}/>
+  <B p={[0,.60,renovation.deckFront-.05]} s={[15.8,1.15,.025]} c="#cfdee0" opacity={GUARD.glassOpacity}/>
 
-  {[-4.5,3.5].map(x=><mesh key={x} position={[x,.12,10.3]}><BlenderPropGeometry kind="box" args={[.22,.18,.22]}/><meshStandardMaterial color="#e9c58b" emissive="#ffc778" emissiveIntensity={time==='evening'?1.5:.15}/></mesh>)}
+  {[-4.5,3.5].map(x=><mesh key={x} position={[x,.12,renovation.deckFront-.55]}><BlenderPropGeometry kind="box" args={[.22,.18,.22]}/><meshStandardMaterial color="#e9c58b" emissive="#ffc778" emissiveIntensity={time==='evening'?1.5:.15}/></mesh>)}
   </StaticBatch>
   {time==='evening'&&weather!=='rain'&&weather!=='snow'&&<points><bufferGeometry><bufferAttribute attach="attributes-position" args={[stars,3]}/></bufferGeometry><pointsMaterial size={.085} color="#fff0d1" sizeAttenuation/></points>}
   {/* Suspended frame follows the roof slope and stays above the circulation aisle. */}
@@ -39,7 +40,5 @@ export default function AtticTerraceCinema({time,weather}){
    <mesh><BlenderPropGeometry kind="plane" args={[4.48,2.52]}/><meshBasicMaterial map={earth} toneMapped={false}/></mesh>
    {video&&near&&<Html transform position={[0,0,.015]} scale={.186667} occlude={false}><CafeFilmPlayer config={{filmUrl:'https://www.youtube.com/watch?v='+video,screenImage:import.meta.env.BASE_URL+'screens/attic-earth.webp'}} fixed idleWhenPaused fallbackLabel="우주에서 바라본 지구"/></Html>}
   </group>
-  <B p={[-.9,(atticRoofY(-.9)+2.81)/2,-.4]} s={[.035,atticRoofY(-.9)-2.81,.035]} c="#8a7755"/>
-  <B p={[-.9,2.7,-.4]} s={[.5,.22,.35]} c="#403d38"/>
  </group>
 }

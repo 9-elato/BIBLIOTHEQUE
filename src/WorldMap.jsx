@@ -30,13 +30,14 @@ export function floors(end){
    ...GREENHOUSE_REGIONS.map((rect,i)=>room('greenhouse','실내 온실',rect,i===0?[0,-18.8]:null,'glass')),
    ...[[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[5.3,7.6,-4.45,4.9]].map((rect,i)=>room('mezzanine','2층 갤러리',rect,i===0?[-3.3,-5.55]:null)),
    room(null,'중앙 홀 상부',[-5.3,5.3,-4.45,4.9],[0,.7],'void'),
-   room('reading','북바',[7.6,15,-5,5],[11.2,-2.7]),
+   room('reading','북바',[7.6,18.5,-6.4,6.4],[13,-3.9]),
    room('raincorridor','지붕 있는 회랑',[8.55,26.5,-18.25,-14.4],[19.5,-17.2],'covered'),
   ],doors:[[[-1.35,-6.65],[1.35,-6.65]],[[8.4,-16.9],[8.4,-14.9]],[[7.6,-4.7],[7.6,4.7]]],
   links:[['stairs','중앙 계단'],['attic','다락 계단'],['eastmeadow','동쪽 잔디 들판']]},
-  {bounds:[-26,-6,-8,13],rooms:[
+  {bounds:[-26,-6,-8,16],rooms:[
    room('attic','다락방',[atticX(-19.8),-11.45,-6.62,6.35],[-15.4,2]),
-   room('terrace','별빛 테라스',ATTIC_TERRACE_BOUNDS,[-15.9,9.7],'outdoor'),
+   room('terrace','별빛 테라스',ATTIC_TERRACE_BOUNDS,[-15.9,12.2],'outdoor'),
+   room('terrace','별빛 텐트 통로',[atticX(-19.3),atticX(-11.9),6.35,10.9],[-15.8,8.6],'covered'),
   ],doors:[[[ATTIC_TERRACE_BOUNDS[0],6.35],[ATTIC_TERRACE_BOUNDS[1],6.35]], [[-11.45,4.8],[-11.45,6.48]]],
   links:[['atticbed','다락 데이베드'],['mezzanine','2층 갤러리']]},
   {bounds:[2,30,-8,29],rooms:[room('basement','지하 숲 라운지',[BASEMENT_BOUNDS[0],BASEMENT_PORTAL.x,BASEMENT_BOUNDS[2],BASEMENT_BOUNDS[3]],[14,0]),room('bathroom','숲 온천',[BASEMENT_PORTAL.x,BASEMENT_BOUNDS[1],BASEMENT_BOUNDS[2],6.2],[23,-2]),room('bathroom','숲 온천',SPRING_WALK_REGION,null,'outdoor'),room('bathroom','온천 숲 데크',SPRING_OUTDOOR_REGION,[19,24],'outdoor')],doors:[[[BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]]],links:[['basementstairs','1층 중앙 홀']]},

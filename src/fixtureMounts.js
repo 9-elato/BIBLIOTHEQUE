@@ -9,4 +9,4 @@ export function suspension(lightY,mountY){
 }
 
 // The first shelf bay precedes its lower ceiling; keep its support under the slab.
-export const stacksPendantX=start=>Math.max(start,15.7)
+export const stacksPendantX=start=>Math.max(start,18.9)

@@ -2,7 +2,7 @@ import {onRainPaving} from './quietLayout.js'
 import {QUIET_SOLIDS} from './quietLayout.js'
 import {estateTrunkBlocks} from './estateTreeLayout.js'
 import {CAFE_STAIR,cinemaGround,cinemaCurtainBlocks,cinemaFloor,cinemaInside,privateInside,cinemaSolids} from './cafeExpansion.js'
-import {READING_LOUNGE_SOLIDS} from './readingLoungeLayout.js'
+import {READING_LOUNGE_SOLIDS,BOOKBAR_ROOM} from './readingLoungeLayout.js'
 import {GALLERY_RAIL_SOLIDS} from './upperArchitecture.js'
 import {CAFE_SOLIDS,inCafe} from './cafeLayout.js'
 import {MEADOW_STAIRS} from './eastMeadowLayout.js'
@@ -17,6 +17,7 @@ import {ladderBlocks} from './ladderSystem.js'
 import {GARDEN_SOLIDS} from './gardenLayout.js'
 import {canWalk} from './layout.js'
 import {READING_CHAIRS} from './roomFurniture.js'
+import atticBounds from './generated/atticFurnishingBounds.json' with {type:'json'}
 
 export const GALLERY_HEIGHT=7.2
 export const ATTIC_HEIGHT=10.6
@@ -40,7 +41,7 @@ function stairCoordinates(stair,x,z){
 }
 const inRect=(x,z,[l,r,b,f])=>x>=l&&x<=r&&z>=b&&z<=f
 const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25,6.7],
-  [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,15,-4.85,4.85]]
+  [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,BOOKBAR_ROOM[1]-.14,BOOKBAR_ROOM[2]+.14,BOOKBAR_ROOM[3]-.14]]
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
  ...QUIET_SOLIDS,
@@ -75,15 +76,11 @@ export const FURNITURE=[
   {floor:0,rect:[-2.9,-2.3,13.55,15.95],id:'porch-left'},
   {floor:0,rect:[2.3,2.9,13.55,15.95],id:'porch-right'},
   ...READING_LOUNGE_SOLIDS.map(s=>({...s,floor:GALLERY_HEIGHT})),
-  ...READING_CHAIRS.map(s=>({floor:s.level,rect:[s.x-(s.level===ATTIC_HEIGHT?.80:.64),s.x+(s.level===ATTIC_HEIGHT?.80:.64),s.z-(s.level===ATTIC_HEIGHT?.65:.52),s.z+(s.level===ATTIC_HEIGHT?.65:.52)],id:s.id})),
+  ...atticBounds.filter(s=>['daybed','attic-bedside','attic-0','attic-1','attic-shelves','attic-cabinet','attic-telescope','attic-desk'].includes(s.id)).map(s=>({id:s.id,floor:ATTIC_HEIGHT,rect:[s.rect[0]-15.6,s.rect[1]-15.6,s.rect[2],s.rect[3]]})),
   ...[-3.1,2.4].map(z=>({floor:GALLERY_HEIGHT,rect:[7.05,7.95,z-.92,z+.92],id:'gallery-shelf'})),
   ...TERRACE_FURNITURE.map(s=>({...s,rect:[...s.rect],floor:ATTIC_HEIGHT})),
-  {floor:ATTIC_HEIGHT,rect:[-19.15,-16.05,-1.65,1.65],id:'daybed'},
-  {floor:ATTIC_HEIGHT,rect:[-17.45,-14.35,-6.3,-5.1],id:'attic-shelves'},
-  {floor:ATTIC_HEIGHT,rect:[-13.78,-12,-5.85,-4.9],id:'attic-cabinet'},
-  {floor:ATTIC_HEIGHT,rect:[-12.15,-11.55,-5.3,4.65],id:'attic-side-furnishings'},
 ]
-FURNITURE.forEach(item=>{if(item.floor===ATTIC_HEIGHT&&!item.id.startsWith('attic-0')&&!item.id.startsWith('attic-1')){item.rect[0]=atticX(item.rect[0]);item.rect[1]=atticX(item.rect[1])}})
+FURNITURE.forEach(item=>{if(item.floor===ATTIC_HEIGHT){item.rect[0]=atticX(item.rect[0]);item.rect[1]=atticX(item.rect[1])}})
 // Scalar checks avoid creating an expanded rectangle for every obstacle, every step.
 // Read the live list so temporary blockers and furniture relocation remain supported.
 function occupied(x,z,y){

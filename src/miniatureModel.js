@@ -10,6 +10,8 @@ export function miniatureModel(source,{goods=false}={}){
   function finish(material){
    const name=material.name||'',color=material.color?.getHexString()||'eee3cf'
    if(material.map||material.transparent)return material
+   if(/Burgundy plush/i.test(name))return upholstery('#642b3b','plush')
+   if(/Burgundy quilt/i.test(name))return upholstery('#642b3b','knit')
    if(/Burgundy velvet/i.test(name))return upholstery('#642b3b','velvet')
    if(/Sewn piping/i.test(name))return upholstery(/book.?bar/i.test(object.name)?'#7a4050':'#b6a58d')
    if(/Warm cream fabric/i.test(name)){

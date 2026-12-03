@@ -42,20 +42,21 @@ function Staircase({stair}){
 function UpperReadingRoom({time}){const y=GALLERY_HEIGHT;return <group>
   {/* Genuine additional second-floor room beyond the east gallery, with a continuous floor. */}
   {/* Plastered walls and decorative walnut wainscoting. West side stays open into the balcony. */}
-  <B p={[15.18,y+RH/2,0]} s={[.24,RH,10.2]} c="#e2d1bc"/>
-  {[-5.02,5.02].map(z=><group key={z}><B p={[11.25,y+RH/2,z]} s={[7.65,RH,.22]} c="#e3d5c3"/>
-    <B p={[11.25,y+.61,z+(z<0?.14:-.14)]} s={[7.45,1.2,.10]} c="#654735"/></group>)}
-  <B p={[11.25,y+RH+.08,0]} s={[7.7,.16,10.2]} c="#d2b794"/>
+  <B p={[18.58,y+RH/2,0]} s={[.24,RH,12.8]} c="#e2d1bc"/>
+  {[-6.32,6.32].map(z=><group key={z}><B p={[13,y+RH/2,z]} s={[11,RH,.22]} c="#e3d5c3"/>
+    <B p={[13,y+.61,z+(z<0?.14:-.14)]} s={[10.8,1.2,.10]} c="#654735"/></group>)}
+  <B p={[13,y+RH+.08,0]} s={[11.2,.16,12.8]} c="#d2b794"/>
   {/* Continuous cornice and exposed beams join the plaster shell to the gallery. */}
-  {[-4.86,4.86].map(z=><B key={'cornice'+z} p={[11.25,y+RH-.08,z]} s={[7.7,.18,.22]} c={trim}/>)}
-  {[7.55,15.02].map(x=><B key={'edge'+x} p={[x,y+RH-.08,0]} s={[.22,.18,9.8]} c={trim}/>)}
-  {[-3.05,0,3.05].map(z=><B key={'beam'+z} p={[11.25,y+RH-.18,z]} s={[7.65,.22,.18]} c={oak}/>)}
+  {[-6.16,6.16].map(z=><B key={'cornice'+z} p={[13,y+RH-.08,z]} s={[11.2,.18,.22]} c={trim}/>)}
+  {[7.55,18.42].map(x=><B key={'edge'+x} p={[x,y+RH-.08,0]} s={[.22,.18,12.4]} c={trim}/>)}
+  {[-3.05,0,3.05].map(z=><B key={'beam'+z} p={[13,y+RH-.18,z]} s={[11,.22,.18]} c={oak}/>)}
   {/* Brass reading pendants hang from the ceiling rather than floating at the old height. */}
   {[-2.1,2.1].map(z=><group key={'reading-pendant'+z}>
-   <B p={[10.25,y+(RH+4.45)/2,z]} s={[.025,RH-4.45,.025]} c={trim}/>
-   <mesh position={[10.25,y+4.32,z]}><BlenderPropGeometry kind="cylinder" args={[.17,.33,.24,18,1,true]}/><meshStandardMaterial color="#a58a55" side={THREE.DoubleSide} roughness={.45} metalness={.45}/></mesh>
-   <mesh position={[10.25,y+4.22,z]}><BlenderPropGeometry kind="sphere" args={[.085,12,8]}/><meshStandardMaterial color="#ffe9be" emissive="#ffd08d" emissiveIntensity={time==='evening'?1.1:.35}/></mesh>
+   <B p={[12.3,y+(RH+4.45)/2,z]} s={[.025,RH-4.45,.025]} c={trim}/>
+   <mesh position={[12.3,y+4.32,z]}><BlenderPropGeometry kind="cylinder" args={[.17,.33,.24,18,1,true]}/><meshStandardMaterial color="#a58a55" side={THREE.DoubleSide} roughness={.45} metalness={.45}/></mesh>
+   <mesh position={[12.3,y+4.22,z]}><BlenderPropGeometry kind="sphere" args={[.085,12,8]}/><meshStandardMaterial color="#ffe9be" emissive="#ffd08d" emissiveIntensity={time==='evening'?1.1:.35}/></mesh>
   </group>)}
+  {[-1,1].map(side=><B key={side} p={[7.5,y+RH/2,side*5.655]} s={[.24,RH,1.49]} c="#e3d5c3"/>)}
   <ReadingLounge/>
  </group>}
 export default function Mezzanine({time}){const y=GALLERY_HEIGHT;return <group>

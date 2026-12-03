@@ -3,9 +3,9 @@ export const SPRING_FINISH={deckTop:.002,copingTop:.20,copingThickness:.12,water
 export const TERRACE_GUARD={height:1.20,capThickness:.045,postWidth:.045,posts:17,glassOpacity:.055}
 export const ATTIC_SILL={position:[0,-.03,6.685],size:[7.6,.06,.19]}
 export const BOOKBAR_LIGHTS=[
- {position:[10.52,.91,0],intensity:1.3,distance:4.5},
- {position:[14.03,1.7,-1.9],intensity:1.5,distance:4.5},
- {position:[11.2,1.85,-4.48],intensity:3.5,distance:5.5},
+ {position:[12.72,.91,0],intensity:1.3,distance:4.5},
+ {position:[17.43,1.7,-1.9],intensity:1.5,distance:4.5},
+ {position:[12.7,1.85,-5.8],intensity:3.5,distance:5.5},
 ]
 export function stacksFinishes(end){return [
  ...[-1,1].flatMap(side=>[

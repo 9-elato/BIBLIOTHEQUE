@@ -13,7 +13,7 @@ test('bookbar sill is a single flush floor and both directions remain clear',()=
  }
  const at=(x,z)=>GALLERY_FLOORS.filter(({rect:r})=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3])
  assert.equal(at(7.57,0).length,1);assert.match(at(7.57,0)[0].id,/bookbar-sill/)
- for(const [x,z] of [[15.15,0],[11,-5.02],[11,5.02]])assert.equal(walkHeight(x,z,7.2,world),null,'bookbar walls stop body')
+ for(const [x,z] of [[18.58,0],[11,-6.32],[11,6.32],[7.5,5.7]])assert.equal(walkHeight(x,z,7.2,world),null,'bookbar walls stop body')
 })
 test('cinema passage floor is flat; jambs stop bodies while wall-parallel movement remains clear',()=>{
  cinemaCurtain.open=true;cinemaCurtain.clear=true

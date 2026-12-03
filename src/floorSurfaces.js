@@ -1,5 +1,7 @@
 import {cutFloor,BASEMENT_OPENING} from './basementLayout.js'
 import {ATTIC_SILL} from './spaceFinishes.js'
+import renovation from './atticRenovation.json' with {type:'json'}
+import {BOOKBAR_ROOM} from './readingLoungeLayout.js'
 
 // One owner per horizontal patch. Keep the union, remove overlapping top faces.
 export function partitionFloors(surfaces){
@@ -20,10 +22,10 @@ export const LOUNGE_FLOOR=[-20.6,-7.5,-6.75,6.75]
 export const VERANDA_FLOORS=cutFloor([-20.6,-8.8,-14.15,-6.65],LOUNGE_FLOOR)
 const [sx,,sz]=ATTIC_SILL.position,[sw,,sd]=ATTIC_SILL.size
 export const ATTIC_SILL_RECT=[sx-sw/2,sx+sw/2,sz-sd/2,sz+sd/2]
-export const ATTIC_DECK_FLOORS=cutFloor([-7.9,7.9,6.6,10.9],ATTIC_SILL_RECT)
+export const ATTIC_DECK_FLOORS=cutFloor([-7.9,7.9,6.6,renovation.deckFront],ATTIC_SILL_RECT)
 export const ATTIC_DECK_PLANKS=Array.from({length:46},(_,i)=>{
  const x=-7.65+i*.34
- return cutFloor([x-.16,x+.16,6.6,10.9],ATTIC_SILL_RECT).map(rect=>({rect,color:i%3?'#967154':'#866047'}))
+ return cutFloor([x-.16,x+.16,6.6,renovation.deckFront],ATTIC_SILL_RECT).map(rect=>({rect,color:i%3?'#967154':'#866047'}))
 }).flat()
 export const GREENHOUSE_FLOORS=partitionFloors([
  {id:'main',rect:[-5.4,5.4,-30.4,-6.7]},
@@ -31,7 +33,7 @@ export const GREENHOUSE_FLOORS=partitionFloors([
 ])
 export const GALLERY_FLOORS=partitionFloors([
  {id:'bookbar-sill',rect:[7.48,7.66,-4.91,4.91]},
- {id:'reading',rect:[7.5,15.1,-5.1,5.1]},
+ {id:'reading',rect:BOOKBAR_ROOM},
  {id:'east',rect:[5.375,7.625,-6.7,6.7]},
  {id:'west-north',rect:[-7.6,-5.3,-6.7,-4.85]},
  {id:'west-south',rect:[-7.6,-5.3,5.25,6.7]},

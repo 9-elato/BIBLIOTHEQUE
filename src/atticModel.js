@@ -11,6 +11,9 @@ function ownMaterial(object){
 export function prepareAtticModel(scene,textures){
   const copy=scene.clone(true)
   copy.traverse(object=>{
+   // Furnishings are completely replaced by attic_furnishings.glb; keep the shell only.
+   if(object.isMesh&&!atticArchitecture(object.name)&&!/^FLOOR/.test(object.name))object.visible=false
+   if(/^WALL/.test(object.name)&&object.position.x< -3.9)object.visible=false
    if(replaceAtticEndWall(object.name,object.position.z))object.visible=false
    if(/^RAFTER/.test(object.name)&&object.position.x<0&&object.position.z>-.4&&object.position.z<5.8)object.visible=false
    if(/^SKYLIGHT/.test(object.name)||/^ROOF.*left/.test(object.name))object.visible=false

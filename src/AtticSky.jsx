@@ -1,3 +1,4 @@
+import {atticWindowGeometry,ATTIC_WINDOW} from './atticWindow.js'
 import React,{useMemo,useRef,useEffect} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
@@ -25,18 +26,24 @@ const fragment=`
  gl_FragColor=vec4(sky,1.);
  }`
 export default function AtticSky({time,weather}){
- const material=useRef();const geometry=useMemo(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-4.05,4.499,-.4,-.5,7.235,-.4,-4.05,4.499,5.9,-.5,7.235,5.9],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));g.setIndex([0,1,2,2,1,3]);g.computeVertexNormals();return g},[])
+ const material=useRef(),geometry=useMemo(()=>atticWindowGeometry(),[])
  const uniforms=useMemo(()=>({clock:{value:0},night:{value:0},rain:{value:0},snow:{value:0}}),[])
  useFrame(()=>{const u=material.current.uniforms;u.clock.value=performance.now()/1000;u.night.value=['night','evening'].includes(time)?1:0;u.rain.value=weather==='rain'?1:0;u.snow.value=weather==='snow'?1:0})
  useEffect(()=>()=>geometry.dispose(),[geometry])
- return <mesh geometry={geometry} position={[0,-.012,0]}><shaderMaterial ref={material} uniforms={uniforms} vertexShader="varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader={fragment} side={THREE.DoubleSide} toneMapped={false}/></mesh>
+ return <mesh geometry={geometry} position={[0,0,0]}><shaderMaterial ref={material} uniforms={uniforms} vertexShader="varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader={fragment} side={THREE.DoubleSide} toneMapped={false}/></mesh>
 }
 
 function RoofPatch({x0,x1,z0,z1,map}){
  const geometry=useMemo(()=>{const g=new THREE.BufferGeometry(),y=x=>7.62+x*(3.36/4.36);g.setAttribute('position',new THREE.Float32BufferAttribute([x0,y(x0),z0,x1,y(x1),z0,x0,y(x0),z1,x1,y(x1),z1],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));g.setIndex([0,1,2,2,1,3]);g.computeVertexNormals();return g},[x0,x1,z0,z1]);useEffect(()=>()=>geometry.dispose(),[geometry]);return <mesh geometry={geometry}><meshStandardMaterial map={map} color="#ad9472" side={THREE.DoubleSide} roughness={.95}/></mesh>
 }
-export function PanoramicRoofFrame({map}){const low=[-4.05,4.499],high=[-.5,7.235];return <group>
+export function PanoramicRoofFrame({map}){const high=[-.5,7.235];return <group>
+ {/* Full-height wall opening joins the roof without an eye-level crossbar. */}
+ {[[-3.525,6.25],[6.275,.75]].map(([z,d])=><mesh key={'wall'+z} position={[-4.16,2.2495,z]}><boxGeometry args={[.22,4.499,d]}/><meshStandardMaterial color="#dfd2bd" roughness={.9}/></mesh>)}
+ <mesh position={[-4.16,ATTIC_WINDOW.bottom/2,2.75]}><boxGeometry args={[.22,ATTIC_WINDOW.bottom,6.3]}/><meshStandardMaterial color="#dfd2bd" roughness={.9}/></mesh>
+ <mesh position={[-4.025,ATTIC_WINDOW.bottom,2.75]}><boxGeometry args={[.13,.06,6.4]}/><meshStandardMaterial color="#80644e" roughness={.8}/></mesh>
+ {[-.4,5.9].map(z=><mesh key={'vertical'+z} position={[-4.025,(ATTIC_WINDOW.bottom+ATTIC_WINDOW.eave)/2,z]}><boxGeometry args={[.08,ATTIC_WINDOW.eave-ATTIC_WINDOW.bottom,.08]}/><meshStandardMaterial color="#423b30" roughness={.8}/></mesh>)}
+
  {[[ -4.36,0,-6.85,-.4],[-4.36,0,5.9,6.85],[-4.36,-4.05,-.4,5.9],[-.5,0,-.4,5.9]].map(([x0,x1,z0,z1],i)=><RoofPatch key={i} {...{x0,x1,z0,z1,map}}/>)}
- {[low,high].map(([x,y])=><mesh key={x} position={[x,y-.02,2.75]}><boxGeometry args={[.10,.13,6.4]}/><meshStandardMaterial color="#423b30" metalness={.3} roughness={.45}/></mesh>)}
+ {[high].map(([x,y])=><mesh key={x} position={[x,y-.02,2.75]}><boxGeometry args={[.10,.13,6.4]}/><meshStandardMaterial color="#423b30" metalness={.3} roughness={.45}/></mesh>)}
  {[-.4,5.9].map(z=><mesh key={z} position={[-2.275,5.85,z]} rotation={[0,0,Math.atan2(2.736,3.55)]}><boxGeometry args={[4.5,.12,.10]}/><meshStandardMaterial color="#423b30" metalness={.3} roughness={.45}/></mesh>)}
  </group>}

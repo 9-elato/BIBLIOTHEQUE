@@ -6,12 +6,20 @@ import {SPRING_CANOPY_HEIGHT} from '../src/basementLayout.js'
 import {seatsForWorld,startSitting,startStanding,advanceSeating} from '../src/seating.js'
 import {interactionAt} from '../src/interactions.js'
 import {stacksPendantX} from '../src/fixtureMounts.js'
+import {findClickPath} from '../src/clickNavigation.js'
 const world={end:45,gateReady:true,entranceOpen:true}
 function route(start,points){let p=start;for(const [x,z] of points){p=movePlayer(p,x-p.x,z-p.z,world);assert.ok(Math.hypot(p.x-x,p.z-z)<.03,`blocked ${x},${z}, got ${p.x},${p.z}`)}return p}
 
 test('twice-wide terrace opens both extensions while keeping rear and edge guards',()=>{
  assert.ok(Math.abs((ATTIC_TERRACE_BOUNDS[1]-ATTIC_TERRACE_BOUNDS[0])-15.8*1.12)<.001)
- route({x:atticX(-15),z:8.9,level:ATTIC_HEIGHT},[[atticX(-21),8.9],[atticX(-15),8.9],[atticX(-10),8.9]])
+ let p={x:atticX(-15),z:8.9,level:ATTIC_HEIGHT}
+ for(const x of [-21,-15,-10]){
+  const target={x:atticX(x),z:8.9,level:ATTIC_HEIGHT}
+  const path=findClickPath(p,target,world)
+  assert.ok(path,'terrace wings remain reachable around the open tent end')
+  p=route(p,(path.points||path).map(point=>[point.x,point.z]))
+  assert.ok(Math.hypot(p.x-target.x,p.z-target.z)<.03)
+ }
  for(const x of [-22,-9])assert.equal(walkHeight(atticX(x),6.65,ATTIC_HEIGHT,world),null)
  assert.equal(FURNITURE.some(f=>f.id==='terrace-telescope'),false)
 })
