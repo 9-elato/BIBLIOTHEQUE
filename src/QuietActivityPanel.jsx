@@ -1,3 +1,4 @@
+import PanelMover from './PanelMover.jsx'
 import React,{useEffect,useRef,useState} from 'react'
 import {recordStorage} from './recordStorage.js'
 import {quietMotion,PENS,HERB_CARDS,readWriting,saveWriting,writingStep,deliverWriting,teaStep} from './quietActivities.js'
@@ -13,7 +14,7 @@ export default function QuietActivityPanel({kind,onClose,weather}){
  const brew=action=>{const next=teaStep(tea,action);setTea(next);quietMotion.color=HERB_CARDS.find(h=>h.id===tea.herb).color;quietMotion.stage=next.stage;quietMotion.started=Date.now();if(action==='sip'&&next.stage==='sipping'){timer.current=setTimeout(()=>{setTea(v=>teaStep(v,'finish'));quietMotion.stage='ready'},2400)}}
  const key=e=>{if(e.key==='Escape'){e.stopPropagation();onClose()}if(e.key==='Tab'){const nodes=[...e.currentTarget.querySelectorAll('button,input,textarea,select')].filter(n=>!n.disabled),i=nodes.indexOf(document.activeElement);e.preventDefault();nodes[(i+(e.shiftKey?-1:1)+nodes.length)%nodes.length]?.focus()}}
  const isCopy=kind==='quiet-copy',isHerb=kind==='quiet-herb'
- return <div className="quiet-backdrop"><section className="quiet-dialog" role="dialog" aria-modal="true" aria-label={isCopy?'필사 알코브':isHerb?'허브 차 준비':'처마 아래 휴식'} onKeyDown={key}><button ref={close} className="quiet-close" onClick={onClose}>닫기 ×</button>
+ return <div className="quiet-backdrop"><section className="quiet-dialog" role="dialog" aria-modal="true" aria-label={isCopy?'필사 알코브':isHerb?'허브 차 준비':'처마 아래 휴식'} onKeyDown={key}><button ref={close} className="quiet-close" onClick={onClose}>닫기 ×</button><PanelMover name={kind+" 창"}/>
  {isCopy?<><p className="eyebrow">A SENTENCE TO KEEP</p><h2>필사 알코브</h2><p>한 문장을 천천히 옮겨 적고, 미래의 나에게 남겨보세요.</p><div className="quiet-choices">{PENS.map(p=><button key={p.id} disabled={copying||['sealed','posted'].includes(draft.stage)} aria-pressed={draft.pen===p.id} onClick={()=>persist({...draft,pen:p.id,stage:'draft'})}>{p.label}</button>)}</div>
  <label>남길 문장 · 240자<textarea rows={3} value={draft.text} maxLength={240} disabled={copying||['sealed','posted'].includes(draft.stage)} onChange={e=>persist({...draft,text:e.target.value,stage:'draft'})} placeholder="직접 쓴 문장이나 기억하고 싶은 짧은 문장을 적어주세요."/></label>
  <div className={'copy-paper '+draft.stage} style={{'--ink':PENS.find(p=>p.id===draft.pen)?.color}}><span style={{clipPath:copying?`inset(0 ${(1-progress)*100}% 0 0)`:'none'}}>{draft.stage==='draft'&&!copying?'선택한 펜으로 한 문장을 옮깁니다.':draft.text}</span>{draft.stage==='sealed'&&<b className="wax-seal">✦</b>}</div>
