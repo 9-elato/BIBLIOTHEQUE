@@ -9,10 +9,10 @@ test('every default cafe product has its own photo or shaped bookmark design',()
  const names=cafeIdentity({...DEFAULT_CAFE}).goods.split('\n')
  assert.equal(names.length,44)
  for(const name of names)assert.ok(REFERENCE_GOODS[name]||GOODS_COLLECTION_IMAGES[name],name)
- assert.equal(Object.keys(GOODS_COLLECTION_IMAGES).length,12)
+ assert.equal(Object.keys(GOODS_COLLECTION_IMAGES).length,18)
 })
 test('new product images are distinct deployable WebP files within the download budget',()=>{
- assert.equal(new Set(Object.values(GOODS_COLLECTION_IMAGES)).size,12)
+ assert.equal(new Set(Object.values(GOODS_COLLECTION_IMAGES)).size,18)
  let bytes=0
  for(const [name,file] of Object.entries(GOODS_COLLECTION_IMAGES)){
   const path=new URL('../public/goods/collection/'+file,import.meta.url);assert.ok(existsSync(path));const data=readFileSync(path)

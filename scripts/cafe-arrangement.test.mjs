@@ -45,7 +45,7 @@ test('order, pickup and working approaches are distinct and reachable without cr
  }
 })
 test('window seats face the view and private sofa backs face the circulation aisle',()=>{
- for(let i=0;i<2;i++)assert.ok(Math.sin(CAFE_SEAT_TURNS[i])<-.99)
+ for(let i=0;i<2;i++)assert.ok(Math.sin(CAFE_SEAT_TURNS[i])>.99)
  for(let i=2;i<4;i++){
   assert.ok(Math.cos(CAFE_SEAT_TURNS[i])>.99)
   assert.ok(CAFE_LOCAL_SEATS[i][1]-.49-23.5>=2,'two-person circulation before sofa backs')

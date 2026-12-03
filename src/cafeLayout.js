@@ -1,8 +1,9 @@
 import {CAFE_SCALE,cafeX,cafeZ,cafeLocal,cinemaInside} from './cafeExpansion.js'
 export const CAFE_BOUNDS=[cafeX(-34),-16,cafeZ(15),cafeZ(31)]
-export const CAFE_LOCAL_SEATS=[[-32,24.5],[-32,27],[-25,26],[-21,26],[-23,29]]
+export const CAFE_LOCAL_SEATS=[[-18.5,26.2],[-18.5,28.7],[-25,26],[-21,26],[-23,29]]
 export const CAFE_SEATS=CAFE_LOCAL_SEATS.map(([x,z])=>[cafeX(x),cafeZ(z)])
-export const CAFE_SEAT_TURNS=[-Math.PI/2,-Math.PI/2,0,0,Math.PI]
+export const CAFE_SEAT_TURNS=[Math.PI/2,Math.PI/2,0,0,Math.PI]
+export const CAFE_FLOOR_LAMPS=[[-26.5,25.1],[-22.5,25.1],[-17.5,30.1],[-20,29.2]]
 // Local display coordinates shared by rendering, interaction zones and audits.
 export const CAFE_SERVICE={
  invitation:[-18.2,0,21.4],
@@ -31,7 +32,7 @@ export const CAFE_BAR_PARTS=[
 export const CAFE_GOODS_RECT=[-25.25,-20.25,15.15,16.65]
 const LOCAL_SOLIDS=[
  {id:"cafe-invitation",rect:[-18.55,-17.85,21.1,21.7]},
- ...[[-26.5,25.1],[-22.5,25.1],[-33.25,24],[-20,29.2]].map(([x,z])=>({id:`cafe-lamp-${x}`,rect:[x-.25,x+.25,z-.25,z+.25]})),
+ ...CAFE_FLOOR_LAMPS.map(([x,z])=>({id:`cafe-lamp-${x}`,rect:[x-.25,x+.25,z-.25,z+.25]})),
  ...[17.2,28.1].map(z=>({id:`cafe-terrace-bench-${z}`,rect:[-15.31,-14.54,z-1.25,z+1.25]})),
  ...[25.1,29.2].map(z=>({id:`cafe-window-books-${z}`,rect:[-17.05,-16.35,z-.6,z+.6]})),
  {id:'goods-zone-divider',rect:[-25.06,-24.94,15.38,16.38]},

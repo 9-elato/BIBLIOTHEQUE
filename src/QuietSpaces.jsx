@@ -33,7 +33,7 @@ export function RainCorridor({weather}){const drops=useRef(),umbrella=useRef(),f
  {CORRIDOR_POSTS.map(p=><group key={p.x+':'+p.z}><Part p={[p.x,p.y+1.55,p.z]} s={[.14,3.1,.14]} c="#6e6248"/><Part p={[p.x,p.y+3.03,-15.9]} s={[.18,.12,2.85]} c="#6e6248"/></group>)}
  <RainRestFurniture/>
 
- <group position={[23.55,0,-14.65]} onClick={e=>open(e,'quiet-rain')}><Cylinder p={[0,.1,0]} args={[.18,.18,.2,16]} c="#686958"/><Cylinder p={[0,.62,0]} args={[.018,.018,1.1,8]} c="#75644b"/><group ref={umbrella} position={[0,1.1,0]}><mesh><BlenderPropGeometry kind="cone" args={[.35,.22,8,1,true]}/><meshStandardMaterial color="#6d7d67" side={2} roughness={.45}/></mesh></group></group>
+ <group position={[22.75,0,-14.65]} onClick={e=>open(e,'quiet-rain')}><Cylinder p={[0,.1,0]} args={[.18,.18,.2,16]} c="#686958"/><Cylinder p={[0,.62,0]} args={[.018,.018,1.1,8]} c="#75644b"/><group ref={umbrella} position={[0,1.1,0]}><mesh><BlenderPropGeometry kind="cone" args={[.35,.22,8,1,true]}/><meshStandardMaterial color="#6d7d67" side={2} roughness={.45}/></mesh></group></group>
  {weather==='rain'&&<instancedMesh ref={drops} args={[null,null,24]} frustumCulled={false} userData={{noCameraCollision:true}}><BlenderPropGeometry kind="sphere" args={[1,8,6]}/><meshStandardMaterial color="#c9dedc" transparent opacity={.45} depthWrite={false}/></instancedMesh>}
  </group>}
 

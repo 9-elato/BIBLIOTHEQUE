@@ -18,7 +18,7 @@ export default function ForestReadingNook({time,weather}){return <group>
  <StaticBatch revision={time}>
  <WovenRug p={[11,.03,2.85]} size={[5.1,4.1]} color="#d4c8ad"/>
  <Folios p={[9.9,.59,1.85]}/>
- <AntiqueLamp p={[8.15,0,4.55]} time={time} scale={2}/>
+ <AntiqueLamp p={[8.15,0,2.75]} time={time} scale={2}/>
  </StaticBatch>
  </group>}
 

@@ -25,7 +25,7 @@ import React,{useMemo,useEffect,useContext} from 'react'
 import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
 import {BookCoverMesh} from './BookCover'
-import {CAFE_SERVICE,CAFE_BAR_PARTS,CAFE_LOCAL_SEATS,CAFE_SEAT_TURNS,CAFE_NOOKS,CAFE_DISPLAY_Z} from './cafeLayout'
+import {CAFE_SERVICE,CAFE_BAR_PARTS,CAFE_FLOOR_LAMPS,CAFE_LOCAL_SEATS,CAFE_SEAT_TURNS,CAFE_NOOKS,CAFE_DISPLAY_Z} from './cafeLayout'
 export function Sign({text,position,size=[2,1],rotation=[0,0,0],dark=false,fascia=false,compact=false,action}){
  const openSign=useContext(CafeSignContext)
  const texture=useMemo(()=>{const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*size[1]/size[0]);const x=c.getContext('2d'),h=c.height;
@@ -133,7 +133,7 @@ export default function BookCafe({config,books,onOpen,time,weather}){
 
  <B p={[-20.5,.68,29.435]} s={[.96,.78,.035]} c="#252c29"/>
  {[0,1,2].map(i=><mesh key={i} position={[-20.75+i*.25,.53,29.4]} scale={[.10,.21+(i%2)*.1,.05]}><BlenderPropGeometry kind="sphere" args={[1,8,6]}/><meshStandardMaterial color="#f2ba6e" emissive="#e9a74a" emissiveIntensity={1.2}/></mesh>)}
- {[[-26.5,25.1],[-22.5,25.1],[-33.25,24],[-20,29.2]].map(([x,z],i)=><group key={i}><B p={[x,.07,z]} s={[.38,.14,.38]} c="#494138"/><B p={[x,.97,z]} s={[.035,1.8,.035]} c="#b2986b"/><mesh position={[x,1.92,z]}><BlenderPropGeometry kind="cone" args={[.25,.32,12,1,true]}/><meshStandardMaterial color="#f1dfb9" emissive="#e5b566" emissiveIntensity={.4} side={THREE.DoubleSide}/></mesh></group>)}
+ {CAFE_FLOOR_LAMPS.map(([x,z],i)=><group key={i}><B p={[x,.07,z]} s={[.38,.14,.38]} c="#494138"/><B p={[x,.97,z]} s={[.035,1.8,.035]} c="#b2986b"/><mesh position={[x,1.92,z]}><BlenderPropGeometry kind="cone" args={[.25,.32,12,1,true]}/><meshStandardMaterial color="#f1dfb9" emissive="#e5b566" emissiveIntensity={.4} side={THREE.DoubleSide}/></mesh></group>)}
 
  {[-27,-19].map(x=><group key={x}><B p={[x,5.7,20]} s={[.035,2.6,.035]} c="#806c49"/><mesh position={[x,4.4,20]}><BlenderPropGeometry kind="sphere" args={[.3,10,8]}/><meshStandardMaterial color="#fff0cb" emissive="#ffd18b" emissiveIntensity={time==='evening'?1:.4}/></mesh></group>)}
  </StaticBatch>

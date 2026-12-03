@@ -1,0 +1,31 @@
+{
+  "mode": "built-in image_gen",
+  "purpose": "Six individually framed die-cut bookmarks replacing placeholder art",
+  "prompt": "Single premium die-cut bookmark product photograph for a quiet classic cream/black/wood book cafe. Thin matte ivory laminated paper, exactly character silhouette, no stick, rectangular extension, handle, string or words. Fine dark brown outline, subtle paper grain, miniature friendly proportions, small orange nose. Entire bookmark lying flat on warm cream linen, slight diagonal rotation, soft window light and contact shadow revealing 0.7 mm thickness. Square composition, centered at 65% frame size, complete margins. No book, props, border, collage, text or watermark. Photoreal crafted stationery.",
+  "variants": [
+    {
+      "subject": "Three stacked snowballs",
+      "file": "public/goods/collection/snowman-bookmark.webp"
+    },
+    {
+      "subject": "One round snowball",
+      "file": "public/goods/collection/round-snowman-bookmark.webp"
+    },
+    {
+      "subject": "Melting snowman puddle silhouette",
+      "file": "public/goods/collection/melting-snowman-bookmark.webp"
+    },
+    {
+      "subject": "Fox ears and round glasses on snowman",
+      "file": "public/goods/collection/fox-snowman-bookmark.webp"
+    },
+    {
+      "subject": "Golden floppy ears and red cap on snowman",
+      "file": "public/goods/collection/labrador-snowman-bookmark.webp"
+    },
+    {
+      "subject": "Ghost with scalloped hem and snowman carrot nose",
+      "file": "public/goods/collection/ghost-snowman-bookmark.webp"
+    }
+  ]
+}

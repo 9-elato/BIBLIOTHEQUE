@@ -27,7 +27,7 @@ export default function AtticTerraceCinema({time,weather}){
   {[-5.9,5.9].map(x=><B key={'rear-guard'+x} p={[x,.6,6.65]} s={[4,1.2,.10]} c="#775944"/>)}
   <B p={[0,.60,10.85]} s={[15.8,1.15,.025]} c="#cfdee0" opacity={GUARD.glassOpacity}/>
 
-  {[-3.5,3.5].map(x=><mesh key={x} position={[x,.12,10.3]}><BlenderPropGeometry kind="box" args={[.22,.18,.22]}/><meshStandardMaterial color="#e9c58b" emissive="#ffc778" emissiveIntensity={time==='evening'?1.5:.15}/></mesh>)}
+  {[-4.5,3.5].map(x=><mesh key={x} position={[x,.12,10.3]}><BlenderPropGeometry kind="box" args={[.22,.18,.22]}/><meshStandardMaterial color="#e9c58b" emissive="#ffc778" emissiveIntensity={time==='evening'?1.5:.15}/></mesh>)}
   </StaticBatch>
   {time==='evening'&&weather!=='rain'&&weather!=='snow'&&<points><bufferGeometry><bufferAttribute attach="attributes-position" args={[stars,3]}/></bufferGeometry><pointsMaterial size={.085} color="#fff0d1" sizeAttenuation/></points>}
   {/* Suspended frame follows the roof slope and stays above the circulation aisle. */}

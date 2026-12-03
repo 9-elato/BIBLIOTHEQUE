@@ -4,6 +4,14 @@ import {existsSync,readFileSync} from 'node:fs'
 import {CAFE_FILMS,CAFE_FILM_URL,cafeFilmPosters} from '../src/cinemaMedia.js'
 import {withCafePoster,posterSource} from '../src/cafePoster.js'
 import {youtubeVideoId} from '../src/cinemaLink.js'
+
+test('same film is merged across uploaded, legacy and current poster URLs',()=>{
+ for(const title of ['Call Me By Your Name','콜 미 바이 유어 네임']){
+  const posters=cafeFilmPosters({filmTitle:title,filmPoster:'data:image/jpeg;base64,custom',posterGallery:['/posters/call-me-by-your-name.webp','/posters/call-me-by-your-name-2026.jpg']})
+  assert.equal(posters.length,4)
+  assert.equal(posters[0].url,'data:image/jpeg;base64,custom','preserve the bookkeeper uploaded poster')
+ }
+})
 test('four attached posters and the screen still exist as local deployable assets',()=>{
  for(const file of [...CAFE_FILMS.map(f=>f.file),'cinema-fallback-2026.jpg']){
   const path=new URL('../public/posters/'+file,import.meta.url);assert.ok(existsSync(path));const bytes=readFileSync(path);assert.equal(bytes[0],255);assert.equal(bytes[1],216)

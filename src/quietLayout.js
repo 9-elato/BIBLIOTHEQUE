@@ -21,5 +21,5 @@ export const QUIET_SOLIDS=[
  {id:'rain-bench-back',floor:0,rect:[20.45,22.85,-18.22,-18.1]},
  {id:'rain-bench-cheek',floor:0,rect:[20.45,20.57,-18.1,-17.2]},
  {id:'rain-standing-table',floor:0,rect:RAIN_TABLE.rect},
- {id:'rain-umbrella-stand',floor:0,rect:[23.37,23.73,-14.83,-14.47]},
+ {id:'rain-umbrella-stand',floor:0,rect:[22.57,22.93,-14.83,-14.47]},
 ]

@@ -6,6 +6,6 @@ export const TERRACE_FURNITURE=[
  {id:'terrace-front-rail',rect:[-23.55,-7.65,10.8,10.9]},
  ...[[-23.5,-19.5],[-11.7,-7.7]].map(([l,r])=>({id:'terrace-rear-rail-'+l,rect:[l,r,6.6,6.7]})),
  ...TERRACE_MODEL_SOLIDS,
- ...[-19.1,-12.1].map(x=>({id:'terrace-floor-light-'+x,rect:[x-.11,x+.11,10.19,10.41]})),
+ ...[-20.1,-12.1].map(x=>({id:'terrace-floor-light-'+x,rect:[x-.11,x+.11,10.19,10.41]})),
  {id:'terrace-planter',rect:[-19.45,-18.95,10.1,10.6]},
 ]

@@ -1,4 +1,10 @@
 export const GOODS_COLLECTION_IMAGES={
+ '세 단 눈사람 책갈피':'snowman-bookmark.webp',
+ '동그란 눈사람 책갈피':'round-snowman-bookmark.webp',
+ '녹은 눈사람 책갈피':'melting-snowman-bookmark.webp',
+ '여우 눈사람 책갈피':'fox-snowman-bookmark.webp',
+ '래브라도 눈사람 책갈피':'labrador-snowman-bookmark.webp',
+ '유령 캐릭터 눈사람 책갈피':'ghost-snowman-bookmark.webp',
  '눈사람 스노볼':'snowman-snow-globe.webp',
  '유령 머그':'ghost-ceramic-mug.webp',
  '젤라또 캔들':'gelato-candle.webp',
