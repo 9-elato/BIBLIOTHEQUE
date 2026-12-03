@@ -19,7 +19,7 @@ export default function LabradorAvatar({moving,book,pose,player}){
   if(pose?.current?.quiet&&model.parts.Football)model.parts.Football.node.visible=false
   if(pose?.current?.cinema&&model.parts.Football)model.parts.Football.node.visible=false
   if(pose?.current?.climbing){for(const key of ['ArmL','ArmR']){const part=model.parts[key];if(part){part.node.rotation.x-=1.2;}}if(model.parts.Football)model.parts.Football.node.visible=false}
-  if((pose?.current?.bathing||pose?.current?.ritual)&&model.parts.Football)model.parts.Football.node.visible=false
+  if((pose?.current?.bathing||pose?.current?.ritual||pose?.current?.bookbar)&&model.parts.Football)model.parts.Football.node.visible=false
   root.current.position.y=.02+Math.sin(t*9)*.018*(moving.current?1:0)*(1-sit)
  },-2)
  return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="labrador" player={player} pose={pose} book={book}/>{book&&!drink&&<FloatingBook key={book.id} book={book} pose={pose}/>}</group>

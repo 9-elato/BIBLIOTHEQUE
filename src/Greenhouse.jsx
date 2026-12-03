@@ -3,6 +3,7 @@ import {GREENHOUSE_FLOORS,slab} from './floorSurfaces.js'
 import {ambientUpdateDue} from './ambientUpdates.js'
 import {northBankHeight} from './coastTerrainMath.js'
 import StaticBatch from './StaticBatch'
+import {SoftPad} from './CafeSoftSeat.jsx'
 import GreenhouseAtmosphere from './GreenhouseAtmosphere'
 import {useGreenhouseRain} from './greenhouseRainAudio'
 import {MeshReflectorMaterial} from '@react-three/drei'
@@ -38,7 +39,7 @@ function Seat({s}){const bench=s.style==='bench',sofa=s.style==='sofa',w=bench?2
  <B p={[0,.52,0]} s={[w,.13,.9]} c={bench?'#8d7754':rattan}/><B p={[0,.97,-.4]} s={[w,.8,.08]} c={bench?iron:rattan}/>
  {bench&&[-.6,0,.6].map(x=><group key={x} position={[x,1.08,-.33]}><Ring p={[0,0,0]} r={.15} t={.018} rot={[0,0,0]} c={brass}/><Ball p={[0,.03,0]} s={[.05,.12,.025]} c={iron}/></group>)}
  {Array.from({length:Math.ceil(w*12)},(_,i)=><B key={i} p={[-w/2+.05+i/12,1,-.345]} s={[.025,.65,.025]} rot={[0,0,i%2?.1:-.1]} c={bench?'#6b8870':'#d1bd9a'}/>)}
- {!bench&&<><Ball p={[0,.64,0]} s={[w*.49,.15,.44]} c="#a9b89a"/><Ball p={[0,.95,-.26]} s={[w*.45,.34,.17]} c="#afbb9f"/><Ball p={[w*.2,1.03,-.02]} s={[.25,.24,.12]} c="#e3d7b7"/>{[0,1,2,3,4].map(i=><Ball key={'petal'+i} p={[w*.2+Math.sin(i*1.257)*.07,1.03+Math.cos(i*1.257)*.07,.095]} s={[.045,.045,.012]} c="#bba6ad"/>)}{[-1,1].map(a=><B key={a} p={[a*w/2,.83,0]} s={[.08,.12,.88]} c={rattan}/>)}</>}
+ {!bench&&<><SoftPad p={[0,.64,0]} s={[w*.98,.14,.88]} c={s.zone==="outlook"?"#ded8c5":"#a9b89a"} seam dimple={.012}/><SoftPad p={[0,.95,-.26]} s={[w*.9,.68,.22]} c={s.zone==="outlook"?"#d0cbb5":"#afbb9f"} seam/><Ball p={[w*.2,1.03,-.02]} s={[.25,.24,.12]} c="#e3d7b7"/>{[0,1,2,3,4].map(i=><Ball key={'petal'+i} p={[w*.2+Math.sin(i*1.257)*.07,1.03+Math.cos(i*1.257)*.07,.095]} s={[.045,.045,.012]} c="#bba6ad"/>)}{[-1,1].map(a=><B key={a} p={[a*w/2,.83,0]} s={[.08,.12,.88]} c={rattan}/>)}</>}
  </group>}
 function Water({pond=false,active=false}){const rings=useRef(),last=useRef(null);useFrame(({clock})=>{if(!ambientUpdateDue(rings.current,clock.elapsedTime,last.current))return;last.current=clock.elapsedTime;rings.current.children.forEach((m,i)=>{const k=(clock.elapsedTime*.15+i*.24)%1;m.scale.setScalar(.2+k*.8);m.material.opacity=(1-k)*.3})});const p=pond?POND:FOUNTAIN;return <group position={[p.x,0,p.z]}>
  <Tube p={[0,pond?.12:.25,0]} r={p.radius} h={pond?.24:.5}/><Tube p={[0,pond?.25:.51,0]} r={p.radius-.12} h={.025} c="#739a93"/>{pond&&<mesh rotation={[-Math.PI/2,0,0]} position={[0,.267,0]}><BlenderPropGeometry kind="circle" args={[p.radius-.13,48]}/>{active?<MeshReflectorMaterial resolution={128} mirror={.45} mixStrength={.5} color="#8aa89b" metalness={.25} roughness={.28}/>:<meshStandardMaterial color="#8aa89b" metalness={.25} roughness={.28}/>}</mesh>}<Ring p={[0,pond?.27:.53,0]} r={p.radius-.06} t={.09} c={stone}/>
@@ -46,10 +47,10 @@ function Water({pond=false,active=false}){const rings=useRef(),last=useRef(null)
  {pond?<>{[-.6,.15,.6].map((x,i)=><group key={x} position={[x,.29,(i%2?.3:-.3)]}><Tube p={[0,0,0]} r={.23} h={.018} c="#698658"/>{i===1&&<FlowersSmall/>}</group>)}{Array.from({length:9},(_,i)=><Ball key={i} p={[Math.sin(i*1.7)*1.18,.26,Math.cos(i*1.7)*1.18]} s={[.15,.08,.12]} c={i%2?'#9a9c7d':'#718365'}/>)}</>:<><Tube p={[0,1.03,0]} r={.21} top={.13} h={1}/><Tube p={[0,1.52,0]} r={.48} top={.56} h={.13}/><Tube p={[0,1.7,0]} r={.1} h={.3}/><Ball p={[0,1.96,0]} s={[.22,.16,.3]} c="#e3ddc8"/><Ball p={[0,2.12,-.19]} s={[.13,.13,.13]} c="#e3ddc8"/><B p={[0,2.09,-.34]} s={[.07,.06,.14]} c={brass}/>{[0,1,2,3,4,5].map(i=><mesh key={i} position={[Math.sin(i*Math.PI/3)*.48,1.02,Math.cos(i*Math.PI/3)*.48]}><BlenderPropGeometry kind="cylinder" args={[.025,.04,.96,8]}/><meshStandardMaterial color="#b1d9cf" transparent opacity={.4} roughness={.1}/></mesh>)}</>}
  </group>}
 function FlowersSmall(){return <group>{[0,1,2,3,4,5].map(i=><Ball key={i} p={[Math.sin(i)*.07,.045,Math.cos(i)*.07]} s={[.08,.055,.04]} c="#f0d4cd"/>)}</group>}
-function Glazing({x,z,w=2.2,turn=0,time,weather,event}){return <group position={[x,0,z]} rotation={[0,turn,0]}>
- <B p={[0,.45,0]} s={[w,.9,.18]} c={stone}/><B p={[0,.94,0]} s={[w+.06,.12,.3]} c="#ece5d2"/>
- <mesh position={[0,2.7,0]}><BlenderPropGeometry kind="plane" args={[w-.04,3.4]}/><meshStandardMaterial color="#d4e8de" transparent opacity={.07} side={THREE.DoubleSide} depthWrite={false}/></mesh>
- {Array.from({length:Math.ceil(w/1.2)+1},(_,i)=>-w/2+i*w/Math.ceil(w/1.2)).map(x=><B key={x} p={[x,2.65,.04]} s={[.06,3.5,.09]} c={iron}/>)}{[1,2.3,4.4].map(y=><B key={y} p={[0,y,.05]} s={[w,.06,.1]} c={iron}/>)}<B p={[0,2.7,.06]} s={[w,.025,.025]} c={brass}/>
+function Glazing({x,z,w=2.2,turn=0,time,weather,event,lowSill=false}){const sill=lowSill?.44:1,center=(4.4+sill)/2;return <group position={[x,0,z]} rotation={[0,turn,0]}>
+ <B p={[0,(sill-.10)/2,0]} s={[w,sill-.10,.18]} c={stone}/><B p={[0,sill-.06,0]} s={[w+.06,.12,.3]} c="#ece5d2"/>
+ <mesh position={[0,center,0]}><BlenderPropGeometry kind="plane" args={[w-.04,4.4-sill]}/><meshStandardMaterial color="#d4e8de" transparent opacity={.07} side={THREE.DoubleSide} depthWrite={false}/></mesh>
+ {Array.from({length:Math.ceil(w/1.2)+1},(_,i)=>-w/2+i*w/Math.ceil(w/1.2)).map(x=><B key={x} p={[x,center,.04]} s={[.06,4.4-sill,.09]} c={iron}/>)}{[sill,2.3,4.4].map(y=><B key={y} p={[0,y,.05]} s={[w,.06,.1]} c={iron}/>)}<B p={[0,2.7,.06]} s={[w,.025,.025]} c={brass}/>
  </group>}
 function MeadowStairPortal(){
  const p=GREENHOUSE_MEADOW_PORTAL,top=4.4
@@ -89,7 +90,7 @@ export default function Greenhouse({time,weather,event,door,active,playerPositio
  {GREENHOUSE_FLOORS.map(({id,rect})=><B key={id} {...slab(rect)} c={stone}/>)}
  {Array.from({length:23},(_,j)=>Array.from({length:10},(_,i)=><B key={j+':'+i} p={[-4.78+i*1.06,.005,-7.3-j]} s={[1.03,.015,.97]} c={(i+j)%3?'#d5d5c7':'#bec4bb'}/>))}
  <group scale={[1,GREENHOUSE_HEIGHT_SCALE,1]}>
- {[-1,1].map(a=><group key={a}>{GREENHOUSE_SIDE_PANELS.map(({z,w})=><Glazing key={z} x={a*5.35} z={z} w={w} turn={-a*Math.PI/2} time={time} weather={weather} event={event}/>)}
+ {[-1,1].map(a=><group key={a}>{GREENHOUSE_SIDE_PANELS.map(({z,w})=><Glazing key={z} x={a*5.35} z={z} w={w} lowSill={a<0&&z< -20} turn={-a*Math.PI/2} time={time} weather={weather} event={event}/>)}
  {(a<0?GREENHOUSE_ALCOVE_PANELS:GREENHOUSE_EAST_ALCOVE_PANELS).map(({z,w})=><Glazing key={z} x={a*8.5} z={z} w={w} turn={-a*Math.PI/2} time={time} weather={weather} event={event}/>)}
  {[GREENHOUSE_ALCOVE_FRONT,GREENHOUSE_ALCOVE_BACK].map(z=><Glazing key={z} x={a*6.9} z={z} w={3.2} turn={z===GREENHOUSE_ALCOVE_FRONT?Math.PI:0} time={time} weather={weather} event={event}/>)}
  <B p={[a*2.7,5.4,-18.55]} s={[5.82,.045,23.7]} rot={[0,0,-a*.37]} c="#d1e7dc" opacity={.18}/>

@@ -8,8 +8,8 @@ export const GARDEN_SEATING=[
  {id:'conservatory-sofa-left',label:'온실 라탄 소파 왼쪽',x:7.15,z:-13,turn:-Math.PI/2,height:.64,side:-.48,style:'sofa'},
  {id:'conservatory-sofa-right',label:'온실 라탄 소파 오른쪽',x:7.15,z:-13,turn:-Math.PI/2,height:.64,side:.48,style:'sofa'},
  {id:'conservatory-pond',label:'연못 옆 철제 벤치',x:-6.7,z:-11.85,turn:Math.PI,height:.62,style:'bench'},
- {id:'conservatory-flowers',label:'허브 정원 라탄 의자',x:3.65,z:-9.1,turn:Math.PI,height:.62,style:'chair'},
- {id:'conservatory-reading',label:'분수 옆 독서 의자',x:3.6,z:-18,turn:-Math.PI/2,height:.62,style:'chair'},
+ {id:'conservatory-flowers',label:'온실 정원 전망 자리',x:-3.65,z:-28,turn:-Math.PI/2,height:.62,style:'chair',zone:'outlook',entry:{x:-3.65,z:-26.75}},
+ {id:'conservatory-reading',label:'온실 식물 품 안락의자',x:2.6,z:-25.8,turn:-Math.PI/2,height:.62,style:'chair',zone:'botanical'},
 ]
 export const HERBS=[{name:'로즈마리',x:-2.9,z:-9.4,type:'rosemary'},{name:'라벤더',x:2.9,z:-10.4,type:'lavender'},{name:'타임',x:-2.9,z:-11.2,type:'thyme'},{name:'민트',x:2.9,z:-12.1,type:'mint'},{name:'바질',x:-2.9,z:-12.8,type:'basil'}]
 export const TROPICALS=[
@@ -19,13 +19,15 @@ export const TROPICALS=[
  {name:'몬스테라',type:'monstera',x:-1.6,z:-21.5,scale:1},
  {name:'필로덴드론',type:'philodendron',x:-3.6,z:-20.3,scale:.9},
  {name:'고사리',type:'fern',x:3.7,z:-20.2,scale:.85},
+ {name:'휴식자리 고사리',type:'fern',x:3.9,z:-24.6,scale:.55},
+ {name:'휴식자리 필로덴드론',type:'philodendron',x:3.9,z:-26.9,scale:.55},
 ]
 export const FLOWERS=[[-4.45,-8.5,'rose'],[-4.45,-10.4,'hydrangea'],[4.45,-10.6,'fuchsia'],[-4.4,-18.6,'begonia'],[4.5,-16.1,'geranium'],[-4.3,-16.8,'daisy']]
 export const GARDEN_SOLIDS=[
  {id:'conservatory-sofa',rect:[6.65,7.68,-14.25,-11.75]},
  {id:'conservatory-bench',rect:[-7.85,-5.55,-12.35,-11.35]},
- {id:'conservatory-flower-chair',rect:[3.05,4.25,-9.62,-8.58]},
- {id:'conservatory-reading-chair',rect:[3.08,4.12,-18.6,-17.4]},
+ {id:'conservatory-flower-chair',rect:[-4.17,-3.13,-28.6,-27.4]},
+ {id:'conservatory-reading-chair',rect:[2.08,3.12,-26.4,-25.2]},
  {id:'conservatory-tea',rect:[5.2,6.3,-16.25,-15.15]},
  ...HERBS.map((p,i)=>({id:'conservatory-herb-'+i,rect:[p.x-.30,p.x+.30,p.z-.30,p.z+.30]})),
  ...FLOWERS.map(([x,z],i)=>({id:'conservatory-flower-'+i,rect:[x-.45,x+.45,z-.55,z+.55]})),
