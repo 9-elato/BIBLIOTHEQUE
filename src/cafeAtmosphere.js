@@ -4,8 +4,8 @@ export const CAFE_LIGHTS = [
  {id:'goods',position:[-22.75,3.65,16.2],distance:7,kind:'display'},
  {id:'entry',position:[-16.25,4.55,23.8],distance:10,kind:'wall',rotation:-Math.PI/2},
  {id:'rear',position:[-22.5,3.1,30.58],distance:10,kind:'wall',rotation:Math.PI},
- {id:'table-west',position:[-23.9,1.16,26.5],distance:5,kind:'table'},
- {id:'table-east',position:[-19.9,1.16,26.5],distance:5,kind:'table'},
+ {id:'table-west',position:[-23.9,1.16,26.31],distance:5,kind:'table'},
+ {id:'table-east',position:[-19.9,1.16,26.31],distance:5,kind:'table'},
 ]
 export function cafeLightProfile(time='afternoon',weather='sunny'){
  const evening=['evening','night'].includes(time),overcast=['rain','snow'].includes(weather)

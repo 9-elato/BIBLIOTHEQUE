@@ -10,7 +10,7 @@ export default function CinemaBlanket({model,character,pose,enabled}){
  useFrame((_,dt)=>{
   if(!mesh.current)return
   // Fireplace seats use the same body-fitted knit cloth automatically.
-  const active=((enabled&&pose.current.cinema)||pose.current.bookbar||pose.current.seatId?.startsWith('lounge-'))&&!pose.current.bathing&&(pose.current.amount||0)>.985
+  const active=((enabled&&pose.current.cinema)||(pose.current.bookbar&&!pose.current.bookbar.cafe)||pose.current.seatId?.startsWith('lounge-'))&&!pose.current.bathing&&(pose.current.amount||0)>.985
   const profile=pose.current.bookbar||pose.current.seatId?.startsWith('lounge-')?'lounge':'cinema'
   if(active&&(!geometry.current||fittedProfile.current!==profile)){mesh.current.parent.updateWorldMatrix(true,false);inverse.copy(mesh.current.parent.matrixWorld).invert();geometry.current?.dispose();geometry.current=fitCinemaBlanket(model,inverse,character,profile);mesh.current.geometry=geometry.current;fittedProfile.current=profile}
   opacity.current=MathUtils.damp(opacity.current,active?1:0,12,dt);material.opacity=opacity.current;mesh.current.visible=!!geometry.current&&opacity.current>.01

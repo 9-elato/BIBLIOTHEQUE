@@ -1,5 +1,15 @@
 let held=null
+let pending=null
 const listeners=new Set()
+const orders=new Set()
+export const orderSnapshot=()=>pending
+export const subscribeOrder=fn=>{orders.add(fn);return()=>orders.delete(fn)}
+export function orderDrink(recipe){pending=recipe?{...recipe}:null;orders.forEach(fn=>fn())}
+export function collectDrink(){
+ if(!pending)return false
+ // A guest returns their previous cup before picking up another one.
+ holdDrink(pending);orderDrink(null);return true
+}
 export const drinkSnapshot=()=>held
 export const subscribeDrink=fn=>{listeners.add(fn);return()=>listeners.delete(fn)}
 export function drinkRecipe(item,temperature='hot'){

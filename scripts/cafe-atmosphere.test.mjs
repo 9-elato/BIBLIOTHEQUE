@@ -33,7 +33,7 @@ test('small fixed light budget covers goods and table lamps rest on existing tab
  assert.ok(entry.position[1]-.275>4.1&&entry.position[1]+.275<5.4)
  for(const lamp of CAFE_LIGHTS.filter(f=>f.kind==='table')){
   const [x,y,z]=lamp.position
-  const table=CAFE_NOOKS.find(n=>n.id.includes('table')&&n.p[0]===x&&n.p[2]===z)
+  const table=CAFE_NOOKS.find(n=>n.id.includes('table')&&Math.abs(n.p[0]-x)<n.s[0]/2&&Math.abs(n.p[2]-z)<n.s[2]/2)
   assert.ok(table)
   const baseBottom=y-.45-.035/2,top=table.p[1]+table.s[1]/2
   assert.ok(Math.abs(baseBottom-top)<.02,'lamp base meets the existing tabletop')

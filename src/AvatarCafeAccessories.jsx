@@ -1,8 +1,9 @@
+import {drinkSipContact} from './seatDrinkPose.js'
 import {avatarActionState,bathAccessory} from './avatarActionState.js'
 import {upholstery} from './cafeUpholstery.js'
 import SpringExitDrops from './SpringExitDrops.jsx'
 import {SPRING_CUP_SHELF,springCupShelfBlend} from './springRest.js'
-import {bookBarCoaster,bookBarGlassMotion} from './bookBarRest.js'
+import {seatDrinkCoaster,seatDrinkHand,bookBarGlassMotion} from './bookBarRest.js'
 import {createCinemaArm,poseCinemaArm,disposeCinemaArm} from './cinemaArmRig.js'
 import {PENS} from './quietActivities.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
@@ -27,7 +28,8 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
  const bathParts=useMemo(()=>{const a=[];model.traverse(o=>{if(bathAccessory(o,character))a.push({node:o,visible:o.visible})});return a},[model,character])
  useEffect(()=>()=>bathParts.forEach(p=>{p.node.visible=p.visible}),[bathParts])
  const hands=useMemo(()=>({left:{target:new Vector3(),reach:0},right:{target:new Vector3(),reach:0}}),[model])
- const glassRotation=useMemo(()=>new Quaternion(),[])
+ const glassRotation=useMemo(()=>new Quaternion(),[]),glassWorld=useMemo(()=>new Quaternion(),[]),glassTilt=useMemo(()=>new Quaternion(),[])
+ const sipContact=useMemo(()=>drink?drinkSipContact(drink):null,[drink])
  const arms=useRef({left:null,right:null})
  useLayoutEffect(()=>{
   const value={left:createCinemaArm(rig.hand,character),right:createCinemaArm(rig.right,character)};arms.current=value
@@ -42,7 +44,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   if(drying){dryTowel.current.position.set(0,.72+.065*Math.sin(q.progress*Math.PI*6),character==='ghost'?.67:.72);dryTowel.current.rotation.z=.04*Math.sin(q.progress*Math.PI*6)}
   pen.current.visible=!!writing
   if(writing){const t=(Date.now()-q.started)/1000;pen.current.rotation.set(.7,0,-.4+.03*Math.sin(t*12));pen.current.getObjectByName('writing-pen').material.color.set(PENS.find(p=>p.id===q.pen)?.color||'#343c40');pen.current.position.set(-.28+.008*Math.sin(t*13),.84+.004*Math.sin(t*17),.55)}
-  const ritual=pose?.current?.ritual,bathing=pose?.current?.bathing,bar=pose?.current?.bookbar
+  const ritual=pose?.current?.ritual,bathing=pose?.current?.bathing,bar=pose?.current?.bookbar,barSide=seatDrinkHand(pose?.current?.seatId)
   bathParts.forEach(p=>{p.node.visible=bathing?false:p.visible})
   towel.current.visible=Boolean(bathing)
   if(bathing){const head=model.getObjectByName(character==='fox'?'Head_•_cream_cheek_mask':character==='labrador'?'Body_material_3':'GHOST_OnePiece_Sheet');if(head){head.updateWorldMatrix(true,true);rig.box.setFromObject(head).applyMatrix4(rig.inverse);rig.box.getCenter(rig.center);towel.current.position.set(rig.center.x,rig.box.max.y+.04,rig.center.z)}}
@@ -69,12 +71,19 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    teaCup.current.position.lerp(rig.target,blend);teaCup.current.position.y+=.06*Math.sin(blend*Math.PI)
   }
   if(cup.current&&drink&&bar){
-   const motion=bookBarGlassMotion(bar),coaster=bookBarCoaster(pose.current.seatId),height=drink.vessel==='glass'?.38:.23
+   const motion=bookBarGlassMotion(bar),coaster=seatDrinkCoaster(pose.current.seatId)
    cup.current.visible=true
-   // Keep the glass upright in world space even while the body leans back.
-   root.current.getWorldQuaternion(glassRotation).invert();cup.current.quaternion.copy(glassRotation)
-   rig.target.copy(rig.mouthPoint).add(rig.delta.set(0,0,.06)).applyMatrix4(root.current.matrixWorld);rig.target.y-=height;rig.target.applyMatrix4(rig.inverse)
-   cup.current.position.set(-.40,.65,.86).lerp(rig.target,motion.sip)
+   // Upright in world space, with the handle facing the active hand.
+   rig.delta.set(0,0,1).transformDirection(root.current.matrixWorld)
+   const yaw=Math.atan2(rig.delta.x,rig.delta.z)+(barSide==='left'?Math.PI:0)
+   glassWorld.setFromAxisAngle(rig.delta.set(0,1,0),yaw)
+   glassTilt.setFromAxisAngle(rig.delta.set(1,0,0),sipContact.tilt*motion.sip*(barSide==='left'?-1:1))
+   glassWorld.multiply(glassTilt)
+   root.current.getWorldQuaternion(glassRotation).invert();cup.current.quaternion.copy(glassRotation).multiply(glassWorld)
+   rig.delta.fromArray(sipContact.point);if(barSide==='left')rig.delta.z*=-1
+   rig.delta.applyQuaternion(glassWorld)
+   rig.target.copy(rig.mouthPoint).applyMatrix4(root.current.matrixWorld).sub(rig.delta).applyMatrix4(rig.inverse)
+   cup.current.position.set(barSide==='left'?-.40:.40,.65,.86).lerp(rig.target,motion.sip)
    if(coaster){rig.target.set(coaster.x,coaster.y,coaster.z).applyMatrix4(rig.inverse);cup.current.position.lerp(rig.target,motion.shelf);cup.current.position.y+=.08*Math.sin(motion.shelf*Math.PI)}
   }
   const drinking=snack?.kind==='cola',lift=motion.lift
@@ -88,17 +97,17 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    poseCinemaArm(drinking?arms.current.right:arms.current.left,rig.target,motion.reach)
    poseCinemaArm(drinking?arms.current.left:arms.current.right,rig.target,0)
   }else {
-   const reading=book&&!drink&&avatarActionState(pose?.current).carry,climbing=pose?.current?.climbing
+   const reading=book&&(!drink||bar?.stage==='parked')&&avatarActionState(pose?.current).carry,climbing=pose?.current?.climbing
    for(const side of ['left','right']){
-    const hand=hands[side],barHand=bar&&drink&&side==='left'&&bar.stage!=='parked',active=Boolean(drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
-    if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.set(-.105,.17,0).applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
+    const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
+    if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.set(.14,.14,0).applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
     else if(drying)hand.target.copy(dryTowel.current.position).add(rig.delta.set(side==='left'?-.24:.24,0,.015))
     else if(reading){const amount=pose?.current?.amount||0;hand.target.set(side==='left'?-.32:.32,.83-.33*amount,.86-.06*amount)}
     else if(climbing)hand.target.set(side==='left'?-.28:.28,1.18+.10*Math.sin(Date.now()*.003+(side==='left'?0:Math.PI)),.55)
     else if(active)hand.target.copy(teaCup.current.visible?teaCup.current.position:pen.current.position).add(rig.delta.set(teaCup.current.visible?-.14:0,teaCup.current.visible?.14:0,0))
     hand.reach=MathUtils.damp(hand.reach,active?1:0,12,Math.min(dt,.1))
     if(hand.reach<.001)hand.reach=0
-    if(side==='left'&&active)ghostPaw.current.position.copy(hand.target)
+    if((side==='left'||barHand)&&active)ghostPaw.current.position.copy(hand.target)
     rig.target.copy(hand.target).applyMatrix4(root.current.matrixWorld);poseCinemaArm(arms.current[side],rig.target,hand.reach)
    }
   }

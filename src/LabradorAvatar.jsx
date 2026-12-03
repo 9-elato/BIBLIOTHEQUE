@@ -22,5 +22,5 @@ export default function LabradorAvatar({moving,book,pose,player}){
   if((pose?.current?.bathing||pose?.current?.ritual||pose?.current?.bookbar)&&model.parts.Football)model.parts.Football.node.visible=false
   root.current.position.y=.02+Math.sin(t*9)*.018*(moving.current?1:0)*(1-sit)
  },-2)
- return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="labrador" player={player} pose={pose} book={book}/>{book&&!drink&&<FloatingBook key={book.id} book={book} pose={pose}/>}</group>
+ return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="labrador" player={player} pose={pose} book={book}/>{book&&<FloatingBook key={book.id} book={book} pose={pose} drink={drink}/>}</group>
 }

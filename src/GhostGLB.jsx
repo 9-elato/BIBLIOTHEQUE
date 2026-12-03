@@ -12,7 +12,7 @@ import {Box3,Vector3,MathUtils,DoubleSide} from 'three'
 import {detailedAvatarMaterial} from './avatarSurface'
 const url=`${import.meta.env.BASE_URL}models/ghost_avatar.glb`
 
-export function FloatingBook({book,pose}){
+export function FloatingBook({book,pose,drink}){
  const root=useRef(),leaf=useRef(),left=useRef(),right=useRef()
  const [backColor,setBackColor]=useState(book.color||'#795440')
  useEffect(()=>setBackColor(book.color||'#795440'),[book.cover,book.color])
@@ -20,7 +20,7 @@ export function FloatingBook({book,pose}){
  const opened=useRef(0)
  useFrame(({clock},dt)=>{
   if(!root.current)return
-  root.current.visible=avatarActionState(pose?.current).carry
+  root.current.visible=avatarActionState(pose?.current).carry&&(!drink||(pose?.current?.bookbar?.cafe&&pose.current.bookbar.stage==='parked'))
   const sit=pose?.current?.amount||0,t=clock.elapsedTime
   opened.current=MathUtils.damp(opened.current,1,6,dt)
   root.current.scale.setScalar(Math.max(.01,opened.current))
@@ -103,6 +103,6 @@ export default function GhostGLB({moving,book=null,pose,player}){
  },-2)
  return <group ref={root} rotation={[0,Math.PI,0]}>
   <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="ghost" player={player} pose={pose} book={book}/></group>
-  {book&&!drink&&<FloatingBook key={book.id||'key'} book={book} pose={pose}/>}
+  {book&&<FloatingBook key={book.id||'key'} book={book} pose={pose} drink={drink}/>}
  </group>
 }

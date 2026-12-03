@@ -1,4 +1,3 @@
-import CeramicCup from './CeramicCup.jsx'
 import {miniatureMaterial} from './miniatureMaterials.js'
 import {CAFE_SERVICE} from './cafeLayout.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
@@ -29,9 +28,6 @@ export default function CafeBarDetails({onOpen}){
   <mesh position={[0,.18,0]}><BlenderPropGeometry kind="cylinder" args={[.13,.14,.025,20]}/><meshStandardMaterial color="#575b55" metalness={.65} roughness={.35}/></mesh>
   <mesh position={[0,.21,0]}><BlenderPropGeometry kind="sphere" args={[.035,10,6]}/><meshStandardMaterial color="#252824"/></mesh>
  </group>
- <group position={CAFE_SERVICE.pickup} onClick={inspect('CUP & SAUCER\n크림색 잔과 받침입니다. 메뉴판을 클릭하면 책과 영화에서 이름을 가져온 음료와 세트를 볼 수 있습니다.')}>
-  <mesh position={[0,.018,0]}><BlenderPropGeometry kind="cylinder" args={[.18,.17,.035,20]}/><primitive object={miniatureMaterial('#e8dfcc','ceramic')} attach="material" dispose={null}/></mesh>
-  <group position={[0,.035,0]}><CeramicCup height={.18} radius={.11}/></group>
- </group>
+
  </group>
 }

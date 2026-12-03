@@ -1,3 +1,4 @@
+import CafeSeatDetails from './CafeSeatDetails.jsx'
 import {WritingAlcove} from './QuietSpaces.jsx'
 import CafeLighting from './CafeLighting.jsx'
 import MiniatureSurface from './MiniatureSurface.jsx'
@@ -129,6 +130,7 @@ export default function BookCafe({config,books,onOpen,time,weather}){
  </group>
  <StaticBatch revision={time}>
  {CAFE_LOCAL_SEATS.map(([x,z],i)=><group key={i} position={[x,0,z]} rotation={[0,CAFE_SEAT_TURNS[i]-Math.PI,0]}>{i<2?<CafeLoungeChair/>:<CafeSoftSeat floor={i===4} dark={false} privateBack={i===2||i===3}/>}</group>)}
+ <CafeSeatDetails/>
  {CAFE_NOOKS.map(item=>item.id.includes('table')?<CafeSideTable key={item.id} p={item.p} s={item.s}/>:item.id.includes('return')?<SoftPad key={item.id} p={item.p} s={item.s} c={item.c}/>:<B key={item.id} p={item.p} s={item.s} c={item.c}/>)}
 
  <B p={[-20.5,.68,29.435]} s={[.96,.78,.035]} c="#252c29"/>

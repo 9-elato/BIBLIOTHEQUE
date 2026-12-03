@@ -49,5 +49,5 @@ export default function FoxAvatar({moving,book,pose,player}){
    if(o.name.startsWith('Eye'))o.scale.y=s.y*eyeOpenness(t,avatarActionState(pose?.current).eyeRest)
   }
  },-2)
- return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="fox" player={player} pose={pose} book={book}/>{book&&!drink&&<FloatingBook book={book} pose={pose}/>}</group>
+ return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="fox" player={player} pose={pose} book={book}/>{book&&<FloatingBook book={book} pose={pose} drink={drink}/>}</group>
 }

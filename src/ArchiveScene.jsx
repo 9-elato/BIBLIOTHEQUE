@@ -4,8 +4,8 @@ import {quietActionAt} from './quietLayout.js'
 import {quietMotion} from './quietActivities.js'
 import {beginSpringVisit,leaveSpringVisit,springDryProgress,SPRING_CUP_SHELF} from './springRest.js'
 import {setPrivateSeat,privateSnapshot,privateSeatMotion} from './privateRest.js'
-import {isBookBarSeat,applyBookBarAction,requestBookBarStand,advanceBookBarRest,bookBarCanStand,bookBarRestLabel} from './bookBarRest.js'
-import {drinkSnapshot} from './cafeDrink.js'
+import {isDrinkRestSeat,isCafeDrinkSeat,createBookBarRest,applyBookBarAction,requestBookBarStand,advanceBookBarRest,bookBarCanStand,bookBarRestLabel} from './bookBarRest.js'
+import {drinkSnapshot,collectDrink} from './cafeDrink.js'
 import {clickFloorTarget} from './clickFloorTarget.js'
 import {startFloorTap,updateFloorTap,isFloorTap} from './floorTap.js'
 import {SeasonContext} from './SeasonContext.js'
@@ -168,7 +168,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       else if(action.type==='cinemaLobby')ui.onExperience({type:'cafe-sign',cinemaLobby:true})
       else if(action.type==='cafeMail')ui.onExperience('cafe-mail')
       else if(action.type==='cafeMenu')ui.onExperience('cafe-menu')
-      else if(action.type==='cafePickup')ui.onExperience({type:'cafe-sign',text:'음료 수령\n주문한 음료는 캐릭터의 손에 바로 들립니다. 잔의 모양과 음료의 색은 메뉴와 온도에 따라 달라집니다.'})
+      else if(action.type==='cafePickup'){if(!collectDrink())ui.onExperience({type:'cafe-sign',text:'음료 수령\n주문대의 작은 메뉴판에서 음료를 골라주세요. 준비된 잔을 이곳에서 받을 수 있어요.'})}
       else if(action.type==='cafeBooks')ui.onExperience('cafe-books')
       else if(action.type==='cafeGoods')ui.onExperience({type:'cafe-sign',goodsZone:true})
       else if(action.type==='cafe')ui.onExperience('cafe')
@@ -192,7 +192,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       if(MOVE.includes(e.code)||e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();autoWalk.current=null;s.keys.add(e.code)}
       if(command==='sky'&&['meadow-rest','terrace-sofa'].includes(s.seated?.seat.id))s.skyGaze=!s.skyGaze
       if(['posture','popcorn','cola'].includes(command)&&s.seated?.seat.recliner){e.preventDefault();cinemaAction({detail:{posture:'recline',popcorn:'popcorn',cola:'cola'}[command]})}
-      if(['posture','cola','sky'].includes(command)&&isBookBarSeat(s.seated?.seat.id)){e.preventDefault();bookbarAction({detail:{posture:'rest',cola:'sip',sky:'glass'}[command]})}
+      if(['posture','cola','sky'].includes(command)&&isDrinkRestSeat(s.seated?.seat.id)){e.preventDefault();bookbarAction({detail:{posture:'rest',cola:'sip',sky:'glass'}[command]})}
       if(command==='interact'){e.preventDefault();interact()}
       if(command==='front'&&!tour.current?.running){
         e.preventDefault()
@@ -352,8 +352,8 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       if(s.seated.character!==character)s.seated={...s.seated,character}
       const oldSeat=s.seated
       const result=advanceSeating(oldSeat,dt,world)
-      if(result.seating&&isBookBarSeat(oldSeat.seat.id)){
-        result.seating.bookbar=advanceBookBarRest(oldSeat.bookbar,dt,result.seating.phase==='seated',!!drinkSnapshot())
+      if(result.seating&&isDrinkRestSeat(oldSeat.seat.id)){
+        result.seating.bookbar=advanceBookBarRest(oldSeat.bookbar||createBookBarRest(isCafeDrinkSeat(oldSeat.seat.id)),dt,result.seating.phase==='seated',!!drinkSnapshot())
         if(bookBarCanStand(result.seating.bookbar)&&result.seating.phase==='seated'){
           result.seating=startStanding(result.seating,world)
           if(result.seating.exitBlocked)result.seating.bookbar.leaving=false

@@ -15,6 +15,8 @@ export const CAFE_SERVICE={
  orderApproach:[-19.15,20.95],pickupApproach:[-17.25,21.15],workApproach:[-19,18.2],
 }
 export const CAFE_NOOKS=[
+ {id:'window-table-0',p:[-17.48,.35,26.2],s:[.46,.7,.55],c:'#947354'},
+ {id:'window-table-1',p:[-17.48,.35,28.7],s:[.46,.7,.55],c:'#947354'},
  {id:'north-return',p:[-26.05,.46,26.25],s:[.9,.34,1.25],c:'#e4dac9'},
  {id:'south-return',p:[-22.05,.46,26.25],s:[.9,.34,1.25],c:'#e4dac9'},
  {id:'hearth',p:[-20.5,.65,29.8],s:[1.35,1.3,.7],c:'#6a6358'},
@@ -22,6 +24,11 @@ export const CAFE_NOOKS=[
  {id:'south-side-table',p:[-19.9,.35,26.5],s:[.55,.7,.7],c:'#947354'},
  {id:'floor-table',p:[-24.3,.24,29],s:[.55,.48,.7],c:'#947354'},
 ]
+// These points drive both the visible coasters and the held-cup animation.
+export const CAFE_SEAT_TABLES=['window-table-0','window-table-1','north-side-table','south-side-table','floor-table'].map((id,i)=>{
+ const t=CAFE_NOOKS.find(t=>t.id===id)
+ return {seatId:`cafe-seat-${i}`,local:[t.p[0],t.p[1]+t.s[1]/2+.014,t.p[2]+(i===2||i===3?.17:0)],tableId:id}
+})
 export const CAFE_DISPLAY_Z=[17.5,19,20.5,22]
 export const CAFE_BAR_PARTS=[
  // The spine fills only the gap between the two returns: no coplanar tops.
