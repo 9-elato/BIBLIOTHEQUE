@@ -231,3 +231,5 @@ canvas { touch-action:none; }
 }
 
 .shortcut-guide{display:grid;grid-template-columns:max-content 1fr;gap:10px 16px}.shortcut-guide dd{margin:0}.shortcut-guide kbd{font-family:inherit;font-size:.85em;background:#e8decb;padding:3px 6px;border-radius:5px}@media(max-width:500px){.shortcut-guide{grid-template-columns:1fr;gap:5px}.shortcut-guide dd{margin-bottom:10px}}
+
+.floor-drawing .plan-room.covered{fill:#e4dac3;stroke:#8f8063;stroke-dasharray:1 .4}

@@ -3,6 +3,7 @@ function Tree({x,y,s=1}){return <g transform={`translate(${x} ${y}) scale(${s})`
 export default function MapIllustration({room,schematic}){
  const [l,r,t,b]=room.space,w=r-l,h=b-t,[x,y]=room.label
  const size=schematic?1:Math.min(w/18,h/12)
+ if(room.kind==='covered')return <g className="map-art" stroke="#927b57" strokeWidth={schematic?.35:.12} fill="#d6c4a0"><path d={`M${l+w*.08} ${t+h*.23}L${l+w*.5} ${t+h*.08}L${r-w*.08} ${t+h*.23}Z`}/><path d={`M${l+w*.15} ${t+h*.24}v${h*.22}m${w*.7} 0v${-h*.22}`}/></g>
  if(room.kind==='outdoor')return <g className="map-art">
   <Tree x={l+w*.16} y={t+h*.22} s={Math.min(w,h)/20}/><Tree x={r-w*.13} y={b-h*.15} s={Math.min(w,h)/22}/>
   {room.id==='estate'&&<path d={`M${l+w*.3} ${b-1} Q${l+w*.1} ${b-h*.28} ${l+w*.45} ${t+h*.45} T${l+w*.55} ${t+1}`} fill="none" stroke="#f6f0c7" strokeWidth={w*.06}/>}

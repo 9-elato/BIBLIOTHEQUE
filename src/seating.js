@@ -1,4 +1,5 @@
 import {RAIN_BENCH} from './quietLayout.js'
+import {daybedHeight} from './daybedContact.js'
 import {CAFE_SCALE,CINEMA_CHAIRS,PRIVATE_ROOMS,cafeX,cafeZ} from './cafeExpansion.js'
 import {READING_SOFA_SEATS} from './readingLoungeLayout.js'
 import {WING_FURNITURE} from './stacksLayout.js'
@@ -32,7 +33,7 @@ export const SEATS=[
   seat(STUDY_CHAIR.id,STUDY_CHAIR.label,STUDY_CHAIR.x,STUDY_CHAIR.z,0,0,CHAIR_HEIGHT,0,.10,1.13),
   ...SOFAS.flatMap((s,index)=>Array.from({length:s.seats},(_,i)=>seat(`lounge-${index}-${i}`,`${sofaNames[index]}${s.seats>1?' · '+(i+1)+'번 자리':''}`,s.x,s.z,s.turn,0,.70,(i-(s.seats-1)/2)*.72))),
   ...READING_CHAIRS.map(s=>seat(s.id,s.label,s.x,s.z,s.turn,s.level,s.level===10.6?.53:CHAIR_HEIGHT,0,.10,s.level===10.6?1.26:1.13)),
-  seat('attic-daybed','다락 데이베드',-17.55,-.4,Math.PI/2,10.6,.84,0,.87,1.95),
+  seat('attic-daybed','다락 데이베드',-17.55,-.4,Math.PI/2,10.6,daybedHeight(0),0,.87,1.95),
   seat('terrace-sofa','테라스 소파',-18.5,7.85,Math.PI/2,10.6,.76,0,.14,1.35),
   ...GARDEN_BENCHES.map(([x,z],i)=>seat(`garden-${i}`,i===0?'서쪽 정원 벤치':'동쪽 정원 벤치',x,z,Math.PI,0,.71,0,.08,1.25)),
  ...READING_SOFA_SEATS.map(s=>seat(s.id,s.label,s.x,s.z,s.turn,7.2,.72,0,0,1.05)),
@@ -98,7 +99,7 @@ const smooth=t=>t*t*(3-2*t)
 const lerp=(a,b,t)=>a+(b-a)*t
 const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 function sittingState(position,chosen){
-  return {seat:chosen,posture:chosen.posture||'sitting',phase:'entering',elapsed:0,duration:chosen.bathing?3.2:1.05,
+  return {seat:chosen,character:position.character||'labrador',posture:chosen.posture||'sitting',phase:'entering',elapsed:0,duration:chosen.bathing?3.2:1.05,
     origin:{x:position.x,z:position.z,level:position.level,yaw:position.yaw,bodyYaw:position.bodyYaw??-position.yaw}}
 }
 export function prepareNearbySitting(position,world){
@@ -149,9 +150,7 @@ function sampleSeating(sitting,dt){
   const amount=split?Math.max(0,(routeAmount-split)/(1-split)):routeAmount
   const groundProgress=split?Math.min(1,routeAmount/split):1
   const pose={x:routeAmount<split?lerp(o.x,s.entry.x,groundProgress):lerp(s.entry.x,anchor.x,amount),z:routeAmount<split?lerp(o.z,s.entry.z,groundProgress):lerp(s.entry.z,anchor.z,amount),
-    // Rotation is around the avatar's feet, not its body centre. Lift the
-    // horizontal torso above the thick quilt (top ~1.18m, body radius ~.5m).
-    y:s.level+s.height*amount+.10*Math.sin(Math.PI*amount)+(s.id==='attic-daybed'?.85*lie*amount:0),
+    y:s.level+(s.id==='attic-daybed'?daybedHeight(next.recline,next.character):s.height)*amount+.10*Math.sin(Math.PI*amount),
     rotation:angle(o.bodyYaw??-o.yaw,s.turn+Math.PI,amount),amount,recline:next.recline,
     walking:split>0&&routeAmount<split&&next.phase!=='seated'}
   if(s.bathing&&routeAmount>=split){

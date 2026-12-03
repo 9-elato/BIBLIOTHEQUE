@@ -44,3 +44,5 @@ input::file-selector-button{font:inherit;color:var(--mini-ink);background:var(--
 .cafe-film-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .cafe-poster-grid button{display:flex;flex-direction:column;gap:8px;align-items:center}
 .cafe-poster-grid img{width:100%;height:240px;object-fit:contain}
+
+.bookbar-menu-image{display:block;width:min(100%,240px);height:auto;max-height:220px;object-fit:contain;margin:0 auto 14px;border-radius:12px}

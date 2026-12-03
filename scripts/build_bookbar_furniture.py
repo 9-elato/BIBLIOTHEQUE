@@ -1,7 +1,8 @@
-import bpy, os, math
+import bpy, os, math, json
 from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)
 root=os.path.abspath('.')
+with open(os.path.join(root,'src/bookBarFurniture.json')) as f: layout=json.load(f)
 def mat(name,color,rough=.8,metal=0):
  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*color,1);p.inputs['Roughness'].default_value=rough;p.inputs['Metallic'].default_value=metal
@@ -27,18 +28,18 @@ cream=mat('Cream stone',(.62,.50,.37),.65)
 black=mat('Blackened bar',(.028,.025,.024),.55)
 pages=mat('Book pages',(.62,.56,.44),.95)
 for side in [-1,1]:
- z=side*2.25
- box('Sofa plinth',(10.8,.23,z),(2.8,.44,1.1),wood)
- for x in [9.88,10.8,11.72]:
-  box('Soft seat',(x,.56,z),(.98,.44,1.1),fabric,.12);seam(x,.70,z,.9,1.03)
-  box('Loose pillow',(x,.98,side*2.4),(.7,.65,.26),pillow,.10)
- box('Sofa back',(11.15,.91,side*2.62),(3.7,1,.5),fabric,.12)
-box('East sofa base',(12.72,.23,0),(1.05,.44,5.6),wood)
-for z in [-2.24,-1.12,0,1.12,2.24]:
- box('East cushion',(12.72,.56,z),(1.05,.44,1.1),fabric,.12);seam(12.72,.7,z,.98,1.04)
-box('East sofa back',(13.05,.91,0),(.50,1,5.6),fabric,.12)
-box('Stone coffee table',(10.75,.5,0),(1.5,.12,.9),cream,.05)
-box('Table pedestal',(10.75,.24,0),(.7,.48,.55),wood)
+ z=side*layout['sofaZ']
+ box('Sofa plinth',(10.5625,.23,z),(2.325,.44,1.1),wood)
+ for x in [9.97,11.14]:
+  box('Soft seat',(x,.56,z),(1.15,.44,1.1),fabric,.12);seam(x,.70,z,1.07,1.03)
+  box('Loose pillow',(x,.98,side*(layout['sofaZ']+.15)),(.7,.65,.26),pillow,.10)
+ box('Sofa back',(10.815,.91,side*layout['sofaBackZ']),(3.03,1,.5),fabric,.12)
+box('East sofa base',(layout['eastSofaX'],.23,0),(1.05,.44,layout['sofaLength']),wood)
+for z in [-2,-1,0,1,2]:
+ box('East cushion',(layout['eastSofaX'],.56,z),(1.05,.44,.98),fabric,.12);seam(layout['eastSofaX'],.7,z,.98,.92)
+box('East sofa back',(layout['eastBackX'],.91,0),(.50,1,layout['sofaLength']),fabric,.12)
+box('Stone coffee table',(layout['tableX'],.5,0),(layout['tableWidth'],.12,layout['tableDepth']),cream,.05)
+box('Table pedestal',(layout['tableX'],.24,0),(.6,.48,.4),wood)
 # Wall shelves with solid books; user records remain separate live assets.
 for east in [False,True]:
  w=9.2 if east else 6
@@ -73,6 +74,12 @@ for o in list(bpy.context.scene.objects):
  else:
   for mod in list(o.modifiers):bpy.ops.object.modifier_apply(modifier=mod.name)
  o.select_set(False)
+bounds=[]
+for o in bpy.context.scene.objects:
+ if o.type!='MESH':continue
+ corners=[o.matrix_world @ Vector(v) for v in o.bound_box]
+ bounds.append({'name':o.name,'rect':[min(v.x for v in corners),max(v.x for v in corners),min(-v.y for v in corners),max(-v.y for v in corners)],'height':[min(v.z for v in corners),max(v.z for v in corners)]})
+with open(os.path.join(root,'src/generated/bookbarBounds.json'),'w') as f:json.dump(bounds,f)
 for material in [fabric,edge,wood,gold,pillow,cream,black,pages]:
  objs=[o for o in bpy.context.scene.objects if o.type=='MESH' and o.data.materials and o.data.materials[0]==material]
  if not objs:continue

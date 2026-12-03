@@ -1,3 +1,4 @@
+import {onRainPaving} from './quietLayout.js'
 import {QUIET_SOLIDS} from './quietLayout.js'
 import {estateTrunkBlocks} from './estateTreeLayout.js'
 import {CAFE_STAIR,cinemaGround,cinemaCurtainBlocks,cinemaFloor,cinemaInside,privateInside,cinemaSolids} from './cafeExpansion.js'
@@ -169,6 +170,7 @@ export function movePlayer(position,dx,dz,world,scratch){
   return next
 }
 export function floorName(x,z,y){
+ if(Math.abs(y)<.12&&onRainPaving(x,z))return '지붕 있는 회랑'
  if(cinemaInside(x,z)&&y<.6)return 'BOOk 안쪽 영화관'
  if(privateInside(x,z)){if(Math.abs(y-7.2)<.18)return 'BOOk 2층 프라이빗 라운지';if(y>.18&&y<7.02)return 'BOOk 2층 계단';if(Math.abs(y)<.18)return 'BOOk 북카페'}
   if(x>8.4&&Math.abs(z-MEADOW_STAIRS.from[2])<1&&y>.12&&y<GALLERY_HEIGHT-.12)return '온실 계단'

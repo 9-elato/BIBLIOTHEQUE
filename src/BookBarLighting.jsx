@@ -4,8 +4,8 @@ import {Box as B} from './GroundFloor'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 export default function BookBarLighting(){return <group>
  {/* Low table lantern, fixed to the existing stone tabletop (top .56). */}
- <B p={[10.75,.58,0]} s={[.20,.04,.20]} c="#7e6947"/>
- <mesh position={[10.75,.76,0]}><BlenderPropGeometry kind="cylinder" args={[.12,.15,.32,16]}/><meshStandardMaterial color="#f1d8ad" roughness={.9} emissive="#dbb782" emissiveIntensity={.55}/></mesh>
+ <B p={[10.52,.58,0]} s={[.18,.04,.18]} c="#7e6947"/>
+ <mesh position={[10.52,.76,0]}><BlenderPropGeometry kind="cylinder" args={[.09,.11,.32,16]}/><meshStandardMaterial color="#f1d8ad" roughness={.9} emissive="#dbb782" emissiveIntensity={.55}/></mesh>
  {/* Wall light is backed by the east bookshelf, outside the sofa footprint. */}
  <B p={[14.22,1.7,-1.9]} s={[.10,.42,.23]} c="#7e6947"/>
  <B p={[14.12,1.7,-1.9]} s={[.12,.32,.20]} c="#ead5b0" glow="#8b6f43"/>

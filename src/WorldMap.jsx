@@ -6,10 +6,11 @@ import {BASEMENT_BOUNDS,BASEMENT_PORTAL,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION
 import {atticX,ATTIC_TERRACE_BOUNDS} from './atticLayout'
 
 const room=(id,name,space,label,kind='room')=>({id,name,space,label,kind})
-function floors(end){
+export function floors(end){
  return [
   {bounds:[0,100,0,112],schematic:true,rooms:[
    room('eastmeadow','동쪽 잔디 들판',[48,94,5,47],[71,22],'outdoor'),
+   room('raincorridor','지붕 있는 회랑',[65,86,31,42],[75.5,38],'covered'),
    room('meadow','잔디 동산',[22,58,99,109],[40,105],'outdoor'),
    room('cafe','북카페',[2,20,78,100],[11,87]),
    room('estate','정원 산책로',[22,58,75,99],[40,88],'outdoor'),
@@ -25,11 +26,12 @@ function floors(end){
   ],doors:[[[37,47],[41,47]],[[28,54],[28,60]],[[48,54],[48,60]],[[37,67],[41,67]],[[37,75],[41,75]],[[94,53],[94,61]],[[48,20],[48,24]]],
   stairs:[{id:'hall',from:[30,0,51],to:[30,0,64],width:2},{id:'meadow',from:[51,0,36],to:[65,0,36],width:2.5}],
   links:[['stairs','중앙 계단'],['basementstairs','지하 계단'],['garden-west','서쪽 정원 벤치'],['garden-east','동쪽 정원 벤치']]},
-  {bounds:[-19,22,-33,9],rooms:[
+  {bounds:[-19,28,-33,9],rooms:[
    ...GREENHOUSE_REGIONS.map((rect,i)=>room('greenhouse','실내 온실',rect,i===0?[0,-18.8]:null,'glass')),
    ...[[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[5.3,7.6,-4.45,4.9]].map((rect,i)=>room('mezzanine','2층 갤러리',rect,i===0?[-3.3,-5.55]:null)),
    room(null,'중앙 홀 상부',[-5.3,5.3,-4.45,4.9],[0,.7],'void'),
    room('reading','북바',[7.6,15,-5,5],[11.2,-2.7]),
+   room('raincorridor','지붕 있는 회랑',[8.55,26.5,-18.25,-14.4],[19.5,-17.2],'covered'),
   ],doors:[[[-1.35,-6.65],[1.35,-6.65]],[[8.4,-16.9],[8.4,-14.9]],[[7.6,-4.7],[7.6,4.7]]],
   links:[['stairs','중앙 계단'],['attic','다락 계단'],['eastmeadow','동쪽 잔디 들판']]},
   {bounds:[-26,-6,-8,13],rooms:[

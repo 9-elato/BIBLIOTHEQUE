@@ -4,6 +4,7 @@ import {quietActionAt} from './quietLayout.js'
 import {quietMotion} from './quietActivities.js'
 import {setPrivateSeat,privateSnapshot,privateSeatMotion} from './privateRest.js'
 import {clickFloorTarget} from './clickFloorTarget.js'
+import {startFloorTap,updateFloorTap,isFloorTap} from './floorTap.js'
 import {SeasonContext} from './SeasonContext.js'
 import {resolvedSeason} from './seasonPalette.js'
 import {setInteractionWorld} from './interactionReach.js'
@@ -93,6 +94,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
   const zoom=useRef(1)
   const tour=useRef(null)
   const status=useRef({})
+  state.current.character=character
   useEffect(()=>{
     if(!tourEnabled)return
     const publish=()=>window.dispatchEvent(new CustomEvent('library-tour-status',{detail:{running:Boolean(tour.current?.running),label:tour.current?.label,results:[...(tour.current?.results||[])]}}))
@@ -204,15 +206,16 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
     }
     const down=e=>{
       if(e.button!==0||status.current.blocked||status.current.mode==='overview')return
-      tap.current={x:e.clientX,y:e.clientY,moved:false};
+      tap.current=startFloorTap(e);
       if(e.pointerType==='touch'){
         touch.current.set(e.pointerId,e)
         if(touch.current.size>1){tap.current=null;s.pointer=null;return}
       }
       Object.assign(s,{pointer:e.pointerId,lx:e.clientX,ly:e.clientY})
+      canvas.setPointerCapture?.(e.pointerId)
     }
     const move=e=>{
-      if(tap.current&&Math.hypot(e.clientX-tap.current.x,e.clientY-tap.current.y)>8)tap.current.moved=true;
+      updateFloorTap(tap.current,e)
       if(touch.current.has(e.pointerId)){
         const before=touchDistance()
         touch.current.set(e.pointerId,e)
@@ -223,14 +226,16 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
         }
       }
       if(s.pointer!==e.pointerId||status.current.blocked)return
+      if(tap.current&&!tap.current.moved)return
       s.yaw-=(e.clientX-s.lx)*.004
       s.pitch=THREE.MathUtils.clamp(s.pitch-(e.clientY-s.ly)*.004,-.83,.83)
       s.lx=e.clientX;s.ly=e.clientY
     }
     const up=e=>{
       const hitTap=tap.current,valid=s.pointer===e.pointerId;tap.current=null;touch.current.delete(e.pointerId);if(valid)s.pointer=null
-      if(!valid||!hitTap||hitTap.moved||e.target!==canvas||e.type==='pointercancel'||status.current.blocked||s.seated||s.ladder||tour.current?.running)return
-      const rect=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera)
+      const rect=canvas.getBoundingClientRect()
+      if(!valid||!isFloorTap(hitTap,e,rect)||status.current.blocked||s.seated||s.ladder||tour.current?.running)return
+      ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera)
       const goal=clickFloorTarget(ray.intersectObjects(scene.children,true),status.current.world)
       if(!goal)return
       const request={planning:true};autoWalk.current=request;findClickPathAsync({x:s.x,z:s.z,level:s.level},goal,status.current.world,()=>autoWalk.current===request).then(path=>{if(autoWalk.current===request)autoWalk.current=path})
@@ -336,6 +341,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
     if(hintKey!==lastHint.current){lastHint.current=hintKey;onInteraction?.(hint,action?.type||null)}
     let visualY=s.level
     if(s.seated){
+      if(s.seated.character!==character)s.seated={...s.seated,character}
       const oldSeat=s.seated
       const result=advanceSeating(oldSeat,dt,world)
       if(result.seating){result.seating.snack=result.seating.phase==='seated'?advanceCinemaSnack(oldSeat.snack,dt):null}

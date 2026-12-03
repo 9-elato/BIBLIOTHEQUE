@@ -4,12 +4,14 @@ import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {ATTIC_SCREEN,ATTIC_SCREEN_SLOPE,atticRoofY} from './atticLayout'
 import {useFrame} from '@react-three/fiber'
 import React,{useEffect,useMemo,useState,useRef} from 'react'
-import {Html} from '@react-three/drei'
+import {Html,useTexture} from '@react-three/drei'
+import CafeFilmPlayer from './CafeFilmPlayer.jsx'
 import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
 import CozyTerrace from './CozyTerrace'
 import StaticBatch from './StaticBatch'
 export default function AtticTerraceCinema({time,weather}){
+ const earth=useTexture(import.meta.env.BASE_URL+'screens/attic-earth.webp')
  const [video,setVideo]=useState(''),[near,setNear]=useState(false),screen=useRef(),last=useRef(false),poll=useRef(0),point=useMemo(()=>new THREE.Vector3(),[])
  // Only the embedded movie needs a proximity check; the static screen does not.
  useFrame(({camera},dt)=>{if(!video||!screen.current)return;poll.current+=dt;if(poll.current<.1)return;poll.current=0;let visible=true;for(let o=screen.current;o;o=o.parent)visible=visible&&o.visible;const next=visible&&camera.position.distanceToSquared(screen.current.getWorldPosition(point))<400;if(next!==last.current){last.current=next;setNear(next)}})
@@ -34,8 +36,8 @@ export default function AtticTerraceCinema({time,weather}){
   {[-1.85,1.85].map(z=>{const top=atticRoofY(ATTIC_SCREEN[0])-.06,h=top-ATTIC_SCREEN[1];return <B key={'hanger'+z} p={[ATTIC_SCREEN[0],(top+ATTIC_SCREEN[1])/2,ATTIC_SCREEN[2]+z]} s={[.025,h,.025]} c="#8a7755"/>})}
   <group ref={screen} position={ATTIC_SCREEN} quaternion={q}>
    <B p={[0,0,-.06]} s={[4.65,2.7,.12]} c="#352f2a"/>
-   <mesh><BlenderPropGeometry kind="plane" args={[4.48,2.52]}/><meshBasicMaterial color={video?'#ffffff':'#ddd6bf'}/></mesh>
-   {video&&near&&<Html transform position={[0,0,.015]} scale={.14} occlude={false}><iframe title="다락 빔 스크린" width="1280" height="720" src={`https://www.youtube.com/embed/${video}?playsinline=1&rel=0`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen style={{border:0,display:'block'}}/></Html>}
+   <mesh><BlenderPropGeometry kind="plane" args={[4.48,2.52]}/><meshBasicMaterial map={earth} toneMapped={false}/></mesh>
+   {video&&near&&<Html transform position={[0,0,.015]} scale={.186667} occlude={false}><CafeFilmPlayer config={{filmUrl:'https://www.youtube.com/watch?v='+video,screenImage:import.meta.env.BASE_URL+'screens/attic-earth.webp'}} fixed idleWhenPaused fallbackLabel="우주에서 바라본 지구"/></Html>}
   </group>
   <B p={[-.9,(atticRoofY(-.9)+2.81)/2,-.4]} s={[.035,atticRoofY(-.9)-2.81,.035]} c="#8a7755"/>
   <B p={[-.9,2.7,-.4]} s={[.5,.22,.35]} c="#403d38"/>

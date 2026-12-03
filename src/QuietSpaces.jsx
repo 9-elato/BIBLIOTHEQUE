@@ -6,7 +6,7 @@ import MiniatureSurface from './MiniatureSurface.jsx'
 import CeramicCup from './CeramicCup.jsx'
 import {SoftPad} from './CafeSoftSeat.jsx'
 import {quietMotion,PENS} from './quietActivities.js'
-import {COPY_DESK,HERB_STATION,CORRIDOR_POSTS,corridorRoofAt,RAIN_BENCH,RAIN_TABLE} from './quietLayout.js'
+import {COPY_DESK,HERB_STATION,CORRIDOR_POSTS,corridorRoofAt,RAIN_BENCH,RAIN_TABLE,RAIN_UMBRELLA,RAIN_SHELTER_END,RAIN_PAVING} from './quietLayout.js'
 import {canReachEvent} from './interactionReach.js'
 const open=(event,kind)=>{event.stopPropagation();if(canReachEvent(event))window.dispatchEvent(new CustomEvent('quiet-open',{detail:kind}))}
 function Part({p,s,c,rot}){return <mesh position={p} rotation={rot} castShadow receiveShadow><BlenderPropGeometry kind="box" args={s}/><meshStandardMaterial color={c} roughness={.8}/></mesh>}
@@ -29,16 +29,17 @@ export function HerbTeaCorner(){const cup=useRef(),water=useRef(),leaf=useRef();
  <Part p={[-.35,.77,-.08]} s={[.24,.008,.2]} c="#f1e6cd"/>
  </group>}
 export function RainCorridor({weather}){const drops=useRef(),umbrella=useRef(),folded=useRef(false),last=useRef(0),dummy=useMemo(()=>new Object3D(),[]);useFrame(({clock},dt)=>{if(quietMotion.kind==='quiet-rain'&&quietMotion.stage==='umbrella')folded.current=true;const width=MathUtils.damp(umbrella.current.scale.x,folded.current?.17:1,7,dt);umbrella.current.scale.set(width,1,width);if(weather!=='rain'||!drops.current||clock.elapsedTime-last.current<1/15)return;last.current=clock.elapsedTime;for(let i=0;i<24;i++){const x=9+i*.62,z=x>=20.45&&i%2===0?-18.32:-15.9+(i%2?1.47:-1.47),roof=corridorRoofAt(x),fall=((clock.elapsedTime*.75+i*.137)%1)*1.9;dummy.position.set(x,roof-.12-fall,z);dummy.scale.set(.016,.07,.016);dummy.updateMatrix();drops.current.setMatrixAt(i,dummy.matrix)}drops.current.instanceMatrix.needsUpdate=true});return <group>
- {[8.2,11.15,14.1,17.05,20].map((x,i)=>{const end=i===4?24:x+2.95,y1=corridorRoofAt(x),y2=corridorRoofAt(end),len=Math.hypot(end-x,y2-y1);return <Part key={x} p={[(x+end)/2,(y1+y2)/2,-15.9]} s={[len+.04,.12,3]} rot={[0,0,Math.atan2(y2-y1,end-x)]} c="#4c5545"/>})}
- {CORRIDOR_POSTS.map(p=><group key={p.x+':'+p.z}><Part p={[p.x,p.y+1.55,p.z]} s={[.14,3.1,.14]} c="#6e6248"/><Part p={[p.x,p.y+3.03,-15.9]} s={[.18,.12,2.85]} c="#6e6248"/></group>)}
+ {[8.2,11.15,14.1,17.05,20].map((x,i)=>{const end=i===4?RAIN_SHELTER_END:x+2.95,y1=corridorRoofAt(x),y2=corridorRoofAt(end),len=Math.hypot(end-x,y2-y1);return <Part key={x} p={[(x+end)/2,(y1+y2)/2,-15.9]} s={[len,.12,3]} rot={[0,0,Math.atan2(y2-y1,end-x)]} c="#4c5545"/>})}
+ {CORRIDOR_POSTS.map(p=><group key={p.x+':'+p.z}><Part p={[p.x,p.y+1.55,p.z]} s={[.14,3.1,.14]} c="#6e6248"/>{p.z<-15.9&&<Part p={[p.x,p.y+3.03,-15.9]} s={[.18,.12,2.85]} c="#6e6248"/>}</group>)}
+ <Part p={[(RAIN_PAVING[0]+RAIN_PAVING[1])/2,-.05,(RAIN_PAVING[2]+RAIN_PAVING[3])/2]} s={[RAIN_PAVING[1]-RAIN_PAVING[0],.1,RAIN_PAVING[3]-RAIN_PAVING[2]]} c="#b9ac92"/>
  <RainRestFurniture/>
 
- <group position={[22.75,0,-14.65]} onClick={e=>open(e,'quiet-rain')}><Cylinder p={[0,.1,0]} args={[.18,.18,.2,16]} c="#686958"/><Cylinder p={[0,.62,0]} args={[.018,.018,1.1,8]} c="#75644b"/><group ref={umbrella} position={[0,1.1,0]}><mesh><BlenderPropGeometry kind="cone" args={[.35,.22,8,1,true]}/><meshStandardMaterial color="#6d7d67" side={2} roughness={.45}/></mesh></group></group>
+ <group position={[RAIN_UMBRELLA.x,0,RAIN_UMBRELLA.z]} onClick={e=>open(e,'quiet-rain')}><Cylinder p={[0,.1,0]} args={[.18,.18,.2,16]} c="#686958"/><Cylinder p={[0,.62,0]} args={[.018,.018,1.1,8]} c="#75644b"/><group ref={umbrella} position={[0,1.1,0]}><mesh><BlenderPropGeometry kind="cone" args={[.35,.22,8,1,true]}/><meshStandardMaterial color="#6d7d67" side={2} roughness={.45}/></mesh></group></group>
  {weather==='rain'&&<instancedMesh ref={drops} args={[null,null,24]} frustumCulled={false} userData={{noCameraCollision:true}}><BlenderPropGeometry kind="sphere" args={[1,8,6]}/><meshStandardMaterial color="#c9dedc" transparent opacity={.45} depthWrite={false}/></instancedMesh>}
  </group>}
 
 function RainRestFurniture(){return <group>
- <Part p={[22.2,3.15,-17.825]} s={[3.5,.12,.85]} c="#4c5545"/>
+ <Part p={[(20.45+RAIN_SHELTER_END)/2,3.15,-17.825]} s={[RAIN_SHELTER_END-20.45,.12,.85]} c="#4c5545"/>
  <Part p={[21.65,1.55,-18.16]} s={[2.4,3.1,.12]} c="#d4c8af"/>
  <Part p={[20.51,1.55,-17.65]} s={[.12,3.1,.9]} c="#d4c8af"/>
  <group position={[RAIN_BENCH.x,0,RAIN_BENCH.z]}>

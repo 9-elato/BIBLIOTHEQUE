@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {DAYBED_QUILT_TOP,DAYBED_SUPPORT} from '../src/daybedContact.js'
 import assert from 'node:assert/strict'
 import {SEATS,nearbySeat,startSitting,startStanding,advanceSeating,exitForSeat,seatGroundPathClear} from '../src/seating.js'
 import {walkHeight,movePlayer,FURNITURE} from '../src/navigation.js'
@@ -88,7 +89,7 @@ test('daybed torso clears thick quilt and sits upright before a slow dismount',(
  seated.posture='lying'
  let r
  for(let i=0;i<180;i++){r=advanceSeating(seated,1/60);seated=r.seating}
- assert.ok(r.pose.y-bed.level-.5>1.18,'body underside must clear quilt')
+ assert.ok(r.pose.y-bed.level+Math.min(...DAYBED_SUPPORT.labrador.map(p=>p[1]))>DAYBED_QUILT_TOP,'measured torso underside must clear quilt')
  let leaving=startStanding(seated,world),previous=r.pose
  assert.equal(leaving.duration,2.8)
  for(let i=0;i<75;i++){

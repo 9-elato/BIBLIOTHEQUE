@@ -1,3 +1,4 @@
+import {avatarActionState} from './avatarActionState.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import AvatarCafeAccessories from './AvatarCafeAccessories'
 import {useSyncExternalStore} from 'react'
@@ -19,7 +20,7 @@ export function FloatingBook({book,pose}){
  const opened=useRef(0)
  useFrame(({clock},dt)=>{
   if(!root.current)return
-  root.current.visible=!pose?.current?.bathing&&!pose?.current?.ritual&&!pose?.current?.quiet&&!pose?.current?.cinema
+  root.current.visible=avatarActionState(pose?.current).carry
   const sit=pose?.current?.amount||0,t=clock.elapsedTime
   opened.current=MathUtils.damp(opened.current,1,6,dt)
   root.current.scale.setScalar(Math.max(.01,opened.current))
@@ -78,7 +79,7 @@ export default function GhostGLB({moving,book=null,pose,player}){
  useFrame(({clock},dt)=>{
   if(!root.current)return
   const t=clock.elapsedTime,amount=pose?.current?.amount||0
-  reading.current=MathUtils.damp(reading.current,book&&!book.isKey?1:0,5,dt)
+  reading.current=MathUtils.damp(reading.current,book&&!book.isKey&&avatarActionState(pose?.current).carry?1:0,5,dt)
   root.current.position.y=.14*(1-amount)+.015*amount+Math.sin(t*1.8)*(.045*(1-amount)+.008*amount)
   root.current.rotation.z=.012*Math.sin(t*1.3)*(1-amount*.8)
   body.current.rotation.x=amount*(.035+.07*reading.current)
@@ -98,10 +99,10 @@ export default function GhostGLB({moving,book=null,pose,player}){
    lastAmount.current=amount
   }
   const blink=1-Math.max(0,1-Math.abs(t%5.3-5.11)/.115)**2*.92
-  model.eyes.forEach(({object,scale})=>{object.scale.y=scale*blink*(1-.85*(pose?.current?.privateRelax||0))})
+  model.eyes.forEach(({object,scale})=>{object.scale.y=scale*blink*(1-.85*avatarActionState(pose?.current).eyeRest)})
  },-2)
  return <group ref={root} rotation={[0,Math.PI,0]}>
-  <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="ghost" player={player} pose={pose}/></group>
+  <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="ghost" player={player} pose={pose} book={book}/></group>
   {book&&!drink&&<FloatingBook key={book.id||'key'} book={book} pose={pose}/>}
  </group>
 }
