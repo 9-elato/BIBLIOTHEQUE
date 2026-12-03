@@ -1,9 +1,10 @@
 import {Box3,MathUtils,Vector3} from 'three'
+import {avatarEyeMaterial,eyeOpenness} from './avatarEyes.js'
 // Measured from fox_librarian.glb at its 1.7m display height and 1.25 depth scale.
 export const FOX_MATCH={height:1.7,depth:2.2186747845*1.7/3.8635792658*1.25,eye:[.272*1.7/3.8635792658,.36*1.7/3.8635792658,.222*1.7/3.8635792658*1.25],eyeColor:[.006048833,.005605392,.005181517]}
 const palette={
- 'Fur / warm cream':['#DFC29C',.2995],
- 'Fur / folded ear':['#D2B38D',.55126],
+ 'Fur / warm cream':['#E7CFAD',.2995],
+ 'Fur / folded ear':['#DDC19E',.55126],
  'Uniform / red fabric':['#F21C33',.03684],
  'Uniform / white details':['#FFF0E9',.89104],
  'Scarf / red knit':['#ED1930',.04308],
@@ -30,7 +31,7 @@ function recolorMaterial(source,[color,bakedLuminance]){
  return material
 }
 export function prepareLabrador(scene){
- const ownedGeometries=new Set(),ownedMaterials=new Set()
+ const ownedGeometries=new Set(),ownedMaterials=new Set(),eyes=[]
  const copy=scene.clone(true),bounds=new Box3().setFromObject(copy),scale=1.7/(bounds.max.y-bounds.min.y)
  const depthScale=FOX_MATCH.depth/(bounds.max.z-bounds.min.z)
  copy.updateMatrixWorld(true)
@@ -44,7 +45,7 @@ export function prepareLabrador(scene){
   g.scale(FOX_MATCH.eye[0]/scale/size.x,FOX_MATCH.eye[1]/scale/size.y,FOX_MATCH.eye[2]/depthScale/size.z)
   g.translate(center.x,center.y,center.z);g.applyMatrix4(eye.matrixWorld.clone().invert());g.computeBoundingBox();g.computeBoundingSphere()
   eye.geometry=g;ownedGeometries.add(g)
-  eye.material=eye.material.clone();ownedMaterials.add(eye.material);eye.material.color.fromArray(FOX_MATCH.eyeColor);eye.material.roughness=.22
+  eye.material=avatarEyeMaterial();ownedMaterials.add(eye.material);eyes.push({node:eye,scale:eye.scale.clone()})
  }
  copy.scale.set(scale,scale,depthScale);copy.position.y=-bounds.min.y*scale
  const parts={}
@@ -61,7 +62,7 @@ export function prepareLabrador(scene){
   if(!materials.has(o.material))materials.set(o.material,recolorMaterial(o.material,swatch))
   o.material=materials.get(o.material);ownedMaterials.add(o.material)
  })
- return {copy,scale,parts,read:0,materials,ownedGeometries,ownedMaterials}
+ return {copy,scale,parts,eyes,read:0,materials,ownedGeometries,ownedMaterials}
 }
 // Geometry and textures from the loader cache are shared across avatar switches.
 // Dispose only resources created by prepareLabrador, never traverse the clone.
@@ -69,7 +70,8 @@ export function disposeLabrador(model){
  for(const geometry of model.ownedGeometries)geometry.dispose()
  for(const material of model.ownedMaterials)material.dispose()
 }
-export function animateLabrador(model,t,dt,moving,reading,sit){
+export function animateLabrador(model,t,dt,moving,reading,sit,relax=0){
+ for(const eye of model.eyes){eye.node.scale.copy(eye.scale);eye.node.scale.y*=eyeOpenness(t,relax)}
  const a=MathUtils.clamp(sit||0,0,1),walk=moving?(1-a):0
  model.read=MathUtils.damp(model.read,reading?1:0,7,Math.min(dt,.1))
  model.copy.scale.y=MathUtils.damp(model.copy.scale.y,model.scale*(1-.16*a),8,Math.min(dt,.1))

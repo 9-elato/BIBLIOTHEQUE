@@ -36,9 +36,9 @@ test('poster defaults preserve bookkeeper choices and reject unsafe image source
  const config={filmTitle:'다음 상영작 준비 중',filmPoster:'',startTime:'21:00'}
  const shown=withCafePoster(config)
  assert.equal(shown.filmTitle,'Call Me by Your Name')
- assert.ok(shown.filmPoster.endsWith('/posters/call-me-by-your-name.webp'))
+ assert.ok(shown.filmPoster.endsWith('/posters/call-me-by-your-name-2026.jpg'))
  assert.equal(config.filmPoster,'');assert.equal(shown.startTime,'21:00')
- const custom={...config,filmTitle:'Chosen film'};assert.equal(withCafePoster(custom),custom)
+ const custom={...config,filmTitle:'Chosen film',filmPoster:'https://example.com/chosen.jpg',filmUrl:'https://youtu.be/abcdefghijk'};const enriched=withCafePoster(custom);assert.equal(enriched.filmTitle,custom.filmTitle);assert.equal(enriched.filmPoster,custom.filmPoster);assert.equal(enriched.filmUrl,custom.filmUrl)
  assert.equal(posterSource('javascript:alert(1)'),'')
  assert.equal(posterSource('data:image/svg+xml;base64,AAAA'),'')
  assert.equal(posterSource('data:image/jpeg;base64,AAAA'),'data:image/jpeg;base64,AAAA')

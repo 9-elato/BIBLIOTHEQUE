@@ -1,0 +1,46 @@
+/* A readable storybook face and quiet cream/wood controls, without extra images. */
+:root{--mini-font:'Gowun Dodum','Noto Sans KR','Malgun Gothic',sans-serif;--mini-ink:#4d392e;--mini-cream:#fff9ed;--mini-edge:#d5bfa0;--mini-sage:#526750}
+.drawer,.experience-dialog,.world-map,.map-dialog,.record-popover{font-family:var(--mini-font);color:var(--mini-ink)}
+.drawer h2,.drawer h3,.drawer h2 small,.experience-dialog h2,.experience-dialog h3,.map-dialog h2,.map-dialog h3{font-family:var(--mini-font);letter-spacing:-.025em;line-height:1.5}
+.drawer{background:linear-gradient(145deg,#fffaf0,#f5e9d5);border-left:1px solid #d8c4a5;scrollbar-color:#bca88c transparent;scrollbar-width:thin}
+.drawer h2{font-size:27px;margin-bottom:12px}.drawer h3{font-size:17px}.drawer .eyebrow{letter-spacing:.16em;color:#795b42}
+.drawer button:where(:not(.drawer-close):not(.goods-art)),.drawer .button{font-family:var(--mini-font);font-size:14px;min-height:44px;max-width:100%;border:1px solid var(--mini-edge);border-radius:14px;background:var(--mini-cream);color:var(--mini-ink);padding:10px 14px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 0 #bfa88730;transition:background-color .16s,border-color .16s}
+.drawer button.accent,.drawer .choice-row button.chosen,.drawer button[aria-pressed=true],.drawer button[role=tab][aria-selected=true]{background:var(--mini-sage);border-color:var(--mini-sage);color:#fff9ec;box-shadow:inset 0 1px 0 #ffffff25,0 2px 0 #35463430}
+.drawer button:disabled{opacity:.52;cursor:not-allowed;box-shadow:none}
+.drawer :is(button,a,input,select,textarea):focus-visible{outline:3px solid #8c673d;outline-offset:3px}
+.drawer :is(input,select,textarea){font-family:var(--mini-font);font-size:16px;line-height:1.6;max-width:100%;color:var(--mini-ink);background:#fffdf6;border:1px solid var(--mini-edge);border-radius:12px;padding:10px 12px}
+.drawer .help-text,.miniature-settings p{font-size:14px;line-height:1.85;color:#725c49;overflow-wrap:anywhere}
+.miniature-settings .settings-intro{margin:0 0 18px}.settings-tabs{display:flex;gap:6px;padding:5px;background:#e9ddc8;border-radius:18px;margin-bottom:22px}
+.drawer .settings-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 5px;box-shadow:none;font-size:14px}
+.settings-tabs svg{flex-shrink:0}.miniature-settings [role=tabpanel][hidden]{display:none}
+.miniature-settings [role=tabpanel]>h3{border-top:1px solid #d5bfa080;padding-top:19px;margin:22px 0 10px}.miniature-settings [role=tabpanel]>h3:first-child{border-top:0;padding-top:0}
+.miniature-settings .choice-row{gap:9px;margin:8px 0 18px}.miniature-settings select{width:100%}
+.miniature-settings section{padding:18px;margin:18px 0;border:1px solid #ddccb3;border-radius:18px;background:#fffaf0b8}
+.miniature-settings section h3{margin-top:0}.miniature-settings section>button{display:flex;width:100%;align-items:center;justify-content:center;margin:9px 0}
+.account-settings .login label{display:grid;gap:7px;font-size:14px}.account-settings .login input{width:100%;min-width:0}
+.miniature-settings [role=status]{padding:12px 14px;border-left:3px solid #a68b60;border-radius:0 10px 10px 0;background:#eee4d2}
+.map-tabs button,.activity-tabs button,.cafe-tabs button,.welcome,.room-badge{font-family:var(--mini-font)}
+@media(hover:hover){.drawer button:not(:disabled):not([aria-selected=true]):not(.chosen):hover{background:#efe3cf;border-color:#a48964;color:var(--mini-ink)}}
+@media(max-width:390px){.drawer .settings-tabs button{font-size:13px;gap:4px}.settings-tabs svg{width:15px}.miniature-settings section{padding:14px}}
+@media(prefers-reduced-motion:reduce){.drawer button,.drawer .button{transition:none}}
+
+/* Low-specificity foundation also covers popups outside the settings drawer. */
+:where(button,input[type=button],input[type=submit],input[type=reset]){appearance:none;-webkit-appearance:none;font:inherit;color:var(--mini-ink);background:var(--mini-cream);border:1px solid var(--mini-edge);border-radius:12px;padding:9px 14px;min-height:44px;line-height:1.5;box-shadow:0 2px 0 #ae97772b;cursor:pointer}
+:where(button):disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+:where(.experience-dialog,.cafe-modal,.music-dialog,[role=dialog]){font-family:var(--mini-font)}
+.cafe-guide-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:10px;margin:4px 0 24px;background:#efe5d3;border:1px solid #ddcdb4;border-radius:20px}
+.cafe-guide-tabs button{appearance:none;border:1px solid #d2bea0;border-radius:13px;background:#fffaf0;color:#4d392e;min-height:48px;font:inherit;font-size:14px;padding:11px 13px;box-shadow:0 2px 0 #b99f7526;overflow-wrap:anywhere}
+.cafe-guide-tabs button[aria-pressed=true]{background:#344f43;color:#fff6e4;border-color:#344f43;box-shadow:inset 0 1px 0 #ffffff30}
+:where(button):focus-visible{outline:3px solid #927244;outline-offset:3px}
+@media(hover:hover){.cafe-guide-tabs button:not([aria-pressed=true]):hover{background:#f1e4cd;border-color:#a38a63}}
+@media(max-width:420px){.cafe-guide-tabs{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px;gap:6px}.cafe-guide-tabs button{font-size:13px}}
+
+:where(button[aria-pressed=true],button[role=tab][aria-selected=true]){background:#344f43;color:#fff6e4;border-color:#344f43}
+input::file-selector-button{font:inherit;color:var(--mini-ink);background:var(--mini-cream);border:1px solid var(--mini-edge);border-radius:10px;padding:9px 12px;min-height:44px;cursor:pointer}
+.bookbar-cocktail{padding:16px 18px;margin:12px 0;border:1px solid #cdb99d;border-left:4px solid #764751;border-radius:14px;background:#fff8e9}
+.bookbar-cocktail strong{font-size:1.1em;color:#613943}
+.bookbar-cocktail p{margin:7px 0 12px;color:#715e50;line-height:1.6}
+.bookbar-cocktail button{margin:0 8px 6px 0}
+.cafe-film-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cafe-poster-grid button{display:flex;flex-direction:column;gap:8px;align-items:center}
+.cafe-poster-grid img{width:100%;height:240px;object-fit:contain}

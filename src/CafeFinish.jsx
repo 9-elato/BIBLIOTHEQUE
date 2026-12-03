@@ -13,7 +13,7 @@ export default function CafeFinish(){return <StaticBatch>
  {/* Rear passage: jambs, lintel and continuous sill connect the annex. */}
  {[-31.02,-28.98].map(x=><B key={x} p={[x,2.3,31.02]} s={[.12,4.6,.30]} c="#282a28"/>)}
  <B p={[-30,4.58,31.02]} s={[2.16,.12,.30]} c="#282a28"/>
- <B p={[-30,-.015,31.48]} s={[2,.03,1.2]} c="#9a7955"/>
+ {[-31.06,-28.94].map(x=><B key={'passage-wall'+x} p={[x,2.3,31.56]} s={[.12,4.6,.88]} c="#eee6d8"/>)}
  {/* Brass end caps finish the waist-high display dividers. */}
  {[18,22.6].map(z=><B key={z} p={[-27,1.315,z]} s={[.14,.03,1.8]} c="#a18b62"/>)}
  {/* Recessed kickboards and quiet panel seams on both coffee-bar legs. */}

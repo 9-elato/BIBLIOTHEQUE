@@ -1,4 +1,5 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
+import {GALLERY_FLOORS,slab} from './floorSurfaces.js'
 import {GALLERY_RAILS,READING_CLEAR_HEIGHT as RH} from './upperArchitecture'
 import React from 'react'
 import ReadingLounge from './ReadingLounge'
@@ -40,8 +41,6 @@ function Staircase({stair}){
 }
 function UpperReadingRoom({time}){const y=GALLERY_HEIGHT;return <group>
   {/* Genuine additional second-floor room beyond the east gallery, with a continuous floor. */}
-  <B p={[11.3,y-.13,0]} s={[7.6,.26,10.2]} c="#765038"/>
-  <B p={[11.25,y+.014,0]} s={[7.42,.035,10.1]} c="#a4774f"/>
   {/* Plastered walls and decorative walnut wainscoting. West side stays open into the balcony. */}
   <B p={[15.18,y+RH/2,0]} s={[.24,RH,10.2]} c="#e2d1bc"/>
   {[-5.02,5.02].map(z=><group key={z}><B p={[11.25,y+RH/2,z]} s={[7.65,RH,.22]} c="#e3d5c3"/>
@@ -51,7 +50,6 @@ function UpperReadingRoom({time}){const y=GALLERY_HEIGHT;return <group>
   {[-4.86,4.86].map(z=><B key={'cornice'+z} p={[11.25,y+RH-.08,z]} s={[7.7,.18,.22]} c={trim}/>)}
   {[7.55,15.02].map(x=><B key={'edge'+x} p={[x,y+RH-.08,0]} s={[.22,.18,9.8]} c={trim}/>)}
   {[-3.05,0,3.05].map(z=><B key={'beam'+z} p={[11.25,y+RH-.18,z]} s={[7.65,.22,.18]} c={oak}/>)}
-  <B p={[7.57,y+.012,0]} s={[.18,.025,9.8]} c={trim}/>
   {/* Brass reading pendants hang from the ceiling rather than floating at the old height. */}
   {[-2.1,2.1].map(z=><group key={'reading-pendant'+z}>
    <B p={[10.25,y+(RH+4.45)/2,z]} s={[.025,RH-4.45,.025]} c={trim}/>
@@ -63,9 +61,7 @@ function UpperReadingRoom({time}){const y=GALLERY_HEIGHT;return <group>
 export default function Mezzanine({time}){const y=GALLERY_HEIGHT;return <group>
   <UpperReadingRoom time={time}/>
   {/* Leave a real stairwell in the west balcony; the east balcony remains continuous. */}
-  <B p={[6.5,y-.13,0]} s={[2.25,.26,13.4]}/>
-  {[[-5.775,1.85],[5.975,1.45]].map(([z,d])=><B key={z} p={[-6.45,y-.13,z]} s={[2.3,.26,d]}/>)}
-  {[-5.58,5.72].map(z=><B key={z} p={[.6,y-.13,z]} s={[11.8,.26,2.25]}/>)}
+  {GALLERY_FLOORS.map(({id,rect})=><B key={id} {...slab(rect,y,.26)} c={id.startsWith('bookbar-sill')?trim:id.startsWith('reading')?'#a4774f':oak}/>)}
   {GALLERY_RAILS.map((rail,i)=><HandRail key={i} {...rail}/>)}
   {/* Guard the upper balcony's dead-end above the foot of the stair. */}
   {STAIRS.filter(stair=>stair.id!=='basement').map(stair=><Staircase key={stair.id} stair={stair}/>)}

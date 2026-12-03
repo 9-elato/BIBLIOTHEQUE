@@ -1,4 +1,5 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
+import {groundRoomFloors,VESTIBULE_FLOORS,slab} from './floorSurfaces.js'
 import {canReachEvent} from './interactionReach.js'
 import {WING_FURNITURE} from './stacksLayout'
 import StaticBatch from './StaticBatch'
@@ -50,9 +51,15 @@ function Plate({p,label,w=1.65,h=.32,c=gold,onClick}) {
 function Floor({x,z,w,d,c=oak,opening=false}) {
   if(opening)return <group>{cutFloor([x-w/2,x+w/2,z-d/2,z+d/2]).map(([l,r,b,f],i)=><Floor key={i} x={(l+r)/2} z={(b+f)/2} w={r-l} d={f-b} c={c}/>)}</group>
   return <group>
-    <Box p={[x,-.14,z]} s={[w,.27,d]} c={c}/>
+    <Box p={[x,-.135,z]} s={[w,.27,d]} c={c}/>
     {Array.from({length:Math.ceil(d/.75)-1},(_,i)=><Box key={i} p={[x,.001,z-d/2+(i+1)*.75]} s={[w,.008,.012]} c="#4b3026"/>)}
   </group>
+}
+function RoomFloor({region,end=30,c=oak}){
+ return groundRoomFloors(end).filter(f=>f.region===region).map(({id,rect})=>{
+  const {p,s}=slab(rect,0,.27)
+  return <Floor key={id} x={p[0]} z={p[2]} w={s[0]} d={s[2]} c={c}/>
+ })
 }
 function Wall({x,z,w,d,h=5}) {
   return <group>
@@ -178,10 +185,10 @@ export function Bookcase({item,genre,onGenre,onPick,heldBook}) {
 function Stacks({layout,onGenre,onPick,heldBook}) {
   const w=layout.end-7.15,x=7.15+w/2
   return <group>
-    <Floor opening x={x} z={0} w={w} d={11.65} c="#825e43"/>
+    <RoomFloor region="stacks" end={layout.end} c="#825e43"/>
     <Wall x={x-.5} z={5.85} w={w-1} d={.26} h={10.3}/>
     <Wall x={x-.5} z={-5.85} w={w-1} d={.26} h={10.3}/>
-    <Floor x={layout.end+5.5} z={0} w={13} d={32}/>
+    <RoomFloor region="wing" end={layout.end}/>
     {[-16,16].map(z=><group key={z}>
       <Wall x={layout.end+5.5} z={z} w={13} d={.26} h={1.4}/>
       <Box p={[layout.end+5.5,9.65,z]} s={[13,1.3,.26]} c={cream}/>
@@ -242,8 +249,8 @@ function SecretCabinet({x=0,half=0,moving,open,onKey,onReady}) {
 }
 function North({open,onKey,onReady,onNote}) {
   return <group>
-    <Floor x={0} z={-9.97} w={4.55} d={6.36}/>
-    <Floor x={0} z={-14.03} w={9.5} d={1.87}/>
+    <RoomFloor region="corridor"/>
+    <RoomFloor region="cross-corridor"/>
     {[-1,1].map(a=><group key={a}>
       <Wall x={a*2.24} z={-10} w={.22} d={6.48} h={6.5}/>
       <Wall x={a*3.5} z={-13.08} w={2.62} d={.22} h={6.5}/>
@@ -256,8 +263,8 @@ function North({open,onKey,onReady,onNote}) {
     <Box p={[0,SECRET_BOOKCASE_TOP+.06,-14.59]} s={[3.1,.12,.22]} c="#896744"/>
     <Lamp p={[0,3.63,-10.6]} ceiling={CORRIDOR_CEILING}/><Lamp p={[0,3.4,-13.3]} ceiling={CORRIDOR_CEILING}/>
     {open&&<>
-      <Floor x={0} z={-17} w={2.95} d={4.08}/>
-      <Floor x={0} z={-24.3} w={14.5} d={10.65} c="#79523b"/>
+      <RoomFloor region="study-passage"/>
+      <RoomFloor region="study" c="#79523b"/>
       {[-1,1].map(a=><group key={a}>
         <Wall x={a*1.47} z={-16.95} w={.21} d={4.08} h={5.9}/>
         <Wall x={a*4.3} z={-19} w={5.6} d={.23} h={7.6}/>
@@ -276,9 +283,8 @@ function North({open,onKey,onReady,onNote}) {
 }
 export default function GroundFloor({sceneTime,event,layout,map,weather,time,open,onKey,onReady,onGenre,onPick,onNote,heldBook}) {
   return <group>
-    <Floor x={0} z={7.39} w={5.6} d={.54} c="#76685c"/>
-    {map&&<Floor x={0} z={9.45} w={5.6} d={4.5} c="#76685c"/>}
-    <Floor opening x={0} z={.15} w={15} d={14.1} c="#8a654a"/>
+    {VESTIBULE_FLOORS.map(({id,rect})=><Box key={id} {...slab(rect,0,.27)} c={id.startsWith('sill')||id.startsWith('garden')?'#aa8360':'#76685c'}/>)}
+    <RoomFloor region="hall" end={layout.end} c="#8a654a"/>
     <Rug x={0} z={0} w={5.1} d={4.7} c="#684a41"/>
     {[-1,1].map(a=><group key={a}>
       <Wall x={a*4.79} z={-6.8} w={5.44} d={.28} h={7.2}/>

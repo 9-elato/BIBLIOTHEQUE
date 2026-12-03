@@ -1,4 +1,5 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
+import {GREENHOUSE_FLOORS,slab} from './floorSurfaces.js'
 import {ambientUpdateDue} from './ambientUpdates.js'
 import {northBankHeight} from './coastTerrainMath.js'
 import StaticBatch from './StaticBatch'
@@ -85,7 +86,7 @@ export default function Greenhouse({time,weather,event,door,active,playerPositio
  return <group ref={shell} position={[0,GARDEN_LEVEL,0]}>
  <group position={[0,-GARDEN_LEVEL,0]} scale={[1,2,1]}><ForestTrees positions={OUTSIDE_TREES} weather={weather}/></group>
  <GreenhouseAtmosphere time={time} weather={weather} active={active}/><StaticBatch>
- <B p={[0,-.12,-18.55]} s={[10.8,.24,23.7]} c={stone}/>{[-1,1].map(a=><B key={a} p={[a*6.9,-.12,-14.05]} s={[3.3,.24,6.5]} c={stone}/>)}
+ {GREENHOUSE_FLOORS.map(({id,rect})=><B key={id} {...slab(rect)} c={stone}/>)}
  {Array.from({length:23},(_,j)=>Array.from({length:10},(_,i)=><B key={j+':'+i} p={[-4.78+i*1.06,.005,-7.3-j]} s={[1.03,.015,.97]} c={(i+j)%3?'#d5d5c7':'#bec4bb'}/>))}
  <group scale={[1,GREENHOUSE_HEIGHT_SCALE,1]}>
  {[-1,1].map(a=><group key={a}>{GREENHOUSE_SIDE_PANELS.map(({z,w})=><Glazing key={z} x={a*5.35} z={z} w={w} turn={-a*Math.PI/2} time={time} weather={weather} event={event}/>)}
@@ -117,7 +118,7 @@ export default function Greenhouse({time,weather,event,door,active,playerPositio
  {FLOWERS.map(([x,z,type])=><group key={type} position={[x,0,z]}><Flowers type={type}/></group>)}
  {GARDEN_SEATING.filter(s=>!s.id.endsWith('right')).map(s=><Seat key={s.id} s={s}/>)}
  <Tube p={[6.7,.025,-13]} r={1.35} h={.03} c="#9aab90"/>
- <group position={[5.75,0,-15.7]}><Tube p={[0,.34,0]} r={.08} h={.68} c="#796548"/><Tube p={[0,.7,0]} r={.55} h={.1} c="#9b8463"/><Tube p={[0,.76,0]} r={.51} h={.02} c="#e9e0c8"/>{Array.from({length:24},(_,i)=><Ball key={i} p={[Math.sin(i*Math.PI/12)*.5,.75,Math.cos(i*Math.PI/12)*.5]} s={[.06,.02,.06]} c="#ece6d4"/>)}<Ball p={[0,.9,0]} s={[.16,.13,.14]} c="#ebe5d4"/><Tube p={[0,1.03,0]} r={.07} h={.03} c={brass}/>{[-1,1].map(a=><group key={a}><Tube p={[a*.31,.79,.13]} r={.12} h={.02} c="#f0eadb"/><Tube p={[a*.31,.85,.13]} r={.065} top={.085} h={.1} c="#e9e3d1"/></group>)}</group>
+
 
  </StaticBatch></group>
 }

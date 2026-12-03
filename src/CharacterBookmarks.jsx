@@ -1,8 +1,9 @@
+import {miniatureMaterial} from './miniatureMaterials.js'
 import React from 'react'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
 import {BOOKMARK_DISPLAYS} from './cafeGoodsDisplay.js'
-function Oval({p,s,c='#eee2cb'}){return <mesh position={p} scale={s}><BlenderPropGeometry kind="sphere" args={[1,16,10]}/><meshStandardMaterial color={c} roughness={.95}/></mesh>}
+function Oval({p,s,c='#eee2cb'}){return <mesh position={p} scale={s}><BlenderPropGeometry kind="sphere" args={[1,16,10]}/><primitive object={miniatureMaterial(c,'paper')} attach="material" dispose={null}/></mesh>}
 export default function CharacterBookmarks({onSelect}){
  return <group>{BOOKMARK_DISPLAYS.map(({kind,position,rotation})=><group key={kind} position={position} rotation={rotation} scale={[1,1,.2]} onClick={e=>{e.stopPropagation();if(canReachEvent(e))onSelect(kind+' 눈사람 책갈피')}}>
  <Oval p={[0,-.10,0]} s={[.20,.16,.013]}/><Oval p={[0,.09,0]} s={[.15,.14,.013]}/><Oval p={[0,.27,0]} s={[.12,.12,.013]}/>

@@ -1,3 +1,4 @@
+import {WritingAlcove} from './QuietSpaces.jsx'
 import CafeLighting from './CafeLighting.jsx'
 import MiniatureSurface from './MiniatureSurface.jsx'
 import CafeReferenceGoods from './CafeReferenceGoods.jsx'
@@ -51,7 +52,7 @@ export default function BookCafe({config,books,onOpen,time,weather}){
  const chosen=curatedDisplay(config,books)
  const displays=representativeDisplays(books)
  const click=e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen('cafe-books')}
- return <CafeSignContext.Provider value={onOpen}><group position={[-16,0,22.25]} scale={[CAFE_SCALE,1,CAFE_SCALE]}><group position={[16,0,-22.25]}>
+ return <CafeSignContext.Provider value={kind=>kind==='quiet-copy'?window.dispatchEvent(new CustomEvent('quiet-open',{detail:kind})):onOpen(kind)}><group position={[-16,0,22.25]} scale={[CAFE_SCALE,1,CAFE_SCALE]}><group position={[16,0,-22.25]}>
  <StaticBatch>
  {CAFE_FLOOR_TILES.map(({id,rect:[l,r,b,f],color})=><B key={id} p={[(l+r)/2,-.12,(b+f)/2]} s={[r-l,.24,f-b]} c={color}/>)}
  <B p={[-34,.45,23]} s={[.28,.9,16]} c="#eee6d8"/><B p={[-34,6.25,23]} s={[.28,1.5,16]} c="#eee6d8"/>
@@ -65,7 +66,7 @@ export default function BookCafe({config,books,onOpen,time,weather}){
  <B p={[-16,6,22.25]} s={[.25,2,3.1]} c="#222323"/>
 
  </StaticBatch>
- <CafeFinish/><CafeShopfront/><CafeDoorBell/><CafeLighting time={time} weather={weather}/>
+ <WritingAlcove Sign={Sign}/><CafeFinish/><CafeShopfront/><CafeDoorBell/><CafeLighting time={time} weather={weather}/>
  <Sign text={'2F PRIVATE\n예약 전용 · 1인 공간\n← 계단으로 올라오세요'} position={[-33.84,2.1,30]} rotation={[0,Math.PI/2,0]} size={[1.2,.8]} dark compact action={{type:'cafe-sign',privateBooking:true}}/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',goodsZone:true})}}><CafeGoodsDetails onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/></group>
  <B p={[-22.65,.015,16.65]} s={[4.4,.025,1.9]} c="#b8a68c"/>
@@ -123,7 +124,7 @@ export default function BookCafe({config,books,onOpen,time,weather}){
  <B p={[-22.75,.65,15.9]} s={[5,1.3,1.5]} c="#68523a"/>
  </group>
  <CafeReferenceGoods onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/>
- <Sign text={config.eventTitle+'\n'+config.eventNote} position={[-33.8,3,22]} rotation={[0,Math.PI/2,0]} size={[2.8,1.6]}/>
+ <Sign text={config.eventTitle+'\n'+config.eventNote} position={[-33.8,3.65,22]} rotation={[0,Math.PI/2,0]} size={[2.8,1.6]}/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',text:config.eventTitle,image:config.eventPoster})}}><BookCoverMesh url={config.eventPoster} position={[-33.78,1.8,22]} rotation={[0,Math.PI/2,0]} size={[1.2,1.6]}/></group>
  </group>
  <StaticBatch revision={time}>

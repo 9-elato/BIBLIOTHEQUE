@@ -1,4 +1,8 @@
 export const CAFE_GOODS_DETAILS={
+ '눈사람 스노볼':'호두나무 받침 위 작은 유리 구 안에 초록 니트 목도리와 책을 든 눈사람. 잔잔한 눈송이를 담았습니다.',
+ '유령 머그':'크림색 유약, 작은 검정 눈, 물결 자락의 바닥. 둥근 손잡이와 도톰한 입술선이 있는 도자기 머그.',
+ '젤라또 캔들':'바닐라·딸기·피스타치오 빛깔의 왁스 스쿱과 작은 유령 얼굴을 담은 장식용 캔들. 크림색 디저트 컵에 담았습니다.',
+ '얼음 큐브 키링':'옅은 하늘빛의 투명 아크릴 안에 작은 유령을 담았습니다. 둥글게 다듬은 얼음 모서리와 황동 고리.',
  '여우 눈사람 책갈피':'삼각 귀와 삐뚤어진 안경을 담은 막대 없는 모양 책갈피.',
  '래브라도 눈사람 책갈피':'늘어진 베이지색 귀와 빨간 모자를 담은 막대 없는 모양 책갈피.',
  '유령 캐릭터 눈사람 책갈피':'검정 타원 눈과 물결 자락을 담은 막대 없는 모양 책갈피.',
@@ -19,11 +23,12 @@ export const CAFE_GOODS_DETAILS={
  '큐앤에이다이어리':'하루의 질문과 답을 나란히 기록하는 Q&A 다이어리.'
 }
 export function goodsKind(name=''){
+ if(/스노볼|머그|캔들/.test(name))return 'living'
  for(const [pattern,kind] of [[/티백/,'tea'],[/과일/,'fruit'],[/에코백/,'bag'],[/실내화|슬리퍼/,'slippers'],[/마그넷/,'magnet'],[/키링/,'keyring'],[/조각상/,'statue'],[/인형/,'doll'],[/달력/,'calendar'],[/포스트잇/,'sticky'],[/책갈피/,'bookmark'],[/북커버/,'cover'],[/다이어리/,'diary']])if(pattern.test(name))return kind
  return 'notebook'
 }
 export function goodsNames(value=''){return [...new Set(value.split('\n').map(v=>v.trim()).filter(Boolean))]}
-export const GOODS_CATEGORIES=['전체','책갈피·문구','인형·생활','키링·마그넷','가방·조각상']
+export const GOODS_CATEGORIES=['전체','새 굿즈','책갈피·문구','인형·생활','키링·마그넷','가방·조각상']
 export function goodsCategory(name){
  if(name.includes('슬라임'))return '인형·생활'
  const kind=goodsKind(name)

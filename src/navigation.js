@@ -1,3 +1,4 @@
+import {QUIET_SOLIDS} from './quietLayout.js'
 import {estateTrunkBlocks} from './estateTreeLayout.js'
 import {CAFE_STAIR,cinemaGround,cinemaCurtainBlocks,cinemaFloor,cinemaInside,privateInside,cinemaSolids} from './cafeExpansion.js'
 import {READING_LOUNGE_SOLIDS} from './readingLoungeLayout.js'
@@ -41,6 +42,7 @@ const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25
   [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,15,-4.85,4.85]]
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
+ ...QUIET_SOLIDS,
  ...cinemaSolids,
  ...GALLERY_RAIL_SOLIDS.map(s=>({...s,floor:GALLERY_HEIGHT})),
  ...CAFE_SOLIDS.map(s=>({...s,floor:0})),

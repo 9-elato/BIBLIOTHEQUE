@@ -19,7 +19,7 @@ export function FloatingBook({book,pose}){
  const opened=useRef(0)
  useFrame(({clock},dt)=>{
   if(!root.current)return
-  root.current.visible=!pose?.current?.bathing&&!pose?.current?.ritual
+  root.current.visible=!pose?.current?.bathing&&!pose?.current?.ritual&&!pose?.current?.quiet&&!pose?.current?.cinema
   const sit=pose?.current?.amount||0,t=clock.elapsedTime
   opened.current=MathUtils.damp(opened.current,1,6,dt)
   root.current.scale.setScalar(Math.max(.01,opened.current))
@@ -98,8 +98,8 @@ export default function GhostGLB({moving,book=null,pose,player}){
    lastAmount.current=amount
   }
   const blink=1-Math.max(0,1-Math.abs(t%5.3-5.11)/.115)**2*.92
-  model.eyes.forEach(({object,scale})=>{object.scale.y=scale*blink})
- })
+  model.eyes.forEach(({object,scale})=>{object.scale.y=scale*blink*(1-.85*(pose?.current?.privateRelax||0))})
+ },-2)
  return <group ref={root} rotation={[0,Math.PI,0]}>
   <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="ghost" player={player} pose={pose}/></group>
   {book&&!drink&&<FloatingBook key={book.id||'key'} book={book} pose={pose}/>}

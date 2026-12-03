@@ -8,8 +8,8 @@ export const CAFE_SERVICE={
  invitation:[-18.2,0,21.4],
  menu:[-18.95,1.80,20.02],
  pickup:[-17.25,1.405,20.02],
- grinder:[-17.3,1.43,17.3],
- drips:[[-17.3,1.43,18.15],[-17.3,1.43,18.95]],
+ grinder:[-17.3,1.40,17.3],
+ drips:[[-17.3,1.425,18.15],[-17.3,1.425,18.95]],
  kettle:[-18.65,1.6,16.4],
  orderApproach:[-19.15,20.95],pickupApproach:[-17.25,21.15],workApproach:[-19,18.2],
 }
@@ -23,7 +23,8 @@ export const CAFE_NOOKS=[
 ]
 export const CAFE_DISPLAY_Z=[17.5,19,20.5,22]
 export const CAFE_BAR_PARTS=[
- {id:'cafe-counter',p:[-17.25,.65,18.25],s:[1.2,1.3,4.3],top:[1.4,.12,4.5]},
+ // The spine fills only the gap between the two returns: no coplanar tops.
+ {id:'cafe-counter',p:[-17.25,.65,18.05],s:[1.2,1.3,2.5],top:[1.4,.12,2.3]},
  {id:'cafe-counter-return',p:[-18.3,.65,19.85],s:[3.3,1.3,1.1],top:[3.5,.12,1.3]},
  {id:'cafe-counter-north',p:[-18.3,.65,16.4],s:[3.3,1.3,.8],top:[3.5,.12,1]}
 ]

@@ -1,4 +1,5 @@
 import {TERRACE_GUARD as GUARD} from './spaceFinishes.js'
+import {ATTIC_DECK_FLOORS,ATTIC_DECK_PLANKS,slab} from './floorSurfaces.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {ATTIC_SCREEN,ATTIC_SCREEN_SLOPE,atticRoofY} from './atticLayout'
 import {useFrame} from '@react-three/fiber'
@@ -18,8 +19,8 @@ export default function AtticTerraceCinema({time,weather}){
  return <group>
   <CozyTerrace time={time}/>
   <StaticBatch revision={time}>
-  <B p={[0,-.14,8.75]} s={[15.8,.28,4.3]} c="#775944"/>
-  {Array.from({length:46},(_,i)=><B key={i} p={[-7.65+i*.34,.008,8.75]} s={[.32,.025,4.3]} c={i%3?'#967154':'#866047'}/>)}
+  {ATTIC_DECK_FLOORS.map((rect,i)=><B key={'deck-'+i} {...slab(rect,0,.28)} c="#775944"/>)}
+  {ATTIC_DECK_PLANKS.map(({rect,color},i)=><B key={'plank-'+i} {...slab(rect,.0205,.025)} c={color}/>)}
   {[-7.9,7.9].map(x=><group key={x}><B p={[x,.62,8.8]} s={[.06,1.24,4.2]} c="#d0b998" opacity={GUARD.glassOpacity}/><B p={[x,1.2,8.8]} s={[.055,GUARD.capThickness,4.2]} c="#a88551"/>{[6.8,8.8,10.8].map(z=><B key={z} p={[x,.6,z]} s={[.1,1.2,.1]} c="#52483c"/>)}</group>)}
   <B p={[0,1.2,10.85]} s={[15.9,GUARD.capThickness,.055]} c="#a88551"/>
   {Array.from({length:GUARD.posts},(_,i)=><B key={i} p={[-7.9+i*(15.8/(GUARD.posts-1)),.6,10.85]} s={[GUARD.postWidth,1.2,GUARD.postWidth]} c="#52483c"/>)}

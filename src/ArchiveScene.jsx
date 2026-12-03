@@ -1,9 +1,14 @@
+import {RainCorridor,HerbTeaCorner} from './QuietSpaces.jsx'
+import {useRainCorridorAudio} from './rainCorridorAudio.js'
+import {quietActionAt} from './quietLayout.js'
+import {quietMotion} from './quietActivities.js'
+import {setPrivateSeat,privateSnapshot,privateSeatMotion} from './privateRest.js'
 import {clickFloorTarget} from './clickFloorTarget.js'
 import {SeasonContext} from './SeasonContext.js'
 import {resolvedSeason} from './seasonPalette.js'
 import {setInteractionWorld} from './interactionReach.js'
 import {shortcutAllowed,shortcutAction} from './shortcuts'
-import {applyCinemaAction,advanceCinemaSnack,cinemaSeatMotion} from './cinemaActions.js'
+import {applyCinemaAction,advanceCinemaSnack,returnCinemaSnack,cinemaSeatMotion} from './cinemaActions.js'
 import {readCinemaKit} from './cinemaKitState'
 import {recordStorage} from './recordStorage'
 import CinemaKit from './CinemaKit'
@@ -77,6 +82,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
   const moving=useRef(false)
   const visitedSecret=useRef(false)
   const pose=useRef({amount:0})
+  const privateLean=useRef(0)
   const lastSeatStatus=useRef('')
   const currentZone=useRef('')
   const lastHint=useRef('')
@@ -131,8 +137,9 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       hintScheduler.invalidate()
       if(!action)return
       s.keys.clear()
-      if(action.type==='place')ui.onPlaceNearby?.(action.target)
-      else if(action.type==='stand'){s.verandaPending=null;s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
+      if(action.type==='quiet')ui.onExperience(action.kind)
+      else if(action.type==='place')ui.onPlaceNearby?.(action.target)
+      else if(action.type==='stand'){s.verandaPending=null;if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
       else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){s.skyGaze=false;s.seated=sitting;s.yaw=-action.seat.turn-.4;s.pitch=0}}
       else if(action.type==='door'){
         // Do not swing the door through a visitor standing in its sweep.
@@ -251,6 +258,8 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       window.dispatchEvent(new CustomEvent('veranda-message',{detail:'방석 앞에 가까이 다가가 앉은 뒤 시작해주세요.'}))
     }
     const ritualState=e=>{if(s.seated?.seat.id.startsWith('veranda-'))s.ritual=e.detail}
+    const quietOpen=e=>{if(status.current.blocked||s.ladder)return;if(s.seated){if(s.seated.seat.id==='rain-alcove-bench'&&s.seated.phase==='seated'&&e.detail==='quiet-rain')status.current.onExperience('quiet-rain');return;}const a=quietActionAt(s);if(a?.kind===e.detail){autoWalk.current=null;s.keys.clear();status.current.onExperience(a.kind)}}
+    window.addEventListener('quiet-open',quietOpen)
     const openBookBar=()=>{if(!status.current.blocked)status.current.onExperience('bookbar')}
     window.addEventListener('bookbar-open',openBookBar)
     window.addEventListener('veranda-start',verandaStart)
@@ -268,6 +277,8 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
     canvas.addEventListener('gesturechange',gestureChange,{passive:false})
     window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)
     return ()=>{
+      window.removeEventListener('quiet-open',quietOpen)
+      setPrivateSeat(null,false);privateSeatMotion.clear()
       window.removeEventListener('bookbar-open',openBookBar)
       window.removeEventListener('veranda-start',verandaStart)
       window.removeEventListener('veranda-ritual-state',ritualState)
@@ -328,11 +339,12 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       const oldSeat=s.seated
       const result=advanceSeating(oldSeat,dt,world)
       if(result.seating){result.seating.snack=result.seating.phase==='seated'?advanceCinemaSnack(oldSeat.snack,dt):null}
-      pose.current={...result.pose,snack:result.seating?.snack,ritual:s.ritual}
+      pose.current={...result.pose,cinema:Boolean(oldSeat.seat.recliner),snack:result.seating?.snack,ritual:s.ritual}
       moving.current=moving.current||Boolean(result.pose.walking)
       s.x=result.pose.x;s.z=result.pose.z;visualY=result.pose.y
       avatar.current.rotation.y=result.pose.rotation
       s.seated=result.seating
+      if(s.seated?.pendingStand&&!s.seated.snack)s.seated=startStanding({...s.seated,pendingStand:false},world)
       if(s.verandaPending&&s.seated?.phase==='seated'){const kind=s.verandaPending;s.verandaPending=null;s.ritual={kind};status.current.onExperience(kind)}
       s.bodyYaw=result.pose.rotation
       if(!s.seated){s.keys.clear()}
@@ -340,12 +352,20 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       pose.current={amount:0,climbing:Boolean(s.ladder)}
       avatar.current.rotation.y=mode==='first'?-s.yaw:s.bodyYaw
     }
+    const privateId=s.seated?.seat.id.startsWith('cafe-private-')?s.seated.seat.id:null
+    setPrivateSeat(privateId,s.seated?.phase==='seated')
+    privateSeatMotion.clear();if(privateId)privateSeatMotion.set(privateId,pose.current.amount)
+    privateLean.current=THREE.MathUtils.damp(privateLean.current,privateId&&s.seated.phase==='seated'&&privateSnapshot().relaxed?1:0,7,dt)
+    pose.current.privateRoom=privateId;pose.current.privateRelax=privateLean.current
+    if(privateId)pose.current.recline=(pose.current.recline||0)+privateLean.current*.09
+    pose.current.quiet=quietMotion.kind?quietMotion:null
+    if(quietMotion.kind&&['quiet-herb','quiet-rain'].includes(quietMotion.kind))pose.current.ritual={kind:'tea',stage:quietMotion.stage,elapsed:Math.min(2.4,(Date.now()-quietMotion.started)/1000),color:quietMotion.color}
     cinemaSeatMotion.clear();if(s.seated?.seat.recliner)cinemaSeatMotion.set(s.seated.seat.id,pose.current.recline||0)
     avatar.current.rotation.order='YXZ'
     avatar.current.rotation.x=pose.current.recline||0
     avatar.current.position.set(s.x,visualY*WORLD_HEIGHT_SCALE,s.z)
     Object.assign(playerPosition.current,{x:s.x,z:s.z,level:s.level});setInteractionWorld(playerPosition.current,scene)
-    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'?'앉는 중':s.seated.phase==='leaving'?'일어나는 중':s.seated.seat.bathing?'따뜻한 물에서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='lying'?'누워 읽기':heldBook?'독서 중':'휴식 중'}`:''
+    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'?'앉는 중':s.seated.phase==='leaving'?'일어나는 중':s.seated.seat.bathing?'따뜻한 물에서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='lying'?'누워 읽기':heldBook?'독서 중':'휴식 중'}`:''
     if(seatText!==lastSeatStatus.current){lastSeatStatus.current=seatText;onSeatStatus?.(seatText)}
     const zone=s.ladder?'서가':floorName(s.x,s.z,s.level)||(s.z>32?'잔디 동산':zoneAt(s.x,s.z,layout.end))
     if(zone!==currentZone.current){currentZone.current=zone;onZone(zone)}
@@ -387,9 +407,9 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
     const desiredFov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov/2))/zoom.current))
     if(Math.abs(camera.fov-desiredFov)>.05){camera.fov=THREE.MathUtils.damp(camera.fov,desiredFov,7,dt);camera.updateProjectionMatrix()}
     camera.lookAt(look)
-  })
+  },-3)
   return <><mesh ref={destination} visible={false} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><ringGeometry args={[.18,.24,32]}/><meshBasicMaterial color="#f4dfad" transparent opacity={.85} depthWrite={false}/></mesh><group ref={avatar} userData={{player:true}} visible={mode==='third'}>
-    {blanket&&<LoungeBlanket lap pose={pose}/>}
+    {blanket&&<LoungeBlanket lap pose={pose}/>}<LoungeBlanket lap privateOnly pose={pose}/>
     <CinemaKit player={state} pose={pose} character={character}/>
     <Suspense fallback={null}><AvatarModels player={state} character={character} moving={moving} pose={pose} book={books.find(b=>b.id===heldBook) || null}/></Suspense>
   </group></>
@@ -412,6 +432,7 @@ function ArchiveScene({cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[
   const studyDoor=useMemo(()=>({open:false,amount:0}),[])
   const [localZone,setLocalZone]=useState('저택 정원')
   useEnvironmentAudio(playerPosition,localZone,weather,time)
+  useRainCorridorAudio(playerPosition,weather)
 
   const reportZone=zone=>{setLocalZone(zone);onZone(zone)}
   const outside=['저택 정원','현관','잔디 동산'].includes(localZone)
@@ -439,7 +460,7 @@ function ArchiveScene({cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[
     <ambientLight color={light.ambientColor} intensity={light.ambient}/>
     <hemisphereLight args={[light.bounceColor,'#665b48',light.hemisphere]}/>
     <VegetationSun light={light}/>
-    <SeasonContext.Provider value={resolvedSeason(season)}><group scale={[1,WORLD_HEIGHT_SCALE,1]}><BookCafe config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow studyOpen={gateReady} end={layout.end} weather={weather}/><Basement time={time} weather={weather} visible={outside||map||['중앙 홀','서가','지하 계단','지하 숲 라운지','숲 온천'].includes(localZone)}/>
+    <SeasonContext.Provider value={resolvedSeason(season)}><group scale={[1,WORLD_HEIGHT_SCALE,1]}><BookCafe config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><RainCorridor weather={weather}/><HerbTeaCorner/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow studyOpen={gateReady} end={layout.end} weather={weather}/><Basement time={time} weather={weather} visible={outside||map||['중앙 홀','서가','지하 계단','지하 숲 라운지','숲 온천'].includes(localZone)}/>
     {!map&&<><WorldAdditions entranceDoor={entranceDoor} playerPosition={playerPosition} weather={weather} time={decorTime} entranceOpen={entranceOpen} onEntranceToggle={setEntranceOpen} season={season}/><Suspense fallback={null}><FacadeModel visible={outside} time={time} weather={weather}/></Suspense></>}
     {(showInterior||interiorLoaded)&&<group visible={showInterior}>
     <SeaVeranda playerPosition={playerPosition} door={verandaDoor} time={time} weather={weather} onExperience={onExperience}/><GroundFloor event={season} sceneTime={time} heldBook={heldBook} map={map} layout={layout} weather={weather} time={decorTime} open={open} onKey={unlock} onReady={()=>setGateReady(true)} onGenre={onGenre} onPick={onPick} onNote={onOpenNotes}/>

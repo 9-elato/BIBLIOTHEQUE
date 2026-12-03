@@ -1,5 +1,6 @@
 // All cafe floors meet edge-to-edge at y=0; no coplanar slabs at the doorway.
 export const CAFE_FLOOR_TILES=[
+ {id:'cinema-passage',rect:[-31,-29,31,32],color:'#9a7955'},
  {id:'interior',rect:[-34,-16.2,15,31],color:'#9a7955'},
  {id:'interior-north-edge',rect:[-16.2,-16,15,21],color:'#9a7955'},
  {id:'interior-south-edge',rect:[-16.2,-16,23.5,31],color:'#9a7955'},

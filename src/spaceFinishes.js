@@ -1,7 +1,7 @@
 // Finish elevations stay independent of seat anchors and navigation footprints.
 export const SPRING_FINISH={deckTop:.002,copingTop:.20,copingThickness:.12,waterTop:.13}
 export const TERRACE_GUARD={height:1.20,capThickness:.045,postWidth:.045,posts:17,glassOpacity:.055}
-export const ATTIC_SILL={position:[0,-.03,6.56],size:[7.6,.06,.44]}
+export const ATTIC_SILL={position:[0,-.03,6.685],size:[7.6,.06,.19]}
 export const BOOKBAR_LIGHTS=[
  {position:[10.75,.91,0],intensity:1.3,distance:4.5},
  {position:[14.03,1.7,-1.9],intensity:1.5,distance:4.5},

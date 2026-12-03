@@ -10,11 +10,21 @@ function relief(kind){
   const v=Math.round(128+(kind==='wood'?grain*14:mineral*8))
   data.set([v,v,v,255],(y*size+x)*4)
  }
- const texture=new THREE.DataTexture(data,size,size);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.needsUpdate=true
+ const texture=new THREE.DataTexture(data,size,size);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true
  maps.set(kind,texture);return texture
+}
+export const MATERIAL_FINISHES={
+ wood:{roughness:.62,clearcoat:.12,clearcoatRoughness:.65,bumpScale:.0025},
+ stone:{roughness:.8,clearcoat:0,clearcoatRoughness:1,bumpScale:.0015},
+ ceramic:{roughness:.29,clearcoat:.48,clearcoatRoughness:.25,bumpScale:.00045,side:THREE.DoubleSide},
+ resin:{roughness:.23,clearcoat:.62,clearcoatRoughness:.2,bumpScale:.0002},
+ paper:{roughness:.95,clearcoat:0,clearcoatRoughness:1,bumpScale:.0007},
 }
 export function miniatureMaterial(color,kind='wood'){
  const key=kind+color
- if(!materials.has(key))materials.set(key,new THREE.MeshStandardMaterial({color,roughness:kind==='wood'?.64:.77,bumpMap:relief(kind),bumpScale:kind==='wood'?.003:.0015,metalness:0}))
+ if(!materials.has(key)){
+  const material=new THREE.MeshPhysicalMaterial({color,...(MATERIAL_FINISHES[kind]||MATERIAL_FINISHES.wood),bumpMap:relief(kind),metalness:0})
+  material.name=`miniature-${kind}`;material.userData.miniatureKind=kind;materials.set(key,material)
+ }
  return materials.get(key)
 }

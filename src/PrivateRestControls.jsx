@@ -1,0 +1,3 @@
+import React,{useSyncExternalStore} from 'react'
+import {subscribePrivate,privateSnapshot,privateAction} from './privateRest.js'
+export default function PrivateRestControls(){const s=useSyncExternalStore(subscribePrivate,privateSnapshot,privateSnapshot);if(!s.roomId)return null;return <div className="cinema-actions" role="group" aria-label="프라이빗실 휴식 동작"><button disabled={!s.ready} aria-pressed={s.relaxed} onClick={()=>privateAction('rest')}>{s.relaxed?'독서 자세로 돌아오기':'편안하게 기대기'}</button><button disabled={!s.ready} onClick={()=>privateAction('light')}>독서등 · {s.light==='read'?'독서 밝기 → 휴식 밝기':'휴식 밝기 → 독서 밝기'}</button><small>앉으면 담요를 덮고, 일어나면 정리합니다.</small></div>}

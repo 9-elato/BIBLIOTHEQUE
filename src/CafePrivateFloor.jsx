@@ -1,9 +1,11 @@
+import PrivateSeatDetails from './PrivateSeatDetails.jsx'
+import ReadingLampGlow from './ReadingLampGlow.jsx'
+import MiniatureSurface from './MiniatureSurface.jsx'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React from 'react'
 import {Box as B} from './GroundFloor'
 import {SoftPad} from './CafeSoftSeat'
 import {PRIVATE_ROOMS,CAFE_SCALE} from './cafeExpansion'
-import CafeThrow from './CafeThrow'
 export default function CafePrivateFloor({Sign}){return <group position={[0,7.2,0]}>
  <B p={[-23.75,-.1,23]} s={[15.5,.2,16]} c="#78614c"/><B p={[-32.75,-.1,16.45]} s={[2.5,.2,2.7]} c="#78614c"/>
  <B p={[-25,6.5,23]} s={[18,.25,16]} c="#ece4d6"/>
@@ -23,12 +25,12 @@ export default function CafePrivateFloor({Sign}){return <group position={[0,7.2,
   <group position={[r.x,0,r.z]} rotation={[0,Math.PI,0]} scale={[1/CAFE_SCALE,1,1/CAFE_SCALE]}>
    <mesh position={[-.25,.012,.25]} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><BlenderPropGeometry kind="plane" args={[3.6,4.4]}/><meshStandardMaterial color="#a5a18b" roughness={1}/></mesh>
    <B p={[0,.135,0]} s={[1.16,.27,1.18]} c="#292d27"/>
-   <SoftPad p={[0,.45,0]} s={[1.3,.36,1.3]} c="#344f3f" fabric="velvet" seam/><SoftPad p={[0,1.02,-.5]} s={[1.3,1,.3]} c="#3d5947" fabric="velvet"/>
+   <PrivateSeatDetails id={r.id}/><SoftPad p={[0,1.02,-.5]} s={[1.3,1,.3]} c="#3d5947" fabric="velvet"/>
    {[-.58,.58].map(x=><SoftPad key={x} p={[x,.7,0]} s={[.2,.45,1.3]} c="#344f3f" fabric="velvet" seam/>)}
-   <SoftPad p={[0,.28,1.35]} s={[1,.56,.6]} c="#405b46" fabric="velvet" seam/><CafeThrow/>
-   <B p={[-1.5,.58,0]} s={[.8,.10,.8]} c="#73583e"/><B p={[-1.5,.28,0]} s={[.12,.56,.12]} c="#38352f"/>
+   <SoftPad p={[0,.28,1.35]} s={[1,.56,.6]} c="#405b46" fabric="velvet" seam/>
+   <MiniatureSurface p={[-1.5,.58,0]} s={[.8,.10,.8]} c="#73583e"/><B p={[-1.5,.28,0]} s={[.12,.56,.12]} c="#38352f"/>
    <B p={[-1.5,.67,0]} s={[.25,.06,.34]} c="#e8dfce"/>
-   <group position={[-1.5,.65,-.24]}><B p={[0,.015,0]} s={[.22,.03,.22]} c="#282b27"/><B p={[0,.22,0]} s={[.025,.4,.025]} c="#a38c65"/><mesh position={[0,.42,0]}><BlenderPropGeometry kind="cone" args={[.18,.22,16,1,true]}/><meshStandardMaterial color="#d7c8a7" emissive="#ad8952" emissiveIntensity={.3} roughness={1} side={2}/></mesh></group>
+   <group position={[-1.5,.65,-.24]}><ReadingLampGlow roomId={r.id}/><B p={[0,.015,0]} s={[.22,.03,.22]} c="#282b27"/><B p={[0,.22,0]} s={[.025,.4,.025]} c="#a38c65"/><mesh position={[0,.42,0]}><BlenderPropGeometry kind="cone" args={[.18,.22,16,1,true]}/><meshStandardMaterial color="#d7c8a7" emissive="#ad8952" emissiveIntensity={.3} roughness={1} side={2}/></mesh></group>
   </group>
  </group>)}
  <Sign text={'PRIVATE LOUNGE\n창가에서 혼자 머무는 시간\n예약 수첩 열기'} position={[-17,2.4,30.85]} rotation={[0,Math.PI,0]} size={[1.2,.9]} dark compact action={{type:'cafe-sign',privateBooking:true}}/>

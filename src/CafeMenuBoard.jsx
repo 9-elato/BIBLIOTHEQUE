@@ -6,11 +6,8 @@ import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
 import {menuItems,MENU_ART_PATH,menuPalette} from './cafeMenu'
 const artUrl=import.meta.env.BASE_URL+MENU_ART_PATH
-export function IllustratedMenu({menu}){
- const [expanded,setExpanded]=useState(null)
- if(menu===GHOST_MENU)return <div className="reference-menu"><img src={goodsAsset('menu-2026')} alt="DRINKS & DESSERTS · 드립, 커피, 에이드, 티, 논커피, 시그니처와 디저트" style={{width:'100%',height:'auto'}}/><p>아래 주문 목록에서 음료를 선택하세요. 가격은 책방지기가 설정합니다.</p></div>
- return <div className="illustrated-menu">{menuItems(menu).map((item,i)=><article key={i} style={{'--menu-ink':menuPalette(item.name).ink,'--menu-accent':menuPalette(item.name).accent}} role="button" tabIndex={0} aria-expanded={expanded===i} className={expanded===i?'menu-expanded':''} onClick={()=>setExpanded(expanded===i?null:i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setExpanded(expanded===i?null:i)}}}><span className="menu-kind">{item.set?'PAIRING SET':'A LA CARTE'}</span><h4>{item.name}</h4>{item.description&&<small>{item.description}</small>}<div className={item.set?'menu-art-pair':'menu-art-single'}>{(item.arts||[item.art]).map((art,j)=>art>=0?<div key={j} role="img" aria-label={(item.description||item.name).split('+')[j]?.trim()} className="menu-watercolor" style={{backgroundImage:`url(${artUrl})`,backgroundPosition:`${art%3*50}% ${Math.floor(art/3)*50}%`}}/>:<div key={j} className="menu-watercolor menu-custom">GHOST COLLECTIVE</div>)}</div><p>{item.price}</p></article>)}</div>
-}
+export {default as IllustratedMenu} from './ReferenceMenu.jsx'
+
 function Card({item,image,position,size}){
  const texture=useMemo(()=>{const c=document.createElement('canvas');c.width=384;c.height=512;const x=c.getContext('2d'),palette=menuPalette(item.name);x.fillStyle='#f5f0e6';x.fillRect(0,0,384,512);
  x.strokeStyle=palette.accent;x.lineWidth=3;x.strokeRect(10,10,364,492);x.fillStyle=palette.ink;x.textAlign='left';x.font='14px sans-serif';x.fillText(item.set?'PAIRING SET':'A LA CARTE',24,32);x.fillStyle=palette.ink;x.font='24px Georgia, serif';

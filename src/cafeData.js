@@ -2,6 +2,7 @@ import {GHOST_MENU} from './ghostMenu.js'
 import {REFERENCE_GOODS} from './goodsReferences.js'
 import {LITERARY_MENU,LEGACY_CAFE_MENU,SINGLE_LITERARY_MENU} from './literaryMenu.js'
 import {CAFE_GOODS_DETAILS} from './cafeGoods.js'
+import {NEW_THEMED_GOODS} from './goodsCollectionImages.js'
 export const DEFAULT_CAFE={title:'책방지기의 북카페',intro:'개인 서재에서 고른 책과 이야기를 나누는 곳',curationTitle:'이번 달, 오래 머물고 싶은 책',bookIds:[],curationNote:'',menu:GHOST_MENU,goods:'독서 포스트잇\n책갈피\n유령 인형\n여우의 삐뚤어진 안경 키링',eventTitle:'책과 만나는 행사',eventPoster:'',eventNote:'책방지기가 고른 행사 포스터를 기다리고 있습니다.',filmTitle:'다음 상영작 준비 중',filmPoster:'',filmUrl:'',startTime:''}
 export function isScreeningDate(year,month,day){return day%3===0&&new Date(Date.UTC(year,month-1,day)).getUTCDay()===4}
 export function screeningDates(from=new Date(),count=6){
@@ -18,6 +19,7 @@ export function upcomingScreenings(startTime,from=new Date(),count=6){
 export const CAFE_IDENTITY={name:'유령단',concept:'눈사람 유령이 남긴 흔적',open:'10:00',close:'20:00'}
 const NEW_GOODS=['눈사람 실내화','녹은 눈사람 모양 냉장고 마그넷','독서하는 유령 소형 조각상']
 export function cafeIdentity(config){
+ if('goods' in config&&config.goodsCollectionVersion!==1)config={...config,goodsCollectionVersion:1,goods:[...new Set([...(config.goods||'').split('\n').filter(Boolean),...NEW_THEMED_GOODS])].join('\n')}
  if('title' in config&&config.menuArtworkVersion!==2&&[LITERARY_MENU,LEGACY_CAFE_MENU,SINGLE_LITERARY_MENU,GHOST_MENU].includes(config.menu))config={...config,menu:GHOST_MENU,ghostMenuVersion:1,menuArtworkVersion:2}
  if('goods' in config&&config.goodsReferenceVersion!==2){const goods=(config.goods||'').split('\n').filter(Boolean);config={...config,goodsReferenceVersion:2,goods:[...new Set([...goods,...Object.keys(REFERENCE_GOODS)])].join('\n')}}
  if('eventTitle' in config&&config.eventPosterVersion!==20261126){

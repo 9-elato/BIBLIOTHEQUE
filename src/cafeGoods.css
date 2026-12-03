@@ -17,3 +17,10 @@
 .goods-photo{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#eee5d8}.goods-photo-plush{aspect-ratio:640/585}.goods-photo img{position:absolute;width:calc(var(--photo-cols,2)*100%)!important;height:calc(var(--photo-rows,2)*100%)!important;max-width:none!important;object-fit:fill;display:block;margin:0!important}.goods-grid .goods-photo{border-radius:8px}.ghost-rank{max-width:180px;margin:12px auto;aspect-ratio:4/3;position:relative;overflow:hidden}.ghost-rank img{position:absolute;max-width:none;width:200%;height:200%}
 
 .goods-photo-snow-series,.goods-photo-snow-objects,.goods-photo-ghost-slippers{aspect-ratio:1.5}.goods-collection{width:100%}.goods-grid button{min-height:220px}
+
+.goods-grid button{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:10px;overflow:visible}
+.goods-grid button>svg{display:block;flex:none;width:100%;height:auto;max-height:none}
+.goods-grid button>span{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.goods-viewport>div{min-width:0;margin-inline:auto;max-width:calc(52dvh * 400 / 380 * var(--goods-zoom,1))}
+.goods-collection .goods-detail .goods-viewport svg{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;flex:none}
+.goods-product-art{isolation:isolate}

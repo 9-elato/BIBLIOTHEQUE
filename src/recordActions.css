@@ -1,0 +1,9 @@
+.sync-card{font-family:var(--mini-font,'Gowun Dodum','Malgun Gothic',sans-serif);color:#4d392e}
+.sync-card .sync-actions{display:grid;gap:10px;margin-top:16px}
+.sync-card button.record-action{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin:0;padding:12px 16px;box-sizing:border-box;border:1px solid #cdb795;border-radius:14px;background:#fff9ed;color:#4d392e;font:inherit;font-size:14px;line-height:1.6;white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 0 #bfa88730;cursor:pointer}
+.sync-card button.record-action-primary{background:#526750;border-color:#526750;color:#fff9ed}
+.sync-card button.record-action svg{flex-shrink:0;width:18px;height:18px}
+.sync-card button.record-action:focus-visible{outline:3px solid #8c673d;outline-offset:3px}
+.sync-card button.record-action:disabled{opacity:.5;cursor:not-allowed}
+.sync-card p{font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+@media(hover:hover){.sync-card button.record-action:not(:disabled):hover{background:#eee3cf;color:#4d392e;border-color:#a48964}}

@@ -1,3 +1,4 @@
+import {miniatureModel} from './miniatureModel.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {atticRoofY} from './atticLayout'
 import React,{Suspense,useMemo} from 'react'
@@ -19,6 +20,6 @@ export default function CozyTerrace({time}){
 
 function TerraceFurnitureModel(){
  const {scene}=useLibraryModel(`${import.meta.env.BASE_URL}models/terrace_furniture.glb`)
- const model=useMemo(()=>{const copy=scene.clone(true);copy.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return copy},[scene])
- return <primitive object={model}/>
+ const model=useMemo(()=>miniatureModel(scene),[scene])
+ return <primitive object={model} dispose={null}/>
 }

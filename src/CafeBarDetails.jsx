@@ -1,3 +1,5 @@
+import CeramicCup from './CeramicCup.jsx'
+import {miniatureMaterial} from './miniatureMaterials.js'
 import {CAFE_SERVICE} from './cafeLayout.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
@@ -19,7 +21,7 @@ export default function CafeBarDetails({onOpen}){
   <B p={[0,.032,.14]} s={[.18,.008,.09]} c="#202a26"/>
   <B p={[0,.038,.14]} s={[.10,.006,.02]} c="#c3cbb7"/>
   <mesh position={[.13,.16,0]} rotation={[0,Math.PI/2,0]}><BlenderPropGeometry kind="torus" args={[.085,.013,6,16]}/><meshStandardMaterial color="#c6d4cd" roughness={.2}/></mesh>
-  <mesh position={[0,.38,0]}><BlenderPropGeometry kind="cone" args={[.155,.20,18,1,true]}/><meshStandardMaterial color="#eee4ce" side={2} roughness={1}/></mesh>
+  <mesh position={[0,.38,0]} rotation={[Math.PI,0,0]}><BlenderPropGeometry kind="cone" args={[.155,.20,18,1,true]}/><meshStandardMaterial color="#eee4ce" side={2} roughness={1}/></mesh>
  </group>)}
  </group>
  <group position={CAFE_SERVICE.kettle} onClick={inspect('GOOSENECK KETTLE\n고리 손잡이와 긴 주둥이가 있는 드립 주전자입니다. 작은 물줄기로 커피 가루를 고르게 적시는 데 사용합니다.')}>
@@ -28,9 +30,8 @@ export default function CafeBarDetails({onOpen}){
   <mesh position={[0,.21,0]}><BlenderPropGeometry kind="sphere" args={[.035,10,6]}/><meshStandardMaterial color="#252824"/></mesh>
  </group>
  <group position={CAFE_SERVICE.pickup} onClick={inspect('CUP & SAUCER\n크림색 잔과 받침입니다. 메뉴판을 클릭하면 책과 영화에서 이름을 가져온 음료와 세트를 볼 수 있습니다.')}>
-  <mesh position={[0,.018,0]}><BlenderPropGeometry kind="cylinder" args={[.18,.17,.035,20]}/><meshStandardMaterial color="#e8dfcc" roughness={.35}/></mesh>
-  <mesh position={[0,.12,0]}><BlenderPropGeometry kind="cylinder" args={[.11,.075,.18,20,1,true]}/><meshStandardMaterial color="#f3ebda" roughness={.3} side={2}/></mesh>
-  <mesh position={[.115,.12,0]}><BlenderPropGeometry kind="torus" args={[.055,.014,6,16]}/><meshStandardMaterial color="#eee4d0" roughness={.3}/></mesh>
+  <mesh position={[0,.018,0]}><BlenderPropGeometry kind="cylinder" args={[.18,.17,.035,20]}/><primitive object={miniatureMaterial('#e8dfcc','ceramic')} attach="material" dispose={null}/></mesh>
+  <group position={[0,.035,0]}><CeramicCup height={.18} radius={.11}/></group>
  </group>
  </group>
 }

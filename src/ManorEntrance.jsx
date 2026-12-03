@@ -81,7 +81,7 @@ function Vestibule({evening}){return <group>
   <mesh position={[-1.55,.003,9.3]} rotation={[-Math.PI/2,0,0]}><BlenderPropGeometry kind="plane" args={[1.1,1.4]}/><meshStandardMaterial color="#7f6958"/></mesh>
   <Column p={[2.2,1.0,10]} h={2} r={.07} c="#5f4938"/>{[-.32,.32].map(x=><MeshBox key={x} p={[2.2+x,1.8,10]} s={[.64,.06,.10]} c="#6c503b"/>)}
   <MeshBox p={[2.29,.36,9.2]} s={[.32,.65,.32]} c="#89725b"/>
-  {/* Flush threshold with the vestibule paving, no raised sill. */}<MeshBox p={[0,-.025,11.16]} s={[2.75,.05,.85]} c="#aa8360"/>
+  {/* The shared vestibule floor owns the sill. */}
  </group>}
 export default function ManorEntrance({open=false,onToggle=()=>{},season='spring',time='afternoon',door,playerPosition}){
  const evening=time==='evening';
@@ -97,8 +97,8 @@ export default function ManorEntrance({open=false,onToggle=()=>{},season='spring
   <MeshBox p={[10.15,1,17.1]} s={[6.7,.08,.08]} c="#65533b"/>
   {[9,11,13,15,17].map(z=><MeshBox key={'well'+z} p={[6.8,.5,z]} s={[.08,1,.08]} c="#65533b"/>)}
   {[8,10,12,13.5].map(x=><MeshBox key={'edge'+x} p={[x,.5,17.1]} s={[.08,1,.08]} c="#65533b"/>)}
-  <MeshBox p={[0,-.025,20.5]} s={[3.8,.1,17]} c="#c7b7a1"/>
-  <MeshBox p={[0,-.025,11.75]} s={[3.8,.1,.5]} c="#aa8360"/>
+  <MeshBox p={[0,-.05,20.5]} s={[3.8,.1,17]} c="#c7b7a1"/>
+
   {[-1,1].map(side=><group key={side}>
     {Array.from({length:7},(_,i)=><group key={i}><Round p={[side*(3.4+(i%3)*.55),.24,17.7+i*1.55]} r={.29} c={i%3===0?'#a48862':i%3===1?'#809469':'#9da873'}/></group>)}
   </group>)}
@@ -107,7 +107,7 @@ export default function ManorEntrance({open=false,onToggle=()=>{},season='spring
   {/* Ivy, porch, garden details */}
   <Ivy x={-9.1} z={12.15}/><Ivy x={9.1} z={12.15}/>
   {[-1,1].map(i=><group key={i}><Planter x={i*2.9} z={13.55}/><MeshBox p={[i*2.6,.23,14.75]} s={[.60,.42,2.4]} c="#c9baaa"/></group>)}
-  {/* A single continuous footpath, with grout lines raised above the paving to prevent z-fighting. */}{Array.from({length:24},(_,i)=><MeshBox key={i} p={[0,.036,11.45+i*.72]} s={[3.66,.012,.025]} c="#d8c5aa"/>)}
+  {/* A single continuous footpath, with grout lines raised above the paving to prevent z-fighting. */}{Array.from({length:24},(_,i)=><MeshBox key={i} p={[0,.008,12.15+i*.70]} s={[3.66,.012,.025]} c="#d8c5aa"/>)}
   <MeshBox p={[-5.45,1.12,13.4]} s={[.20,1.65,.22]} c={P.woodTrim}/><MeshBox p={[-5.45,1.88,13.56]} s={[.94,.58,.32]} c="#7b624c"/>
   <MeshBox p={[-5.45,1.87,13.77]} s={[.78,.30,.04]} c={P.brass} metalness={.4}/>
   <Vestibule evening={evening}/><GardenDetails season={season} evening={evening}/>
