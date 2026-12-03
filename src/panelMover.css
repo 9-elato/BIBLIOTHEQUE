@@ -7,7 +7,18 @@
 .movable-panel .panel-mover .panel-drag-handle{flex:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .movable-panel .panel-mover .panel-drag-handle:active{cursor:grabbing;background:#e5d5ba}
 .movable-panel .panel-mover .panel-reset{flex:none;width:40px;cursor:pointer}
+.movable-panel .panel-mover .panel-fold{flex:none;width:40px;cursor:pointer}
 .movable-panel .panel-mover button:focus-visible{outline:3px solid #77856a;outline-offset:1px}
 .seat-status .panel-mover{margin:0 0 9px;background:#514534;border-color:#a58e69;color:#f5e5c7}
 .seat-status .panel-mover span{margin:0;color:inherit}
+.seat-status .panel-mover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seat-status .panel-mover .panel-drag-handle{grid-column:1/-1}
+.seat-status .panel-mover .panel-reset,.seat-status .panel-mover .panel-fold{width:100%}
+.movable-panel.panel-folded{width:min(320px,var(--panel-available-width,90vw))!important;height:auto!important;min-height:0;padding:10px;font-size:0;overflow:visible}
+.movable-panel.panel-folded>:not(.panel-mover):not(.drawer-close):not(.experience-close):not(.quiet-close){display:none!important}
+.movable-panel.panel-folded>.panel-mover{margin:0 78px 0 0;font-size:12px}
+.movable-panel.panel-folded>:is(.drawer-close,.experience-close,.quiet-close){position:absolute;top:12px;right:10px;float:none;font-size:12px;min-height:44px;margin:0;padding:8px;z-index:6}
+.seat-status.panel-folded{width:190px!important;max-width:calc(100vw - 24px)}
+.seat-status.panel-folded>.panel-mover{margin:0}
+.drawer-backdrop.has-folded-panel,.experience-backdrop.has-folded-panel,.quiet-backdrop.has-folded-panel{background:transparent;backdrop-filter:none}
 @media(max-width:600px){.quiet-dialog.movable-panel{max-height:min(62dvh,var(--panel-available-height,62dvh))}.movable-panel .panel-mover button{min-height:44px}.drawer.movable-panel{padding-inline:16px}.seat-status .panel-mover{gap:0}.seat-status .panel-mover button{padding:4px}.seat-status .panel-drag-handle span{font-size:10px}}

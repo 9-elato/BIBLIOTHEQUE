@@ -9,3 +9,4 @@ export function facingForMovement(previous,dx,dz,dt){
 }
 // Orbit to the avatar's front without rotating its body.
 export function frontViewYaw(bodyYaw){return Math.PI-bodyYaw}
+export function behindViewYaw(bodyYaw){return -bodyYaw}

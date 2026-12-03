@@ -1,3 +1,4 @@
+import {walkSnapshot,setWalkFeedback,remainingWalkDistance} from './walkFeedback.js'
 import {RainCorridor,HerbTeaCorner} from './QuietSpaces.jsx'
 import {useRainCorridorAudio} from './rainCorridorAudio.js'
 import {quietActionAt} from './quietLayout.js'
@@ -39,7 +40,7 @@ import LoungeBlanket from './LoungeBlanket'
 import {toggleGlassDoor} from './greenhouseLayout'
 import StudyRoom from './StudyRoom'
 import {toggleStudyDoor} from './studyLayout'
-import {movementVector,facingForMovement,frontViewYaw} from './cameraMovement'
+import {movementVector,facingForMovement,frontViewYaw,behindViewYaw} from './cameraMovement'
 import {ATTIC_EXPANSION,ATTIC_SCREEN_TARGET} from './atticLayout'
 import PaperSpirits from './PaperSpirits'
 import AtmosphereDetails from './AtmosphereDetails'
@@ -181,6 +182,14 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       else if(action.type==='read')ui.onRead?.(ui.heldBook)
       }finally{trace?.finish()}
     }
+    const cancelWalk=()=>{autoWalk.current=null;tap.current=null;setWalkFeedback('idle')}
+    const alignCamera=()=>{
+      if(status.current.blocked||status.current.mode==='overview'||tour.current?.running)return
+      const facing=status.current.mode==='first'&&!s.seated?-s.yaw:s.bodyYaw
+      s.bodyYaw=facing;s.yaw=behindViewYaw(facing);s.pitch=0;s.skyGaze=false;s.cinema=false
+      s.pointer=null;tap.current=null;touch.current.clear();zoom.current=1
+      window.dispatchEvent(new Event('library-third-person'))
+    }
     const keyDown=e=>{
       const ui=status.current
       if(ui.blocked||ui.mode==='overview'||!shortcutAllowed(e))return
@@ -194,6 +203,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       if(['posture','popcorn','cola'].includes(command)&&s.seated?.seat.recliner){e.preventDefault();cinemaAction({detail:{posture:'recline',popcorn:'popcorn',cola:'cola'}[command]})}
       if(['posture','cola','sky'].includes(command)&&isDrinkRestSeat(s.seated?.seat.id)){e.preventDefault();bookbarAction({detail:{posture:'rest',cola:'sip',sky:'glass'}[command]})}
       if(command==='interact'){e.preventDefault();interact()}
+      if(command==='align'){e.preventDefault();alignCamera()}
       if(command==='front'&&!tour.current?.running){
         e.preventDefault()
         const facing=ui.mode==='first'&&!s.seated?-s.yaw:s.bodyYaw
@@ -244,7 +254,12 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera)
       const goal=clickFloorTarget(ray.intersectObjects(scene.children,true),status.current.world)
       if(!goal)return
-      const request={planning:true};autoWalk.current=request;findClickPathAsync({x:s.x,z:s.z,level:s.level},goal,status.current.world,()=>autoWalk.current===request).then(path=>{if(autoWalk.current===request)autoWalk.current=path})
+      const request={planning:true,goal};autoWalk.current=request;setWalkFeedback('planning')
+      findClickPathAsync({x:s.x,z:s.z,level:s.level},goal,status.current.world,()=>autoWalk.current===request).then(path=>{
+        if(autoWalk.current!==request)return
+        autoWalk.current=path
+        setWalkFeedback(path?.length?'moving':path?'arrived':'unreachable',path?.length?remainingWalkDistance(s,path):null)
+      }).catch(()=>{if(autoWalk.current===request){autoWalk.current=null;setWalkFeedback('unreachable')}})
     }
     const wheel=e=>{
       if(!e.ctrlKey||!canZoom())return
@@ -283,6 +298,8 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
     window.addEventListener('blur',reset)
     window.addEventListener('library-cinema-action',cinemaAction)
     window.addEventListener('library-interact',interact)
+    window.addEventListener('library-cancel-walk',cancelWalk)
+    window.addEventListener('library-align-camera',alignCamera)
     canvas.addEventListener('pointerdown',down)
     canvas.addEventListener('wheel',wheel,{passive:false})
     canvas.addEventListener('gesturestart',gestureStart,{passive:false})
@@ -302,6 +319,9 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       window.removeEventListener('library-cinema-action',cinemaAction)
       cinemaSeatMotion.clear()
       window.removeEventListener('library-interact',interact)
+      window.removeEventListener('library-cancel-walk',cancelWalk)
+      window.removeEventListener('library-align-camera',alignCamera)
+      setWalkFeedback('idle')
       canvas.removeEventListener('pointerdown',down)
       canvas.removeEventListener('wheel',wheel)
       canvas.removeEventListener('gesturestart',gestureStart)
@@ -339,10 +359,19 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       s.bodyYaw=facingForMovement(s.bodyYaw,s.x-beforeX,s.z-beforeZ,dt)
     }
     if(front||side||blocked||s.seated||s.ladder||!active)autoWalk.current=null
-    if(autoWalk.current?.length){const goal=autoWalk.current[0],d=Math.hypot(goal.x-s.x,goal.z-s.z);if(d<.08)autoWalk.current.shift();else{const step=Math.min(d,3.6*Math.min(dt,.05)),before={x:s.x,z:s.z,level:s.level};Object.assign(s,movePlayer(s,(goal.x-s.x)/d*step,(goal.z-s.z)/d*step,world));if(Math.hypot(s.x-before.x,s.z-before.z)<step*.5)autoWalk.current=null;else{moving.current=true;s.bodyYaw=facingForMovement(s.bodyYaw,s.x-before.x,s.z-before.z,dt)}}}
+    if(autoWalk.current?.length){const goal=autoWalk.current[0],d=Math.hypot(goal.x-s.x,goal.z-s.z);if(d<.08)autoWalk.current.shift();else{const step=Math.min(d,3.6*Math.min(dt,.05)),before={x:s.x,z:s.z,level:s.level};Object.assign(s,movePlayer(s,(goal.x-s.x)/d*step,(goal.z-s.z)/d*step,world));if(Math.hypot(s.x-before.x,s.z-before.z)<step*.5){autoWalk.current=null;setWalkFeedback('blocked')}else{moving.current=true;s.bodyYaw=facingForMovement(s.bodyYaw,s.x-before.x,s.z-before.z,dt)}}}
     if(s.lastCafePoint&&enteringCafe(s.lastCafePoint,s))window.dispatchEvent(new Event('cafe-door-bell'))
     s.lastCafePoint={x:s.x,z:s.z,level:s.level}
-    if(destination.current){const points=autoWalk.current;destination.current.visible=Boolean(points?.length);if(points?.length){const goal=points[points.length-1];destination.current.position.set(goal.x,goal.level*WORLD_HEIGHT_SCALE+.025,goal.z)}}
+    const route=autoWalk.current
+    if(Array.isArray(route)){
+      if(route.length)setWalkFeedback('moving',remainingWalkDistance(s,route))
+      else{autoWalk.current=null;setWalkFeedback('arrived')}
+    }else if(!route&&['moving','planning'].includes(walkSnapshot().phase))setWalkFeedback('idle')
+    if(destination.current){
+      const goal=route?.planning?route.goal:route?.length?route[route.length-1]:null
+      destination.current.visible=Boolean(goal)
+      if(goal){destination.current.position.set(goal.x,goal.level*WORLD_HEIGHT_SCALE+.035,goal.z);destination.current.material.color.set(route.planning?'#dcccad':'#a9e8c7')}
+    }
     const action=hintScheduler.next(dt,active&&!blocked,()=>interactionAt(s,status.current))
     const hint=active&&!blocked?(action?.label||''):''
     const hintKey=hint+'|'+(action?.type||'')
@@ -435,7 +464,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
     if(Math.abs(camera.fov-desiredFov)>.05){camera.fov=THREE.MathUtils.damp(camera.fov,desiredFov,7,dt);camera.updateProjectionMatrix()}
     camera.lookAt(look)
   },-3)
-  return <><mesh ref={destination} visible={false} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><ringGeometry args={[.18,.24,32]}/><meshBasicMaterial color="#f4dfad" transparent opacity={.85} depthWrite={false}/></mesh><group ref={avatar} userData={{player:true}} visible={mode==='third'}>
+  return <><mesh ref={destination} visible={false} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><ringGeometry args={[.26,.35,40]}/><meshBasicMaterial color="#f4dfad" transparent opacity={.85} depthWrite={false}/></mesh><group ref={avatar} userData={{player:true}} visible={mode==='third'}>
     <LoungeBlanket lap pose={pose} enabled={blanket}/><LoungeBlanket lap privateOnly pose={pose}/>
     <CinemaKit player={state} pose={pose} character={character}/>
     <Suspense fallback={null}><AvatarModels player={state} character={character} moving={moving} pose={pose} book={books.find(b=>b.id===heldBook) || null}/></Suspense>
