@@ -6,6 +6,8 @@ import {Box3,Texture,Matrix4,Mesh,MeshBasicMaterial,DoubleSide,Raycaster,Vector3
 import {prepareLabrador,animateLabrador,disposeLabrador} from '../src/labradorMotion.js'
 import {fitCinemaBlanket} from '../src/cinemaBlanket.js'
 import {positionCinemaCup} from '../src/cinemaActions.js'
+import {SOFAS} from '../src/layout.js'
+import {LOUNGE_TRAY} from '../src/loungeRestLayout.js'
 const loader=new GLTFLoader().register(()=>({name:'node-test-texture',loadTexture:()=>Promise.resolve(new Texture())}))
 for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_librarian'],['ghost','ghost_avatar']]){
  test(`${character}: fitted blanket clears seated body, has thickness and a bounded mesh cost`,async()=>{
@@ -32,6 +34,17 @@ for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_libra
    const inside=p.getY(i)>cup.y&&p.getY(i)<cup.y+.38&&Math.hypot(p.getX(i)-cup.x,p.getZ(i)-cup.z)<.095
    assert.equal(inside,false,`${character}: cup intersects blanket at lift ${lift}`)
   }}
-  g.dispose();cloth.material.dispose();if(prepared)disposeLabrador(prepared)
+  const lounge=fitCinemaBlanket(scene,new Matrix4(),character,'lounge'),lp=lounge.attributes.position
+  for(const sofa of SOFAS)for(let seat=0;seat<sofa.seats;seat++){
+   const width=sofa.seats*.72+.35,side=(seat-(sofa.seats-1)/2)*.72
+   for(let i=0;i<lp.count;i++){
+    const x=lp.getX(i)+side,y=lp.getY(i)+.70,z=lp.getZ(i)+.24
+    const arm=Math.abs(x)>width/2-.20&&Math.abs(x)<width/2+.03&&y>.55&&y<1.10&&z>-.48&&z<.56
+    assert.equal(arm,false,`${character}: blanket intersects fireplace arm`)
+    const tabletop=Math.abs(x-side)<LOUNGE_TRAY.width/2&&z>LOUNGE_TRAY.front-LOUNGE_TRAY.depth/2&&z<LOUNGE_TRAY.front+LOUNGE_TRAY.depth/2&&y>LOUNGE_TRAY.top-.05&&y<LOUNGE_TRAY.top
+    assert.equal(tabletop,false,`${character}: blanket intersects personal tray`)
+   }
+  }
+  lounge.dispose();g.dispose();cloth.material.dispose();if(prepared)disposeLabrador(prepared)
  })
 }

@@ -3,7 +3,8 @@ import {daybedHeight} from './daybedContact.js'
 import {CAFE_SCALE,CINEMA_CHAIRS,PRIVATE_ROOMS,cafeX,cafeZ} from './cafeExpansion.js'
 import {READING_SOFA_SEATS} from './readingLoungeLayout.js'
 import {WING_FURNITURE} from './stacksLayout.js'
-import {SPRING_BATH} from './basementLayout.js'
+import {SPRING_BATH,SPRING_DRY_BENCH as dryBench} from './basementLayout.js'
+import {SPRING_ENTRY_DURATION,springEntryPose} from './springEntry.js'
 import {CAFE_SEATS,CAFE_SEAT_TURNS} from './cafeLayout.js'
 import {GARDEN_SEATING,GARDEN_LEVEL} from './greenhouseLayout.js'
 import {atticX} from './atticLayout.js'
@@ -38,6 +39,7 @@ export const SEATS=[
   ...GARDEN_BENCHES.map(([x,z],i)=>seat(`garden-${i}`,i===0?'서쪽 정원 벤치':'동쪽 정원 벤치',x,z,Math.PI,0,.71,0,.08,1.25)),
  ...READING_SOFA_SEATS.map(s=>seat(s.id,s.label,s.x,s.z,s.turn,7.2,.72,0,0,1.05)),
  SPRING_BATH,
+ seat(dryBench.id,dryBench.label,dryBench.x,dryBench.z,dryBench.turn,dryBench.level,dryBench.height,0,.08,1.12),
  ...CAFE_SEATS.map(([x,z],i)=>{const result=seat(`cafe-seat-${i}`,i<2?'북카페 창가 1인 소파':i===4?'북카페 벽난로 좌식':'북카페 프라이빗 소파',x,z,CAFE_SEAT_TURNS[i],0,i===4?.25:.63,0,.1*CAFE_SCALE,(i===4?.75:1.2)*CAFE_SCALE);if(i<2)result.entry={x,z:z+1.1*CAFE_SCALE};return result}),
  ...PRIVATE_ROOMS.map(r=>seat(r.id,r.name,cafeX(r.x),cafeZ(r.z),Math.PI,7.2,.63,0,0,2.1)),
  ...CINEMA_CHAIRS.map((p,i)=>({...seat(`cinema-recliner-${i}`,'극장 리클라이너 '+(i+1),p.x,p.z,0,p.level,.65,0,0,1.7),recliner:true})),
@@ -99,7 +101,7 @@ const smooth=t=>t*t*(3-2*t)
 const lerp=(a,b,t)=>a+(b-a)*t
 const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 function sittingState(position,chosen){
-  return {seat:chosen,character:position.character||'labrador',posture:chosen.posture||'sitting',phase:'entering',elapsed:0,duration:chosen.bathing?3.2:1.05,
+  return {seat:chosen,character:position.character||'labrador',posture:chosen.posture||'sitting',phase:'entering',elapsed:0,duration:chosen.bathing?SPRING_ENTRY_DURATION:1.05,
     origin:{x:position.x,z:position.z,level:position.level,yaw:position.yaw,bodyYaw:position.bodyYaw??-position.yaw}}
 }
 export function prepareNearbySitting(position,world){
@@ -124,11 +126,11 @@ export function startStanding(sitting,world){
   const floors=new Map()
   const clear=(a,b)=>{const key=a.x+':'+a.z;if(!floors.has(key))floors.set(key,walkHeight(a.x,a.z,s.level,world));return seatGroundPathClear(a,b,s.level,world,floors.get(key))}
   const path=Math.abs(o.level-s.level)<.08?findSeatExitPath(s.entry,o,clear):null
-  if(path&&path.length>2)return {...sitting,origin:{...s.entry,level:s.level,yaw:o.yaw},floorExit:path,exitBlocked:false,phase:'leaving',elapsed:0,duration:s.bathing?3.2:['attic-daybed','meadow-rest'].includes(s.id)?2.8:.9,exitRecline:sitting.recline||0}
+  if(path&&path.length>2)return {...sitting,origin:{...s.entry,level:s.level,yaw:o.yaw},floorExit:path,exitBlocked:false,phase:'leaving',elapsed:0,duration:s.bathing?SPRING_ENTRY_DURATION:['attic-daybed','meadow-rest'].includes(s.id)?2.8:.9,exitRecline:sitting.recline||0}
   // findSeatExitPath already checked the original connector. Reuse its
   // direct success, or skip that failed candidate when testing safe landings.
   const exit=path?.length===2?o:exitForSeat(sitting,world,false,clear)
-  return exit?{...sitting,origin:exit,exitBlocked:false,phase:'leaving',elapsed:0,duration:s.bathing?3.2:['attic-daybed','meadow-rest'].includes(sitting.seat.id)?2.8:.9,exitRecline:sitting.recline||0}:{...sitting,exitBlocked:true}
+  return exit?{...sitting,origin:exit,exitBlocked:false,phase:'leaving',elapsed:0,duration:s.bathing?SPRING_ENTRY_DURATION:['attic-daybed','meadow-rest'].includes(sitting.seat.id)?2.8:.9,exitRecline:sitting.recline||0}:{...sitting,exitBlocked:true}
 }
 function sampleSeating(sitting,dt){
   const next={...sitting,elapsed:Math.min(sitting.duration,sitting.elapsed+Math.max(0,Math.min(dt,.1)))}
@@ -154,10 +156,8 @@ function sampleSeating(sitting,dt){
     rotation:angle(o.bodyYaw??-o.yaw,s.turn+Math.PI,amount),amount,recline:next.recline,
     walking:split>0&&routeAmount<split&&next.phase!=='seated'}
   if(s.bathing&&routeAmount>=split){
-   const across=smooth(Math.max(0,Math.min(1,(amount-.15)/.55))),lower=Math.max(0,(amount-.7)/.3)
-   pose.x=lerp(s.entry.x,s.anchor.x,across);pose.z=lerp(s.entry.z,s.anchor.z,across)
-   pose.y=s.level+.38*smooth(Math.min(1,amount/.15))+(s.height-.38)*smooth(lower)
-   pose.bathing=true
+   Object.assign(pose,springEntryPose(s,amount))
+   pose.rotation=angle(o.bodyYaw??-o.yaw,s.turn+Math.PI,pose.amount)
   }
   return {seating:next.phase==='leaving'&&next.elapsed>=next.duration?null:next,pose}
 }

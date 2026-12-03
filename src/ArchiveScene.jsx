@@ -21,6 +21,7 @@ import VegetationSun from './VegetationSun'
 import {useEnvironmentAudio} from './environmentAudio'
 
 import {THIRD_PERSON_ELEVATION} from './upperArchitecture'
+import {verandaRestView} from './verandaView.js'
 import DriftingClouds from './DriftingClouds'
 import {sceneLighting} from './natureMood'
 import Basement from './Basement'
@@ -143,7 +144,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       if(action.type==='quiet')ui.onExperience(action.kind)
       else if(action.type==='place')ui.onPlaceNearby?.(action.target)
       else if(action.type==='stand'){s.verandaPending=null;if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
-      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;s.yaw=-action.seat.turn-.4;s.pitch=0}}
+      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;s.yaw=action.seat.id.startsWith('veranda-')?0:-action.seat.turn-.4;s.pitch=0}}
       else if(action.type==='door'){
         // Do not swing the door through a visitor standing in its sweep.
         if(ui.entranceOpen&&s.z>10.1&&s.z<12.05&&Math.abs(s.x)<1.8)return
@@ -260,7 +261,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       if(s.seated?.phase==='seated'&&s.seated.seat.id.startsWith('veranda-')){s.ritual={kind:e.detail};status.current.onExperience(e.detail);return}
       if(s.seated)return
       const choices=SEATS.filter(seat=>seat.id.startsWith('veranda-')).sort((a,b)=>Math.hypot(s.x-a.entry.x,s.z-a.entry.z)-Math.hypot(s.x-b.entry.x,s.z-b.entry.z))
-      for(const seat of choices){const sitting=startSitting(s,seat,status.current.world);if(sitting){autoWalk.current=null;s.keys.clear();s.seated=sitting;s.verandaPending=e.detail;return}}
+      for(const seat of choices){const sitting=startSitting(s,seat,status.current.world);if(sitting){autoWalk.current=null;s.keys.clear();s.seated=sitting;s.yaw=0;s.pitch=0;s.verandaPending=e.detail;return}}
       window.dispatchEvent(new CustomEvent('veranda-message',{detail:'방석 앞에 가까이 다가가 앉은 뒤 시작해주세요.'}))
     }
     const ritualState=e=>{if(s.seated?.seat.id.startsWith('veranda-'))s.ritual=e.detail}
@@ -346,7 +347,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       const oldSeat=s.seated
       const result=advanceSeating(oldSeat,dt,world)
       if(result.seating){result.seating.snack=result.seating.phase==='seated'?advanceCinemaSnack(oldSeat.snack,dt):null}
-      pose.current={...result.pose,cinema:Boolean(oldSeat.seat.recliner),snack:result.seating?.snack,ritual:s.ritual}
+      pose.current={...result.pose,seatId:oldSeat.seat.id,cinema:Boolean(oldSeat.seat.recliner),snack:result.seating?.snack,ritual:s.ritual}
       moving.current=moving.current||Boolean(result.pose.walking)
       s.x=result.pose.x;s.z=result.pose.z;visualY=result.pose.y
       avatar.current.rotation.y=result.pose.rotation
@@ -376,18 +377,19 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
     avatar.current.rotation.x=pose.current.recline||0
     avatar.current.position.set(s.x,visualY*WORLD_HEIGHT_SCALE,s.z)
     Object.assign(playerPosition.current,{x:s.x,z:s.z,level:s.level});setInteractionWorld(playerPosition.current,scene)
-    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'?'앉는 중':s.seated.phase==='leaving'?'일어나는 중':s.seated.seat.bathing?'따뜻한 물에서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='lying'?'누워 읽기':heldBook?'독서 중':'휴식 중'}`:''
+    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'?(pose.current.bathStage==='edge'?'가장자리에 앉는 중':pose.current.bathStage==='feet'?'발부터 천천히 담그는 중':pose.current.bathStage==='lower'?'몸을 천천히 낮추는 중':'앉는 중'):s.seated.phase==='leaving'?(s.seated.seat.bathing?'가장자리에 앉아 발을 빼는 중':'일어나는 중'):s.seated.seat.bathing?'따뜻한 물에서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='lying'?'누워 읽기':heldBook?'독서 중':'휴식 중'}`:''
     if(seatText!==lastSeatStatus.current){lastSeatStatus.current=seatText;onSeatStatus?.(seatText)}
     const zone=s.ladder?'서가':floorName(s.x,s.z,s.level)||(s.z>32?'잔디 동산':zoneAt(s.x,s.z,layout.end))
     if(zone!==currentZone.current){currentZone.current=zone;onZone(zone)}
     if(!active){avatar.current.visible=false;return}
     let follow=0
-    const desiredYaw=s.yaw+(s.seated&&mode==='first'?Math.PI:0)
+    const verandaSeated=s.seated?.seat.id.startsWith('veranda-'),seaView=verandaSeated?verandaRestView(character,pose.current.amount):null
+    const desiredYaw=s.yaw+(s.seated&&mode==='first'&&!verandaSeated?Math.PI:0)
     cameraYaw.current+=Math.atan2(Math.sin(desiredYaw-cameraYaw.current),Math.cos(desiredYaw-cameraYaw.current))*(1-Math.exp(-7*Math.min(dt,.1)))
     const cameraSin=Math.sin(cameraYaw.current),cameraCos=Math.cos(cameraYaw.current)
-    eye.set(s.x,visualY*WORLD_HEIGHT_SCALE+1.65-.65*pose.current.amount-.65*(pose.current.recline||0)/(Math.PI/2),s.z)
+    eye.set(s.x,visualY*WORLD_HEIGHT_SCALE+(seaView?seaView.eye:1.65-.65*pose.current.amount-.65*(pose.current.recline||0)/(Math.PI/2)),s.z)
     if(mode==='third'){
-      rayDirection.set(-cameraSin,pose.current.recline>.1?1:Math.tan(THIRD_PERSON_ELEVATION),cameraCos).normalize()
+      rayDirection.set(-cameraSin,pose.current.recline>.1?1:seaView?seaView.elevation:Math.tan(THIRD_PERSON_ELEVATION),cameraCos).normalize()
       ray.set(eye,rayDirection);ray.far=6.15;ray.near=.12
       const check=occlusion.current
       check.elapsed+=dt
@@ -420,7 +422,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
     camera.lookAt(look)
   },-3)
   return <><mesh ref={destination} visible={false} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><ringGeometry args={[.18,.24,32]}/><meshBasicMaterial color="#f4dfad" transparent opacity={.85} depthWrite={false}/></mesh><group ref={avatar} userData={{player:true}} visible={mode==='third'}>
-    {blanket&&<LoungeBlanket lap pose={pose}/>}<LoungeBlanket lap privateOnly pose={pose}/>
+    <LoungeBlanket lap pose={pose} enabled={blanket}/><LoungeBlanket lap privateOnly pose={pose}/>
     <CinemaKit player={state} pose={pose} character={character}/>
     <Suspense fallback={null}><AvatarModels player={state} character={character} moving={moving} pose={pose} book={books.find(b=>b.id===heldBook) || null}/></Suspense>
   </group></>

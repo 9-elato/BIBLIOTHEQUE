@@ -42,7 +42,7 @@ export default function FoxAvatar({moving,book,pose,player}){
   for(const {o,p,r,s} of model.parts){
    const sign=foxSide(o.name)
    o.position.copy(p);o.rotation.copy(r);o.scale.copy(s)
-   if(/Boot/.test(o.name)){o.position.z+=Math.sin(t*10)*.15*walk*sign+a*.3;o.position.y+=Math.max(0,Math.cos(t*10)*sign)*.09*walk}
+   if(/Boot/.test(o.name)){const feet=pose?.current?.bathFeet||0;o.position.z+=Math.sin(t*10)*.15*walk*sign+a*.3*(1-feet);o.position.y+=Math.max(0,Math.cos(t*10)*sign)*.09*walk-.10*feet}
 
    if(o.name.startsWith('Plume')){o.rotation.y+=Math.sin(t*(2+walk))*(.07+.04*walk);o.scale.z=s.z*(1-a*.22)}
    if(o.name.startsWith('Sculpted_ear'))o.rotation.z+=sign*Math.sin(t*3+sign)*(.012+.018*walk)

@@ -31,7 +31,7 @@ export const SOFAS = [
   {x:-13.6,z:2.8,seats:6,turn:Math.PI,color:'#674044'},
   {x:-9.2,z:-3.6,seats:3,turn:-Math.PI/2,color:'#425c4d'},
   {x:-17,z:.3,seats:2,turn:Math.PI/2,color:'#795740'},
-  {x:-9.9,z:3.6,seats:1,turn:-Math.PI/2,color:'#76604b'}
+  {x:-9.9,z:4.6,seats:1,turn:-Math.PI/2,color:'#76604b'}
 ]
 export const DESKS = [[9.6,-3],[12,-3]]
 export const SHELF_CAPACITY = 24

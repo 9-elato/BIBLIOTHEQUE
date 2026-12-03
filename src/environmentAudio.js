@@ -24,7 +24,7 @@ export function useEnvironmentAudio(position,zone,weather,time){
    ctx=new Audio();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);activity=createAudioActivity(ctx,master,{fade:.45});activity.setVolume(document.hidden?0:1)
    build=setTimeout(()=>{
     if(disposed)return
-    for(const [index,[key,hz,type,seconds]] of [['wind',320,'lowpass',11.3],['leaves',2600,'bandpass',13.7],['surf',420,'lowpass',17.1],['water',1900,'bandpass',19.3],['rocks',780,'bandpass',23.9]].entries()){
+    for(const [index,[key,hz,type,seconds]] of [['wind',320,'lowpass',11.3],['leaves',2600,'bandpass',13.7],['surf',420,'lowpass',17.1],['water',1900,'bandpass',19.3],['rocks',780,'bandpass',23.9],['room',140,'lowpass',29.7]].entries()){
      const rate=22050,buffer=ctx.createBuffer(1,Math.floor(rate*seconds),rate),data=buffer.getChannelData(0)
      for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
      const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),pan=ctx.createStereoPanner()
@@ -38,7 +38,7 @@ export function useEnvironmentAudio(position,zone,weather,time){
      const now=ctx.currentTime,s=state.current,mix=environmentMix(position.current,s.zone,s.weather,s.time),wind=windEnvelope(now,windStrength(s.weather))
      for(const b of bands){
       const pulse=b.key==='surf'||b.key==='rocks'?.25+.75*Math.pow(.5+.5*Math.sin(now*.37+Math.sin(now*.071)*1.7+b.index),b.key==='rocks'?4:1):.8+.2*Math.sin(now*.23+b.index)
-      b.gain.gain.setTargetAtTime(mix[b.key]*pulse,now,.8)
+      b.gain.gain.setTargetAtTime(mix[b.key]*pulse,now,['surf','water','rocks','room'].includes(b.key)?1.4:.8)
       if(b.key==='leaves')b.filter.frequency.setTargetAtTime(1400+wind*2500,now,.5)
      }
      if(now>=nextBird){nextBird=now+nextBirdDelay();if(!document.hidden&&mix.birds>.05)bird(mix.birds)}

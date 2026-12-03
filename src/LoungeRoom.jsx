@@ -6,6 +6,9 @@ import {useFrame} from '@react-three/fiber'
 import BlenderShell from './BlenderShell.jsx'
 import * as THREE from 'three'
 import {SOFAS} from './layout'
+import {SoftPad} from './CafeSoftSeat.jsx'
+import CeramicCup from './CeramicCup.jsx'
+import {LOUNGE_TRAY as tray} from './loungeRestLayout.js'
 
 const wood='#513327',brass='#b89454',ivory='#d7c3a2'
 function Box({p,s,c=wood,r=.025,map,rot=[0,0,0],metal=0}){
@@ -49,7 +52,7 @@ function UpholsteredSeat({item,maps}){
   <Box p={[0,chair?1.17:1.04,-.42]} s={[w,.98+(chair?.35:0),.23]} c={wood} r={.1} map={maps.grain}/>
   <Box p={[0,chair?1.2:1.07,-.28]} s={[w-.19,chair?1.13:.84,.21]} c={color} r={.09} map={maps.fabric}/>
   {Array.from({length:seats},(_,i)=>{const xx=(i-(seats-1)/2)*.72;return <group key={i}>
-   <Box p={[xx,.60,.075]} s={[.695,.22,.84]} c={color} r={.08} map={maps.fabric}/>
+   <SoftPad p={[xx,.60,.075]} s={[.695,.22,.84]} c={color} seam dimple={.012}/>
    <Box p={[xx,.67,.49]} s={[.62,.014,.015]} c="#c4a081" r={.005}/>
    {[.91,1.24].map((y,j)=><Ball key={y} p={[xx+(j%2?.08:-.08),y,-.153]} s={[.031,.031,.017]} c="#b99569" metal={.25}/>)}
   </group>})}
@@ -59,10 +62,18 @@ function UpholsteredSeat({item,maps}){
    {Array.from({length:8},(_,i)=><Ball key={i} p={[a*(w/2+.025),.61,.42-i*.12]} s={[.018,.018,.018]} metal={.6}/>)}
    {chair&&<Box p={[a*(w/2-.08),1.32,-.20]} s={[.15,.63,.35]} c={color} map={maps.fabric} r={.07}/>}
   </group>)}
+  {Array.from({length:seats},(_,i)=><group key={'tray-'+i} position={[(i-(seats-1)/2)*.72,0,tray.front]}>
+   <Box p={[0,tray.top-.025,0]} s={[tray.width,.05,tray.depth]} c="#72513b" map={maps.grain}/>
+   <Box p={[0,.27,.04]} s={[.055,.50,.055]} c="#584332"/>
+   <Box p={[0,.025,.04]} s={[.40,.05,.28]} c="#584332"/>
+   <group position={[.15,tray.top,0]} rotation={[0,Math.PI,0]}><CeramicCup height={.13} radius={.065}/></group>
+   <Box p={[-.12,tray.top+.03,0]} s={[.22,.045,.27]} c="#d7c9ad" r={.006}/>
+   {[-1,1].map(sign=><Box key={sign} p={[-.12,tray.top+.03+sign*.025,0]} s={[.235,.008,.285]} c="#43594c" r={.004}/>)}
+  </group>)}
   {/* A folded throw stays on the outside arm, leaving all seat anchors clear. */}
-  {seats>2&&<group position={[w/2-.03,.96,.1]}>
-   <Box p={[.06,-.18,0]} s={[.09,.55,.5]} c="#b99d79" map={maps.fabric} r={.025}/>
-   {Array.from({length:7},(_,i)=><Box key={i} p={[.07,-.48,-.21+i*.07]} s={[.018,.1,.018]} c="#d9c5a2"/>)}
+  {seats>2&&<group position={[w/2-.03,.96,-.31]}>
+   <SoftPad p={[.06,-.18,0]} s={[.09,.55,.30]} c="#b99d79" fabric="knit"/>
+   {Array.from({length:5},(_,i)=><Box key={i} p={[.07,-.48,-.12+i*.06]} s={[.018,.1,.018]} c="#d9c5a2"/>)}
   </group>}
  </group>
 }

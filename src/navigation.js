@@ -15,7 +15,8 @@ import {entranceDoorBlocks,verandaDoorBlocks} from './doorMotion.js'
 import {atticX,ATTIC_TERRACE_BOUNDS} from './atticLayout.js'
 import {ladderBlocks} from './ladderSystem.js'
 import {GARDEN_SOLIDS} from './gardenLayout.js'
-import {canWalk} from './layout.js'
+import {canWalk,SOFAS} from './layout.js'
+import {loungeTraySolids} from './loungeRestLayout.js'
 import {READING_CHAIRS} from './roomFurniture.js'
 import atticBounds from './generated/atticFurnishingBounds.json' with {type:'json'}
 
@@ -44,6 +45,7 @@ const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25
   [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,BOOKBAR_ROOM[1]-.14,BOOKBAR_ROOM[2]+.14,BOOKBAR_ROOM[3]-.14]]
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
+ ...loungeTraySolids(SOFAS),
  ...QUIET_SOLIDS,
  ...cinemaSolids,
  ...GALLERY_RAIL_SOLIDS.map(s=>({...s,floor:GALLERY_HEIGHT})),

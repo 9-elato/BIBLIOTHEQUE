@@ -2,7 +2,7 @@ import {BufferGeometry,Float32BufferAttribute,Matrix4,Vector3} from 'three'
 import {clothThickness} from './clothThickness.js'
 // Fit once in avatar space. Conservatively rasterize the body's front surface;
 // the fitted cloth follows the same recline transform as the body afterwards.
-export function fitCinemaBlanket(model,inverse,character){
+export function fitCinemaBlanket(model,inverse,character,profile='cinema'){
  const nx=24,ny=18,half=character==='ghost'?.65:character==='fox'?.53:.57,top=character==='labrador'?.67:.61,bottom=-.09
  const z=new Float32Array((nx+1)*(ny+1)),positions=[],indices=[],uv=[]
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)z[j*(nx+1)+i]=.16+.49*(j/ny)**2
@@ -31,7 +31,8 @@ export function fitCinemaBlanket(model,inverse,character){
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
   let front=z[j*(nx+1)+i]
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(j+dj>=0&&j+dj<=ny&&i+di>=0&&i+di<=nx)front=Math.max(front,z[(j+dj)*(nx+1)+i+di])
-  positions.push(-half+2*half*i/nx,top-(top-bottom)*j/ny,front+.05+.008*Math.sin(i*1.6+j*.3)**2)
+  // On the fireplace sofas, drape in front of the rolled arms, not through them.
+  positions.push(-half+2*half*i/nx,top-(top-bottom)*j/ny,Math.max(profile==='lounge'?.42:0,front+.05+.008*Math.sin(i*1.6+j*.3)**2))
   uv.push(i/nx,j/ny)
   if(i<nx&&j<ny){const a=j*(nx+1)+i;indices.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}
  }

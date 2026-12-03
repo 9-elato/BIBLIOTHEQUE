@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createFurnitureTour,advanceFurnitureTour} from '../src/furnitureTour.js'
-import {advanceSeating} from '../src/seating.js'
+import {advanceSeating,SEATS} from '../src/seating.js'
 import {walkHeight} from '../src/navigation.js'
 for(const gateReady of [true,false])test(`automated furniture tour completes all seats (secret open: ${gateReady})`,()=>{
  const s={x:0,z:23,level:0,yaw:0,bodyYaw:0,pitch:0,keys:new Set()},t=createFurnitureTour(s)
@@ -10,7 +10,7 @@ for(const gateReady of [true,false])test(`automated furniture tour completes all
   advanceFurnitureTour(t,s,world,1/60)
   if(s.seated){const r=advanceSeating(s.seated,1/60,world);s.seated=r.seating;s.x=r.pose.x;s.z=r.pose.z}
  }
- assert.equal(t.running,false);assert.equal(t.results.length,50)
+ assert.equal(t.running,false);assert.equal(t.results.length,SEATS.length)
  assert.equal(t.results.filter(r=>r.result.startsWith('실패')).length,0,JSON.stringify(t.results))
  assert.equal(t.results.filter(r=>r.result.startsWith('건너뜀')).length,gateReady?0:3)
 })

@@ -1,7 +1,5 @@
-import CeramicCup from './CeramicCup.jsx'
-import {miniatureMaterial} from './miniatureMaterials.js'
+import VerandaTeaSet from './VerandaTeaSet.jsx'
 import {miniatureModel} from './miniatureModel.js'
-import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {VERANDA_FLOORS,slab} from './floorSurfaces.js'
 import {canReachEvent} from './interactionReach.js'
 import {useLibraryModel} from './useLibraryModel'
@@ -36,10 +34,9 @@ export default function SeaVeranda({door,time,weather,onExperience,playerPositio
    <B p={[.65,1.15,.12]} s={[.05,.3,.07]} c="#bba16c"/>
   </group>
   <Text position={[-10.2,3.45,-6.48]} fontSize={.16} color="#f0dfbb">바다 마루</Text>
-  <group userData={{noBatch:true}} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;window.dispatchEvent(new CustomEvent('veranda-start',{detail:'tea'}))}} position={[-15,.6,-11]}>
-   <mesh><BlenderPropGeometry kind="sphere" args={[.19,16,10]}/><primitive object={miniatureMaterial('#a4bbb1','ceramic')} attach="material" dispose={null}/></mesh>
-   {[-.45,.45].map(x=><group key={x} position={[x,-.09,.16]}><CeramicCup height={.14} radius={.1} color="#e4d6be"/></group>)}
-   <Text position={[0,.35,0]} fontSize={.12} color="#f5e5c4">{message}</Text>
+  <group userData={{noBatch:true}} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;window.dispatchEvent(new CustomEvent('veranda-start',{detail:'tea'}))}} position={[-15,.5,-11]}>
+   <VerandaTeaSet/>
+   <Text position={[0,.65,0]} fontSize={.12} color="#f5e5c4">{message}</Text>
   </group>
   <group userData={{noBatch:true}} position={[-19,.5,-12.8]} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;window.dispatchEvent(new CustomEvent('veranda-start',{detail:'meditation'}))}}>
    <B s={[.38,.8,.38]} c="#4c3a2c"/><B s={[.31,.65,.4]} c="#f4d9a2"/>
