@@ -20,6 +20,10 @@ export function miniatureModel(source,{goods=false}={}){
     return upholstery('#eee3cf','plush')
    }
    if(/Olive knit/i.test(name))return upholstery('#687247','knit')
+   if(/woven upholstery/i.test(name))return upholstery('#'+color,'linen')
+   if(/leather/i.test(name))return miniatureMaterial('#'+color,'leather')
+   if(/ceramic/i.test(name))return miniatureMaterial('#'+color,'ceramic')
+   if(/^Paper$/i.test(name))return miniatureMaterial('#'+color,'paper')
    if(/linen/i.test(name))return upholstery(/cream/i.test(name)?'#e8dfcf':'#c6b395')
    if(/walnut/i.test(name))return miniatureMaterial('#'+color,'wood')
    if(/Cream stone/i.test(name))return miniatureMaterial('#'+color,'stone')

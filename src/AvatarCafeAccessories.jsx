@@ -1,4 +1,5 @@
 import {avatarActionState,bathAccessory} from './avatarActionState.js'
+import {upholstery} from './cafeUpholstery.js'
 import {createCinemaArm,poseCinemaArm,disposeCinemaArm} from './cinemaArmRig.js'
 import {PENS} from './quietActivities.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
@@ -15,7 +16,7 @@ import CinemaBlanket from './CinemaBlanket.jsx'
 import {cinemaSnackMotion,positionCinemaCup} from './cinemaActions.js'
 const readKit=()=>{try{return readCinemaKit(recordStorage.getItem('mll-cinema-kit'))}catch{return readCinemaKit(null)}}
 export default function AvatarCafeAccessories({model,character,player,pose,book}){
- const towel=useRef(),pen=useRef(),popcornBucket=useRef(),ghostPaw=useRef()
+ const towel=useRef(),dryTowel=useRef(),pen=useRef(),popcornBucket=useRef(),ghostPaw=useRef()
  const [kit,setKit]=useState(readKit)
  useEffect(()=>{const sync=()=>setKit(readKit());window.addEventListener('library-records-dirty',sync);window.addEventListener('library-records-updated',sync);return()=>{window.removeEventListener('library-records-dirty',sync);window.removeEventListener('library-records-updated',sync)}},[])
  const root=useRef(),cup=useRef(),snackRoot=useRef(),kernel=useRef(),soda=useRef(),teaCup=useRef(),feet=useRef([]),drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
@@ -32,6 +33,9 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   if(!root.current)return
   root.current.updateWorldMatrix(true,false);rig.inverse.copy(root.current.matrixWorld).invert()
   const q=pose?.current?.quiet,writing=q?.kind==='quiet-copy'&&q.stage==='writing'
+  const drying=q?.kind==='quiet-spring-dry'
+  dryTowel.current.visible=!!drying
+  if(drying){dryTowel.current.position.set(0,.72+.065*Math.sin(q.progress*Math.PI*6),character==='ghost'?.67:.72);dryTowel.current.rotation.z=.04*Math.sin(q.progress*Math.PI*6)}
   pen.current.visible=!!writing
   if(writing){const t=(Date.now()-q.started)/1000;pen.current.rotation.set(.7,0,-.4+.03*Math.sin(t*12));pen.current.getObjectByName('writing-pen').material.color.set(PENS.find(p=>p.id===q.pen)?.color||'#343c40');pen.current.position.set(-.28+.008*Math.sin(t*13),.84+.004*Math.sin(t*17),.55)}
   const ritual=pose?.current?.ritual,bathing=pose?.current?.bathing
@@ -51,7 +55,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   snackRoot.current.visible=Boolean(cinema&&snack?.kind==='popcorn')
   kernel.current.visible=motion.kernel
   soda.current.visible=Boolean(cinema&&kit.cola)
-  ghostPaw.current.visible=Boolean(character==='ghost'&&((cinema&&snack)||teaCup.current.visible||writing))
+  ghostPaw.current.visible=Boolean(character==='ghost'&&((cinema&&snack)||teaCup.current.visible||writing||drying))
   rig.mouthPoint.set(0,character==='ghost'?.82:character==='fox'?.73:.82,.55)
   if(rig.mouth){rig.mouth.updateWorldMatrix(true,true);rig.box.setFromObject(rig.mouth).applyMatrix4(rig.inverse);rig.box.getCenter(rig.mouthPoint);rig.mouthPoint.z=rig.box.max.z+.025}
   if(teaCup.current.visible){const lift=ritual.stage==='sipping'?Math.sin(Math.PI*Math.min(2.4,ritual.elapsed)/2.4):0;teaCup.current.position.set(-.28,.65,.61).lerp(rig.target.copy(rig.mouthPoint).add(rig.delta.set(0,-.28,.13)),lift);teaCup.current.rotation.z=0}
@@ -68,8 +72,9 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   }else {
    const reading=book&&!drink&&avatarActionState(pose?.current).carry,climbing=pose?.current?.climbing
    for(const side of ['left','right']){
-    const hand=hands[side],active=Boolean(reading||climbing||(side==='left'&&(teaCup.current.visible||writing)))
-    if(reading){const amount=pose?.current?.amount||0;hand.target.set(side==='left'?-.32:.32,.83-.33*amount,.86-.06*amount)}
+    const hand=hands[side],active=Boolean(drying||reading||climbing||(side==='left'&&(teaCup.current.visible||writing)))
+    if(drying)hand.target.copy(dryTowel.current.position).add(rig.delta.set(side==='left'?-.24:.24,0,.015))
+    else if(reading){const amount=pose?.current?.amount||0;hand.target.set(side==='left'?-.32:.32,.83-.33*amount,.86-.06*amount)}
     else if(climbing)hand.target.set(side==='left'?-.28:.28,1.18+.10*Math.sin(Date.now()*.003+(side==='left'?0:Math.PI)),.55)
     else if(active)hand.target.copy(teaCup.current.visible?teaCup.current.position:pen.current.position).add(rig.delta.set(teaCup.current.visible?-.14:0,teaCup.current.visible?.14:0,0))
     hand.reach=MathUtils.damp(hand.reach,active?1:0,12,Math.min(dt,.1))
@@ -85,6 +90,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   }
  },-1)
  return <group ref={root} userData={{noCameraCollision:true}}>
+  <mesh ref={dryTowel} visible={false}><BlenderPropGeometry kind="box" args={[.48,.28,.045]}/><primitive object={upholstery('#e9dfca','plush')} attach="material" dispose={null}/></mesh>
   <group ref={towel} visible={false}>{[-.055,.055].map(z=><mesh key={z} position={[0,0,z]} rotation={[0,0,Math.PI/2]}><BlenderPropGeometry kind="cylinder" args={[.045,.045,.30,12]}/><meshStandardMaterial color="#eee7d7" roughness={1}/></mesh>)}</group>
   <group ref={pen} visible={false}><mesh name="writing-pen"><BlenderPropGeometry kind="cylinder" args={[.009,.009,.24,8]}/><meshStandardMaterial color="#343c40" roughness={.5}/></mesh><mesh position={[0,-.14,0]} rotation={[0,0,Math.PI]}><BlenderPropGeometry kind="cone" args={[.009,.04,8]}/><meshStandardMaterial color="#b6a57c"/></mesh>{character==='ghost'&&<mesh position={[.01,.02,0]} scale={[.055,.065,.055]}><BlenderPropGeometry kind="sphere" args={[1,10,6]}/><meshStandardMaterial color="#f2e8db"/></mesh>}</group>
   <group ref={teaCup} visible={false}><CafeDrinkModel drink={{vessel:"mug",color:"#a58c52"}}/></group>

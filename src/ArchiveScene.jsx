@@ -2,6 +2,7 @@ import {RainCorridor,HerbTeaCorner} from './QuietSpaces.jsx'
 import {useRainCorridorAudio} from './rainCorridorAudio.js'
 import {quietActionAt} from './quietLayout.js'
 import {quietMotion} from './quietActivities.js'
+import {beginSpringVisit,leaveSpringVisit,springDryProgress} from './springRest.js'
 import {setPrivateSeat,privateSnapshot,privateSeatMotion} from './privateRest.js'
 import {clickFloorTarget} from './clickFloorTarget.js'
 import {startFloorTap,updateFloorTap,isFloorTap} from './floorTap.js'
@@ -142,7 +143,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       if(action.type==='quiet')ui.onExperience(action.kind)
       else if(action.type==='place')ui.onPlaceNearby?.(action.target)
       else if(action.type==='stand'){s.verandaPending=null;if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
-      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){s.skyGaze=false;s.seated=sitting;s.yaw=-action.seat.turn-.4;s.pitch=0}}
+      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;s.yaw=-action.seat.turn-.4;s.pitch=0}}
       else if(action.type==='door'){
         // Do not swing the door through a visitor standing in its sweep.
         if(ui.entranceOpen&&s.z>10.1&&s.z<12.05&&Math.abs(s.x)<1.8)return
@@ -350,6 +351,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       s.x=result.pose.x;s.z=result.pose.z;visualY=result.pose.y
       avatar.current.rotation.y=result.pose.rotation
       s.seated=result.seating
+      if(!s.seated&&oldSeat.seat.bathing)leaveSpringVisit()
       if(s.seated?.pendingStand&&!s.seated.snack)s.seated=startStanding({...s.seated,pendingStand:false},world)
       if(s.verandaPending&&s.seated?.phase==='seated'){const kind=s.verandaPending;s.verandaPending=null;s.ritual={kind};status.current.onExperience(kind)}
       s.bodyYaw=result.pose.rotation
@@ -365,7 +367,9 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
     pose.current.privateRoom=privateId;pose.current.privateRelax=privateLean.current
     if(privateId)pose.current.recline=(pose.current.recline||0)+privateLean.current*.09
     pose.current.quiet=quietMotion.kind?quietMotion:null
-    if(quietMotion.kind&&['quiet-herb','quiet-rain'].includes(quietMotion.kind))pose.current.ritual={kind:'tea',stage:quietMotion.stage,elapsed:Math.min(2.4,(Date.now()-quietMotion.started)/1000),color:quietMotion.color}
+    const drying=springDryProgress()
+    if(drying!==null&&!s.seated&&!s.ladder&&!quietMotion.kind&&s.level<0)pose.current.quiet={kind:'quiet-spring-dry',stage:'drying',progress:drying}
+    if(quietMotion.kind&&['quiet-herb','quiet-rain','quiet-spring-tea'].includes(quietMotion.kind))pose.current.ritual={kind:'tea',stage:quietMotion.stage,elapsed:Math.min(2.4,(Date.now()-quietMotion.started)/1000),color:quietMotion.color}
     cinemaSeatMotion.clear();if(s.seated?.seat.recliner)cinemaSeatMotion.set(s.seated.seat.id,pose.current.recline||0)
     avatar.current.rotation.order='YXZ'
     avatar.current.rotation.x=pose.current.recline||0

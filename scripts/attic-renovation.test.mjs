@@ -44,8 +44,17 @@ test('tent leaves a continuous two-way passage and extended terrace remains reac
 test('legacy attic furniture and west opaque wall do not duplicate the rebuilt furnishings or window',async()=>{
  const source=await model('starlight_attic'),textures=Object.fromEntries(['wood','fabric','wallpaper','roof','chalk'].map(n=>[n,new Texture()])),copy=prepareAtticModel(source,textures)
  copy.traverse(o=>{if(o.isMesh&&/^(DAYBED|BEANBAG|BOOKCASE|BOOK_|ARCHIVE|LAMP|PROJECTOR|TELESCOPE)/.test(o.name))assert.equal(o.visible,false,o.name)})
+ const frames=[];copy.traverse(o=>{if(o.isMesh&&/^WINDOW/.test(o.name)){frames.push(o);assert.equal(o.visible,false,'loaded frame remains: '+o.name)}})
+ assert.ok(frames.length>=6,'covers loader-sanitized mullions, sill, crossbar and lintel')
  const west=copy.getObjectByName('WALL_·_plaster_long_side_-1');assert.ok(west);assert.equal(west.visible,false)
  disposeAtticModel(copy);Object.values(textures).forEach(t=>t.dispose())
+})
+
+test('rebuilt attic fabric, leather, pottery and book pages receive miniature finishes',async()=>{
+ const source=await model('attic_furnishings'),copy=miniatureModel(source),kinds=new Set()
+ copy.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.userData.miniatureKind)kinds.add(m.userData.miniatureKind)})}})
+ for(const kind of ['linen','leather','ceramic','paper','wood','plush','knit'])assert.ok(kinds.has(kind),kind)
+ source.traverse(o=>{if(o.isMesh)assert.equal(o.material.userData.miniatureKind,undefined,'cached source must stay unchanged')})
 })
 test('roof and wall share the same window vertices and UVs at the fold',()=>{
  const g=atticWindowGeometry(),p=g.attributes.position,indices=[...g.index.array]

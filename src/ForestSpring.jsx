@@ -1,4 +1,5 @@
 import {SPRING_FINISH} from './spaceFinishes.js'
+import {SPRING_STONE_TILES,SPRING_WOOD_BOARDS} from './springSurfaces.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import NaturalRocks from './NaturalRocks'
 import ForestTrees from './ForestTrees'
@@ -9,16 +10,16 @@ import {Box as B} from './GroundFloor'
 import StaticBatch from './StaticBatch'
 import {ambientUpdateDue} from './ambientUpdates'
 import {BASEMENT_HEIGHT as H,SPRING_POOL as P,SPRING_WALK_REGION,BASEMENT_BOUNDS,SPRING_OUTDOOR_REGION,SPRING_CURBS,SPRING_CANOPY_HEIGHT,SPRING_LANTERNS,SPRING_WATER_HEIGHT,SPRING_BENCH_TOP,cutFloor} from './basementLayout'
-const rockCount=18,tileColumns=16,tileRows=40
+const rockCount=18
 function LandscapeInstances(){
  const rocks=useMemo(()=>Array.from({length:rockCount},(_,i)=>{return {position:[13.4-(i%3)*.35,H+.12,7.3+i*.52],scale:[.3+(i%3)*.07,.18+(i%4)*.03,.35],seed:i+31,waterLevel:H+.13,moss:true}}),[]),leaves=useRef(),tiles=useRef()
  useLayoutEffect(()=>{const o=new THREE.Object3D(),c=new THREE.Color()
 
   for(let i=0;i<180;i++){const plant=Math.floor(i/12),j=i%12,side=plant%2?-1:1,baseX=side<0?13.3:28.5,baseZ=7.4+Math.floor(plant/2)*1.2,a=j*2.4;o.position.set(baseX+Math.cos(a)*.4,H+.6+Math.sin(j*.7)*.28,baseZ+Math.sin(a)*.4);o.scale.set(.11,.52,.045);o.rotation.set(.7,a,.65);o.updateMatrix();leaves.current.setMatrixAt(i,o.matrix);c.set(['#365a3a','#567448','#77935a'][j%3]);leaves.current.setColorAt(i,c)}
-  for(let i=0;i<tileColumns*tileRows;i++){o.position.set(18.25+(i%tileColumns)*.48,H+SPRING_FINISH.deckTop-.03,-6.35+Math.floor(i/tileColumns)*.62);o.rotation.set(0,0,0);const inPool=Math.abs(o.position.x-P.x)<P.rx+.24&&Math.abs(o.position.z-P.z)<P.rz+.31;o.scale.set(inPool?0:.46,inPool?0:.06,inPool?0:.60);o.updateMatrix();tiles.current.setMatrixAt(i,o.matrix);c.set(['#48564e','#56625a','#606a5e','#414e49'][i%4]);tiles.current.setColorAt(i,c)}
+  SPRING_STONE_TILES.forEach(({rect:[l,r,b,f],color},i)=>{o.position.set((l+r)/2,H+SPRING_FINISH.deckTop-.03,(b+f)/2);o.rotation.set(0,0,0);o.scale.set(r-l,.06,f-b);o.updateMatrix();tiles.current.setMatrixAt(i,o.matrix);c.set(['#48564e','#56625a','#606a5e','#414e49'][color]);tiles.current.setColorAt(i,c)})
   for(const ref of [leaves,tiles]){ref.current.instanceMatrix.needsUpdate=true;if(ref.current.instanceColor)ref.current.instanceColor.needsUpdate=true;ref.current.computeBoundingSphere()}
  },[])
- return <group><NaturalRocks rocks={rocks}/><instancedMesh ref={leaves} args={[null,null,180]}><sphereGeometry args={[1,6,4]}/><meshStandardMaterial roughness={.95}/></instancedMesh><instancedMesh ref={tiles} args={[null,null,tileColumns*tileRows]} receiveShadow><boxGeometry args={[1,1,1]}/><meshStandardMaterial metalness={.12} roughness={.38}/></instancedMesh></group>
+ return <group><NaturalRocks rocks={rocks}/><instancedMesh ref={leaves} args={[null,null,180]}><sphereGeometry args={[1,6,4]}/><meshStandardMaterial roughness={.95}/></instancedMesh><instancedMesh ref={tiles} args={[null,null,SPRING_STONE_TILES.length]} receiveShadow><boxGeometry args={[1,1,1]}/><meshStandardMaterial metalness={.12} roughness={.38}/></instancedMesh></group>
 }
 function SpringWater(){
  const water=useRef(),steam=useRef(),last=useRef(null)
@@ -74,7 +75,7 @@ export default function ForestSpring({time,weather,active=true}){
  <B p={[25.35,H+SPRING_CANOPY_HEIGHT,12]} s={[1.6,.18,10]} c="#493d2e"/>
  {[7.1,16.8].map(z=><B key={'post'+z} p={[25.85,H+SPRING_CANOPY_HEIGHT/2,z]} s={[.14,SPRING_CANOPY_HEIGHT,.14]} c="#493d2e"/>)}
  {/* Dry edge deck and quiet timber lintel frame the existing open garden. */}
- {Array.from({length:40},(_,i)=><B key={'deck'+i} p={[25.35,H+SPRING_FINISH.deckTop-.02,1.6+i*.39]} s={[.9,.04,.37]} c={i%3?'#705d45':'#806b50'}/>)}
+ {SPRING_WOOD_BOARDS.map(([l,r,b,f],i)=><B key={'deck'+i} p={[(l+r)/2,H+SPRING_FINISH.deckTop-.02,(b+f)/2]} s={[r-l,.04,f-b]} c={i%3?'#705d45':'#806b50'}/>)}
 
  <B p={[24.68,H+.53,4.8]} s={[.65,.14,.19]} c="#887148"/>
  <mesh position={[24.39,H+.32,4.8]}><BlenderPropGeometry kind="cylinder" args={[.025,.04,.33,8]}/><meshStandardMaterial color="#b3cbb4" transparent opacity={.4}/></mesh>

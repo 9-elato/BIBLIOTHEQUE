@@ -19,6 +19,7 @@ export const MATERIAL_FINISHES={
  ceramic:{roughness:.29,clearcoat:.48,clearcoatRoughness:.25,bumpScale:.00045,side:THREE.DoubleSide},
  resin:{roughness:.23,clearcoat:.62,clearcoatRoughness:.2,bumpScale:.0002},
  paper:{roughness:.95,clearcoat:0,clearcoatRoughness:1,bumpScale:.0007},
+ leather:{roughness:.72,clearcoat:.08,clearcoatRoughness:.7,bumpScale:.0009},
 }
 export function miniatureMaterial(color,kind='wood'){
  const key=kind+color
