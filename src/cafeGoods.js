@@ -23,3 +23,12 @@ export function goodsKind(name=''){
  return 'notebook'
 }
 export function goodsNames(value=''){return [...new Set(value.split('\n').map(v=>v.trim()).filter(Boolean))]}
+export const GOODS_CATEGORIES=['전체','책갈피·문구','인형·생활','키링·마그넷','가방·조각상']
+export function goodsCategory(name){
+ if(name.includes('슬라임'))return '인형·생활'
+ const kind=goodsKind(name)
+ if(['tea','fruit','bookmark','cover','notebook','diary','calendar','sticky'].includes(kind))return '책갈피·문구'
+ if(['keyring','magnet'].includes(kind))return '키링·마그넷'
+ if(['bag','statue'].includes(kind))return '가방·조각상'
+ return '인형·생활'
+}

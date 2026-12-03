@@ -1,0 +1,35 @@
+✔ west greenhouse wall has unbroken glazing; east glazing remains solid outside the stair opening (2.3953ms)
+✔ closing the rear side-bay glazing leaves the interior garden route accessible (2.8504ms)
+✔ east greenhouse glazing and framed stair opening exactly fill the return-wall span (0.1951ms)
+✔ outdoor stair crosses the visible greenhouse opening in both directions without intersecting glass (0.6282ms)
+✔ winter garden water, front glazing and outer edges block walking (1.1875ms)
+✔ glass door opens from both approaches and never closes on a visitor (0.6166ms)
+✔ central garden circuit reaches tropical planting and both side bays (11.5003ms)
+✔ nearby visitors can open glass leaves away from either approach (0.3126ms)
+✔ closing glass door detects a late visitor across a long frame and reopens (0.1576ms)
+✔ ground-floor visitor does not freeze a second-floor door (0.0879ms)
+✔ east meadow exits work both ways and respect the secret passage lock (4.64ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (3.8184ms)
+✔ garden loop connects both sides of the path without trapping the player (7.7642ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (0.8554ms)
+✔ central table detour connects to the genre aisle and north corridor (11.3574ms)
+✔ basement: continuous ascent including both landings (0.736ms)
+✔ basement: continuous descent including both landings (0.7169ms)
+✔ meadow: continuous ascent including both landings (0.5674ms)
+✔ meadow: continuous descent including both landings (0.6272ms)
+✔ main: continuous ascent including both landings (0.6301ms)
+✔ main: continuous descent including both landings (0.5765ms)
+✔ attic: continuous ascent including both landings (0.1945ms)
+✔ attic: continuous descent including both landings (0.2007ms)
+✔ cannot step sideways off a stair or walk across atrium (0.3002ms)
+✔ all registered furniture blocks its own floor (0.4857ms)
+✔ large frame steps cannot tunnel through a wall or furniture (1.0369ms)
+✔ attic doorway connects but closed wall sections do not (0.0801ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.7356

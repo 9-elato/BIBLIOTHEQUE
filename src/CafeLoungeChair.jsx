@@ -1,3 +1,4 @@
+import {miniatureMaterial} from './miniatureMaterials.js'
 import {propGeometry} from './propGeometry.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React,{useMemo,useEffect} from 'react'
@@ -19,7 +20,7 @@ export function CafeSideTable({p,s}){
  const [w,h,d]=s
  const top=useMemo(()=>{const g=propGeometry('side_table_top');g.scale(w,1,d);return g},[w,d]);useEffect(()=>()=>top.dispose(),[top])
  return <group position={p}>
- <mesh geometry={top} position={[0,h/2-.012,0]}><meshStandardMaterial color="#a68b65" roughness={.7}/></mesh>
+ <mesh geometry={top} position={[0,h/2-.012,0]}><primitive object={miniatureMaterial('#a68b65')} attach="material" dispose={null}/></mesh>
  <mesh position={[w*.12,-.02,0]} rotation={[0,0,-.12]}><BlenderPropGeometry kind="cylinder" args={[w*.13,w*.22,h-.10,16]}/><meshStandardMaterial color="#292826" roughness={.7}/></mesh>
  <mesh position={[0,-h/2+.035,0]} scale={[1,1,d/w]}><BlenderPropGeometry kind="cylinder" args={[w*.34,w*.37,.07,24]}/><meshStandardMaterial color="#292826" roughness={.7}/></mesh>
  </group>

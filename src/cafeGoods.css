@@ -12,6 +12,7 @@
 .goods-collection .goods-grid button:hover{border-color:#75674f;background:#efe7d8}
 .goods-collection button:focus-visible{outline:3px solid #8e7853;outline-offset:3px}
 .goods-note{font-size:12px;color:#766c5d}
+.goods-filters button[aria-pressed="true"]{background:#292824;color:#fff7e8;border-color:#292824}
 
 .goods-photo{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#eee5d8}.goods-photo-plush{aspect-ratio:640/585}.goods-photo img{position:absolute;width:calc(var(--photo-cols,2)*100%)!important;height:calc(var(--photo-rows,2)*100%)!important;max-width:none!important;object-fit:fill;display:block;margin:0!important}.goods-grid .goods-photo{border-radius:8px}.ghost-rank{max-width:180px;margin:12px auto;aspect-ratio:4/3;position:relative;overflow:hidden}.ghost-rank img{position:absolute;max-width:none;width:200%;height:200%}
 

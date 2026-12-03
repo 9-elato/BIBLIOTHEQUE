@@ -1,0 +1,46 @@
+✔ Thursday screening uses the whole date divisible by three (16.6748ms)
+✔ garden connects to cafe and cinema via clear door and aisle (8.8175ms)
+✔ cafe overhanging counter and cinema screen block the avatar while the doorway stays open (4.1282ms)
+✔ poster defaults preserve bookkeeper choices and reject unsafe image sources (0.8984ms)
+✔ cinema partition blocks both wings but retains the dedicated doorway (0.3365ms)
+✔ invited guests can open the entrance pamphlet without blocking the entrance (0.5116ms)
+✔ ghost collective concept preserves custom content and migrates goods once (0.2116ms)
+✔ illustrated menu preserves edited prices and uses neutral artwork for custom dishes (0.7481ms)
+✔ cinema snack console blocks its cabinet but preserves the viewing aisle (0.1576ms)
+✔ slow mailbox opens from its approach without capturing seated interactions (0.1859ms)
+✔ new stationery migrates previous cafe settings once (0.1097ms)
+✔ expanded cafe wing is walkable but displays and outer wall remain solid (0.1053ms)
+✔ genre displays retain selected books when categories exceed four (0.1917ms)
+✔ two avatars can pass side by side between the cafe sofa returns (1.6016ms)
+✔ cafe entry and browsing prompts only offer the invitation (0.1293ms)
+✔ click walking reaches cafe through the real entrance and avoids furniture (39.129ms)
+✔ click walking rejects solid furniture, other floors and distant clicks (0.1553ms)
+✔ terrace is usable, glass is solid and benches cannot be crossed (0.1755ms)
+✔ ghost bell rings only while entering the doorway at ground level (0.1584ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (9.4105ms)
+✔ both garden benches are reachable from the path and allow walking after standing (2.1757ms)
+✔ all 43 seat and bath approaches are reachable and select the correct seat (1.5668ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (5.7607ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.1369ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.4042ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (216.3451ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (0.5853ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.4195ms)
+✔ free endpoints do not allow sitting through furniture between them (0.4711ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.3639ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.2603ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1546ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (0.7244ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (0.5884ms)
+✔ all seat transitions pass live floor validation without false blocking (14.8704ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (3.338ms)
+✔ floor exit replans a newly blocked segment without changing the current position (2.247ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.3465ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 377.3378

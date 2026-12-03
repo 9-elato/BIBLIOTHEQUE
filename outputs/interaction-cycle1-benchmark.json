@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-23T11:13:04.741Z",
+  "positionsCompared": 663,
+  "units": "milliseconds, median of 7 batches of 25 passes; Node CPU only",
+  "allSeats": {
+    "before": 412.13250000000016,
+    "after": 304.35699999999997
+  },
+  "cafe": {
+    "before": 69.53710000000046,
+    "after": 34.87149999999929
+  }
+}

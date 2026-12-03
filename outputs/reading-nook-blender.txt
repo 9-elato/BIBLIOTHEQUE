@@ -1,0 +1,23 @@
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_reading_nook.py:6: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
+00:03.968  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_6060_c510d07d1bcdbc0e3e52afcb29bc9947.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Info: Saved as "reading_nook.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+10:58:04 | INFO: Starting glTF 2.0 export
+10:58:04 | INFO: Extracting primitive: Cube.021
+10:58:04 | INFO: Primitives created: 1
+10:58:04 | INFO: Extracting primitive: Cube.005
+10:58:04 | INFO: Primitives created: 1
+10:58:04 | INFO: Extracting primitive: Cube
+10:58:04 | INFO: Primitives created: 1
+10:58:04 | INFO: Extracting primitive: Cushion welt
+10:58:04 | INFO: Primitives created: 1
+10:58:04 | INFO: Extracting primitive: Cube.008
+10:58:04 | INFO: Primitives created: 1
+10:58:04 | INFO: Finished glTF 2.0 export in 0.09874081611633301 s
+
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

@@ -1,0 +1,16 @@
+✔ both greenhouse side walls have unbroken glazing between the return walls (2.1322ms)
+✔ closing the rear side-bay glazing leaves the interior garden route accessible (2.3598ms)
+✔ winter garden water, front glazing and outer edges block walking (1.0632ms)
+✔ glass door opens from both approaches and never closes on a visitor (0.5422ms)
+✔ central garden circuit reaches tropical planting and both side bays (8.9099ms)
+✔ nearby visitors can open glass leaves away from either approach (0.281ms)
+✔ closing glass door detects a late visitor across a long frame and reopens (0.1535ms)
+✔ ground-floor visitor does not freeze a second-floor door (0.0864ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.0011

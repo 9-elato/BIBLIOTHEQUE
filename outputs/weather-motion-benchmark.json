@@ -1,0 +1,19 @@
+{
+  "note": "36000 simulation frames, 300 particles, mixed 120/60/30Hz and clamped 200ms stalls. Baseline is direct typed-array loop, no renderer overhead.",
+  "scenarios": [
+    {
+      "weather": "rain",
+      "beforeMs": 9.915600000000012,
+      "afterMs": 16.9923,
+      "beforeWrittenComponents": 32400000,
+      "afterWrittenComponents": 732876
+    },
+    {
+      "weather": "snow",
+      "beforeMs": 9.614599999999996,
+      "afterMs": 3.2131999999999152,
+      "beforeWrittenComponents": 32400000,
+      "afterWrittenComponents": 92994
+    }
+  ]
+}

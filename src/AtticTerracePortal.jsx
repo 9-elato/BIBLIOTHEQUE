@@ -1,3 +1,5 @@
+import {ATTIC_SILL} from './spaceFinishes.js'
+import {atticRoofY} from './atticLayout'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React,{useMemo,useEffect} from 'react'
 import * as THREE from 'three'
@@ -19,6 +21,8 @@ export default function AtticTerracePortal(){
   </group>
   {[-1,1].map(a=><group key={a}><Box p={[a*4.07,2.4,.1]} s={[.58,4.8,.22]} c="#d8c8ad"/><Box p={[a*3.8,2.4,.23]} s={[.14,4.8,.16]} c="#805d40"/></group>)}
   <Box p={[0,4.8,.23]} s={[7.72,.18,.20]} c="#805d40"/>
-  <Box p={[0,.01,.08]} s={[7.6,.06,.44]} c="#a18a65"/>
+  {/* One flush sill owns the complete indoor/outdoor joint. */}
+  <Box p={[ATTIC_SILL.position[0],ATTIC_SILL.position[1],ATTIC_SILL.position[2]-6.5]} s={ATTIC_SILL.size} c="#a18a65"/>
+  {[-1,1].map(a=>{const x=a*ATTIC_HALF_WIDTH/2,y=atticRoofY(x),angle=-a*Math.atan2(ATTIC_RIDGE-ATTIC_EAVE,ATTIC_HALF_WIDTH);return <Box key={'gable-cap'+a} p={[x,y, .12]} rot={[0,0,angle]} s={[Math.hypot(ATTIC_HALF_WIDTH,ATTIC_RIDGE-ATTIC_EAVE)+.08,.12,.38]} c="#795b41"/>})}
  </group></StaticBatch>
 }

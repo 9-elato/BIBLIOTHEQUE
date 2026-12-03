@@ -1,0 +1,19 @@
+{
+  "note": "Actual R3F frame callbacks and Three buffer versions; no GPU rendering/FPS measurement",
+  "stats": [
+    {
+      "weather": "rain",
+      "frames": 60,
+      "visibleUploads": 20,
+      "hiddenFrames": 600,
+      "hiddenUploads": 0
+    },
+    {
+      "weather": "snow",
+      "frames": 60,
+      "visibleUploads": 20,
+      "hiddenFrames": 600,
+      "hiddenUploads": 0
+    }
+  ]
+}

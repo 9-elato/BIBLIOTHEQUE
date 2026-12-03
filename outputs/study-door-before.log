@@ -1,0 +1,53 @@
+✖ partly open study door can close when visitor stands outside its remaining sweep (1.4253ms)
+✔ partial study door still refuses a visitor within the actual closing sweep (0.1397ms)
+✖ study toggle and animation consistently ignore visitors on another floor (0.1392ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.0497
+
+✖ failing tests:
+
+test at scripts\study-door-partial.test.mjs:5:1
+✖ partly open study door can close when visitor stands outside its remaining sweep (1.4253ms)
+  AssertionError [ERR_ASSERTION]: only the current-to-closed path matters
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/study-door-partial.test.mjs:9:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\study-door-partial.test.mjs:23:1
+✖ study toggle and animation consistently ignore visitors on another floor (0.1392ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/study-door-partial.test.mjs:25:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

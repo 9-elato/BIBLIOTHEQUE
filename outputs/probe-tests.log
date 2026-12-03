@@ -1,0 +1,28 @@
+✔ bounded seat search rejects sealed, distant and invalid landings (0.7866ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (9.7688ms)
+✔ both garden benches are reachable from the path and allow walking after standing (1.765ms)
+✔ all 40 seat and bath approaches are reachable and select the correct seat (1.0023ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (4.0699ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.1446ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.3128ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (195.7184ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (0.7249ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.4361ms)
+✔ free endpoints do not allow sitting through furniture between them (0.389ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.4021ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.4766ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1775ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (0.7667ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (0.8123ms)
+✔ all seat transitions pass live floor validation without false blocking (12.1707ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (2.3896ms)
+✔ floor exit replans a newly blocked segment without changing the current position (1.905ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.3701ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 354.0993

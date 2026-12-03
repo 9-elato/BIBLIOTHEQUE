@@ -1,0 +1,33 @@
+✔ ground-level basement stair guard prevents the body passing through its visible rail (2.1245ms)
+✔ guardrails leave the basement stair entrance and both floor landings unobstructed (2.3662ms)
+✔ basement is reached by a continuous stair and returns to the hall (8.6633ms)
+✔ slabs leave the stair aperture open, upper floor above it stays walkable (0.3239ms)
+✔ basement seating has clear approaches and bath cannot be walked through (0.1646ms)
+✔ forest spring dry promenade loops around pool without entering water or garden edges (5.3312ms)
+✔ stairwell lining blocks underground shortcuts while its landing remains open (0.2964ms)
+✔ spring curb collision matches the visible stone boundary and leaves the loop clear (0.2495ms)
+✔ east meadow exits work both ways and respect the secret passage lock (5.1451ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (2.5709ms)
+✔ garden loop connects both sides of the path without trapping the player (6.798ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (0.6235ms)
+✔ central table detour connects to the genre aisle and north corridor (8.7959ms)
+✔ basement: continuous ascent including both landings (0.7052ms)
+✔ basement: continuous descent including both landings (0.7619ms)
+✔ meadow: continuous ascent including both landings (0.638ms)
+✔ meadow: continuous descent including both landings (0.6218ms)
+✔ main: continuous ascent including both landings (0.5294ms)
+✔ main: continuous descent including both landings (0.6308ms)
+✔ attic: continuous ascent including both landings (0.3285ms)
+✔ attic: continuous descent including both landings (0.2042ms)
+✔ cannot step sideways off a stair or walk across atrium (0.2917ms)
+✔ all registered furniture blocks its own floor (0.4865ms)
+✔ large frame steps cannot tunnel through a wall or furniture (1.0109ms)
+✔ attic doorway connects but closed wall sections do not (0.0701ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.9303

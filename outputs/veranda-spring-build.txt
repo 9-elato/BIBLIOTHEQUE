@@ -1,0 +1,43 @@
+
+> my-virtual-library@2.5.0 prebuild
+> npm run check:assets
+
+
+> my-virtual-library@2.5.0 check:assets
+> node scripts/check-assets.mjs
+
+OK models/starlight_attic.glb
+OK models/manor_estate.glb
+OK models/reading_nook.glb
+OK models/fox_librarian.glb
+OK models/ghost_avatar.glb
+OK models/labrador_arsenal.glb
+OK models/veranda_furniture.glb
+Verified 7 referenced GLB assets.
+
+> my-virtual-library@2.5.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 2394 modules transformed.
+✗ Build failed in 4.67s
+error during build:
+src/Experiences.jsx (1:7): "default" is not exported by "src/verandaRitual.js", imported by "src/Experiences.jsx".
+file: C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/src/Experiences.jsx:1:7
+
+1: import VerandaRitual from './VerandaRitual'
+          ^
+2: import MiniGames from './MiniGames.jsx'
+3: import {GAME_SPOTS} from './miniGames'
+
+    at getRollupError (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/parseAst.js:355:41)
+    at error (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/parseAst.js:351:42)
+    at Module.error (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/node-entry.js:18670:16)
+    at Module.traceVariable (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/node-entry.js:19107:29)
+    at ModuleScope.findVariable (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/node-entry.js:15335:39)
+    at FunctionScope.findVariable (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/node-entry.js:6316:38)
+    at FunctionBodyScope.findVariable (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/node-entry.js:6316:38)
+    at Identifier.bind (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/node-entry.js:6072:40)
+    at CallExpression.bind (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/node-entry.js:3261:28)
+    at CallExpression.bind (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/rollup/dist/es/shared/node-entry.js:14004:15)

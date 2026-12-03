@@ -1,0 +1,25 @@
+✔ Thursday screening uses the whole date divisible by three (14.455ms)
+✔ garden connects to cafe and cinema via clear door and aisle (4.5824ms)
+✔ cafe overhanging counter and cinema screen block the avatar while the doorway stays open (1.5671ms)
+✔ poster defaults preserve bookkeeper choices and reject unsafe image sources (0.8294ms)
+✔ cinema partition blocks both wings but retains the dedicated doorway (0.1171ms)
+✔ invited guests can open the entrance pamphlet without blocking the entrance (0.4385ms)
+✔ ghost collective concept preserves custom content and migrates goods once (0.179ms)
+✔ illustrated menu preserves edited prices and uses neutral artwork for custom dishes (0.7256ms)
+✔ cinema snack console blocks its cabinet but preserves the viewing aisle (0.095ms)
+✔ slow mailbox opens from its approach without capturing seated interactions (0.1306ms)
+✔ new stationery migrates previous cafe settings once (0.089ms)
+✔ expanded cafe wing is walkable but displays and outer wall remain solid (0.1119ms)
+✔ genre displays retain selected books when categories exceed four (0.1587ms)
+✔ two avatars can pass side by side between the cafe sofa returns (0.6623ms)
+✔ literary menu separates work title, recipe and undecided price (1.1787ms)
+✔ pairings keep both recipes and illustrations and migrate the earlier menu (0.2044ms)
+✔ old default menu is migrated without replacing edited recipes (0.1217ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.708

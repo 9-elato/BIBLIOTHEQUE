@@ -1,0 +1,40 @@
+
+> my-virtual-library@2.5.0 prebuild
+> npm run check:assets
+
+
+> my-virtual-library@2.5.0 check:assets
+> node scripts/check-assets.mjs
+
+OK models/starlight_attic.glb
+OK models/manor_estate.glb
+OK models/fox_librarian.glb
+OK models/ghost_avatar.glb
+OK models/labrador_arsenal.glb
+Verified 5 referenced GLB assets.
+
+> my-virtual-library@2.5.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 2349 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             0.39 kB │ gzip:   0.31 kB
+dist/assets/index-SVumqFNz.css             34.97 kB │ gzip:   9.06 kB
+dist/assets/FoxAvatar-7o61YY8R.js           1.99 kB │ gzip:   1.08 kB
+dist/assets/LabradorAvatar-eZfWrmfu.js      3.86 kB │ gzip:   1.94 kB
+dist/assets/AtticGLB-dokyLRQF.js           33.14 kB │ gzip:  12.26 kB
+dist/assets/index-D78lxkw3.js           1,712.49 kB │ gzip: 518.99 kB
+✓ built in 6.87s
+
+> my-virtual-library@2.5.0 postbuild
+> node scripts/compress-models.mjs
+
+fox_librarian.glb: 1187260 -> 793505 bytes (1.50x smaller)
+ghost_avatar.glb: 294628 -> 207553 bytes (1.42x smaller)
+labrador_arsenal.glb: 2046928 -> 1207099 bytes (1.70x smaller)
+manor_estate.glb: 1975248 -> 314638 bytes (6.28x smaller)
+manor_facade.glb: 893028 -> 37475 bytes (23.83x smaller)
+starlight_attic.glb: 1455024 -> 491854 bytes (2.96x smaller)

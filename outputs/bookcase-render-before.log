@@ -1,0 +1,9 @@
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\render_mesh_audit.py:21: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  material=bpy.data.materials.new('material-'+str(i));material.use_nodes=True;nodes=material.node_tree.nodes;shader=nodes.get('Principled BSDF');values=item['material'];shader.inputs['Base Color'].default_value=(*values['color'],1);shader.inputs['Roughness'].default_value=values['roughness'];shader.inputs['Metallic'].default_value=values['metalness']
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\render_mesh_audit.py:38: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world=bpy.data.worlds.new('world');scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.7,.7,.7,1);scene.world.node_tree.nodes['Background'].inputs[1].default_value=.65
+00:04.750  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\bookcase-render\before.png'
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

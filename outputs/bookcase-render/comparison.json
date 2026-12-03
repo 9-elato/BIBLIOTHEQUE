@@ -1,0 +1,9 @@
+{
+  "note": "Same-camera Blender geometry QA; canvas text/images excluded; not web screenshot",
+  "size": [
+    640,
+    640
+  ],
+  "meanAbsoluteRGBDifference255": 0.0005859375,
+  "rmsRGBDifference255": 0.024894864065623214
+}

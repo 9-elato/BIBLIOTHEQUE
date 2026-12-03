@@ -1,0 +1,50 @@
+✔ secret passage connects to study seating and back without crossing desk or lamp (8.7894ms)
+✔ both garden benches are reachable from the path and allow walking after standing (1.9154ms)
+✔ all 43 seat and bath approaches are reachable and select the correct seat (1.3298ms)
+✖ every seat smoothly reaches its cushion and returns to a collision-free origin (6.7683ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.1201ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.2115ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (212.9865ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (0.8822ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.5232ms)
+✔ free endpoints do not allow sitting through furniture between them (0.4554ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.4862ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.2741ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1401ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (0.6067ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (0.8066ms)
+✔ all seat transitions pass live floor validation without false blocking (14.585ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (3.6127ms)
+✔ floor exit replans a newly blocked segment without changing the current position (2.3238ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.3491ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 355.0929
+
+✖ failing tests:
+
+test at scripts\seating.test.mjs:40:1
+✖ every seat smoothly reaches its cushion and returns to a collision-free origin (6.7683ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.abs(seated.pose.x-s.anchor.x)<1e-9)
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/seating.test.mjs:46:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

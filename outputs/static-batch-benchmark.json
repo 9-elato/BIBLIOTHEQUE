@@ -1,0 +1,29 @@
+{
+  "type": "synthetic CPU batching benchmark; not browser FPS",
+  "scenes": {
+    "single": {
+      "objects": 360,
+      "baselineMs": 133.4295000000002,
+      "updatedMs": 0.4306000000001404,
+      "sourceCount": 0,
+      "batchCount": 0,
+      "speedup": 309.86878773793933
+    },
+    "mixed": {
+      "objects": 360,
+      "baselineMs": 164.07440000000042,
+      "updatedMs": 111.86099999999988,
+      "sourceCount": 360,
+      "batchCount": 120,
+      "speedup": 1.4667703667945093
+    },
+    "dense": {
+      "objects": 360,
+      "baselineMs": 139.39570000000094,
+      "updatedMs": 106.48889999999847,
+      "sourceCount": 360,
+      "batchCount": 18,
+      "speedup": 1.3090162448856448
+    }
+  }
+}

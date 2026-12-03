@@ -154,6 +154,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       else if(action.type==='cinemaLobby')ui.onExperience({type:'cafe-sign',cinemaLobby:true})
       else if(action.type==='cafeMail')ui.onExperience('cafe-mail')
       else if(action.type==='cafeMenu')ui.onExperience('cafe-menu')
+      else if(action.type==='cafePickup')ui.onExperience({type:'cafe-sign',text:'음료 수령\n주문한 음료는 캐릭터의 손에 바로 들립니다. 잔의 모양과 음료의 색은 메뉴와 온도에 따라 달라집니다.'})
       else if(action.type==='cafeBooks')ui.onExperience('cafe-books')
       else if(action.type==='cafeGoods')ui.onExperience({type:'cafe-sign',goodsZone:true})
       else if(action.type==='cafe')ui.onExperience('cafe')
@@ -435,10 +436,10 @@ function ArchiveScene({cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[
   return <Canvas frameloop={blocked?'demand':'always'} camera={{fov:69,near:.065,far:190,position:[0,2,25]}} shadows dpr={1} gl={{powerPreference:'high-performance'}}>
     <color attach="background" args={[light.sky]}/><DriftingClouds time={time} weather={weather}/>
     {!map&&<fog attach="fog" args={[light.fog,light.fogNear,light.fogFar]}/>}
-    <ambientLight color={light.evening?'#b9c5d4':'#f4f0e2'} intensity={light.ambient}/>
-    <hemisphereLight args={[light.sky,'#665b48',light.hemisphere]}/>
+    <ambientLight color={light.ambientColor} intensity={light.ambient}/>
+    <hemisphereLight args={[light.bounceColor,'#665b48',light.hemisphere]}/>
     <VegetationSun light={light}/>
-    <SeasonContext.Provider value={resolvedSeason(season)}><group scale={[1,WORLD_HEIGHT_SCALE,1]}><BookCafe config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow studyOpen={gateReady} end={layout.end} weather={weather}/><Basement time={time} weather={weather} visible={outside||map||['중앙 홀','서가','지하 계단','지하 숲 라운지','숲 온천'].includes(localZone)}/>
+    <SeasonContext.Provider value={resolvedSeason(season)}><group scale={[1,WORLD_HEIGHT_SCALE,1]}><BookCafe config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow studyOpen={gateReady} end={layout.end} weather={weather}/><Basement time={time} weather={weather} visible={outside||map||['중앙 홀','서가','지하 계단','지하 숲 라운지','숲 온천'].includes(localZone)}/>
     {!map&&<><WorldAdditions entranceDoor={entranceDoor} playerPosition={playerPosition} weather={weather} time={decorTime} entranceOpen={entranceOpen} onEntranceToggle={setEntranceOpen} season={season}/><Suspense fallback={null}><FacadeModel visible={outside} time={time} weather={weather}/></Suspense></>}
     {(showInterior||interiorLoaded)&&<group visible={showInterior}>
     <SeaVeranda playerPosition={playerPosition} door={verandaDoor} time={time} weather={weather} onExperience={onExperience}/><GroundFloor event={season} sceneTime={time} heldBook={heldBook} map={map} layout={layout} weather={weather} time={decorTime} open={open} onKey={unlock} onReady={()=>setGateReady(true)} onGenre={onGenre} onPick={onPick} onNote={onOpenNotes}/>

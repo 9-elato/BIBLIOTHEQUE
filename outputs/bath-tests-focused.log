@@ -1,0 +1,41 @@
+✔ basement is reached by a continuous stair and returns to the hall (10.8513ms)
+✔ slabs leave the stair aperture open, upper floor above it stays walkable (0.3528ms)
+✔ basement seating has clear approaches and bath cannot be walked through (0.1646ms)
+✔ forest spring dry promenade loops around pool without entering water or garden edges (6.304ms)
+✔ stairwell lining blocks underground shortcuts while its landing remains open (0.7418ms)
+✔ spring curb collision matches the visible stone boundary and leaves the loop clear (0.3675ms)
+✔ automated furniture tour completes all seats (secret open: true) (43.6106ms)
+✔ automated furniture tour completes all seats (secret open: false) (17.3589ms)
+✔ tour timeout returns to a verified floor position instead of dropping inside a cushion (0.3329ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (11.1904ms)
+✔ both garden benches are reachable from the path and allow walking after standing (2.8268ms)
+✔ all 40 seat and bath approaches are reachable and select the correct seat (1.4889ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (4.2292ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.1274ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.2551ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (164.9402ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (0.6178ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.3454ms)
+✔ free endpoints do not allow sitting through furniture between them (0.3378ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.3551ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.2673ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1364ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (0.4896ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (0.7115ms)
+✔ all seat transitions pass live floor validation without false blocking (11.2503ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (2.3611ms)
+✔ floor exit replans a newly blocked segment without changing the current position (1.9029ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.3342ms)
+✔ door can be operated from both sides, but never sweeps through the visitor (0.9731ms)
+✔ standing and nearby objects take precedence over a held book (0.1877ms)
+✔ opened secret gate no longer offers key collection (0.1064ms)
+✔ shelf growth preserves all books and extends walkable space (0.6204ms)
+✔ closed entrance prevents walking through the door (0.2152ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 317.7223

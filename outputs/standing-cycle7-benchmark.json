@@ -1,0 +1,7 @@
+{
+  "equivalentStates": 663,
+  "directStates": 515,
+  "description": "Node CPU, 25 passes across valid direct exits, median 7 after warmup; not browser FPS",
+  "beforeMs": 593.6664000000001,
+  "afterMs": 304.29209999999966
+}

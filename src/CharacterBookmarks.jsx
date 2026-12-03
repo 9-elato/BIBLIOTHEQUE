@@ -1,9 +1,10 @@
 import React from 'react'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
+import {BOOKMARK_DISPLAYS} from './cafeGoodsDisplay.js'
 function Oval({p,s,c='#eee2cb'}){return <mesh position={p} scale={s}><BlenderPropGeometry kind="sphere" args={[1,16,10]}/><meshStandardMaterial color={c} roughness={.95}/></mesh>}
 export default function CharacterBookmarks({onSelect}){
- return <group>{['여우','래브라도','유령 캐릭터'].map((kind,i)=><group key={kind} position={[-24.1+i*1.35,3.10,16.07]} onClick={e=>{e.stopPropagation();if(canReachEvent(e))onSelect(kind+' 눈사람 책갈피')}}>
+ return <group>{BOOKMARK_DISPLAYS.map(({kind,position,rotation})=><group key={kind} position={position} rotation={rotation} scale={[1,1,.2]} onClick={e=>{e.stopPropagation();if(canReachEvent(e))onSelect(kind+' 눈사람 책갈피')}}>
  <Oval p={[0,-.10,0]} s={[.20,.16,.013]}/><Oval p={[0,.09,0]} s={[.15,.14,.013]}/><Oval p={[0,.27,0]} s={[.12,.12,.013]}/>
  {[-1,1].map(a=><Oval key={a} p={[a*.045,.28,.017]} s={[.012,.018,.007]} c="#2f2922"/>)}
  <Oval p={[.02,.24,.02]} s={[.035,.012,.008]} c="#be783c"/>

@@ -1,0 +1,9 @@
+{
+  "groups": 30,
+  "stages": 300,
+  "items": 3000,
+  "itemsPerStage": 10,
+  "idsUnique": true,
+  "stageActionsUnique": true,
+  "generatedAt": "2026-11-22"
+}

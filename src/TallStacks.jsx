@@ -1,3 +1,4 @@
+import StacksFinishes from './StacksFinishes.jsx'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import ForestReadingNook,{ForestWindow} from './ForestReadingNook'
 import StaticBatch from './StaticBatch'
@@ -25,7 +26,7 @@ function BookRows({offset=0,rows=6}){
  return <instancedMesh ref={ref} args={[null,null,rows*12]}><BlenderPropGeometry kind="box" args={[1,1,1]}/><meshStandardMaterial roughness={.85}/></instancedMesh>
 }
 export default function TallStacks({layout,ladders,time,weather,event}){
- return <group><ForestReadingNook time={time} weather={weather}/><StaticBatch revision={layout}>
+ return <group><ForestReadingNook time={time} weather={weather}/><StaticBatch revision={layout}><StacksFinishes layout={layout}/>
  {[-9,-5.7,5.7,9].map(z=><group key={z} position={[layout.end+11.55,0,z]} rotation={[0,-Math.PI/2,0]}>
   <B p={[0,4.4,-.2]} s={[3.1,8.8,.22]} c="#654632"/>
   {Array.from({length:12},(_,k)=><B key={k} p={[0,.35+k*.75,.06]} s={[3.2,.1,.7]} c="#aa8757"/>)}

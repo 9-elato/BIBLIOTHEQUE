@@ -1,0 +1,8 @@
+{
+  "note": "Production JSX mounted with no-op canvas/renderer; event-update CPU time, not browser FPS. First two warmups excluded.",
+  "eventChanges": 14,
+  "baselineRecreatedBatches": 560,
+  "updatedRecreatedBatches": 0,
+  "baselineMedianMs": 82.28279999999995,
+  "updatedMedianMs": 48.57340000000022
+}

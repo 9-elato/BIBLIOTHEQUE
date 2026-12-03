@@ -1,8 +1,13 @@
 // All cafe floors meet edge-to-edge at y=0; no coplanar slabs at the doorway.
 export const CAFE_FLOOR_TILES=[
- {id:'interior',rect:[-34,-16,15,31],color:'#9a7955'},
- {id:'terrace',rect:[-16,-12.8,15,31],color:'#a28a6b'},
- {id:'threshold',rect:[-12.8,-12,21,23.5],color:'#bca887'},
+ {id:'interior',rect:[-34,-16.2,15,31],color:'#9a7955'},
+ {id:'interior-north-edge',rect:[-16.2,-16,15,21],color:'#9a7955'},
+ {id:'interior-south-edge',rect:[-16.2,-16,23.5,31],color:'#9a7955'},
+ {id:'door-sill',rect:[-16.2,-15.8,21,23.5],color:'#ac9474'},
+ {id:'terrace',rect:[-15.8,-12.8,15,31],color:'#a28a6b'},
+ {id:'terrace-north-edge',rect:[-16,-15.8,15,21],color:'#a28a6b'},
+ {id:'terrace-south-edge',rect:[-16,-15.8,23.5,31],color:'#a28a6b'},
+ {id:'threshold',rect:[-12.8,-12,21,23.5],color:'#a28a6b'},
 ]
 export const CAFE_GARDEN_BOUNDS=[-38,-35.1,13.5,32]
 export function cafeGardenHeight(x,z){

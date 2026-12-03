@@ -1,0 +1,44 @@
+✔ east meadow exits work both ways and respect the secret passage lock (4.5248ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (3.5246ms)
+✔ garden loop connects both sides of the path without trapping the player (6.3167ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (0.6307ms)
+✔ central table detour connects to the genre aisle and north corridor (9.8992ms)
+✔ basement: continuous ascent including both landings (0.7394ms)
+✔ basement: continuous descent including both landings (0.5389ms)
+✔ meadow: continuous ascent including both landings (0.6338ms)
+✔ meadow: continuous descent including both landings (0.7258ms)
+✔ main: continuous ascent including both landings (0.9879ms)
+✔ main: continuous descent including both landings (0.4849ms)
+✔ attic: continuous ascent including both landings (0.2104ms)
+✔ attic: continuous descent including both landings (0.2197ms)
+✔ cannot step sideways off a stair or walk across atrium (0.295ms)
+✔ all registered furniture blocks its own floor (0.3998ms)
+✔ large frame steps cannot tunnel through a wall or furniture (1.2093ms)
+✔ attic doorway connects but closed wall sections do not (0.0711ms)
+✔ bounded seat search rejects sealed, distant and invalid landings (0.6053ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (8.0776ms)
+✔ both garden benches are reachable from the path and allow walking after standing (1.7429ms)
+✔ all 39 cushion approaches are reachable and select the correct seat (2.7442ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (4.2301ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.1607ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.2372ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (166.6159ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (0.6175ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.4678ms)
+✔ free endpoints do not allow sitting through furniture between them (0.3834ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.3627ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.2548ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1274ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (0.5033ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (0.5622ms)
+✔ all seat transitions pass live floor validation without false blocking (10.0472ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (2.5826ms)
+✔ floor exit replans a newly blocked segment without changing the current position (2.0942ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 323.2799

@@ -3,11 +3,19 @@ export const CAFE_BOUNDS=[cafeX(-34),-16,cafeZ(15),cafeZ(31)]
 export const CAFE_LOCAL_SEATS=[[-32,24.5],[-32,27],[-25,26],[-21,26],[-23,29]]
 export const CAFE_SEATS=CAFE_LOCAL_SEATS.map(([x,z])=>[cafeX(x),cafeZ(z)])
 export const CAFE_SEAT_TURNS=[-Math.PI/2,-Math.PI/2,0,0,Math.PI]
+// Local display coordinates shared by rendering, interaction zones and audits.
+export const CAFE_SERVICE={
+ invitation:[-18.2,0,21.4],
+ menu:[-18.95,1.80,20.02],
+ pickup:[-17.25,1.405,20.02],
+ grinder:[-17.3,1.43,17.3],
+ drips:[[-17.3,1.43,18.15],[-17.3,1.43,18.95]],
+ kettle:[-18.65,1.6,16.4],
+ orderApproach:[-19.15,20.95],pickupApproach:[-17.25,21.15],workApproach:[-19,18.2],
+}
 export const CAFE_NOOKS=[
  {id:'north-return',p:[-26.05,.46,26.25],s:[.9,.34,1.25],c:'#e4dac9'},
  {id:'south-return',p:[-22.05,.46,26.25],s:[.9,.34,1.25],c:'#e4dac9'},
- {id:'north-screen',p:[-25.5,.82,25.31],s:[2.9,1.64,.12],c:'#292b29'},
- {id:'south-screen',p:[-21.5,.82,25.31],s:[2.9,1.64,.12],c:'#292b29'},
  {id:'hearth',p:[-20.5,.65,29.8],s:[1.35,1.3,.7],c:'#6a6358'},
  {id:'north-side-table',p:[-23.9,.35,26.5],s:[.55,.7,.7],c:'#947354'},
  {id:'south-side-table',p:[-19.9,.35,26.5],s:[.55,.7,.7],c:'#947354'},

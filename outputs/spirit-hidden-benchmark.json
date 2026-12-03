@@ -1,0 +1,11 @@
+{
+  "type": "CPU simulation, 60 seconds at 60Hz, four spirits under a hidden interior; not FPS",
+  "baseline": {
+    "medianMs": 31.927300000000002,
+    "navigationCalls": 12053
+  },
+  "updated": {
+    "medianMs": 0.13259999999996808,
+    "navigationCalls": 0
+  }
+}

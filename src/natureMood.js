@@ -12,5 +12,6 @@ export function natureMood(time='afternoon',weather='sunny'){
 }
 export function sceneLighting({time,weather,outside=false,greenhouse=false,cozy=false}){
  const m=natureMood(time,weather)
- return {...m,ambient:greenhouse?.25:m.evening?(outside?.23:.30):(cozy?.32:.44),hemisphere:m.evening?(outside?.40:.48):(cozy?.62:.90),direct:greenhouse?0:m.evening?(outside?.50:.38):(m.wet||m.snow?.65:outside?1.65*m.sunStrength:cozy?.65*m.sunStrength:1.10*m.sunStrength)}
+ const indoorFloor=outside?0:.46,indoorBounce=outside?0:.72
+ return {...m,ambientColor:outside&&m.evening?'#b9c5d4':'#f4f0e2',bounceColor:outside?m.sky:'#e9e5dc',ambient:Math.max(indoorFloor,greenhouse?.25:m.evening?(outside?.23:.30):(cozy?.32:.44)),hemisphere:Math.max(indoorBounce,m.evening?(outside?.40:.48):(cozy?.62:.90)),direct:greenhouse?0:m.evening?(outside?.50:.38):(m.wet||m.snow?.65:outside?1.65*m.sunStrength:cozy?.65*m.sunStrength:1.10*m.sunStrength)}
 }

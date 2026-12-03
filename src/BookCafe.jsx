@@ -1,9 +1,10 @@
+import CafeLighting from './CafeLighting.jsx'
+import MiniatureSurface from './MiniatureSurface.jsx'
 import CafeReferenceGoods from './CafeReferenceGoods.jsx'
 import {goodsAsset} from './goodsReferences.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
 import {CAFE_FLOOR_TILES} from './cafeGroundLayout.js'
-import SnowmanSlipper from './SnowmanSlipper'
 import CafeFinish from './CafeFinish'
 import CafePrivateFloor from './CafePrivateFloor'
 import {CAFE_SCALE} from './cafeExpansion'
@@ -23,7 +24,7 @@ import React,{useMemo,useEffect,useContext} from 'react'
 import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
 import {BookCoverMesh} from './BookCover'
-import {CAFE_BAR_PARTS,CAFE_LOCAL_SEATS,CAFE_SEAT_TURNS,CAFE_NOOKS,CAFE_DISPLAY_Z} from './cafeLayout'
+import {CAFE_SERVICE,CAFE_BAR_PARTS,CAFE_LOCAL_SEATS,CAFE_SEAT_TURNS,CAFE_NOOKS,CAFE_DISPLAY_Z} from './cafeLayout'
 export function Sign({text,position,size=[2,1],rotation=[0,0,0],dark=false,fascia=false,compact=false,action}){
  const openSign=useContext(CafeSignContext)
  const texture=useMemo(()=>{const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*size[1]/size[0]);const x=c.getContext('2d'),h=c.height;
@@ -45,7 +46,7 @@ export function Sign({text,position,size=[2,1],rotation=[0,0,0],dark=false,fasci
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t},[text,dark,fascia,compact,size[0],size[1]]);useEffect(()=>()=>texture.dispose(),[texture])
  return <mesh onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;openSign?.(action||{type:'cafe-sign',text,signArtwork:texture.image.toDataURL('image/png')})}} userData={{noCameraCollision:true}} position={position} rotation={rotation}><BlenderPropGeometry kind="plane" args={size}/><meshBasicMaterial map={texture} side={THREE.DoubleSide}/></mesh>
 }
-export default function BookCafe({config,books,onOpen,time}){
+export default function BookCafe({config,books,onOpen,time,weather}){
  config=withCafePoster(cafeIdentity(config))
  const chosen=curatedDisplay(config,books)
  const displays=representativeDisplays(books)
@@ -64,7 +65,7 @@ export default function BookCafe({config,books,onOpen,time}){
  <B p={[-16,6,22.25]} s={[.25,2,3.1]} c="#222323"/>
 
  </StaticBatch>
- <CafeFinish/><CafeShopfront/><CafeDoorBell/>
+ <CafeFinish/><CafeShopfront/><CafeDoorBell/><CafeLighting time={time} weather={weather}/>
  <Sign text={'2F PRIVATE\n예약 전용 · 1인 공간\n← 계단으로 올라오세요'} position={[-33.84,2.1,30]} rotation={[0,Math.PI/2,0]} size={[1.2,.8]} dark compact action={{type:'cafe-sign',privateBooking:true}}/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',goodsZone:true})}}><CafeGoodsDetails onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/></group>
  <B p={[-22.65,.015,16.65]} s={[4.4,.025,1.9]} c="#b8a68c"/>
@@ -100,43 +101,40 @@ export default function BookCafe({config,books,onOpen,time}){
 
  <Sign text={'유령단\n책 여는 시간 10:00\n책 닫는 시간 20:00'} position={[-15.79,1.8,24.2]} rotation={[0,Math.PI/2,0]} size={[.78,.43]} dark compact/>
  <group userData={{noCameraCollision:true}}>
- <group position={[-18.2,0,21.4]}>
+ <group position={CAFE_SERVICE.invitation}>
  <B p={[0,.55,0]} s={[.55,1.1,.5]} c="#292b29"/>
  <B p={[0,1.13,0]} s={[.7,.06,.6]} c="#ac8a5d"/>
- <Sign action="cafe" text={'INVITATION\n유령단의 초대장'} position={[0,1.17,0]} rotation={[-Math.PI/2,0,Math.PI/2]} size={[.58,.45]}/>
+ <B p={[0,1.38,0]} s={[.07,.48,.10]} c="#ac8a5d"/>
+ <B p={[.025,1.46,0]} s={[.06,.49,.62]} c="#292b29"/>
+ <Sign action="cafe" text={'INVITATION\n유령단의 초대장'} position={[.065,1.46,0]} rotation={[0,Math.PI/2,0]} size={[.58,.45]}/>
  </group>
  </group>
- {CAFE_BAR_PARTS.map(({id,p,s,top})=><group key={id}><B p={p} s={s} c="#252625"/><B p={[p[0],1.34,p[2]]} s={top} c="#d9cfbc"/></group>)}
+ {CAFE_BAR_PARTS.map(({id,p,s,top})=><group key={id}><B p={p} s={s} c="#252625"/><MiniatureSurface p={[p[0],1.34,p[2]]} s={top} c="#d9cfbc" kind="stone"/></group>)}
  {[18,22.6].map(z=><B key={z} p={[-27,.65,z]} s={[.12,1.3,1.8]} c="#292b29"/>)}
- <CafeCoffeeBar onOpen={onOpen} menu={config.menu}/>
+ <CafeCoffeeBar onOpen={onOpen} menu={config.menu} Sign={Sign}/>
  <group onClick={click}>
  <Sign text={config.curationTitle+'\n'+(chosen.length?'선별 도서 · 클릭해서 소개 보기':'책방지기의 선정을 기다립니다')} position={[-27.5,3,15.3]} size={[4,1.3]}/>
  {[1.41,2.26].map(y=><B key={y} p={[-27.5,y,15.85]} s={[4.1,.08,.9]} c="#947149"/>)}
  <B p={[-27.5,.65,15.85]} s={[4.1,1.3,.9]} c="#68523a"/>
  {chosen.map((b,i)=><group key={b.id} position={[-29.1+(i%4)*1.05,1.8+Math.floor(i/4)*.85,15.85]}><B p={[0,0,0]} s={[.55,.7,.12]} c={b.color||'#39574d'}/><BookCoverMesh url={b.cover} position={[0,0,.07]} size={[.53,.68]}/></group>)}
  </group>
- <B p={[-22.75,1.36,15.9]} s={[5,.12,1.5]} c="#947149"/>
+ <group onClick={e=>{e.stopPropagation();if(canReachEvent(e))onOpen({type:'cafe-sign',goodsZone:true})}}>
+ <MiniatureSurface p={[-22.75,1.36,15.9]} s={[5,.12,1.5]} c="#947149"/>
  <B p={[-22.75,.65,15.9]} s={[5,1.3,1.5]} c="#68523a"/>
- {[0,1,2].map(i=><B key={i} p={[-24+i*.32,1.46,15.9]} s={[.25,.08,.36]} c={['#e1c793','#c39596','#a6bca4'][i]}/>)}
+ </group>
  <CafeReferenceGoods onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/>
- {/* Snowman slippers, melted magnet and reading ghost on the goods shelf. */}
- {[-.18,.18].map(dx=><group key={dx} position={[-23.2+dx,1.42,15.85]} scale={[.28,.28,.28]}><SnowmanSlipper/></group>)}
-
-
- {[-.13,.13].map(x=><mesh key={x} position={[-21.3+x,1.57,16]} rotation={[0,0,.15]}><BlenderPropGeometry kind="torus" args={[.12,.018,6,14]}/><meshStandardMaterial color="#8e6738" metalness={.65} roughness={.35}/></mesh>)}
- <B p={[-21.3,1.57,16]} s={[.08,.02,.025]} c="#8e6738"/>
  <Sign text={config.eventTitle+'\n'+config.eventNote} position={[-33.8,3,22]} rotation={[0,Math.PI/2,0]} size={[2.8,1.6]}/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',text:config.eventTitle,image:config.eventPoster})}}><BookCoverMesh url={config.eventPoster} position={[-33.78,1.8,22]} rotation={[0,Math.PI/2,0]} size={[1.2,1.6]}/></group>
  </group>
  <StaticBatch revision={time}>
- {CAFE_LOCAL_SEATS.map(([x,z],i)=><group key={i} position={[x,0,z]} rotation={[0,CAFE_SEAT_TURNS[i]-Math.PI,0]}>{i<2?<CafeLoungeChair/>:<CafeSoftSeat floor={i===4} dark={false}/>}</group>)}
+ {CAFE_LOCAL_SEATS.map(([x,z],i)=><group key={i} position={[x,0,z]} rotation={[0,CAFE_SEAT_TURNS[i]-Math.PI,0]}>{i<2?<CafeLoungeChair/>:<CafeSoftSeat floor={i===4} dark={false} privateBack={i===2||i===3}/>}</group>)}
  {CAFE_NOOKS.map(item=>item.id.includes('table')?<CafeSideTable key={item.id} p={item.p} s={item.s}/>:item.id.includes('return')?<SoftPad key={item.id} p={item.p} s={item.s} c={item.c}/>:<B key={item.id} p={item.p} s={item.s} c={item.c}/>)}
 
  <B p={[-20.5,.68,29.435]} s={[.96,.78,.035]} c="#252c29"/>
  {[0,1,2].map(i=><mesh key={i} position={[-20.75+i*.25,.53,29.4]} scale={[.10,.21+(i%2)*.1,.05]}><BlenderPropGeometry kind="sphere" args={[1,8,6]}/><meshStandardMaterial color="#f2ba6e" emissive="#e9a74a" emissiveIntensity={1.2}/></mesh>)}
  {[[-26.5,25.1],[-22.5,25.1],[-33.25,24],[-20,29.2]].map(([x,z],i)=><group key={i}><B p={[x,.07,z]} s={[.38,.14,.38]} c="#494138"/><B p={[x,.97,z]} s={[.035,1.8,.035]} c="#b2986b"/><mesh position={[x,1.92,z]}><BlenderPropGeometry kind="cone" args={[.25,.32,12,1,true]}/><meshStandardMaterial color="#f1dfb9" emissive="#e5b566" emissiveIntensity={.4} side={THREE.DoubleSide}/></mesh></group>)}
 
- {[-27,-19].map(x=><group key={x}><B p={[x,5.7,20]} s={[.035,2.6,.035]} c="#806c49"/><mesh position={[x,4.4,20]}><BlenderPropGeometry kind="sphere" args={[.3,10,8]}/><meshStandardMaterial color="#fff0cb" emissive="#ffd18b" emissiveIntensity={time==='evening'?1:.4}/></mesh><pointLight position={[x,4,20]} color="#ffd7a0" intensity={5} distance={12}/></group>)}
+ {[-27,-19].map(x=><group key={x}><B p={[x,5.7,20]} s={[.035,2.6,.035]} c="#806c49"/><mesh position={[x,4.4,20]}><BlenderPropGeometry kind="sphere" args={[.3,10,8]}/><meshStandardMaterial color="#fff0cb" emissive="#ffd18b" emissiveIntensity={time==='evening'?1:.4}/></mesh></group>)}
  </StaticBatch>
  </group></group></CafeSignContext.Provider>
 }

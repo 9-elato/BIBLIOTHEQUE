@@ -1,0 +1,198 @@
+{
+  "src\\GroundFloor.jsx": {
+    "box": 1,
+    "sphere": 2,
+    "torus": 1,
+    "plane": 1
+  },
+  "src\\StorybookDecor.jsx": {
+    "sphere": 2,
+    "cylinder": 4,
+    "cone": 1
+  },
+  "src\\CafeSoftSeat.jsx": {
+    "box": 1
+  },
+  "src\\CafeDoorBell.jsx": {
+    "box": 1,
+    "sphere": 3,
+    "cylinder": 1,
+    "cone": 1
+  },
+  "src\\CafeDrinkModel.jsx": {
+    "box": 1,
+    "cylinder": 4,
+    "torus": 1
+  },
+  "src\\CafeGoodsDetails.jsx": {
+    "box": 1,
+    "sphere": 2,
+    "torus": 1,
+    "circle": 1,
+    "ring": 1,
+    "plane": 1
+  },
+  "src\\CafeBarDetails.jsx": {
+    "sphere": 2,
+    "cylinder": 6,
+    "cone": 1,
+    "torus": 3
+  },
+  "src\\CafeCoffeeBar.jsx": {
+    "sphere": 1,
+    "cylinder": 2,
+    "cone": 1,
+    "torus": 1,
+    "plane": 1
+  },
+  "src\\CafeLoungeChair.jsx": {
+    "sphere": 1,
+    "cylinder": 3
+  },
+  "src\\CafePrivateFloor.jsx": {
+    "cone": 1,
+    "plane": 2
+  },
+  "src\\CafeShopfront.jsx": {
+    "box": 1,
+    "cone": 1,
+    "plane": 2
+  },
+  "src\\CinemaRecliner.jsx": {
+    "ring": 1
+  },
+  "src\\CinemaKit.jsx": {
+    "cylinder": 3
+  },
+  "src\\SnowmanSlipper.jsx": {
+    "box": 2,
+    "sphere": 1,
+    "cone": 1,
+    "torus": 1
+  },
+  "src\\LibraryDetails.jsx": {
+    "box": 1,
+    "cylinder": 2
+  },
+  "src\\InteriorDetails.jsx": {
+    "box": 1,
+    "sphere": 6,
+    "cylinder": 2,
+    "torus": 3
+  },
+  "src\\StudyRoom.jsx": {
+    "sphere": 6,
+    "cylinder": 6,
+    "cone": 2,
+    "torus": 1,
+    "circle": 5,
+    "ring": 1,
+    "plane": 3
+  },
+  "src\\CoastalStudy.jsx": {
+    "box": 1,
+    "circle": 1,
+    "ring": 1,
+    "plane": 1
+  },
+  "src\\LoungeRoom.jsx": {
+    "sphere": 3,
+    "cylinder": 6,
+    "torus": 1,
+    "plane": 2
+  },
+  "src\\MainRoomDetails.jsx": {
+    "sphere": 2,
+    "cylinder": 1,
+    "torus": 1,
+    "circle": 1
+  },
+  "src\\RoomDetails.jsx": {
+    "cylinder": 1,
+    "circle": 2,
+    "ring": 1
+  },
+  "src\\TallStacks.jsx": {
+    "box": 1,
+    "cylinder": 2
+  },
+  "src\\Greenhouse.jsx": {
+    "sphere": 2,
+    "cylinder": 2,
+    "torus": 1,
+    "circle": 2,
+    "ring": 1,
+    "plane": 3
+  },
+  "src\\Basement.jsx": {
+    "box": 1,
+    "sphere": 1,
+    "cylinder": 3,
+    "cone": 1,
+    "circle": 2,
+    "plane": 1
+  },
+  "src\\SeaVeranda.jsx": {
+    "sphere": 1,
+    "cylinder": 2
+  },
+  "src\\CozyTerrace.jsx": {
+    "sphere": 3,
+    "cylinder": 1
+  },
+  "src\\GardenDetails.jsx": {
+    "box": 1,
+    "sphere": 2,
+    "cylinder": 1,
+    "cone": 1,
+    "torus": 1,
+    "circle": 1,
+    "plane": 1
+  },
+  "src\\ManorEntrance.jsx": {
+    "box": 1,
+    "sphere": 3,
+    "cylinder": 2,
+    "plane": 3
+  },
+  "src\\WorldAdditions.jsx": {
+    "box": 1,
+    "sphere": 1,
+    "cylinder": 1,
+    "cone": 1
+  },
+  "src\\AtticComfort.jsx": {
+    "sphere": 1,
+    "cylinder": 4,
+    "torus": 1,
+    "circle": 1,
+    "plane": 1
+  },
+  "src\\AtticCosmos.jsx": {
+    "sphere": 3,
+    "cylinder": 3,
+    "torus": 1,
+    "circle": 1,
+    "plane": 2
+  },
+  "src\\AtticTerraceCinema.jsx": {
+    "box": 1,
+    "plane": 1
+  },
+  "src\\BookCafe.jsx": {
+    "sphere": 5,
+    "cone": 1,
+    "torus": 1,
+    "plane": 2
+  },
+  "src\\CafeCinema.jsx": {
+    "cylinder": 1,
+    "plane": 1
+  },
+  "src\\SolarMobile.jsx": {
+    "sphere": 4,
+    "cylinder": 2,
+    "torus": 2,
+    "ring": 1
+  }
+}

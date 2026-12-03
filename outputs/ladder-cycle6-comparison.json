@@ -1,0 +1,26 @@
+{
+  "before": {
+    "obstruction": {
+      "safeX": 4.04296875,
+      "afterX": 4.15625,
+      "blocked": false
+    },
+    "cancel": {
+      "beforeX": 4.04296875,
+      "afterX": 5,
+      "jump": 0.95703125
+    }
+  },
+  "after": {
+    "obstruction": {
+      "safeX": 4.04296875,
+      "afterX": 4.04296875,
+      "blocked": true
+    },
+    "cancel": {
+      "beforeX": 4.04296875,
+      "afterX": 4.04296875,
+      "jump": 0
+    }
+  }
+}

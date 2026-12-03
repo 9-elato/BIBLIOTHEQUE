@@ -1,0 +1,89 @@
+{
+  "note": "Visible Three mesh counts from production JSX; not measured GPU draw calls or FPS",
+  "stats": [
+    {
+      "genre": "literature",
+      "z": -4.9,
+      "beforeMeshes": 35,
+      "afterMeshes": 12,
+      "batches": 3
+    },
+    {
+      "genre": "literature",
+      "z": 4.9,
+      "beforeMeshes": 35,
+      "afterMeshes": 12,
+      "batches": 3
+    },
+    {
+      "genre": "humanities",
+      "z": -4.9,
+      "beforeMeshes": 38,
+      "afterMeshes": 14,
+      "batches": 6
+    },
+    {
+      "genre": "humanities",
+      "z": 4.9,
+      "beforeMeshes": 38,
+      "afterMeshes": 14,
+      "batches": 6
+    },
+    {
+      "genre": "history",
+      "z": -4.9,
+      "beforeMeshes": 50,
+      "afterMeshes": 15,
+      "batches": 6
+    },
+    {
+      "genre": "history",
+      "z": 4.9,
+      "beforeMeshes": 50,
+      "afterMeshes": 15,
+      "batches": 6
+    },
+    {
+      "genre": "science",
+      "z": -4.9,
+      "beforeMeshes": 37,
+      "afterMeshes": 13,
+      "batches": 5
+    },
+    {
+      "genre": "science",
+      "z": 4.9,
+      "beforeMeshes": 37,
+      "afterMeshes": 13,
+      "batches": 5
+    },
+    {
+      "genre": "art",
+      "z": -4.9,
+      "beforeMeshes": 40,
+      "afterMeshes": 13,
+      "batches": 6
+    },
+    {
+      "genre": "art",
+      "z": 4.9,
+      "beforeMeshes": 40,
+      "afterMeshes": 13,
+      "batches": 6
+    },
+    {
+      "genre": "languages",
+      "z": -4.9,
+      "beforeMeshes": 42,
+      "afterMeshes": 17,
+      "batches": 5
+    },
+    {
+      "genre": "languages",
+      "z": 4.9,
+      "beforeMeshes": 42,
+      "afterMeshes": 17,
+      "batches": 5
+    }
+  ]
+}

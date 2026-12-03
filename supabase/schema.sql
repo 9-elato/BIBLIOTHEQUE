@@ -16,8 +16,8 @@ create table if not exists public.books (
  rating numeric(2,1) not null default 0 check (rating = 0 or (rating between 1 and 5 and mod(rating,0.5)=0)),
  year integer not null default 2026 check (year between 1900 and 2100),
  completed date,
- notes text not null default '',
- quote text not null default '',
+ notes text not null default '' check (notes = ''),
+ quote text not null default '' check (quote = ''),
  cover text not null default '',
  color text not null default '#71817c',
  created_at timestamptz not null default now()
@@ -26,9 +26,13 @@ alter table public.books enable row level security;
 revoke all on table public.books from anon,authenticated;
 grant select on table public.books to anon,authenticated;
 grant insert,update,delete on table public.books to authenticated;
--- 방문자는 모든 책과 감상을 열람할 수 있습니다.
+-- 방문자는 책 정보만 열람합니다. 감상·인용문은 account_records에 저장합니다.
+drop policy if exists "Anyone can read public books" on public.books;
 create policy "Anyone can read public books" on public.books for select to anon,authenticated using (true);
 -- 실제 UUID로 변경할 때 작은따옴표는 유지하세요.
-create policy "Only owner may add" on public.books for insert to authenticated with check (auth.uid() = 'YOUR_OWNER_AUTH_UID'::uuid);
-create policy "Only owner may edit" on public.books for update to authenticated using (auth.uid() = 'YOUR_OWNER_AUTH_UID'::uuid) with check (auth.uid() = 'YOUR_OWNER_AUTH_UID'::uuid);
-create policy "Only owner may delete" on public.books for delete to authenticated using (auth.uid() = 'YOUR_OWNER_AUTH_UID'::uuid);
+drop policy if exists "Only owner may add" on public.books;
+create policy "Only owner may add" on public.books for insert to authenticated with check (auth.uid() = 'ec541f57-8993-4486-a284-89c53bf483a2'::uuid);
+drop policy if exists "Only owner may edit" on public.books;
+create policy "Only owner may edit" on public.books for update to authenticated using (auth.uid() = 'ec541f57-8993-4486-a284-89c53bf483a2'::uuid) with check (auth.uid() = 'ec541f57-8993-4486-a284-89c53bf483a2'::uuid);
+drop policy if exists "Only owner may delete" on public.books;
+create policy "Only owner may delete" on public.books for delete to authenticated using (auth.uid() = 'ec541f57-8993-4486-a284-89c53bf483a2'::uuid);
