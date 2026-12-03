@@ -12,7 +12,7 @@ export const RAIN_TABLE={x:25.1,z:-17.45,rect:[24.7,25.5,-17.8,-17.1]}
 export const RAIN_UMBRELLA={x:25.4,z:-14.65,rect:[25.22,25.58,-14.83,-14.47]}
 export const QUIET_STATIONS=[
  {kind:'quiet-spring',label:'온천 수건 챙기기 · 반납하기',...SPRING_TOWELS.approach},
- {kind:'quiet-spring-tea',label:'온천 뒤 따뜻한 차 한 모금',...SPRING_TEA.approach},
+ {kind:'quiet-spring-tea',label:'온천 뒤 허브차 · 잔 내려놓기',...SPRING_TEA.approach},
  {kind:'quiet-copy',label:'필사 · 편지 접고 봉인하기',...COPY_DESK.approach},
  {kind:'quiet-herb',label:'허브 향 카드 · 차 준비하기',...HERB_STATION.approach},
  {kind:'quiet-rain',label:'우산 접기 · 처마 아래 차와 빗소리',...RAIN_REST},

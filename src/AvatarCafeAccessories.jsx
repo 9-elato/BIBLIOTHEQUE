@@ -1,5 +1,7 @@
 import {avatarActionState,bathAccessory} from './avatarActionState.js'
 import {upholstery} from './cafeUpholstery.js'
+import SpringExitDrops from './SpringExitDrops.jsx'
+import {SPRING_CUP_SHELF,springCupShelfBlend} from './springRest.js'
 import {createCinemaArm,poseCinemaArm,disposeCinemaArm} from './cinemaArmRig.js'
 import {PENS} from './quietActivities.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
@@ -42,7 +44,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   bathParts.forEach(p=>{p.node.visible=bathing?false:p.visible})
   towel.current.visible=Boolean(bathing)
   if(bathing){const head=model.getObjectByName(character==='fox'?'Head_•_cream_cheek_mask':character==='labrador'?'Body_material_3':'GHOST_OnePiece_Sheet');if(head){head.updateWorldMatrix(true,true);rig.box.setFromObject(head).applyMatrix4(rig.inverse);rig.box.getCenter(rig.center);towel.current.position.set(rig.center.x,rig.box.max.y+.04,rig.center.z)}}
-  teaCup.current.visible=!!ritual&&ritual.kind==='tea'&&['ready','sipping'].includes(ritual.stage)
+  teaCup.current.visible=!!ritual&&ritual.kind==='tea'&&['ready','sipping','lifting','placing'].includes(ritual.stage)
   if(teaCup.current.visible){const liquid=teaCup.current.getObjectByName('drink-liquid');if(liquid&&ritual.color)liquid.material.color.set(ritual.color)}
   const p=player?.current,wear=kit.slippers&&p&&p.level>=0&&p.level<.6&&cinemaInside(p.x,p.z)
   rig.feet.forEach((node,i)=>{const shoe=feet.current[i];if(!shoe)return;shoe.visible=Boolean(wear&&node);if(!shoe.visible)return
@@ -59,6 +61,11 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   rig.mouthPoint.set(0,character==='ghost'?.82:character==='fox'?.73:.82,.55)
   if(rig.mouth){rig.mouth.updateWorldMatrix(true,true);rig.box.setFromObject(rig.mouth).applyMatrix4(rig.inverse);rig.box.getCenter(rig.mouthPoint);rig.mouthPoint.z=rig.box.max.z+.025}
   if(teaCup.current.visible){const lift=ritual.stage==='sipping'?Math.sin(Math.PI*Math.min(2.4,ritual.elapsed)/2.4):0;teaCup.current.position.set(-.28,.65,.61).lerp(rig.target.copy(rig.mouthPoint).add(rig.delta.set(0,-.28,.13)),lift);teaCup.current.rotation.z=0}
+  if(teaCup.current.visible&&q?.kind==='quiet-spring-tea'){
+   const blend=springCupShelfBlend(ritual.stage,ritual.elapsed)
+   rig.target.set(SPRING_CUP_SHELF.cup[0],-5.2+SPRING_CUP_SHELF.cup[1],SPRING_CUP_SHELF.cup[2]).applyMatrix4(rig.inverse)
+   teaCup.current.position.lerp(rig.target,blend);teaCup.current.position.y+=.06*Math.sin(blend*Math.PI)
+  }
   const drinking=snack?.kind==='cola',lift=motion.lift
   positionCinemaCup(soda.current.position,rig.mouthPoint,drinking?lift:0)
   snackRoot.current.position.set(-.60,.78,.48).lerp(rig.target.copy(rig.mouthPoint).add(rig.delta.set(-.025,0,.045)),lift)
@@ -90,6 +97,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   }
  },-1)
  return <group ref={root} userData={{noCameraCollision:true}}>
+  <SpringExitDrops player={player}/>
   <mesh ref={dryTowel} visible={false}><BlenderPropGeometry kind="box" args={[.48,.28,.045]}/><primitive object={upholstery('#e9dfca','plush')} attach="material" dispose={null}/></mesh>
   <group ref={towel} visible={false}>{[-.055,.055].map(z=><mesh key={z} position={[0,0,z]} rotation={[0,0,Math.PI/2]}><BlenderPropGeometry kind="cylinder" args={[.045,.045,.30,12]}/><meshStandardMaterial color="#eee7d7" roughness={1}/></mesh>)}</group>
   <group ref={pen} visible={false}><mesh name="writing-pen"><BlenderPropGeometry kind="cylinder" args={[.009,.009,.24,8]}/><meshStandardMaterial color="#343c40" roughness={.5}/></mesh><mesh position={[0,-.14,0]} rotation={[0,0,Math.PI]}><BlenderPropGeometry kind="cone" args={[.009,.04,8]}/><meshStandardMaterial color="#b6a57c"/></mesh>{character==='ghost'&&<mesh position={[.01,.02,0]} scale={[.055,.065,.055]}><BlenderPropGeometry kind="sphere" args={[1,10,6]}/><meshStandardMaterial color="#f2e8db"/></mesh>}</group>

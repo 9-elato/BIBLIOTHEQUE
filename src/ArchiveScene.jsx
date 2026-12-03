@@ -2,7 +2,7 @@ import {RainCorridor,HerbTeaCorner} from './QuietSpaces.jsx'
 import {useRainCorridorAudio} from './rainCorridorAudio.js'
 import {quietActionAt} from './quietLayout.js'
 import {quietMotion} from './quietActivities.js'
-import {beginSpringVisit,leaveSpringVisit,springDryProgress} from './springRest.js'
+import {beginSpringVisit,leaveSpringVisit,springDryProgress,SPRING_CUP_SHELF} from './springRest.js'
 import {setPrivateSeat,privateSnapshot,privateSeatMotion} from './privateRest.js'
 import {clickFloorTarget} from './clickFloorTarget.js'
 import {startFloorTap,updateFloorTap,isFloorTap} from './floorTap.js'
@@ -358,6 +358,7 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       if(!s.seated){s.keys.clear()}
     }else{
       pose.current={amount:0,climbing:Boolean(s.ladder)}
+      if(quietMotion.kind==='quiet-spring-tea')s.bodyYaw=facingForMovement(s.bodyYaw,SPRING_CUP_SHELF.cup[0]-s.x,SPRING_CUP_SHELF.cup[2]-s.z,dt)
       avatar.current.rotation.y=mode==='first'?-s.yaw:s.bodyYaw
     }
     const privateId=s.seated?.seat.id.startsWith('cafe-private-')?s.seated.seat.id:null
