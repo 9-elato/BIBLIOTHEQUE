@@ -1,0 +1,13 @@
+00:01.781  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+REVIEW_DEVICE OPTIX
+00:01.797  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\rabbit.blend"
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\render_character_review.py:63: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+00:08.093  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-05-feature.png'
+REVIEW_SHOT 07-rabbit-05-feature.png
+00:08.109  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\oat.blend"
+00:13.312  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\08-oat-05-feature.png'
+REVIEW_SHOT 08-oat-05-feature.png
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

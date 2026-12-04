@@ -1,0 +1,9 @@
+Redesign alley shops with branded signs and distinct interiors
+
+Apply La Jolie Boutique, Maison de Terre, and Bonbon & Co. throughout the
+storefront signs, map, and shop panels. Add the requested palettes,
+golden-ticket signage, shop-specific furnishings, and five concept boards.
+Rename the tavern to The Lantern and preserve clear shop entrances.
+
+Validation: 654 tests passed, followed by focused alley/map checks,
+a production build, and browser review of all five shops.

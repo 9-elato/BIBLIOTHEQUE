@@ -1,0 +1,6 @@
+00:04.578  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+DEVICE_TYPES [('NONE', 'None', 'Do not use compute device', 0), ('CUDA', 'CUDA', 'Use CUDA for GPU acceleration', 1), ('OPTIX', 'OptiX', 'Use OptiX for GPU acceleration', 3), ('HIP', 'HIP', 'Use HIP for GPU acceleration', 4), ('ONEAPI', 'oneAPI', 'Use oneAPI for GPU acceleration', 6)]
+DEVICES [('NVIDIA GeForce RTX 3060', 'CUDA'), ('AMD Ryzen 5 5600X 6-Core Processor', 'CPU'), ('NVIDIA GeForce RTX 3060', 'OPTIX')]
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

@@ -1,0 +1,99 @@
+00:02.094  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+REVIEW_DEVICE OPTIX
+00:02.109  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\ghost.blend"
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\render_character_review.py:63: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+REVIEW_REUSED 01-ghost-01-front.png
+REVIEW_REUSED 01-ghost-02-side.png
+REVIEW_REUSED 01-ghost-03-back.png
+REVIEW_REUSED 01-ghost-04-face.png
+REVIEW_REUSED 01-ghost-05-feature.png
+REVIEW_REUSED 01-ghost-06-rear-detail.png
+00:02.141  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\noa.blend"
+REVIEW_REUSED 02-noa-01-front.png
+REVIEW_REUSED 02-noa-02-side.png
+REVIEW_REUSED 02-noa-03-back.png
+REVIEW_REUSED 02-noa-04-face.png
+REVIEW_REUSED 02-noa-05-feature.png
+REVIEW_REUSED 02-noa-06-rear-detail.png
+00:02.188  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\fox.blend"
+00:07.844  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\03-fox-01-front.png'
+REVIEW_SHOT 03-fox-01-front.png
+00:12.172  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\03-fox-02-side.png'
+REVIEW_SHOT 03-fox-02-side.png
+00:16.609  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\03-fox-03-back.png'
+REVIEW_SHOT 03-fox-03-back.png
+00:22.000  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\03-fox-04-face.png'
+REVIEW_SHOT 03-fox-04-face.png
+00:27.328  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\03-fox-05-feature.png'
+REVIEW_SHOT 03-fox-05-feature.png
+00:32.328  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\03-fox-06-rear-detail.png'
+REVIEW_SHOT 03-fox-06-rear-detail.png
+00:32.328  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\saha.blend"
+00:36.547  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\04-saha-01-front.png'
+REVIEW_SHOT 04-saha-01-front.png
+00:41.016  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\04-saha-02-side.png'
+REVIEW_SHOT 04-saha-02-side.png
+00:45.703  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\04-saha-03-back.png'
+REVIEW_SHOT 04-saha-03-back.png
+00:51.234  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\04-saha-04-face.png'
+REVIEW_SHOT 04-saha-04-face.png
+00:56.453  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\04-saha-05-feature.png'
+REVIEW_SHOT 04-saha-05-feature.png
+01:01.188  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\04-saha-06-rear-detail.png'
+REVIEW_SHOT 04-saha-06-rear-detail.png
+01:01.203  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\labrador.blend"
+01:06.016  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\05-labrador-01-front.png'
+REVIEW_SHOT 05-labrador-01-front.png
+01:10.750  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\05-labrador-02-side.png'
+REVIEW_SHOT 05-labrador-02-side.png
+01:15.656  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\05-labrador-03-back.png'
+REVIEW_SHOT 05-labrador-03-back.png
+01:21.281  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\05-labrador-04-face.png'
+REVIEW_SHOT 05-labrador-04-face.png
+01:27.266  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\05-labrador-05-feature.png'
+REVIEW_SHOT 05-labrador-05-feature.png
+01:32.938  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\05-labrador-06-rear-detail.png'
+REVIEW_SHOT 05-labrador-06-rear-detail.png
+01:32.938  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\jindo.blend"
+01:37.672  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\06-jindo-01-front.png'
+REVIEW_SHOT 06-jindo-01-front.png
+01:41.844  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\06-jindo-02-side.png'
+REVIEW_SHOT 06-jindo-02-side.png
+01:46.375  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\06-jindo-03-back.png'
+REVIEW_SHOT 06-jindo-03-back.png
+01:51.578  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\06-jindo-04-face.png'
+REVIEW_SHOT 06-jindo-04-face.png
+01:57.094  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\06-jindo-05-feature.png'
+REVIEW_SHOT 06-jindo-05-feature.png
+02:02.234  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\06-jindo-06-rear-detail.png'
+REVIEW_SHOT 06-jindo-06-rear-detail.png
+02:02.234  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\rabbit.blend"
+02:06.250  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-01-front.png'
+REVIEW_SHOT 07-rabbit-01-front.png
+02:10.109  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-02-side.png'
+REVIEW_SHOT 07-rabbit-02-side.png
+02:14.000  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-03-back.png'
+REVIEW_SHOT 07-rabbit-03-back.png
+02:18.828  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-04-face.png'
+REVIEW_SHOT 07-rabbit-04-face.png
+02:23.719  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-05-feature.png'
+REVIEW_SHOT 07-rabbit-05-feature.png
+02:28.391  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-06-rear-detail.png'
+REVIEW_SHOT 07-rabbit-06-rear-detail.png
+02:28.391  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\oat.blend"
+02:32.344  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\08-oat-01-front.png'
+REVIEW_SHOT 08-oat-01-front.png
+02:36.172  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\08-oat-02-side.png'
+REVIEW_SHOT 08-oat-02-side.png
+02:40.063  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\08-oat-03-back.png'
+REVIEW_SHOT 08-oat-03-back.png
+02:44.891  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\08-oat-04-face.png'
+REVIEW_SHOT 08-oat-04-face.png
+02:49.813  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\08-oat-05-feature.png'
+REVIEW_SHOT 08-oat-05-feature.png
+02:54.375  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\08-oat-06-rear-detail.png'
+REVIEW_SHOT 08-oat-06-rear-detail.png
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

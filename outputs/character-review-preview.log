@@ -1,0 +1,33 @@
+00:01.500  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\ghost.blend"
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\render_character_review.py:56: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+00:04.094  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\01-ghost-04-face.png'
+REVIEW_SHOT 01-ghost-04-face.png
+00:07.141  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\01-ghost-05-feature.png'
+REVIEW_SHOT 01-ghost-05-feature.png
+00:09.422  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\01-ghost-06-rear-detail.png'
+REVIEW_SHOT 01-ghost-06-rear-detail.png
+00:09.438  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\fox.blend"
+00:11.891  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\03-fox-04-face.png'
+REVIEW_SHOT 03-fox-04-face.png
+00:14.844  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\03-fox-05-feature.png'
+REVIEW_SHOT 03-fox-05-feature.png
+00:16.906  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\03-fox-06-rear-detail.png'
+REVIEW_SHOT 03-fox-06-rear-detail.png
+00:16.922  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\saha.blend"
+00:19.500  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\04-saha-04-face.png'
+REVIEW_SHOT 04-saha-04-face.png
+00:22.219  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\04-saha-05-feature.png'
+REVIEW_SHOT 04-saha-05-feature.png
+00:24.219  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\04-saha-06-rear-detail.png'
+REVIEW_SHOT 04-saha-06-rear-detail.png
+00:24.219  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\characters\rabbit.blend"
+00:26.750  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-04-face.png'
+REVIEW_SHOT 07-rabbit-04-face.png
+00:29.344  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-05-feature.png'
+REVIEW_SHOT 07-rabbit-05-feature.png
+00:31.172  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\character-review\2026-12-04\07-rabbit-06-rear-detail.png'
+REVIEW_SHOT 07-rabbit-06-rear-detail.png
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
