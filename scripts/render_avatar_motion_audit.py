@@ -22,11 +22,15 @@ links.new(light_path.outputs['Is Camera Ray'],mix.inputs[0]);links.new(nodes['Ba
 materials={}
 def material(values):
     opacity=values.get('opacity',1);specular=values.get('specularIntensity',1)
-    key=tuple(values['color'])+(values['roughness'],values['metalness'],opacity,specular)
+    key=tuple(values['color'])+(values['roughness'],values['metalness'],opacity,specular,bool(values.get('vertexColors')))
     if key not in materials:
         mat=bpy.data.materials.new('Audit material');mat.diffuse_color=(*values['color'],1);mat.use_nodes=True
         shader=mat.node_tree.nodes.get('Principled BSDF');shader.inputs['Base Color'].default_value=mat.diffuse_color
         shader.inputs['Roughness'].default_value=values['roughness'];shader.inputs['Metallic'].default_value=values['metalness'];shader.inputs['Specular IOR Level'].default_value=.5*specular
+        if values.get('vertexColors'):
+            color=mat.node_tree.nodes.new('ShaderNodeVertexColor');color.layer_name='Audit color'
+            multiply=mat.node_tree.nodes.new('ShaderNodeMixRGB');multiply.blend_type='MULTIPLY';multiply.inputs[0].default_value=1;multiply.inputs[1].default_value=mat.diffuse_color
+            mat.node_tree.links.new(color.outputs['Color'],multiply.inputs[2]);mat.node_tree.links.new(multiply.outputs['Color'],shader.inputs['Base Color'])
         if opacity<1:
             transparent=mat.node_tree.nodes.new('ShaderNodeBsdfTransparent');mix=mat.node_tree.nodes.new('ShaderNodeMixShader');mix.inputs[0].default_value=opacity
             mat.node_tree.links.new(transparent.outputs[0],mix.inputs[1]);mat.node_tree.links.new(shader.outputs[0],mix.inputs[2]);mat.node_tree.links.new(mix.outputs[0],mat.node_tree.nodes['Material Output'].inputs[0])
@@ -52,6 +56,10 @@ for row in manifest['results']:
         allpoints.extend(vertices);indices=item['index'] or list(range(len(vertices)))
         mesh=bpy.data.meshes.new(item['name']);mesh.from_pydata(vertices,[],[indices[k:k+3] for k in range(0,len(indices),3)]);mesh.update()
         obj=bpy.data.objects.new(item['name'],mesh);scene.collection.objects.link(obj);obj.data.materials.append(material(item['material']));actor.append(obj)
+        if item.get('color'):
+            colors=mesh.color_attributes.new(name='Audit color',type='FLOAT_COLOR',domain='POINT');stride=len(item['color'])//len(vertices)
+            for i in range(len(vertices)):
+                values=item['color'][i*stride:(i+1)*stride];colors.data[i].color=(*values[:3],values[3] if stride==4 else 1)
         for poly in mesh.polygons:poly.use_smooth=True
         if item.get('normal'):
             nm=transform.to_3x3().inverted().transposed();normals=[]

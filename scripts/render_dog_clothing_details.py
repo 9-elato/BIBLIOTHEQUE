@@ -8,8 +8,8 @@ OUT=ROOT/'outputs/character-cast'
 for dog in ['labrador','jindo']:
     bpy.ops.wm.open_mainfile(filepath=str(ROOT/'assets/blender/characters'/(dog+'.blend')))
     scene=bpy.context.scene;camera=scene.camera
-    scene.render.resolution_x=760;scene.render.resolution_y=760
-    scene.cycles.samples=64;camera.data.ortho_scale=1.86
+    scene.render.resolution_x=640;scene.render.resolution_y=640
+    scene.cycles.samples=32;camera.data.ortho_scale=1.86
     target=Vector((0,0,1.24))
     for name,direction in [('cloth-front',(.50,-4,.65)),('cloth-back',(1.4,4,.80))]:
         camera.location=target+Vector(direction)

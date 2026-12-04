@@ -89,11 +89,11 @@
     "source": "assets\\blender\\character_sources\\labrador_arsenal.glb",
     "sourceSha256": "0ce0092e7a3e04c08e41b5ec71288160979b35e9beeb634c2f9146058e37edfb",
     "model": "public\\models\\labrador_arsenal.glb",
-    "modelSha256": "a7ac6de0332fc232de3c3d7e1d6bd9711029506b66ca3a541d4cba184aef652b",
+    "modelSha256": "79a8ee88172e98f8d45557131564ade37d4120bd589eb8ce3e84e360a46d6ee9",
     "blend": "assets\\blender\\characters\\labrador.blend",
     "referenceHeight": 4.007696013897657,
     "height": 3.5289252810180187,
-    "triangles": 64001,
+    "triangles": 53725,
     "renderer": "Blender Cycles",
     "expression": "neutral"
   },
@@ -103,11 +103,11 @@
     "source": "assets\\blender\\character_sources\\labrador_arsenal.glb",
     "sourceSha256": "0ce0092e7a3e04c08e41b5ec71288160979b35e9beeb634c2f9146058e37edfb",
     "model": "public\\models\\jindo_ufc.glb",
-    "modelSha256": "10b1ad36870a688b4fb5f59b3a684d3d173b8711054b58de0f42f6bfb21a7fa5",
+    "modelSha256": "7b2a7d4e3775ffab3b76c5b1fbc73152376289fbed830b443d90c4bcb88314df",
     "blend": "assets\\blender\\characters\\jindo.blend",
     "referenceHeight": 4.007696013897657,
-    "height": 3.841202598065138,
-    "triangles": 60188,
+    "height": 3.8342975191771984,
+    "triangles": 68042,
     "renderer": "Blender Cycles",
     "expression": "neutral"
   }

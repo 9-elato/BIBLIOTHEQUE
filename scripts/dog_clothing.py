@@ -1,6 +1,100 @@
 """Material-scale tailoring shared by the editable dogs and their web rigs."""
 import math
 import bpy
+import bmesh
+from mathutils import Vector
+import heapq
+
+
+def soft_ear_shading(obj, fur, side):
+    """Very soft beige occlusion on the folded lobe, faded at the head seam."""
+    mat=fur.copy();mat.name='Rado / softly shaded ear'
+    shader=mat.node_tree.nodes.get('Principled BSDF')
+    color=mat.node_tree.nodes.new('ShaderNodeVertexColor');color.layer_name='EarSoftness'
+    mat.node_tree.links.new(color.outputs['Color'],shader.inputs['Base Color'])
+    obj.data.materials.clear();obj.data.materials.append(mat)
+    neighbors=[[] for _ in obj.data.vertices];edge_uses={}
+    for polygon in obj.data.polygons:
+        ids=list(polygon.vertices)
+        for a,b in zip(ids,ids[1:]+ids[:1]):
+            edge=tuple(sorted((a,b)));edge_uses[edge]=edge_uses.get(edge,0)+1
+    for a,b in edge_uses:
+        length=(obj.data.vertices[a].co-obj.data.vertices[b].co).length
+        neighbors[a].append((b,length));neighbors[b].append((a,length))
+    boundary={v for edge,count in edge_uses.items() if count==1 for v in edge}
+    distance=[float('inf')]*len(neighbors);queue=[]
+    for i in boundary:distance[i]=0;heapq.heappush(queue,(0,i))
+    while queue:
+        d,i=heapq.heappop(queue)
+        if d!=distance[i] or d>.16:continue
+        for j,length in neighbors[i]:
+            if d+length<distance[j]:distance[j]=d+length;heapq.heappush(queue,(d+length,j))
+    colors=obj.data.color_attributes.new(name='EarSoftness',type='FLOAT_COLOR',domain='POINT')
+    base=fur.diffuse_color
+    for i,vertex in enumerate(obj.data.vertices):
+        p=obj.matrix_world@vertex.co;t=max(0,min(1,(3.23-p.z)/1.30))
+        cx=side*(.60+.42*math.sin(t*math.pi/2)**.80)
+        width=.24*max(.00001,math.sin(math.pi*t))**.38*(.55+.80*t)
+        u=side*(p.x-cx)/max(.02,width)
+        front=max(0,min(1,(.12-.18*t-p.y)/.30))
+        fade=min(1,distance[i]/.12);fade=fade*fade*(3-2*fade)
+        shade=1-.18*math.exp(-((u+.25)/.55)**2)*math.sin(math.pi*t)**.8*front*fade
+        colors.data[i].color=(base[0]*shade,base[1]*shade,base[2]*shade,1)
+
+
+def continuous_scarf(mesh,curve,red,cream,body,shirt_front,parent_world):
+    centers=[];axes=[]
+    for i in range(73):
+        t=i/72;a=-1.05-6.27*t
+        overlap=max(0,min(1,(t-.84)/.16));overlap=overlap*overlap*(3-2*overlap)
+        centers.append(Vector(((.585+.085*overlap)*math.cos(a),(.485+.085*overlap)*math.sin(a),1.84+.080*math.sin(a)+.012*math.cos(2*a))))
+        axes.append(Vector((0,0,1)))
+    start=centers[-1]
+    control1=Vector((.20,-.72,1.66))
+    control2=Vector((.41,shirt_front(.41,1.08)-.065,1.08))
+    end=Vector((.38,shirt_front(.38,.74)-.065,.74))
+    for i in range(1,37):
+        t=i/36
+        centers.append((1-t)**3*start+3*(1-t)**2*t*control1+3*(1-t)*t*t*control2+t**3*end)
+        blend=min(1,t/.40);blend=blend*blend*(3-2*blend)
+        axes.append(Vector((-blend,0,1-blend)))
+    # Rounded rectangular cross-section: identical padded thickness around
+    # the neck, over the fold and through the hanging end.
+    section=[];half_width=.155;half_depth=.046;corner=.034
+    for x,y,a in [(half_width-corner,half_depth-corner,0),(-half_width+corner,half_depth-corner,math.pi/2),(-half_width+corner,-half_depth+corner,math.pi),(half_width-corner,-half_depth+corner,3*math.pi/2)]:
+        for i in range(4):
+            angle=a+math.pi*.5*i/3
+            section.append((x+corner*math.cos(angle),y+corner*math.sin(angle)))
+    vertices=[];faces=[];distances=[0];width_axes=[]
+    for j,center in enumerate(centers):
+        tangent=(centers[min(j+1,len(centers)-1)]-centers[max(j-1,0)]).normalized()
+        width=(axes[j]-tangent*axes[j].dot(tangent)).normalized();normal=tangent.cross(width).normalized()
+        width_axes.append(width)
+        if j:distances.append(distances[-1]+(center-centers[j-1]).length)
+        for w,d in section:vertices.append(tuple(center+width*w+normal*d))
+        if j:
+            for i in range(len(section)):
+                q=j*len(section)+i;n=j*len(section)+(i+1)%len(section)
+                faces.append((q,n,n-len(section),q-len(section)))
+    faces.append(tuple(reversed(range(len(section)))))
+    faces.append(tuple((len(centers)-1)*len(section)+i for i in range(len(section))))
+    scarf=mesh('Arsenal original knitted scarf',vertices,faces,[red,cream])
+    bm=bmesh.new();bm.from_mesh(scarf.data);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(scarf.data);bm.free()
+    uv=scarf.data.uv_layers.new(name='Continuous scarf knit')
+    for polygon in scarf.data.polygons:
+        row=sum(scarf.data.loops[i].vertex_index//len(section) for i in polygon.loop_indices)/len(polygon.loop_indices)
+        polygon.material_index=int(distances[min(int(row),len(distances)-1)]/.245)%2
+        seam=any(scarf.data.loops[i].vertex_index%len(section)==len(section)-1 for i in polygon.loop_indices)
+        for loop in polygon.loop_indices:
+            index=scarf.data.loops[loop].vertex_index;u=(index%len(section))/len(section)
+            if len(polygon.vertices)>4:
+                w,d=section[index%len(section)];uv.data[loop].uv=(.5+w/(2*half_width),.5+d/(2*half_depth))
+            else:uv.data[loop].uv=(1 if seam and u==0 else u,distances[index//len(section)]*.65)
+    scarf['continuousThickness']=.092
+    fringe=bpy.data.objects.new('Arsenal original scarf fringe',None);bpy.context.collection.objects.link(fringe);parent_world(fringe,body)
+    for i in range(5):
+        p=end+width_axes[-1]*((i-2)*.058)
+        curve('Scarf soft fringe '+str(i),[tuple(p),tuple(p+Vector((0,-.005,-.065))),tuple(p+Vector((.008,-.008,-.13)))],.012,cream,fringe)
 
 
 def textile_finish(mat, kind):
@@ -58,7 +152,7 @@ def garment_roles(root, jindo):
         obj['dogFabric']='knit' if role=='scarf' else ('fleece' if jindo else 'jersey')
         if role in ['sleeve','cuff']:
             obj['dogGarmentSide']='L' if name.endswith('L') or 'wristband' in name else 'R'
-    root['clothingRevision']='tailored material thickness, anchored shoulders and pose-aware drape v4'
+    root['clothingRevision']='continuous wrapped scarf, roomy hood, attached cords and soft pouch v5'
 
 
 def ensure_cloth_uv(obj):

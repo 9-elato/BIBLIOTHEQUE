@@ -11,7 +11,7 @@ def surface(obj):
     return BVHTree.FromPolygons(vertices,[tuple(p.vertices) for p in obj.data.polygons])
 
 
-def join_head_regions(parts,fur,make_mesh,remove):
+def join_head_regions(parts,fur,make_mesh,remove,voxel_size=.032,smoothing=3,ratio=.52):
     names=[obj.name for obj in parts]
     originals=[surface(obj) for obj in parts]
     vertices=[];faces=[]
@@ -23,13 +23,13 @@ def join_head_regions(parts,fur,make_mesh,remove):
     bpy.ops.object.select_all(action='DESELECT');sculpt.select_set(True)
     bpy.context.view_layer.objects.active=sculpt
     remesh=sculpt.modifiers.new('Joined ear roots','REMESH')
-    remesh.mode='VOXEL';remesh.voxel_size=.032;remesh.use_smooth_shade=True
+    remesh.mode='VOXEL';remesh.voxel_size=voxel_size;remesh.use_smooth_shade=True
     bpy.ops.object.modifier_apply(modifier=remesh.name)
     soften=sculpt.modifiers.new('Soft anatomical transitions','SMOOTH')
-    soften.factor=.45;soften.iterations=3
+    soften.factor=.45;soften.iterations=smoothing
     bpy.ops.object.modifier_apply(modifier=soften.name)
     reduction=sculpt.modifiers.new('Web sculpt resolution','DECIMATE')
-    reduction.ratio=.52;reduction.use_collapse_triangulate=True
+    reduction.ratio=ratio;reduction.use_collapse_triangulate=True
     bpy.ops.object.modifier_apply(modifier=reduction.name)
     sculpt.data.update()
     vertices=[v.co.copy() for v in sculpt.data.vertices]

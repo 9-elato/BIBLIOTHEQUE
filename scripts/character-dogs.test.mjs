@@ -13,6 +13,41 @@ async function load(stem){
  return scene
 }
 const [fox,rado,jindo]=await Promise.all(['fox_librarian','labrador_arsenal','jindo_ufc'].map(load))
+
+test('Jindo has a shorter muzzle, a full curled plume and a roomy hood with attached cords',()=>{
+ const nose=new Box3().setFromObject(jindo.getObjectByName('Body_material_14'))
+ assert.ok(nose.max.z<1.16,'nose is tucked back toward the rounded face')
+ assert.ok(new Box3().setFromObject(rado.getObjectByName('Body_material_14')).max.z<1.23,'Labrador muzzle is also shortened')
+ const tail=new Box3().setFromObject(jindo.getObjectByName('LabradorTail')).getSize(new Vector3())
+ assert.ok(tail.x>1.15&&tail.z>.70,'the curl has a broad fluffy body')
+ const hood=jindo.getObjectByName('Jindo_lowered_hood_pouch'),size=new Box3().setFromObject(hood).getSize(new Vector3())
+ assert.ok(size.x>1.40&&size.y>.60,'hood has usable width and depth')
+ const rim=jindo.getObjectByName('Jindo_hood_rolled_rim'),rimPoints=[]
+ rim.traverse(n=>{if(n.isMesh){const p=n.geometry.attributes.position;for(let i=0;i<p.count;i++)rimPoints.push(new Vector3().fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld))}})
+ jindo.traverse(n=>{if(!n.isMesh||!n.name.startsWith('Hood_drawstring_eyelet'))return
+  const center=new Box3().setFromObject(n).getCenter(new Vector3())
+  assert.ok(Math.min(...rimPoints.map(p=>p.distanceTo(center)))<.04,'cord eyelet is sewn into the hood rim')
+ })
+})
+
+test('sleeve roots overlap the actual torso surface without detached shoulder caps',()=>{
+ const ray=new Raycaster(),v=new Vector3()
+ for(const [scene,prefix] of [[rado,'Arsenal_white_sleeve_'],[jindo,'Jindo_sweatshirt_sleeve_']]){
+  const shirt=scene.getObjectByName('Body_material_6')
+  for(const side of ['L','R']){
+   const sleeve=scene.getObjectByName(prefix+side),p=sleeve.geometry.attributes.position
+   let overlap=0
+   for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i).applyMatrix4(sleeve.matrixWorld)
+    if(v.y<1.54||v.y>1.70||Math.abs(v.x)>.65)continue
+    ray.set(new Vector3(v.x,v.y,4),new Vector3(0,0,-1))
+    const hits=ray.intersectObject(shirt,false)
+    if(hits.length>=2&&v.z<=hits[0].point.z&&v.z>=hits.at(-1).point.z)overlap++
+   }
+   assert.ok(overlap>10,`${prefix}${side}: attached shoulder has ${overlap} embedded vertices`)
+  }
+ }
+})
 function normalizedShape(mesh){
  const positions=mesh.geometry.attributes.position,points=[]
  // Eye placement follows the curved cheek normal; compare the intrinsic
@@ -74,7 +109,11 @@ test('reference breeds have creamy beige floppy ears and ivory white triangular 
   const floppy=rado.getObjectByName('Rado_floppy_ear_'+side),upright=jindo.getObjectByName('Jindo_upright_ear_'+side)
   const f=new Box3().setFromObject(floppy),u=new Box3().setFromObject(upright)
   const face=new Box3().setFromObject(jindo.getObjectByName('Body_material_3'))
-  assert.equal(floppy.material.color.getHexString(),'f3ddbb','ear roots share the head color')
+  const color=floppy.geometry.attributes.color,coat=rado.getObjectByName('Body_material_3').material.color
+  assert.ok(color,'folded ear has a soft baked color gradient')
+  let lightest=0,darkest=1
+  for(let i=0;i<color.count;i++){const value=color.getX(i)*floppy.material.color.r/coat.r;lightest=Math.max(lightest,value);darkest=Math.min(darkest,value)}
+  assert.ok(lightest>.99&&lightest<1.01&&darkest>.80&&darkest<.98,'ear gradient preserves the cream coat and avoids a dark painted seam')
   assert.equal(upright.material.color.getHexString(),'fffdf7')
   assert.ok(f.min.y<2&&f.max.y<3.25,'Labrador ears hang along the cheeks')
   assert.ok(f.getSize(new Vector3()).z>.80,'Labrador ear has a broad side silhouette')
