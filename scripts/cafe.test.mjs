@@ -115,15 +115,15 @@ test('genre displays retain selected books when categories exceed four',()=>{
  assert.equal(cafeDisplays([]).length,4)
 })
 
-test('two avatars can pass side by side between the cafe sofa returns',()=>{
- for(const z of [19.7,20.3]){
- let p={x:-27,z,level:0,yaw:0}
- for(let i=0;i<43;i++){const next=movePlayer(p,.1,0,world);assert.ok(next.x>p.x+.09);p=next}
+test('two avatars can pass side by side in the aisle separating display and seating zones',()=>{
+ for(const z of [21.35,22]){
+ let p={x:-30.4,z,level:0,yaw:0}
+ for(let i=0;i<104;i++){const next=movePlayer(p,.1,0,world);assert.ok(next.x>p.x+.09);p=next}
  }
 })
 
 test('cafe entrance offers invitation while display approaches offer books',()=>{
  assert.equal(interactionAt({x:-18.2,z:22.25,level:0},{world}).type,'cafe')
- assert.equal(interactionAt({x:-30.7,z:18,level:0},{world}).type,'cafeBooks')
+ assert.equal(interactionAt({x:-30.7,z:17,level:0},{world}).type,'cafeBooks')
  assert.equal(interactionAt({x:-26.5,z:20,level:0},{world}),null)
 })

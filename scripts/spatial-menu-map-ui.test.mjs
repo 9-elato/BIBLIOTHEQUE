@@ -13,8 +13,8 @@ const {BookBarMenu,WorldMap}=await import(pathToFileURL(file).href)
 after(()=>rm(dir,{recursive:true,force:true}))
 test('each literary cocktail has its own uncropped menu image and both ordering choices',async()=>{
  const html=renderToStaticMarkup(React.createElement(BookBarMenu))
- assert.equal((html.match(/<img /g)||[]).length,6);assert.equal((html.match(/무알코올로/g)||[]).length,6)
- for(const item of BOOK_COCKTAILS){const svg=await readFile('public/menu/cocktails/'+item.image,'utf8');assert.ok(svg.includes(item.color));assert.ok(svg.includes('viewBox="0 0 240 220"'));assert.ok(html.includes(item.name+' 칵테일 그림'))}
+ assert.equal((html.match(/<img /g)||[]).length,6);assert.equal((html.match(/>무알코올로<\/button>/g)||[]).length,6)
+ for(const item of BOOK_COCKTAILS){const png=await readFile('public/menu/cocktails/'+item.image);assert.equal(png.toString('ascii',1,4),'PNG');assert.equal(png.readUInt32BE(16),512);assert.equal(png.readUInt32BE(20),512);assert.ok(html.includes(item.name+' 칵테일 그림'));assert.ok(html.includes(item.design))}
 })
 test('both garden and greenhouse maps expose the covered corridor as a named destination',()=>{
  for(const floor of [0,1]){const html=renderToStaticMarkup(React.createElement(WorldMap,{floor,zone:'지붕 있는 회랑',stackLayout:{end:45}}));assert.ok(html.includes('aria-label="지붕 있는 회랑 이동"'));assert.ok(html.includes('covered is-current'))}

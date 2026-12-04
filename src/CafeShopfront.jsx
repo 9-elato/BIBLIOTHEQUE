@@ -26,12 +26,8 @@ export default function CafeShopfront(){
   {[5,6.5,6.78].map(y=><B key={y} p={[-15.65,y,23]} s={[.67,.13,16.4]} c={ink}/>)}
   <B p={[-15.4,5.08,23]} s={[.035,.025,15.8]} c={gold}/>
   <B p={[-15.4,6.42,23]} s={[.035,.025,15.8]} c={gold}/>
-  {/* Entrance stays open; the two leaves are folded flat against the jambs. */}
-  {[20.7,23.8].map(z=><group key={z}>
-   <B p={[-16.55,2.05,z]} s={[1.05,4.1,.10]} c={wood}/>
-   <B p={[-16.55,2.6,z+(z<22? .06:-.06)]} s={[.78,2.35,.025]} c="#334b47"/>
-   <B p={[-16.25,1.7,z+(z<22?.09:-.09)]} s={[.035,.32,.035]} c={gold}/>
-  </group>)}
+  {/* Fixed frame supports the ghost bell above the sliding door track. */}
+  <B p={[-16.19,4.02,20.7]} s={[.85,.14,.14]} c={gold}/>
   {[20.5,24.1].map(z=><group key={z}>
    <B p={[-15.62,3.25,z]} s={[.5,.08,.08]} c={ink}/>
    <B p={[-15.38,3.05,z]} s={[.3,.52,.3]} c={ink}/>
@@ -44,7 +40,7 @@ export default function CafeShopfront(){
   {[.85,4.85].map(y=><B key={y} p={[-15.82,y,27.4]} s={[.37,.14,6.8]} c={ink}/>)}
   {[25.1,29.2].map(z=><group key={z}><B p={[-16.7,.85,z]} s={[.7,.1,1.2]} c={wood}/>{[0,1,2,3,4].map(i=><group key={i} rotation={[0,i*.09,0]} position={[-16.7,.94+i*.12,z]}><B p={[0,0,0]} s={[.49,.10,.67]} c={['#e5dac5','#363b37','#9d7b5b'][i%3]}/><B p={[.25,0,0]} s={[.012,.07,.61]} c="#e9e1d2"/></group>)}</group>)}
   {/* Upper book-lined wall, above existing curated shelves and goods. */}
-  {[-27.5,-22.65].map((x,k)=><group key={x}>
+  {[-29.2,-25].map((x,k)=><group key={x}>
    <B p={[x,4.85,15.17]} s={[4.15,2.65,.12]} c="#3b3127"/>
    {[-2.05,0,2.05].map(dx=><B key={dx} p={[x+dx,4.85,15.46]} s={[.09,2.7,.7]} c={wood}/>)}
    {[3.52,4.36,5.2,6.04].map((y,row)=><group key={y}>

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {Box3,Texture,Matrix4,Mesh,MeshBasicMaterial,DoubleSide,Raycaster,Vector3} from 'three'
+import {Box3,Texture,Matrix4,Mesh,MeshBasicMaterial,DoubleSide,Raycaster,Vector3,Group} from 'three'
 import {prepareLabrador,animateLabrador,disposeLabrador} from '../src/labradorMotion.js'
 import {prepareFoxAvatar,animateFoxAvatar,disposeFoxAvatar} from '../src/foxAvatarMotion.js'
 import {isFoxFamily} from '../src/avatarCharacters.js'
@@ -10,6 +10,9 @@ import {fitCinemaBlanket} from '../src/cinemaBlanket.js'
 import {positionCinemaCup} from '../src/cinemaActions.js'
 import {SOFAS} from '../src/layout.js'
 import {LOUNGE_TRAY} from '../src/loungeRestLayout.js'
+import {BOOK_COCKTAILS,bookCocktail} from '../src/bookBarMenu.js'
+import {createSeatDrinkPose,poseSeatDrinkCup} from '../src/seatDrinkPose.js'
+import {avatarMouthPoint,createMouthProbe} from '../src/avatarHandPose.js'
 const loader=new GLTFLoader().register(()=>({name:'node-test-texture',loadTexture:()=>Promise.resolve(new Texture())}))
 for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_librarian'],['rabbit','rabbit_librarian'],['ghost','ghost_avatar']]){
  test(`${character}: fitted blanket clears seated body, has thickness and a bounded mesh cost`,async()=>{
@@ -48,6 +51,31 @@ for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_libra
     assert.equal(tabletop,false,`${character}: blanket intersects personal tray`)
    }
   }
-  lounge.dispose();g.dispose();cloth.material.dispose();if(prepared){if(isFoxFamily(character))disposeFoxAvatar(prepared);else disposeLabrador(prepared)}
+  const padded=fitCinemaBlanket(scene,new Matrix4(),character,'bookbar'),pp=padded.attributes.position
+  assert.ok(padded.boundingBox.max.x-padded.boundingBox.min.x>lounge.boundingBox.max.x-lounge.boundingBox.min.x+.15,'wider bookbar quilt')
+  assert.ok(pp.count/3<2800,'bounded quilt triangle cost')
+  cloth.geometry=padded
+  for(let y=.05;y<.59;y+=.047)for(let x=-.36;x<.36;x+=.049){
+   ray.set(origin.set(x,y,2),direction);const surface=ray.intersectObjects(body,false)[0],cover=ray.intersectObject(cloth,false)[0]
+   if(surface&&cover)assert.ok(cover.point.z>surface.point.z+.025,`${character}: padded quilt intersects body`)
+  }
+  const holder=new Group(),glass=new Group(),scratch=createSeatDrinkPose(),point=new Vector3(),inverseCup=new Matrix4();holder.add(glass);holder.updateMatrixWorld(true)
+  const actualMouth=avatarMouthPoint(scene,character,new Matrix4(),new Vector3(),createMouthProbe())
+  for(const design of BOOK_COCKTAILS)for(const lean of [0,.12])for(const action of ['sip','shelf'])for(let lift=0;lift<=1.001;lift+=.05){
+   holder.rotation.x=-lean;holder.updateMatrixWorld(true)
+   const coaster={x:-.92,y:.13,z:.10}
+   poseSeatDrinkCup(glass,holder,actualMouth,bookCocktail(design),'right',{sip:action==='sip'?lift:0,shelf:action==='shelf'?lift:0},coaster,scratch);glass.updateWorldMatrix(true,false);inverseCup.copy(glass.matrixWorld).invert().multiply(holder.matrixWorld)
+   for(let i=0;i<pp.count;i++){
+    point.fromBufferAttribute(pp,i).applyMatrix4(inverseCup)
+    // Check the authored bowl silhouette, including the changing stem width.
+    for(let j=1;j<design.profile.length;j++){
+     const [r0,y0]=design.profile[j-1],[r1,y1]=design.profile[j]
+     if(point.y<=y0||point.y>=y1)continue
+     const radius=r0+(r1-r0)*(point.y-y0)/(y1-y0)
+     assert.ok(Math.hypot(point.x,point.z)>radius+.004,`${character}/${design.id}: quilt crosses glass at ${action} ${lift}, lean ${lean}`)
+    }
+   }
+  }
+  padded.dispose();lounge.dispose();g.dispose();cloth.material.dispose();if(prepared){if(isFoxFamily(character))disposeFoxAvatar(prepared);else disposeLabrador(prepared)}
  })
 }

@@ -1,4 +1,5 @@
 import {cafeWalk,inCafe} from './cafeLayout.js'
+import {onSunkenGardenVoid} from './outdoorTransitions.js'
 import {wingWalk} from './stacksLayout.js'
 import {archBlocks} from './groundArchitecture.js'
 import {inMeadow,meadowHeight} from './meadowLayout.js'
@@ -74,10 +75,11 @@ const SOLIDS = [
   [-13.8,-5.9,4.3,1.4],[-16.35,-5.8,1.3,.8],
   [-13.4,.15,1.75,.85],
   [-3.1,-14.4,3.05,1], [3.1,-14.4,3.05,1],
-  [0,-28.45,13.7,1.5],[-6.15,-25.25,1.5,7.0]
+  [0,-28.45,13.7,1.5],[-6.15,-24.725,1.5,5.95]
 ]
 
 export function canWalk(x,z,{end,gateReady,entranceOpen,verandaDoor}) {
+  if(onSunkenGardenVoid(x,z))return false
   const scent=scentRoomWalk(x,z,gateReady);if(scent!==null)return scent
   const cafe=cafeWalk(x,z);if(cafe!==null)return cafe
   const wing=wingWalk(x,z,end)

@@ -1,0 +1,7 @@
+.cafe-magazine{padding:clamp(12px,3vw,24px);margin:18px 0;background:#eee4d3;border:1px solid #c7b592;border-radius:18px;color:#433a30}
+.cafe-magazine nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+.cafe-magazine-sheet{position:relative;padding:18px 18px 20px 44px;background:#fffaf0;border:1px solid #cbbda6;box-shadow:3px 4px 0 #e0d3be;border-radius:4px 12px 12px 4px;overflow-wrap:anywhere}
+.cafe-magazine-sheet h4{font-size:clamp(17px,4vw,23px);margin:0 0 18px}.cafe-magazine-sheet img{display:block;width:100%;height:auto;max-height:65dvh;object-fit:contain;margin:auto}
+.cafe-binder-rings{position:absolute;left:5px;top:24px;bottom:24px;display:flex;flex-direction:column;justify-content:space-between}.cafe-binder-rings i{display:block;width:22px;height:8px;border:2px solid #9b8764;border-radius:50%;background:#b5a07a33}
+.cafe-magazine-index{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.cafe-magazine-index button{max-width:100%;text-align:left;overflow-wrap:anywhere}.cafe-magazine-index button[aria-pressed=true]{background:#30483d;color:#fff8e7}
+.cafe-magazine-editor{min-width:0;margin-top:20px;padding:16px;border:1px solid #bfa988;border-radius:12px}.cafe-magazine-editor label{display:grid;gap:6px;margin:14px 0}.cafe-magazine-editor input,.cafe-magazine-editor textarea{width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:10px}.cafe-magazine-editor .choice-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}

@@ -13,6 +13,7 @@
   "tableX": 12.1,
   "tableWidth": 1.8,
   "tableDepth": 1.15,
+  "rug": {"rect": [8.35, 15.85, -4.25, 4.25], "height": 0.14, "edge": 0.30},
   "barZ": -5.75,
   "shelfX": 18,
   "shelfZ": 5.9

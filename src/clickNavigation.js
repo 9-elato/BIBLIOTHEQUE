@@ -8,6 +8,8 @@ export function clearClickSegment(a,b,world){
 // Bounded weighted A*: a modest goal bias keeps the enlarged cafe responsive.
 // Every edge still checks collisions; the route need not be the shortest one.
 function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.level)>.2?12000:5000){
+ // Automatic cafe doors open on approach; actual movement still checks the live leaves.
+ world={...world,cafeDoor:world.cafeDoor?{open:true,amount:1}:undefined,gardenDoor:world.gardenDoor&&world.gateReady?{open:true,amount:1}:world.gardenDoor}
  if(Math.hypot(goal.x-start.x,goal.z-start.z)>220||walkHeight(goal.x,goal.z,goal.level,world)===null)return null
  if(clearClickSegment(start,goal,world))return [goal]
  const size=.45,heuristic=p=>Math.hypot(goal.x-p.x,goal.z-p.z),nodes=[{...start,g:0,f:heuristic(start),parent:-1,gx:0,gz:0}],open=[0],best=new Map([['0,0',0]])

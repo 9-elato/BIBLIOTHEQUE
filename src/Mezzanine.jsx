@@ -51,12 +51,7 @@ function UpperReadingRoom({time}){const y=GALLERY_HEIGHT;return <group>
   {[-6.16,6.16].map(z=><B key={'cornice'+z} p={[13,y+RH-.08,z]} s={[11.2,.18,.22]} c={trim}/>)}
   {[7.55,18.42].map(x=><B key={'edge'+x} p={[x,y+RH-.08,0]} s={[.22,.18,12.4]} c={trim}/>)}
   {[-3.05,0,3.05].map(z=><B key={'beam'+z} p={[13,y+RH-.18,z]} s={[11,.22,.18]} c={oak}/>)}
-  {/* Brass reading pendants hang from the ceiling rather than floating at the old height. */}
-  {[-2.1,2.1].map(z=><group key={'reading-pendant'+z}>
-   <B p={[12.3,y+(RH+4.45)/2,z]} s={[.025,RH-4.45,.025]} c={trim}/>
-   <mesh position={[12.3,y+4.32,z]}><BlenderPropGeometry kind="cylinder" args={[.17,.33,.24,18,1,true]}/><meshStandardMaterial color="#a58a55" side={THREE.DoubleSide} roughness={.45} metalness={.45}/></mesh>
-   <mesh position={[12.3,y+4.22,z]}><BlenderPropGeometry kind="sphere" args={[.085,12,8]}/><meshStandardMaterial color="#ffe9be" emissive="#ffd08d" emissiveIntensity={time==='evening'?1.1:.35}/></mesh>
-  </group>)}
+  {/* Pendant fixtures are authored with the Blender bookbar furniture. */}
   {[-1,1].map(side=><B key={side} p={[7.5,y+RH/2,side*5.655]} s={[.24,RH,1.49]} c="#e3d5c3"/>)}
   <ReadingLounge/>
  </group>}

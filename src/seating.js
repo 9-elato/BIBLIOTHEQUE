@@ -31,7 +31,7 @@ export const SEATS=[
  ...GARDEN_SEATING.map(s=>({...seat(s.id,s.label,s.x,s.z,s.turn,GARDEN_LEVEL,s.height,s.side||0,.1,1.15),...(s.entry?{entry:s.entry}:{})})),
  seat('study-window','작업실 창가 벤치',-5.4,-19.85,Math.PI,0,.67,0,.10,1.13),
  {...seat('study-desk','작업실 집필 의자',0,-26.65,Math.PI,0,.62,0,.1,1.13),entry:{x:1.85,z:-25.52}},
-  seat(STUDY_CHAIR.id,STUDY_CHAIR.label,STUDY_CHAIR.x,STUDY_CHAIR.z,0,0,CHAIR_HEIGHT,0,.10,1.13),
+  seat(STUDY_CHAIR.id,STUDY_CHAIR.label,STUDY_CHAIR.x,STUDY_CHAIR.z,STUDY_CHAIR.turn,0,CHAIR_HEIGHT,0,.10,1.13),
   ...SOFAS.flatMap((s,index)=>Array.from({length:s.seats},(_,i)=>seat(`lounge-${index}-${i}`,`${sofaNames[index]}${s.seats>1?' · '+(i+1)+'번 자리':''}`,s.x,s.z,s.turn,0,.70,(i-(s.seats-1)/2)*.72))),
   ...READING_CHAIRS.map(s=>seat(s.id,s.label,s.x,s.z,s.turn,s.level,s.level===10.6?.53:CHAIR_HEIGHT,0,.10,s.level===10.6?1.26:1.13)),
   seat('attic-daybed','다락 데이베드',-17.55,-.4,Math.PI/2,10.6,daybedHeight(0),0,.87,1.95),

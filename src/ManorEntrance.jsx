@@ -96,7 +96,10 @@ export default function ManorEntrance({open=false,onToggle=()=>{},season='spring
  return <group><FrontDoor open={open} onToggle={onToggle} door={door} playerPosition={playerPosition}/><StaticBatch revision={season+evening}>
   {/* A level garden ground and a continuous stone footpath. The starting position is z=23. */}
   <MeshBox p={[-3.35,-.26,21.5]} s={[20.3,.32,25]} c="#788c65"/>
-  <MeshBox p={[10.15,-.26,25.55]} s={[6.7,.32,16.9]} c="#788c65"/>
+  {/* Split the eastern lawn around the open lower garden instead of roofing it over. */}
+  <MeshBox p={[8.325,-.26,25.55]} s={[3.05,.32,16.9]} c="#788c65"/>
+  <MeshBox p={[11.675,-.26,18.65]} s={[3.65,.32,3.1]} c="#788c65"/>
+  <MeshBox p={[11.675,-.26,30.55]} s={[3.65,.32,6.9]} c="#788c65"/>
   {/* The eastern sunken garden opens daylight to the basement glazing. */}
   <MeshBox p={[6.8,-2.85,13]} s={[.32,5.4,8.2]} c="#858573"/>
   <MeshBox p={[10.15,-2.85,17.1]} s={[6.7,5.4,.32]} c="#858573"/>

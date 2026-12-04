@@ -7,7 +7,7 @@ import {cafeX,cafeZ,cinemaZ,cinemaCurtain} from './cafeExpansion.js'
 import {inCafe as isCafe} from './cafeLayout.js'
 import {meadowRest} from './meadowLayout.js'
 import {canToggleStudyDoor} from './studyLayout.js'
-import {GAME_SPOTS} from './miniGames.js'
+import {GAME_SPOTS,LOUNGE_GAME} from './miniGames.js'
 import {atticX} from './atticLayout.js'
 import {ATTIC_HEIGHT} from './navigation.js'
 import {DESKS} from './layout.js'
@@ -22,6 +22,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
     if(s.seated.transitionBlocked)return {type:'wait',label:'이동 공간이 막혀 잠시 멈췄습니다 · 공간이 비면 이어집니다'}
     return s.seated.phase&&s.seated.phase!=='seated'?null:{type:'stand',label:s.seated.exitBlocked?'하차 공간이 막혀 있습니다 · 공간을 비운 뒤 다시 시도':s.seated.seat?.bathing?'온천에서 천천히 나오기':heldBook?'책을 들고 일어나기':'일어나기'}
   }
+  const magazine=cafeBrowseAction(s);if(magazine?.type==='cafeMagazine')return magazine
   const scent=scentRoomAction(s);if(scent)return scent
   const quiet=quietActionAt(s);if(quiet)return quiet
   if(Math.abs(s.level-BOOK_BAR.level)<.1&&near(BOOK_BAR.point.x,BOOK_BAR.point.z,1.1))return {type:'bookbar',label:'북바 음료 고르기'}
@@ -49,7 +50,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   const game=GAME_SPOTS.find(g=>Math.abs(s.level-g.level)<.1&&near(g.x,g.z,1.65))
   if(game)return {type:'minigame',game:game.id,label:game.title+' 시작'}
   if(s.level===0&&near(-16.8,-1.8,1.3))return {type:'blanket',label:'라운지 담요 챙기기 / 내려놓기'}
-  if(s.level===0&&near(-13.4,.15,2))return {type:'board',label:'흑과 백 대결 시작'}
+  if(s.level===LOUNGE_GAME.level&&near(LOUNGE_GAME.x,LOUNGE_GAME.z,2))return {type:LOUNGE_GAME.id,label:'흑과 백 대결 시작'}
   const ladder=s.level===0?world?.ladders?.find(l=>near(l.x,l.z,1.9)):null
   if(ladder)return {type:'ladder',ladder,label:'사다리 타기 · 탑승 후 A/D 레일 사다리 이동'}
   if(heldBook&&canPlace){

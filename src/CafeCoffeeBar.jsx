@@ -22,7 +22,7 @@ export default function CafeCoffeeBar({onOpen,menu,Sign}){
  <group position={CAFE_SERVICE.kettle} onClick={inspect('드립 주전자 · 긴 주둥이로 가는 물줄기를 조절하며 커피 가루를 적십니다.')}><mesh><BlenderPropGeometry kind="sphere" args={[.2,20,12]}/><meshStandardMaterial color="#343332" roughness={.3} metalness={.65}/></mesh><mesh rotation={[0,0,-.6]} position={[.22,.12,0]}><BlenderPropGeometry kind="torus" args={[.2,.025,8,20,2]}/><meshStandardMaterial color="#343332" metalness={.65} roughness={.3}/></mesh></group>
  <group position={CAFE_SERVICE.menu} rotation={[0,0,0]} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen('cafe-menu')}}><B p={[0,0,0]} s={[.49,.72,.035]} c="#222323"/><mesh position={[0,0,.022]}><BlenderPropGeometry kind="plane" args={[.45,.68]}/><meshBasicMaterial map={isReferenceMenu(menu)?referenceMenu:texture}/></mesh><B p={[0,-.37,0]} s={[.34,.04,.2]} c="#222323"/></group>
  {Sign&&<>
- <Sign text="ORDER · 주문" position={[-18.95,1.05,20.406]} size={[.95,.26]} dark compact action="cafe-menu"/>
+ <Sign text="ORDER · 주문" position={[CAFE_SERVICE.menu[0],1.05,20.406]} size={[.95,.26]} dark compact action="cafe-menu"/>
  <Sign text="PICK UP · 수령" position={[-17.2,1.05,20.406]} size={[.95,.26]} dark compact action={{type:'cafe-sign',text:'음료 수령\n받침 위의 준비된 잔을 클릭하거나, 수령대 앞에서 E를 눌러 받아주세요.'}}/>
  </>}
  </group>}

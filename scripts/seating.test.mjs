@@ -11,13 +11,13 @@ test('secret passage connects to study seating and back without crossing desk or
  let p={x:0,z:-12,level:0,yaw:0}
  const closed=movePlayer(p,0,-8,{...world,gateReady:false})
  assert.ok(closed.z>-14.1)
- for(const [x,z] of [[0,-20],[s.entry.x,-20],[s.entry.x,s.entry.z]]){
+ for(const [x,z] of [[0,-21],[-4.85,-21],[-4.85,s.entry.z],[s.entry.x,s.entry.z]]){
   p=movePlayer(p,x-p.x,z-p.z,world)
   assert.ok(Math.hypot(p.x-x,p.z-z)<.01)
  }
  const result=finish(startStanding(finish(startSitting(p,s)).seating,world))
  p={...p,x:result.pose.x,z:result.pose.z}
- for(const [x,z] of [[s.entry.x,-20],[0,-20],[0,-12]]){
+ for(const [x,z] of [[-4.85,s.entry.z],[-4.85,-21],[0,-21],[0,-12]]){
   p=movePlayer(p,x-p.x,z-p.z,world);assert.ok(Math.hypot(p.x-x,p.z-z)<.01)
  }
 })

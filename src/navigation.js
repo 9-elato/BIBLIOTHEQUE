@@ -1,5 +1,9 @@
 import {onRainPaving} from './quietLayout.js'
+import {OUTDOOR_TRANSITION_SOLIDS} from './outdoorTransitions.js'
+import {STUDY_FURNITURE_SOLIDS} from './studyFurnitureLayout.js'
+import {studyGardenDoorBlocks} from './studyGardenDoor.js'
 import {SCENT_SOLIDS} from './scentRoomLayout.js'
+import {cafeEntranceBlocks} from './cafeEntrance.js'
 import {cafeWallBlocks} from './cafeWallCollision.js'
 import {ATTIC_ACCESS_STAIRS,ATTIC_DOOR_Z,ATTIC_MID_LANDING,ATTIC_GALLERY_LINK,ROOF_REST,ROOF_RAILS} from './atticAccess.js'
 import {QUIET_SOLIDS} from './quietLayout.js'
@@ -48,6 +52,8 @@ const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25
   [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,BOOKBAR_ROOM[1]-.14,BOOKBAR_ROOM[2]+.14,BOOKBAR_ROOM[3]-.14]]
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
+ ...OUTDOOR_TRANSITION_SOLIDS,
+ ...STUDY_FURNITURE_SOLIDS,
  ...SCENT_SOLIDS,
  ...ROOF_RAILS,
  ...loungeTraySolids(SOFAS),
@@ -65,14 +71,11 @@ export const FURNITURE=[
  {floor:0,id:'veranda-lantern',rect:[-19.2,-18.8,-13,-12.6]},
  ...[-1,1].map(a=>({floor:0,id:`estate-portico-${a}`,rect:[a*2.05-.325,a*2.05+.325,11.05,13.15]})),
  {floor:0,rect:[-6.51,-4.29,-20.27,-19.43],id:'study-bench'},
- {floor:0,rect:[5.8,7,-29.47,-22.33],id:'study-lp'},
 
  {floor:0,rect:[-1.6,1.6,-29.245,-27.595],id:'study-writing-desk'},
  {floor:0,rect:[-.64,.64,-27.17,-26.13],id:'study-desk-chair'},
  ...CONSERVATORY_SOLIDS.map(s=>({...s,floor:GALLERY_HEIGHT})),
 
-  {floor:0,rect:[-4.44,-3.16,-25.52,-24.48],id:'study-chair'},
-  {floor:0,rect:[-3.1,-2.5,-24.4,-23.8],id:'study-lamp'},
   ...GARDEN_SOLIDS.map(s=>({...s,floor:0})),
   ...[[-17.9,-3.3],[-8.25,4.9]].map(([x,z])=>({floor:0,rect:[x-.28,x+.28,z-.28,z+.28],id:'lounge-lamp'})),
   {floor:0,rect:[-2,2,.45,3.05],id:'central-table'},
@@ -107,7 +110,9 @@ function supported(regions,x,z){
 }
 
 export function walkHeight(x,z,previousY,world){
+ if(Math.abs(previousY)<.18&&studyGardenDoorBlocks(x,z,world.gardenDoor))return null
  if(cafeWallBlocks(x,z,previousY))return null
+ if(Math.abs(previousY)<.18&&cafeEntranceBlocks(x,z,world.cafeDoor))return null
  if(Math.abs(previousY)<.18&&cinemaCurtainBlocks(x,z))return null
   if(Math.abs(previousY-GALLERY_HEIGHT)<.18&&(gardenWaterBlocks(x,z)||glassDoorBlocks(x,z,world.glassDoor)||(Math.abs(z+6.95)<.29&&Math.abs(x)>1.16)))return null
   if(Math.abs(previousY)<.18&&studyDoorBlocks(x,z,world.studyDoor))return null

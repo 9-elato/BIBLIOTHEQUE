@@ -1,6 +1,6 @@
 import {isFoxFamily} from './avatarCharacters.js'
 import {HAND_SIGN,avatarHandNodes,createCupPose,poseCinemaCup,poseCinemaBucket,createMouthProbe,avatarMouthPoint} from './avatarHandPose.js'
-import {drinkSipContact} from './seatDrinkPose.js'
+import {drinkGripPoint,createSeatDrinkPose,poseSeatDrinkCup} from './seatDrinkPose.js'
 import {avatarActionState,bathAccessory} from './avatarActionState.js'
 import {upholstery} from './cafeUpholstery.js'
 import SpringExitDrops from './SpringExitDrops.jsx'
@@ -11,7 +11,7 @@ import {PENS} from './quietActivities.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react'
 import {useFrame} from '@react-three/fiber'
-import {Box3,Matrix4,Vector3,Quaternion,MathUtils} from 'three'
+import {Box3,Matrix4,Vector3,MathUtils} from 'three'
 import {recordStorage} from './recordStorage'
 import {readCinemaKit} from './cinemaKitState'
 import {cinemaInside} from './cafeExpansion'
@@ -32,8 +32,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
  const hands=useMemo(()=>({left:{target:new Vector3(),reach:0},right:{target:new Vector3(),reach:0}}),[model])
  const cinemaCupPose=useMemo(createCupPose,[]),mouthProbe=useMemo(createMouthProbe,[])
  const strawTip=cinemaStrawTip(character)
- const glassRotation=useMemo(()=>new Quaternion(),[]),glassWorld=useMemo(()=>new Quaternion(),[]),glassTilt=useMemo(()=>new Quaternion(),[])
- const sipContact=useMemo(()=>drink?drinkSipContact(drink):null,[drink])
+ const seatCupPose=useMemo(createSeatDrinkPose,[])
  const arms=useRef({left:null,right:null})
  useLayoutEffect(()=>{
   const value={left:createCinemaArm(rig.hand,character),right:createCinemaArm(rig.right,character)};arms.current=value
@@ -77,18 +76,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   if(cup.current&&drink&&bar){
    const motion=bookBarGlassMotion(bar),coaster=seatDrinkCoaster(pose.current.seatId)
    cup.current.visible=true
-   // Upright in world space, with the handle facing the active hand.
-   rig.delta.set(0,0,1).transformDirection(root.current.matrixWorld)
-   const yaw=Math.atan2(rig.delta.x,rig.delta.z)+(barSide==='right'?Math.PI:0)
-   glassWorld.setFromAxisAngle(rig.delta.set(0,1,0),yaw)
-   glassTilt.setFromAxisAngle(rig.delta.set(1,0,0),sipContact.tilt*motion.sip*(barSide==='right'?-1:1))
-   glassWorld.multiply(glassTilt)
-   root.current.getWorldQuaternion(glassRotation).invert();cup.current.quaternion.copy(glassRotation).multiply(glassWorld)
-   rig.delta.fromArray(sipContact.point);if(barSide==='right')rig.delta.z*=-1
-   rig.delta.applyQuaternion(glassWorld)
-   rig.target.copy(rig.mouthPoint).applyMatrix4(root.current.matrixWorld).sub(rig.delta).applyMatrix4(rig.inverse)
-   cup.current.position.set(barSide==='left'?.40:-.40,.65,.86).lerp(rig.target,motion.sip)
-   if(coaster){rig.target.set(coaster.x,coaster.y,coaster.z).applyMatrix4(rig.inverse);cup.current.position.lerp(rig.target,motion.shelf);cup.current.position.y+=.08*Math.sin(motion.shelf*Math.PI)}
+   poseSeatDrinkCup(cup.current,root.current,rig.mouthPoint,drink,barSide,motion,coaster,seatCupPose)
   }
   const drinking=snack?.kind==='cola',lift=motion.lift
   poseCinemaCup(soda.current,root.current.matrixWorld,rig.mouthPoint,drinking?lift:0,cinemaCupPose,strawTip)
@@ -109,7 +97,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    carriedBook?.updateWorldMatrix(true,true)
    for(const side of ['left','right']){
     const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
-    if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.set(.14,.14,0).applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
+    if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.fromArray(drinkGripPoint(drink));if(drink.cocktailId&&side==='right')hand.target.x*=-1;hand.target.applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
     else if(drying)hand.target.copy(dryTowel.current.position).add(rig.delta.set(HAND_SIGN[side]*.24,0,.015))
     else if(carriedBook)hand.target.set(-HAND_SIGN[side]*.32,-.05,.03).applyMatrix4(carriedBook.matrixWorld).applyMatrix4(rig.inverse)
     else if(climbing)hand.target.set(HAND_SIGN[side]*.28,1.18+.10*Math.sin(Date.now()*.003+(side==='left'?0:Math.PI)),.55)
@@ -123,7 +111,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   if(cup.current&&drink&&!bar){
    cup.current.quaternion.identity()
    cup.current.visible=avatarActionState(pose?.current).carry
-   if(rig.hand){rig.hand.updateWorldMatrix(true,true);rig.box.setFromObject(rig.hand).applyMatrix4(rig.inverse);rig.box.getSize(rig.size);rig.box.getCenter(rig.center);cup.current.position.set(rig.center.x+.06,rig.box.min.y+rig.size.y*.3,rig.box.max.z+.06)}
+   if(rig.hand){rig.hand.updateWorldMatrix(true,true);rig.box.setFromObject(rig.hand).applyMatrix4(rig.inverse);rig.box.getSize(rig.size);rig.box.getCenter(rig.center);if(drink.cocktailId){rig.delta.fromArray(drinkGripPoint(drink));cup.current.position.copy(rig.center).sub(rig.delta)}else cup.current.position.set(rig.center.x+.06,rig.box.min.y+rig.size.y*.3,rig.box.max.z+.06)}
    else cup.current.position.set(.27,.75-(pose?.current?.amount||0)*.25,.52)
   }
  },-1)

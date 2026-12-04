@@ -8,7 +8,7 @@ import {interactionAt} from '../src/interactions.js'
 const world={end:45,gateReady:true,entranceOpen:true}
 const position=(x,z,level=0)=>({x:cafeX(x),z:cafeZ(z),level})
 test('visitor-side cafe approach zones are walkable and open the matching object',()=>{
- for(const [x,z,type] of [[-18.2,22.25,'cafe'],[-20,20.8,'cafeMenu'],[-23,17.15,'cafeGoods'],[-30.7,18,'cafeBooks']]){
+ for(const [x,z,type] of [[-18.2,22.25,'cafe'],[-20.8,20.95,'cafeMenu'],[-26.5,21,'cafeGoods'],[-30.7,17,'cafeBooks'],[-13.6,19.5,'cafeMagazine']]){
   const p=position(x,z)
   assert.equal(walkHeight(p.x,p.z,0,world),0,type)
   assert.equal(cafeBrowseAction(p).type,type)

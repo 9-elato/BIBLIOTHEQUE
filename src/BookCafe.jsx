@@ -1,9 +1,12 @@
+import CafeBooksZone from './CafeBooksZone.jsx'
+import CafeMagazineRack from './CafeMagazineRack.jsx'
+import CafeEntranceDoor from './CafeEntranceDoor.jsx'
+import {GOODS_MOVE} from './cafeZoning.js'
 import CafeSeatDetails from './CafeSeatDetails.jsx'
 import {WritingAlcove} from './QuietSpaces.jsx'
 import CafeLighting from './CafeLighting.jsx'
 import MiniatureSurface from './MiniatureSurface.jsx'
 import CafeReferenceGoods from './CafeReferenceGoods.jsx'
-import {goodsAsset} from './goodsReferences.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
 import {CAFE_FLOOR_TILES} from './cafeGroundLayout.js'
@@ -26,7 +29,7 @@ import React,{useMemo,useEffect,useContext} from 'react'
 import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
 import {BookCoverMesh} from './BookCover'
-import {CAFE_SERVICE,CAFE_BAR_PARTS,CAFE_FLOOR_LAMPS,CAFE_LOCAL_SEATS,CAFE_SEAT_TURNS,CAFE_NOOKS,CAFE_DISPLAY_Z} from './cafeLayout'
+import {CAFE_SERVICE,CAFE_BAR_PARTS,CAFE_FLOOR_LAMPS,CAFE_LOCAL_SEATS,CAFE_SEAT_TURNS,CAFE_NOOKS} from './cafeLayout'
 export function Sign({text,position,size=[2,1],rotation=[0,0,0],dark=false,fascia=false,compact=false,action}){
  const openSign=useContext(CafeSignContext)
  const texture=useMemo(()=>{const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*size[1]/size[0]);const x=c.getContext('2d'),h=c.height;
@@ -48,7 +51,7 @@ export function Sign({text,position,size=[2,1],rotation=[0,0,0],dark=false,fasci
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t},[text,dark,fascia,compact,size[0],size[1]]);useEffect(()=>()=>texture.dispose(),[texture])
  return <mesh onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;openSign?.(action||{type:'cafe-sign',text,signArtwork:texture.image.toDataURL('image/png')})}} userData={{noCameraCollision:true}} position={position} rotation={rotation}><BlenderPropGeometry kind="plane" args={size}/><meshBasicMaterial map={texture} side={THREE.DoubleSide}/></mesh>
 }
-export default function BookCafe({config,books,onOpen,time,weather}){
+export default function BookCafe({config,books,onOpen,time,weather,playerPosition,door}){
  config=withCafePoster(cafeIdentity(config))
  const chosen=curatedDisplay(config,books)
  const displays=representativeDisplays(books)
@@ -67,22 +70,16 @@ export default function BookCafe({config,books,onOpen,time,weather}){
  <B p={[-16,6,22.25]} s={[.25,2,3.1]} c="#222323"/>
 
  </StaticBatch>
- <WritingAlcove Sign={Sign}/><CafeFinish/><CafeShopfront/><CafeDoorBell/><CafeLighting time={time} weather={weather}/>
+ <WritingAlcove Sign={Sign}/><CafeFinish/><CafeShopfront/><CafeEntranceDoor playerPosition={playerPosition} door={door}/><CafeDoorBell/><CafeMagazineRack config={config} onOpen={onOpen}/><CafeLighting time={time} weather={weather}/>
  <Sign text={'2F PRIVATE\n예약 없이 · 자유 이용\n← 계단으로 올라오세요'} position={[-33.84,2.1,30]} rotation={[0,Math.PI/2,0]} size={[1.2,.8]} dark compact action={{type:'cafe-sign',privateBooking:true}}/>
- <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',goodsZone:true})}}><CafeGoodsDetails onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/></group>
- <B p={[-22.65,.015,16.65]} s={[4.4,.025,1.9]} c="#b8a68c"/>
- <B p={[-25,1.1,15.88]} s={[.12,2.2,1]} c="#40382f"/>
+ <group position={GOODS_MOVE} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',goodsZone:true})}}><CafeGoodsDetails onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/></group>
+ <B p={[-26.5,.015,19.5]} s={[5.4,.025,2]} c="#b8a68c"/>
+
  <CafeCinema config={config} Sign={Sign}/><CafePrivateFloor Sign={Sign} onOpen={onOpen}/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen('cafe-books')}}>
  <B p={[-16.24,1.35,16.15]} s={[.34,.1,1.6]} c="#8f7352"/>
  {(chosen.length?chosen.slice(0,3):[{id:'display',color:'#665648'}]).map((b,i)=><group key={b.id} position={[-16.22,1.75,15.65+i*.48]}><B p={[0,0,0]} s={[.10,.7,.4]} c={b.color||'#6c5c46'}/><BookCoverMesh url={b.cover} position={[.06,0,0]} rotation={[0,Math.PI/2,0]} size={[.38,.67]}/></group>)}
  </group>
- <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',text:'다음 상영작\n'+config.filmTitle,image:config.filmPoster})}}>
- <B p={[-16.2,2.7,17.45]} s={[.07,1.72,1.18]} c="#292a28"/>
- <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',text:config.filmTitle,image:config.filmPoster})}}><BookCoverMesh url={config.filmPoster} position={[-16.15,2.7,17.45]} rotation={[0,Math.PI/2,0]} size={[1.1,1.62]}/></group>
- </group>
- <group onClick={e=>{e.stopPropagation();if(canReachEvent(e))onOpen({type:'cafe-sign',text:'WANTED · 유령단 모집 · 독서모임',image:goodsAsset('wanted')})}}><BookCoverMesh url={goodsAsset('wanted')} position={[-16.14,2.7,18.75]} rotation={[0,Math.PI/2,0]} size={[1.1,1.65]}/></group>
-
  <Sign text={config.title+'\n책 여는 시간 10:00 · 책 닫는 시간 20:00'} position={[-15.53,5.75,23]} rotation={[0,Math.PI/2,0]} size={[10,1.27]} dark fascia/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen('cafe-mail')}}>
  <B p={[-17.8,.075,23.85]} s={[.85,.15,.25]} c="#292b29"/>
@@ -92,15 +89,7 @@ export default function BookCafe({config,books,onOpen,time,weather}){
  <Sign action="cafe-mail" text={'느린 우편함\n1년 뒤의 나에게'} position={[-17.8,1.48,23.71]} rotation={[0,Math.PI,0]} size={[.72,.45]}/>
  </group>
  <group onClick={click}>
- {CAFE_DISPLAY_Z.map((z,i)=><group key={z}>
- <B p={[-29,.55,z]} s={[1.5,1.1,.7]} c="#71543b"/>
- <B p={[-29,1.15,z]} s={[1.6,.1,.8]} c="#c9b695"/>
- {[-29.7,-28.3].map(x=><B key={x} p={[x,1.55,z+.3]} s={[.06,.7,.08]} c="#292a28"/>)}
- <B p={[-29,1.9,z+.3]} s={[1.5,.13,.13]} c="#292a28"/>
- <Sign text={displays[i]?.name||'다음 큐레이션'} position={[-29,1.47,z+.365]} size={[1.4,.5]}/>
- {(displays[i]?.books||[]).slice(0,8).map((b,j)=><group key={b.id} position={[-29.55+(j%4)*.36,1.245,z-.18+Math.floor(j/4)*.32]}><B p={[0,0,0]} s={[.30,.09,.26]} c={b.color||'#544738'}/>{b.cover?<BookCoverMesh url={b.cover} position={[0,.05,0]} rotation={[-Math.PI/2,0,0]} size={[.28,.25]}/>:<Sign text={b.title+'\n'+b.author} position={[0,.052,0]} rotation={[-Math.PI/2,0,0]} size={[.28,.25]} compact/>}</group>)}
- </group>)}
-
+ <CafeBooksZone displays={displays} chosen={chosen} config={config} Sign={Sign}/>
  <Sign text={'유령단\n책 여는 시간 10:00\n책 닫는 시간 20:00'} position={[-15.79,1.8,24.2]} rotation={[0,Math.PI/2,0]} size={[.78,.43]} dark compact/>
  <group userData={{noCameraCollision:true}}>
  <group position={CAFE_SERVICE.invitation}>
@@ -112,23 +101,17 @@ export default function BookCafe({config,books,onOpen,time,weather}){
  </group>
  </group>
  {CAFE_BAR_PARTS.map(({id,p,s,top})=><group key={id}><B p={p} s={s} c="#252625"/><MiniatureSurface p={[p[0],1.34,p[2]]} s={top} c="#d9cfbc" kind="stone"/></group>)}
- {[18,22.6].map(z=><B key={z} p={[-27,.65,z]} s={[.12,1.3,1.8]} c="#292b29"/>)}
+
  <CafeCoffeeBar onOpen={onOpen} menu={config.menu} Sign={Sign}/>
- <group onClick={click}>
- <Sign text={config.curationTitle+'\n'+(chosen.length?'선별 도서 · 클릭해서 소개 보기':'책방지기의 선정을 기다립니다')} position={[-27.5,3,15.3]} size={[4,1.3]}/>
- {[1.41,2.26].map(y=><B key={y} p={[-27.5,y,15.85]} s={[4.1,.08,.9]} c="#947149"/>)}
- <B p={[-27.5,.65,15.85]} s={[4.1,1.3,.9]} c="#68523a"/>
- {chosen.map((b,i)=><group key={b.id} position={[-29.1+(i%4)*1.05,1.8+Math.floor(i/4)*.85,15.85]}><B p={[0,0,0]} s={[.55,.7,.12]} c={b.color||'#39574d'}/><BookCoverMesh url={b.cover} position={[0,0,.07]} size={[.53,.68]}/></group>)}
- </group>
- <group onClick={e=>{e.stopPropagation();if(canReachEvent(e))onOpen({type:'cafe-sign',goodsZone:true})}}>
+ <group position={GOODS_MOVE} onClick={e=>{e.stopPropagation();if(canReachEvent(e))onOpen({type:'cafe-sign',goodsZone:true})}}>
  <MiniatureSurface p={[-22.75,1.36,15.9]} s={[5,.12,1.5]} c="#947149"/>
  <B p={[-22.75,.65,15.9]} s={[5,1.3,1.5]} c="#68523a"/>
  </group>
- <CafeReferenceGoods onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/>
- <Sign text={config.eventTitle+'\n'+config.eventNote} position={[-25.8,2.95,30.85]} rotation={[0,Math.PI,0]} size={[1.6,.7]} dark compact/>
- <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',text:config.eventTitle,image:config.eventPoster})}}><BookCoverMesh url={config.eventPoster} position={[-25.8,1.65,30.84]} rotation={[0,Math.PI,0]} size={[1.2,1.6]}/></group>
+ <group position={GOODS_MOVE}><CafeReferenceGoods onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/></group>
+
  </group>
  <StaticBatch revision={time}>
+ <B p={[-23,.025,27.3]} s={[8.7,.025,6.2]} c="#c3b298"/>
  {CAFE_LOCAL_SEATS.map(([x,z],i)=><group key={i} position={[x,0,z]} rotation={[0,CAFE_SEAT_TURNS[i]-Math.PI,0]}>{i<2?<CafeLoungeChair/>:<CafeSoftSeat floor={i===4} dark={false} privateBack={i===2||i===3}/>}</group>)}
  <CafeSeatDetails/>
  {CAFE_NOOKS.map(item=>item.id.includes('table')?<CafeSideTable key={item.id} p={item.p} s={item.s}/>:item.id.includes('return')?<SoftPad key={item.id} p={item.p} s={item.s} c={item.c}/>:<B key={item.id} p={item.p} s={item.s} c={item.c}/>)}

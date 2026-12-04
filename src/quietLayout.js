@@ -1,7 +1,7 @@
 import {cafeX,cafeZ} from './cafeExpansion.js'
 import {MEADOW_STAIRS} from './eastMeadowLayout.js'
 import {SPRING_TEA,SPRING_TOWELS} from './springRest.js'
-export const COPY_DESK={x:-23.5,z:22.4,approach:{x:cafeX(-23.5),z:cafeZ(23.55),level:0},rect:[-24.65,-22.35,21.9,22.9]}
+export const COPY_DESK={x:-23.5,z:22.8,approach:{x:cafeX(-23.5),z:cafeZ(23.95),level:0},rect:[-24.65,-22.35,22.3,23.3]}
 export const HERB_STATION={x:5.75,z:-15.7,approach:{x:4.7,z:-14.65,level:7.2}}
 export const RAIN_SHELTER_END=26.5
 export const RAIN_PAVING=[20,RAIN_SHELTER_END,-18.25,-14.4]

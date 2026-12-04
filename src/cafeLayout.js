@@ -1,4 +1,5 @@
 import {CAFE_SCALE,cafeX,cafeZ,cafeLocal,cinemaInside} from './cafeExpansion.js'
+import {GOODS_ISLAND,BOOK_BAYS,CURATION_CASE,MAGAZINE_RACK} from './cafeZoning.js'
 export const CAFE_BOUNDS=[cafeX(-34),-16,cafeZ(15),cafeZ(31)]
 export const CAFE_LOCAL_SEATS=[[-18.5,26.2],[-18.5,28.7],[-25,26],[-21,26],[-23,29]]
 export const CAFE_SEATS=CAFE_LOCAL_SEATS.map(([x,z])=>[cafeX(x),cafeZ(z)])
@@ -7,12 +8,12 @@ export const CAFE_FLOOR_LAMPS=[[-26.5,25.1],[-22.5,25.1],[-17.5,30.1],[-20,29.2]
 // Local display coordinates shared by rendering, interaction zones and audits.
 export const CAFE_SERVICE={
  invitation:[-18.2,0,21.4],
- menu:[-18.95,1.80,20.02],
+ menu:[-20.8,1.80,20.02],
  pickup:[-17.25,1.405,20.02],
  grinder:[-17.3,1.40,17.3],
  drips:[[-17.3,1.425,18.15],[-17.3,1.425,18.95]],
- kettle:[-18.65,1.6,16.4],
- orderApproach:[-19.15,20.95],pickupApproach:[-17.25,21.15],workApproach:[-19,18.2],
+ kettle:[-20.5,1.6,16.4],
+ orderApproach:[-20.8,20.95],pickupApproach:[-17.25,21.15],workApproach:[-19,18.2],
 }
 export const CAFE_NOOKS=[
  {id:'window-table-0',p:[-17.48,.35,26.2],s:[.46,.7,.55],c:'#947354'},
@@ -29,27 +30,27 @@ export const CAFE_SEAT_TABLES=['window-table-0','window-table-1','north-side-tab
  const t=CAFE_NOOKS.find(t=>t.id===id)
  return {seatId:`cafe-seat-${i}`,local:[t.p[0],t.p[1]+t.s[1]/2+.014,t.p[2]+(i===2||i===3?.17:0)],tableId:id}
 })
-export const CAFE_DISPLAY_Z=[17.5,19,20.5,22]
+export const CAFE_DISPLAY_Z=BOOK_BAYS.map(b=>b.z)
 export const CAFE_BAR_PARTS=[
  // The spine fills only the gap between the two returns: no coplanar tops.
  {id:'cafe-counter',p:[-17.25,.65,18.05],s:[1.2,1.3,2.5],top:[1.4,.12,2.3]},
- {id:'cafe-counter-return',p:[-18.3,.65,19.85],s:[3.3,1.3,1.1],top:[3.5,.12,1.3]},
- {id:'cafe-counter-north',p:[-18.3,.65,16.4],s:[3.3,1.3,.8],top:[3.5,.12,1]}
+ {id:'cafe-counter-return',p:[-19.2,.65,19.85],s:[5.1,1.3,1.1],top:[5.3,.12,1.3]},
+ {id:'cafe-counter-north',p:[-19.2,.65,16.4],s:[5.1,1.3,.8],top:[5.3,.12,1]}
 ]
-export const CAFE_GOODS_RECT=[-25.25,-20.25,15.15,16.65]
+export const CAFE_GOODS_RECT=GOODS_ISLAND.rect
 const LOCAL_SOLIDS=[
  {id:"cafe-invitation",rect:[-18.55,-17.85,21.1,21.7]},
  ...CAFE_FLOOR_LAMPS.map(([x,z])=>({id:`cafe-lamp-${x}`,rect:[x-.25,x+.25,z-.25,z+.25]})),
  ...[17.2,28.1].map(z=>({id:`cafe-terrace-bench-${z}`,rect:[-15.31,-14.54,z-1.25,z+1.25]})),
  ...[25.1,29.2].map(z=>({id:`cafe-window-books-${z}`,rect:[-17.05,-16.35,z-.6,z+.6]})),
- {id:'goods-zone-divider',rect:[-25.06,-24.94,15.38,16.38]},
- ...CAFE_DISPLAY_Z.map(z=>({id:`cafe-genre-${z}`,rect:[-29.8,-28.2,z-.4,z+.4]})),
+ {id:'cafe-magazine-rack',rect:MAGAZINE_RACK.rect},
+ ...BOOK_BAYS.map(({id,x,z,width,depth})=>({id,rect:[x-width/2,x+width/2,z-depth/2,z+depth/2]})),
  {id:'cafe-mailbox',rect:[-18.225,-17.375,23.725,23.975]},
- ...[20.7,23.8].map(z=>({id:`cafe-folded-door-${z}`,rect:[-17.075,-16.025,z-.05,z+.05]})),
+
  ...CAFE_NOOKS.map(({id,p:[x,y,z],s:[w,h,d]})=>({id,rect:[x-w/2,x+w/2,z-d/2,z+d/2]})),
  ...CAFE_BAR_PARTS.map(({id,p:[x,y,z],top:[w,h,d]})=>({id,rect:[x-w/2,x+w/2,z-d/2,z+d/2]})),
- ...[18,22.6].map(z=>({id:'cafe-display-screen-'+z,rect:[-27.06,-26.94,z-.9,z+.9]})),
- {id:'cafe-curation',rect:[-29.6,-25.5,15.4,16.3]},
+
+ {id:'cafe-curation',rect:[CURATION_CASE.x-CURATION_CASE.width/2,CURATION_CASE.x+CURATION_CASE.width/2,CURATION_CASE.z-CURATION_CASE.depth/2,CURATION_CASE.z+CURATION_CASE.depth/2]},
  {id:'cafe-goods',rect:CAFE_GOODS_RECT},
  ...CAFE_LOCAL_SEATS.map(([x,z],i)=>({id:`cafe-seat-${i}`,rect:i<2?[x-.61,x+.61,z-.72,z+.72]:[x-.6,x+.6,z-.48,z+.48]})),
 

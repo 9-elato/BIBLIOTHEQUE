@@ -1,6 +1,7 @@
+export const LOUNGE_GAME={id:'board',title:'흑과 백 · 라운지',x:-13.4,z:.15,y:.45,level:0}
 export const GAME_SPOTS=[
  {id:'herbs',title:'같은 그림 찾기 · 기억 훈련',x:5.75,z:-15.7,y:7.97,level:7.2},
- {id:'shelves',title:'결! 합! · 북바',x:12.1,z:0,y:7.79,level:7.2},
+ {id:'shelves',title:'결! 합! · 북바',x:11.65,z:-5.68,y:8.48,level:7.2},
  {id:'cipher',title:'흑과 백 · 작업실',x:.65,z:-28.42,y:1.12,level:0},
 ]
 export const HERBS=['민트','라벤더','로즈마리','타임','바질','세이지','자스민','카모마일']

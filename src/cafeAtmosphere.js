@@ -1,7 +1,7 @@
 // A small, fixed light budget. Fixtures never add realtime shadow maps.
 export const CAFE_LIGHTS = [
  {id:'window',position:[-33,4.2,22.5],distance:15,kind:'daylight'},
- {id:'goods',position:[-22.75,3.65,16.2],distance:7,kind:'display'},
+ {id:'goods',position:[-26.5,2.85,19.8],distance:7,kind:'display'},
  {id:'entry',position:[-16.25,4.55,23.8],distance:10,kind:'wall',rotation:-Math.PI/2},
  {id:'rear',position:[-22.5,3.1,30.58],distance:10,kind:'wall',rotation:Math.PI},
  {id:'table-west',position:[-23.9,1.16,26.31],distance:5,kind:'table'},

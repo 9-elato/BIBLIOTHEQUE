@@ -11,7 +11,10 @@ test('book bar Blender geometry stays inside registered furniture footprints',as
  const b=await readFile(new URL('../public/models/bookbar_furniture.glb',import.meta.url))
  const {scene}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');scene.updateMatrixWorld(true)
  const v=new Vector3();let count=0
- scene.traverse(o=>{if(!o.isMesh||/plush_rug|quilt_blanket/.test(o.name))return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);assert.ok(READING_LOUNGE_SOLIDS.some(({rect:[l,r,b,f]})=>v.x>=l-.03&&v.x<=r+.03&&v.z>=b-.03&&v.z<=f+.03),`${o.name}: ${v.toArray()}`);count++}})
+ scene.traverse(o=>{if(!o.isMesh||/plush_rug|quilt_blanket/.test(o.name))return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);
+ // Ceiling pendants have their own bounded envelope, wholly above avatar reach.
+ if(v.y>=4){assert.ok(v.y<=5.81&&Math.abs(v.x-12.3)<.35&&Math.abs(Math.abs(v.z)-2.1)<.35,`unregistered overhead fixture: ${v.toArray()}`);continue}
+ assert.ok(READING_LOUNGE_SOLIDS.some(({rect:[l,r,b,f]})=>v.x>=l-.03&&v.x<=r+.03&&v.z>=b-.03&&v.z<=f+.03),`${o.name}: ${v.toArray()}`);count++}})
  assert.ok(count>1000)
 })
 test('season resolution includes events and every month without losing weather snow override',()=>{

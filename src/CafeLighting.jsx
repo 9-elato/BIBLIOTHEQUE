@@ -1,3 +1,4 @@
+import {GOODS_MOVE} from './cafeZoning.js'
 import React,{useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {CAFE_LIGHTS,cafeLightProfile} from './cafeAtmosphere.js'
@@ -20,8 +21,8 @@ export default function CafeLighting({time,weather}){
   </group>}
  </React.Fragment>)}
  {/* Continuous undershelf diffuser, attached to the display's upper rail. */}
- <B p={[-22.75,3.87,15.88]} s={[4.7,.10,.24]} c="#3b3026"/>
- <B p={[-22.75,3.81,15.92]} s={[4.5,.025,.14]} c="#fff1d9" glow="#bca581"/>
- {[-25.05,-20.45].map(x=><B key={x} p={[x,2.61,15.75]} s={[.06,2.46,.09]} c="#69503a"/>)}
- </group>
+ <group position={GOODS_MOVE}><B p={[-22.75,3.07,15.88]} s={[4.7,.10,.24]} c="#3b3026"/>
+ <B p={[-22.75,3.01,15.92]} s={[4.5,.025,.14]} c="#fff1d9" glow="#bca581"/>
+ {[-25.05,-20.45].map(x=><B key={x} p={[x,2.21,15.75]} s={[.06,1.66,.09]} c="#69503a"/>)}
+ </group></group>
 }
