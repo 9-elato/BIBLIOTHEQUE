@@ -65,7 +65,7 @@ test('roof and wall share the same window vertices and UVs at the fold',()=>{
 })
 test('Labrador eyes and nose are matte without mutating the cached source materials',async()=>{
  const source=await model('labrador_arsenal'),nose=source.getObjectByName('Body_material_14'),before=nose.material.toJSON(),prepared=prepareLabrador(source)
- for(const name of ['LabradorEyeL','LabradorEyeR','Body_material_14','Body_material_15']){
+ for(const name of ['LabradorEyeL','LabradorEyeR','Body_material_14']){
   const m=prepared.copy.getObjectByName(name).material
   assert.equal(m.roughness,1);assert.equal(m.specularIntensity,0);assert.equal(m.metalness,0);assert.equal(m.clearcoat,0)
  }

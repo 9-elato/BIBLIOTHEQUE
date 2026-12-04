@@ -1,11 +1,11 @@
-import {isFoxFamily} from './avatarCharacters.js'
+import {isFoxFamily,isDogFamily,isGhostFamily} from './avatarCharacters.js'
 import {BufferGeometry,Float32BufferAttribute,Matrix4,Vector3} from 'three'
 import {clothThickness} from './clothThickness.js'
 import bookbarQuilt from './generated/bookbarQuilt.json' with {type:'json'}
 // Fit once in avatar space. Conservatively rasterize the body's front surface;
 // the fitted cloth follows the same recline transform as the body afterwards.
 export function fitCinemaBlanket(model,inverse,character,profile='cinema'){
- const padded=profile==='bookbar',nx=padded?bookbarQuilt.nx:24,ny=padded?bookbarQuilt.ny:18,half=(character==='ghost'?.65:isFoxFamily(character)?.53:.57)+(padded?.10:0),top=character==='labrador'?.67:padded&&character==='ghost'?.56:.61,bottom=padded?-.20:-.09
+ const padded=profile==='bookbar',nx=padded?bookbarQuilt.nx:24,ny=padded?bookbarQuilt.ny:18,half=(isGhostFamily(character)?.65:isFoxFamily(character)?.53:.57)+(padded?.10:0),top=isDogFamily(character)?.67:padded&&isGhostFamily(character)?.56:.61,bottom=padded?-.20:-.09
  const z=new Float32Array((nx+1)*(ny+1)),positions=[],indices=[],uv=[]
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)z[j*(nx+1)+i]=.16+.49*(j/ny)**2
  const matrix=new Matrix4(),v=new Vector3()

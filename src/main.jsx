@@ -3,7 +3,8 @@ import './siteIdentity.js'
 import BookAladinLink from './BookAladinLink.jsx'
 import NavigationControls from './NavigationControls.jsx'
 import {TIME_CHOICES} from './natureMood.js'
-import {CHARACTER_CHOICES,savedCharacter} from './avatarCharacters.js'
+import CharacterPicker from './CharacterPicker.jsx'
+import {savedCharacter} from './avatarCharacters.js'
 import PanelMover from './PanelMover.jsx'
 import BookBarRestControls from './BookBarRestControls.jsx'
 import RainRestControls from './RainRestControls.jsx'
@@ -121,7 +122,7 @@ function App({session}){const [cafeNotice,setCafeNotice]=useState(null);const [c
 <h3>날씨</h3><div className="choice-row">{[['sunny','맑음'],['rain','장마'],['snow','폭설']].map(([v,n])=><button key={v} className={weather===v?'chosen':''} onClick={()=>setWeather(v)}>{n}</button>)}</div>
 </>},
  {id:'controls',label:'조작·캐릭터',content:<><h3>화면 표시</h3><div className="choice-row"><button aria-pressed={showRooms} onClick={()=>setShowRooms(v=>!v)}>방 이동 버튼 표시</button><button aria-pressed={showWelcome} onClick={()=>setShowWelcome(v=>!v)}>어서오세요 보드 표시</button></div>
-<h3>캐릭터</h3><div className="choice-row">{CHARACTER_CHOICES.map(([v,n])=><button key={v} className={character===v?'chosen':''} onClick={()=>setCharacter(v)}>{n}</button>)}</div>
+<CharacterPicker character={character} onChange={setCharacter}/>
 <h3>카메라</h3><div className="choice-row">{[['first','1인칭'],['third','3인칭']].map(([v,n])=><button key={v} className={mode===v?'chosen':''} onClick={()=>{setMapOpen(false);setMode(v)}}>{n}</button>)}</div><p className="help-text">시간과 날씨는 가상 서재의 연출입니다. 방 이동은 우측 상단 지도를 이용하세요.</p><ShortcutGuide/></>},
  {id:'share',label:'계정·공유',content:<><ShareAccess db={db} session={session} books={books}/><h3>초대</h3><div className="choice-row"><button onClick={()=>copyText(window.location.href)}><Copy size={15}/>{copyDone?'링크가 복사되었습니다':'친구 초대 링크 복사'}</button></div><p className="help-text">현재 보고 있는 웹사이트 주소를 복사합니다. 다른 기기에서 접속하려면 GitHub Pages의 공개 주소를 이용하세요.</p><details className="share-admin"><summary>책방지기 초기 설정 · 기존 계정 기록 관리</summary><p>처음 공유 번호를 발급하거나 기존 계정 기록을 관리할 때만 사용합니다. 발급된 4자리 번호로 들어갈 때는 필요하지 않습니다.</p><AccountSettings db={db} session={session} owner={owner}/><SyncStatus/><LegacyBookImport db={db} owner={owner} onImported={()=>window.dispatchEvent(new Event('focus'))}/></details></>}
  ]}/></>}

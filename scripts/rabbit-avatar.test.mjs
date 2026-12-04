@@ -90,7 +90,7 @@ test('rabbit animation and clone disposal leave the cached model reusable',async
  const again=prepareFoxAvatar(source,'rabbit');assert.equal(again.copy.getObjectByName('Eye_L').scale.y,restEye);disposeFoxAvatar(again)
 })
 
-test('the white rabbit coat stays matte without emission and keeps its mild pout',async()=>{
+test('Ore keeps a matte white coat and a small stoic mouth',async()=>{
  const model=prepareFoxAvatar(await load('rabbit'),'rabbit')
  try{
   let whiteParts=0
@@ -107,21 +107,21 @@ test('the white rabbit coat stays matte without emission and keeps its mild pout
    assert.equal(node.material.map,null)
   })
   assert.ok(whiteParts>=9,'white coat covers the face, body, ears, paws and tail')
-  assert.equal(model.copy.getObjectByName('RABBIT_ROOT').userData.expression,'mild pout')
+  assert.equal(model.copy.getObjectByName('CHARACTER_ROOT').userData.expression,'quiet, stoic; small level mouth')
   const mouth=model.copy.getObjectByName('Mouth_•_small_smile'),points=mouth.geometry.attributes.position
   let center=0,corners=0,nCenter=0,nCorners=0
   for(let i=0;i<points.count;i++){
    const x=Math.abs(points.getX(i))
    if(x<.025){center+=points.getY(i);nCenter++}
-   if(x>.13){corners+=points.getY(i);nCorners++}
+   if(x>.085){corners+=points.getY(i);nCorners++}
   }
   assert.ok(nCenter&&nCorners)
-  assert.ok(corners/nCorners<center/nCenter-.02,'mouth corners are gently downturned')
+  assert.ok(Math.abs(corners/nCorners-center/nCenter)<.014,'quiet almost level mouth, without a pronounced pout')
  }finally{disposeFoxAvatar(model)}
 })
 
 test('rabbit selection and dated membership stamps survive reload and merge',()=>{
- assert.ok(CHARACTER_CHOICES.some(([id,label])=>id==='rabbit'&&label==='토끼'))
+ assert.ok(CHARACTER_CHOICES.some(([id,label])=>id==='rabbit'&&label==='오레'))
  assert.equal(savedCharacter('rabbit'),'rabbit');assert.equal(savedCharacter('unknown'),'ghost')
  const record=stampVisit({visits:[]},new Date('2026-12-04T01:00:00Z'),'rabbit')
  const loaded=normalizeMembership(JSON.parse(JSON.stringify(record)))

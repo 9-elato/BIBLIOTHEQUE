@@ -10,10 +10,11 @@ const data=readFileSync(new URL('../public/models/labrador_arsenal.glb',import.m
 const loader=new GLTFLoader().register(()=>({name:'node-test-texture',loadTexture:()=>Promise.resolve(new Texture())}))
 const gltf=await loader.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
 
-test('Labrador eyes and overall depth match the displayed fox dimensions',()=>{
+test('Labrador eyes match the fox and its body keeps its scale after removing the cap and football',()=>{
  const model=prepareLabrador(gltf.scene)
  const size=new Box3().setFromObject(model.copy).getSize(new Vector3())
- assert.ok(Math.abs(size.z-FOX_MATCH.depth)<.002)
+ assert.ok(size.z<FOX_MATCH.depth&&size.z>FOX_MATCH.depth*.80)
+ assert.ok(Math.abs(model.scale-1.7/model.copy.getObjectByName('CHARACTER_ROOT').userData.avatarReferenceHeight)<1e-10)
  for(const name of ['LabradorEyeL','LabradorEyeR']){
   const eye=model.copy.getObjectByName(name);assert.ok(eye?.isMesh,name)
   const s=new Box3().setFromObject(eye).getSize(new Vector3()).toArray()
@@ -39,9 +40,11 @@ test('relaxed Labrador keeps an animatable bare arm without boxing materials',()
 })
 test('labrador export contains animated parts within a real-time mesh budget',()=>{
  const model=prepareLabrador(gltf.scene)
- assert.equal(Object.keys(model.parts).length,6)
+ assert.equal(Object.keys(model.parts).length,5)
  const size=new Box3().setFromObject(model.copy).getSize(new Vector3())
- assert.ok(Math.abs(size.y-1.7)<.001)
+ assert.ok(size.y>1.50&&size.y<1.60,'removing the cap does not enlarge the body')
+ assert.equal(model.copy.getObjectByName('LabradorFootball'),undefined)
+ model.copy.traverse(n=>assert.ok(!/Cap \//.test(n.material?.name||'')))
  let triangles=0,calls=0
  model.copy.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;calls+=o.geometry.groups.length||1}})
  assert.ok(triangles<65000,`${triangles} triangles`);assert.ok(calls<65,`${calls} material draws`)
@@ -52,11 +55,11 @@ test('labrador walking, reading, sitting and returning to idle do not accumulate
  animateLabrador(model,1,1/60,true,false,0)
  assert.notEqual(leg.node.rotation.x,leg.rotation.x)
  for(let i=0;i<180;i++)animateLabrador(model,i/60,1/60,false,true,1)
- assert.equal(model.parts.Football.node.visible,false)
+ assert.equal(model.parts.Football,undefined)
  assert.ok(model.copy.scale.y<model.scale*.85)
  assert.ok(model.parts.ArmL.node.rotation.x<model.parts.ArmL.rotation.x-.4)
  for(let i=0;i<240;i++)animateLabrador(model,i/60,1/60,false,false,0)
- assert.equal(model.parts.Football.node.visible,true)
+ assert.equal(model.parts.Football,undefined)
  assert.ok(Math.abs(model.copy.scale.y-model.scale)<.0001)
  assert.ok(leg.node.position.distanceTo(leg.position)<.0001)
  assert.equal(leg.node.rotation.x,leg.rotation.x)

@@ -1,12 +1,12 @@
 import {Box3,Matrix4,Quaternion,Vector3} from 'three'
-import {isFoxFamily} from './avatarCharacters.js'
+import {isFoxFamily,isDogFamily} from './avatarCharacters.js'
 import {CINEMA_STRAW_TIP} from './cinemaActions.js'
 
 // The imported animals face +Z. Their authored *_L nodes are at -X, which
 // is the character's right; action names always use the character's viewpoint.
 export const HAND_SIGN={left:1,right:-1}
 export function avatarHandNodes(model,character){
- const prefix=isFoxFamily(character)?'Relaxed_forepaw_':character==='labrador'?'LabradorArm':null
+ const prefix=isFoxFamily(character)?'Relaxed_forepaw_':isDogFamily(character)?'LabradorArm':null
  return {left:prefix?model.getObjectByName(prefix+'R'):null,right:prefix?model.getObjectByName(prefix+'L'):null}
 }
 

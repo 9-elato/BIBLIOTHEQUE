@@ -7,11 +7,11 @@ import {useFrame} from '@react-three/fiber'
 import {useLibraryModel} from './useLibraryModel'
 import {FloatingBook} from './GhostGLB'
 import {prepareLabrador,animateLabrador,disposeLabrador} from './labradorMotion'
-const url=import.meta.env.BASE_URL+'models/labrador_arsenal.glb'
-export default function LabradorAvatar({moving,book,pose,player}){
+import {characterProfile} from './avatarCharacters.js'
+export default function LabradorAvatar({moving,book,pose,player,character='labrador'}){
  const drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
- const {scene}=useLibraryModel(url),root=useRef()
- const model=useMemo(()=>prepareLabrador(scene),[scene])
+ const {scene}=useLibraryModel(import.meta.env.BASE_URL+characterProfile(character).model),root=useRef()
+ const model=useMemo(()=>prepareLabrador(scene,character),[scene,character])
  useEffect(()=>()=>disposeLabrador(model),[model])
  useFrame(({clock},dt)=>{
   const sit=pose?.current?.amount||0,t=clock.elapsedTime
@@ -22,5 +22,5 @@ export default function LabradorAvatar({moving,book,pose,player}){
   if((pose?.current?.bathing||pose?.current?.ritual||pose?.current?.bookbar)&&model.parts.Football)model.parts.Football.node.visible=false
   root.current.position.y=.02+Math.sin(t*9)*.018*(moving.current?1:0)*(1-sit)
  },-2)
- return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="labrador" player={player} pose={pose} book={book}/>{book&&<FloatingBook key={book.id} book={book} pose={pose} drink={drink} model={model.copy} character="labrador"/>}</group>
+ return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character={character} player={player} pose={pose} book={book}/>{book&&<FloatingBook key={book.id} book={book} pose={pose} drink={drink} model={model.copy} character={character}/>}</group>
 }

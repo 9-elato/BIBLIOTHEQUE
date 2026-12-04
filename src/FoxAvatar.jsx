@@ -6,10 +6,10 @@ import React,{useEffect,useMemo,useRef} from 'react'
 import {useLibraryModel} from './useLibraryModel'
 import {useFrame} from '@react-three/fiber'
 import {FloatingBook} from './GhostGLB'
-const urls={fox:import.meta.env.BASE_URL+'models/fox_librarian.glb',rabbit:import.meta.env.BASE_URL+'models/rabbit_librarian.glb'}
+import {characterProfile} from './avatarCharacters.js'
 export default function FoxAvatar({moving,book,pose,player,character='fox'}){
  const drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
- const {scene}=useLibraryModel(urls[character]),root=useRef()
+ const {scene}=useLibraryModel(import.meta.env.BASE_URL+characterProfile(character).model),root=useRef()
  const model=useMemo(()=>prepareFoxAvatar(scene,character),[scene,character])
  useEffect(()=>()=>disposeFoxAvatar(model),[model])
  useFrame(({clock},dt)=>{

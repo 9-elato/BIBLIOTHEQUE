@@ -11,7 +11,7 @@ import {useLibraryModel} from './useLibraryModel'
 import {Box3,Matrix4,Vector3,MathUtils,DoubleSide} from 'three'
 import {detailedAvatarMaterial} from './avatarSurface'
 import {createMouthProbe,avatarMouthPoint} from './avatarHandPose.js'
-const url=`${import.meta.env.BASE_URL}models/ghost_avatar.glb`
+import {characterProfile} from './avatarCharacters.js'
 
 export function FloatingBook({book,pose,drink,model,character}){
  const root=useRef(),leaf=useRef(),left=useRef(),right=useRef()
@@ -49,9 +49,9 @@ export function FloatingBook({book,pose,drink,model,character}){
  </group>
 }
 
-export default function GhostGLB({moving,book=null,pose,player}){
+export default function GhostGLB({moving,book=null,pose,player,character='ghost'}){
  const drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
- const {scene}=useLibraryModel(url)
+ const {scene}=useLibraryModel(import.meta.env.BASE_URL+characterProfile(character).model)
  const model=useMemo(()=>{
   const copy=scene.clone(true),bounds=new Box3().setFromObject(copy)
   const size=bounds.getSize(new Vector3()),center=bounds.getCenter(new Vector3())
@@ -62,7 +62,7 @@ export default function GhostGLB({moving,book=null,pose,player}){
   if(sheet?.isMesh){
    sheet.geometry=sheet.geometry.clone()
    sheet.material=detailedAvatarMaterial(sheet.material,'ghost','cotton')
-   sheet.material.color.set('#f2e8db')
+   sheet.material.color.set(characterProfile(character).color)
    original=sheet.geometry.attributes.position.array.slice()
    sheet.geometry.computeBoundingBox();minY=sheet.geometry.boundingBox.min.y
    sheet.geometry.boundingSphere=null
@@ -74,7 +74,7 @@ export default function GhostGLB({moving,book=null,pose,player}){
    return {object,y:object.position.y,scale:object.scale.y}
   })
   return {copy,sheet,original,minY,eyes}
- },[scene])
+ },[scene,character])
  useEffect(()=>()=>{
   model.sheet?.geometry.dispose()
   model.sheet?.material.dispose()
@@ -107,6 +107,6 @@ export default function GhostGLB({moving,book=null,pose,player}){
   model.eyes.forEach(({object,scale})=>{object.scale.y=scale*blink*(1-.85*avatarActionState(pose?.current).eyeRest)})
  },-2)
  return <group ref={root} rotation={[0,Math.PI,0]}>
-  <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="ghost" player={player} pose={pose} book={book}/>{book&&<FloatingBook key={book.id||'key'} book={book} pose={pose} drink={drink} model={model.copy} character="ghost"/>}</group>
+  <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character={character} player={player} pose={pose} book={book}/>{book&&<FloatingBook key={book.id||'key'} book={book} pose={pose} drink={drink} model={model.copy} character={character}/>}</group>
  </group>
 }

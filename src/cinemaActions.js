@@ -1,10 +1,11 @@
+import {isGhostFamily} from './avatarCharacters.js'
 export const cinemaSeatMotion=new Map()
 export const CINEMA_SNACK_DURATION={popcorn:6.6,cola:3.8}
 export const CINEMA_STRAW_TIP=[0,.53,-.22]
 const GHOST_STRAW_TIP=[0,.53,-.43]
 // The ghost's flared sheet extends in front of its low face when reclining.
 // A longer bent straw lets its cup stay upright outside that silhouette.
-export const cinemaStrawTip=character=>character==='ghost'?GHOST_STRAW_TIP:CINEMA_STRAW_TIP
+export const cinemaStrawTip=character=>isGhostFamily(character)?GHOST_STRAW_TIP:CINEMA_STRAW_TIP
 export function positionCinemaCup(out,mouth,lift){return out.set(-.73*(1-lift)+mouth.x*lift,.40*(1-lift)+(mouth.y-CINEMA_STRAW_TIP[1])*lift,.48*(1-lift)+(mouth.z-CINEMA_STRAW_TIP[2])*lift+.32*Math.sin(Math.PI*lift))}
 const smooth=t=>{const v=Math.max(0,Math.min(1,t));return v*v*(3-2*v)}
 // One clock drives the paw, food and cup. Popcorn has three complete trips.

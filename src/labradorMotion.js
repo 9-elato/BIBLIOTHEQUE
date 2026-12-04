@@ -30,10 +30,10 @@ function recolorMaterial(source,[color,bakedLuminance]){
  material.customProgramCacheKey=()=>'labrador-palette'
  return material
 }
-export function prepareLabrador(scene){
+export function prepareLabrador(scene,character='labrador'){
  const ownedGeometries=new Set(),ownedMaterials=new Set(),eyes=[]
- const copy=scene.clone(true),bounds=new Box3().setFromObject(copy),scale=1.7/(bounds.max.y-bounds.min.y)
- const depthScale=FOX_MATCH.depth/(bounds.max.z-bounds.min.z)
+ const copy=scene.clone(true),bounds=new Box3().setFromObject(copy),scale=1.7/(copy.getObjectByName('CHARACTER_ROOT')?.userData.avatarReferenceHeight||bounds.max.y-bounds.min.y)
+ const depthScale=FOX_MATCH.depth/(copy.getObjectByName('CHARACTER_ROOT')?.userData.avatarReferenceDepth||bounds.max.z-bounds.min.z)
  copy.updateMatrixWorld(true)
  for(const name of ['LabradorEyeL','LabradorEyeR']){
   const eye=copy.getObjectByName(name)
@@ -62,7 +62,7 @@ export function prepareLabrador(scene){
    if(!materials.has(o.material))materials.set(o.material,new MeshPhysicalMaterial({name:'Labrador matte '+o.material.name,color:o.material.color.clone(),roughness:1,metalness:0,clearcoat:0,specularIntensity:0,envMapIntensity:0}))
    o.material=materials.get(o.material);ownedMaterials.add(o.material);return
   }
-  const swatch=palette[o.material?.name]
+  const swatch=character==='jindo'?null:palette[o.material?.name]
   if(!swatch)return
   if(!materials.has(o.material))materials.set(o.material,recolorMaterial(o.material,swatch))
   o.material=materials.get(o.material);ownedMaterials.add(o.material)

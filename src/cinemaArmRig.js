@@ -1,3 +1,4 @@
+import {isDogFamily} from './avatarCharacters.js'
 import {Box3,Matrix4,Vector3} from 'three'
 
 // Deform only the free end of the existing arm. Its attachment vertices never
@@ -12,7 +13,7 @@ export function createCinemaArm(node,character){
   const culled=mesh.frustumCulled;mesh.geometry=geometry;mesh.frustumCulled=false
   parts.push({mesh,original,geometry,toArm,fromArm,points,culled})
  })
- const shoulder=character==='labrador'?new Vector3():new Vector3((box.min.x+box.max.x)*.5,box.max.y-(box.max.y-box.min.y)*.12,(box.min.z+box.max.z)*.5)
+ const shoulder=isDogFamily(character)?new Vector3():new Vector3((box.min.x+box.max.x)*.5,box.max.y-(box.max.y-box.min.y)*.12,(box.min.z+box.max.z)*.5)
  const points=parts.flatMap(p=>p.points),sorted=[...points].sort((a,b)=>b.distanceToSquared(shoulder)-a.distanceToSquared(shoulder)),palm=new Vector3()
  const count=Math.max(1,Math.ceil(sorted.length*.12));for(let i=0;i<count;i++)palm.add(sorted[i]);palm.divideScalar(count)
  const axis=palm.clone().sub(shoulder),length=axis.length();axis.normalize()

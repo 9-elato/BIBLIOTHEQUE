@@ -1,3 +1,4 @@
+import {CHARACTER_PROFILES,isGhostFamily} from '../src/avatarCharacters.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Matrix4,Vector3} from 'three'
@@ -5,7 +6,7 @@ import {avatarHarness} from './avatar-motion-harness.mjs'
 import {avatarHandNodes,avatarMouthPoint,createMouthProbe} from '../src/avatarHandPose.js'
 import {cinemaStrawTip,CINEMA_SNACK_DURATION,cinemaSnackMotion,returnCinemaSnack} from '../src/cinemaActions.js'
 
-const characters=['ghost','fox','labrador','rabbit']
+const characters=CHARACTER_PROFILES.map(({id})=>id)
 const up=new Vector3(0,1,0),probe=createMouthProbe(),inverse=new Matrix4()
 function accessories(actor){return actor.scene.getObjectByName('Avatar accessories')}
 function mouth(actor,character){
@@ -30,7 +31,7 @@ test('production avatars use the requested hand, meet the mouth, and return smoo
   try{
    const nodes=avatarHandNodes(actor.scene,character),rest={left:geometrySnapshot(nodes.left),right:geometrySnapshot(nodes.right)}
    const root=accessories(actor)
-   if(character!=='ghost'){
+   if(!isGhostFamily(character)){
     for(const side of ['left','right']){
      const p=nodes[side].getWorldPosition(new Vector3()).applyMatrix4(new Matrix4().copy(root.matrixWorld).invert())
      assert.ok(side==='left'?p.x>=0:p.x<=0,'left/right use the character viewpoint')
@@ -44,7 +45,7 @@ test('production avatars use the requested hand, meet the mouth, and return smoo
     assertUpright(bucket,'popcorn bucket stays in the armrest')
     const contact=kind==='cola'?new Vector3(...cinemaStrawTip(character)).applyMatrix4(cup.matrixWorld):kernel.getWorldPosition(new Vector3())
     assert.ok(contact.distanceTo(mouth(actor,character))<(kind==='cola'?1e-6:.06),'food/straw reaches the mouth')
-    if(character==='ghost'&&kind==='cola'){
+    if(isGhostFamily(character)&&kind==='cola'){
      const sheet=actor.scene.getObjectByName('GHOST_OnePiece_Sheet'),positions=sheet.geometry.attributes.position
      const toCup=new Matrix4().copy(cup.matrixWorld).invert().multiply(sheet.matrixWorld),point=new Vector3()
      for(let i=0;i<positions.count;i++){
@@ -53,7 +54,7 @@ test('production avatars use the requested hand, meet the mouth, and return smoo
      }
     }
     const grip=kind==='cola'?new Vector3(-.12,.24,0).applyMatrix4(cup.matrixWorld):kernel.position.clone().add(new Vector3(.04,-.025,0)).applyMatrix4(root.matrixWorld)
-    if(character==='ghost'){
+    if(isGhostFamily(character)){
      const hand=actor.scene.getObjectByName('Ghost hand '+active)
      assert.equal(hand.visible,true);assert.equal(actor.scene.getObjectByName('Ghost hand '+inactive).visible,false)
      assert.ok(hand.getWorldPosition(new Vector3()).distanceTo(grip)<1e-6)
@@ -81,7 +82,7 @@ test('production avatars use the requested hand, meet the mouth, and return smoo
     if(elapsed<.30)assert.equal(cinemaSnackMotion(snack).reach,1,'hold the cup until parked')
    }
    actor.step({amount:1,cinema:true})
-   if(character==='ghost')for(const side of ['left','right'])assert.equal(actor.scene.getObjectByName('Ghost hand '+side).visible,false)
+   if(isGhostFamily(character))for(const side of ['left','right'])assert.equal(actor.scene.getObjectByName('Ghost hand '+side).visible,false)
    else for(const side of ['left','right'])assert.equal(changed(nodes[side],rest[side]),false,'arm restores the original mesh')
   }finally{await actor.dispose()}
  })}finally{await harness.dispose()}
@@ -100,7 +101,7 @@ test('books leave faces visible and both hands follow the book through posture c
     const nodes=avatarHandNodes(actor.scene,character)
     for(const side of ['left','right']){
      const target=new Vector3(side==='left'?-.32:.32,-.05,.03).applyMatrix4(book.matrixWorld)
-     if(character==='ghost'){
+     if(isGhostFamily(character)){
       const hand=actor.scene.getObjectByName('Ghost hand '+side)
       assert.equal(hand.visible,true);assert.ok(hand.getWorldPosition(new Vector3()).distanceTo(target)<.002,'both ghost hands grip the book')
      }else assert.ok(nearestVertex(nodes[side],target)<.12,'both paws grip the book')
@@ -117,7 +118,7 @@ test('books leave faces visible and both hands follow the book through posture c
     const book=actor.scene.getObjectByName('Carried book'),nodes=avatarHandNodes(actor.scene,character)
     for(const side of ['left','right']){
      const target=new Vector3(side==='left'?-.32:.32,-.05,.03).applyMatrix4(book.matrixWorld)
-     if(character==='ghost')assert.ok(actor.scene.getObjectByName('Ghost hand '+side).getWorldPosition(new Vector3()).distanceTo(target)<.012,'walking ghost keeps both hands on the book')
+     if(isGhostFamily(character))assert.ok(actor.scene.getObjectByName('Ghost hand '+side).getWorldPosition(new Vector3()).distanceTo(target)<.012,'walking ghost keeps both hands on the book')
      else assert.ok(nearestVertex(nodes[side],target)<.12,'walking paws keep hold of the book')
     }
    }

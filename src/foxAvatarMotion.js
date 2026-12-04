@@ -1,3 +1,4 @@
+import {isRabbitFamily} from './avatarCharacters.js'
 import {Box3,MathUtils} from 'three'
 import {avatarActionState,foxSide,FOX_MOVING_PARTS,RABBIT_MOVING_PARTS} from './avatarActionState.js'
 import {detailedAvatarMaterial} from './avatarSurface.js'
@@ -7,7 +8,7 @@ import {avatarEyeMaterial,eyeOpenness} from './avatarEyes.js'
 // shrinking its hands and seated pelvis away from their interaction points.
 export function prepareFoxAvatar(scene,character='fox'){
  const copy=scene.clone(true),box=new Box3().setFromObject(copy)
- const reference=character==='rabbit'?copy.getObjectByName('RABBIT_ROOT')?.userData.avatarReferenceHeight:null
+ const reference=copy.getObjectByName('CHARACTER_ROOT')?.userData.avatarReferenceHeight||(isRabbitFamily(character)?copy.getObjectByName('RABBIT_ROOT')?.userData.avatarReferenceHeight:null)
  const scale=1.7/(reference||box.max.y-box.min.y),parts=[],materials=new Map()
  copy.traverse(o=>{
   if(!o.isMesh)return
@@ -18,8 +19,8 @@ export function prepareFoxAvatar(scene,character='fox'){
    const key=o.name.startsWith('Eye')?'shared-eye':source
    if(!materials.has(key)){
     // Keep the rabbit's smooth matte coat free of grain and sharp sheen.
-    const material=o.name.startsWith('Eye')?avatarEyeMaterial():character==='rabbit'?source.clone():detailedAvatarMaterial(source,'fox',kind)
-    if(character==='rabbit'&&kind==='fur'){
+    const material=o.name.startsWith('Eye')?avatarEyeMaterial():isRabbitFamily(character)||character==='saha'?source.clone():detailedAvatarMaterial(source,'fox',kind)
+    if(isRabbitFamily(character)&&kind==='fur'){
      material.roughness=.98
      material.metalness=0
      if(material.isMeshPhysicalMaterial){material.sheen=.08;material.sheenRoughness=1;material.specularIntensity=.1}
@@ -30,7 +31,7 @@ export function prepareFoxAvatar(scene,character='fox'){
   })
   o.material=Array.isArray(o.material)?refined:refined[0]
  })
- for(const name of character==='rabbit'?RABBIT_MOVING_PARTS:FOX_MOVING_PARTS){
+ for(const name of isRabbitFamily(character)?RABBIT_MOVING_PARTS:FOX_MOVING_PARTS){
   const o=copy.getObjectByName(name)
   if(o)parts.push({o,p:o.position.clone(),r:o.rotation.clone(),s:o.scale.clone()})
  }

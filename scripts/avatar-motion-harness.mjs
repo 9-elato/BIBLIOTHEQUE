@@ -1,3 +1,4 @@
+import {CHARACTER_PROFILES} from '../src/avatarCharacters.js'
 import React from 'react'
 import {build} from 'esbuild'
 import {readFile,mkdir,mkdtemp,writeFile,rm} from 'node:fs/promises'
@@ -15,11 +16,12 @@ export async function avatarHarness(){
  const file=path.join(folder,'runtime.mjs')
  globalThis.__avatarAuditModels=new Map()
  const loader=new GLTFLoader().register(()=>({name:'audit-image-placeholder',loadTexture:()=>Promise.resolve(new Texture())}))
- for(const filename of ['ghost_avatar','fox_librarian','labrador_arsenal','rabbit_librarian']){
+ for(const {model} of CHARACTER_PROFILES){
+  const filename=model.split('/').pop().replace('.glb','')
   const bytes=await readFile(`public/models/${filename}.glb`)
   globalThis.__avatarAuditModels.set(filename+'.glb',await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),''))
  }
- await build({stdin:{contents:"export {default as fox} from './src/FoxAvatar.jsx'; export {default as rabbit} from './src/FoxAvatar.jsx'; export {default as ghost} from './src/GhostGLB.jsx'; export {default as labrador} from './src/LabradorAvatar.jsx';",resolveDir:process.cwd()},outfile:file,bundle:true,platform:'node',format:'esm',packages:'external',logLevel:'silent',define:{'import.meta.env.BASE_URL':'"/"'},plugins:[{name:'local-avatar-models',setup(b){b.onLoad({filter:/[\\/]useLibraryModel\.[jt]sx?$/},()=>({contents:"export function useLibraryModel(url){return globalThis.__avatarAuditModels.get(url.split('/').pop())}",loader:'js'}))}}]})
+ await build({stdin:{contents:"export {default as fox} from './src/FoxAvatar.jsx'; export {default as rabbit} from './src/FoxAvatar.jsx'; export {default as ghost} from './src/GhostGLB.jsx'; export {default as labrador,default as jindo} from './src/LabradorAvatar.jsx'; export {default as noa} from './src/GhostGLB.jsx'; export {default as saha,default as oat} from './src/FoxAvatar.jsx';",resolveDir:process.cwd()},outfile:file,bundle:true,platform:'node',format:'esm',packages:'external',logLevel:'silent',define:{'import.meta.env.BASE_URL':'"/"'},plugins:[{name:'local-avatar-models',setup(b){b.onLoad({filter:/[\\/]useLibraryModel\.[jt]sx?$/},()=>({contents:"export function useLibraryModel(url){return globalThis.__avatarAuditModels.get(url.split('/').pop())}",loader:'js'}))}}]})
  const components=await import(pathToFileURL(file).href+'?t='+Date.now())
  return {
   async mount(character,initialPose={},book=null){

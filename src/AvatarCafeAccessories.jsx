@@ -1,4 +1,4 @@
-import {isFoxFamily} from './avatarCharacters.js'
+import {isFoxFamily,isGhostFamily,isDogFamily,characterProfile} from './avatarCharacters.js'
 import {HAND_SIGN,avatarHandNodes,createCupPose,poseCinemaCup,poseCinemaBucket,createMouthProbe,avatarMouthPoint} from './avatarHandPose.js'
 import {drinkGripPoint,createSeatDrinkPose,poseSeatDrinkCup} from './seatDrinkPose.js'
 import {avatarActionState,bathAccessory} from './avatarActionState.js'
@@ -26,7 +26,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
  const [kit,setKit]=useState(readKit)
  useEffect(()=>{const sync=()=>setKit(readKit());window.addEventListener('library-records-dirty',sync);window.addEventListener('library-records-updated',sync);return()=>{window.removeEventListener('library-records-dirty',sync);window.removeEventListener('library-records-updated',sync)}},[])
  const root=useRef(),cup=useRef(),snackRoot=useRef(),kernel=useRef(),soda=useRef(),teaCup=useRef(),feet=useRef([]),drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
- const rig=useMemo(()=>{const nodes=avatarHandNodes(model,character);return {feet:isFoxFamily(character)?['Boot_L','Boot_R'].map(n=>model.getObjectByName(n)):character==='labrador'?['LabradorLegL','LabradorLegR'].map(n=>model.getObjectByName(n)):[],hand:nodes.left,right:nodes.right,mouth:model.getObjectByName(isFoxFamily(character)?'Mouth_•_small_smile':'Body_material_8'),box:new Box3(),inverse:new Matrix4(),parentInverse:new Matrix4(),size:new Vector3(),center:new Vector3(),target:new Vector3(),mouthPoint:new Vector3(),delta:new Vector3()}},[model,character])
+ const rig=useMemo(()=>{const nodes=avatarHandNodes(model,character);return {feet:isFoxFamily(character)?['Boot_L','Boot_R'].map(n=>model.getObjectByName(n)):isDogFamily(character)?['LabradorLegL','LabradorLegR'].map(n=>model.getObjectByName(n)):[],hand:nodes.left,right:nodes.right,mouth:model.getObjectByName(isFoxFamily(character)?'Mouth_•_small_smile':'Body_material_8'),box:new Box3(),inverse:new Matrix4(),parentInverse:new Matrix4(),size:new Vector3(),center:new Vector3(),target:new Vector3(),mouthPoint:new Vector3(),delta:new Vector3()}},[model,character])
  const bathParts=useMemo(()=>{const a=[];model.traverse(o=>{if(bathAccessory(o,character))a.push({node:o,visible:o.visible})});return a},[model,character])
  useEffect(()=>()=>bathParts.forEach(p=>{p.node.visible=p.visible}),[bathParts])
  const hands=useMemo(()=>({left:{target:new Vector3(),reach:0},right:{target:new Vector3(),reach:0}}),[model])
@@ -42,17 +42,17 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   if(!root.current)return
   root.current.updateWorldMatrix(true,false);rig.inverse.copy(root.current.matrixWorld).invert()
   for(const hand of Object.values(ghostHands.current))if(hand)hand.visible=false
-  const ghostHand=(side,target,reach)=>{const hand=ghostHands.current[side];if(!hand)return;hand.visible=character==='ghost'&&reach>.01;hand.position.set(HAND_SIGN[side]*.30,.45,.20).lerp(target,reach)}
+  const ghostHand=(side,target,reach)=>{const hand=ghostHands.current[side];if(!hand)return;hand.visible=isGhostFamily(character)&&reach>.01;hand.position.set(HAND_SIGN[side]*.30,.45,.20).lerp(target,reach)}
   const q=pose?.current?.quiet,writing=q?.kind==='quiet-copy'&&q.stage==='writing'
   const drying=q?.kind==='quiet-spring-dry'
   dryTowel.current.visible=!!drying
-  if(drying){dryTowel.current.position.set(0,.72+.065*Math.sin(q.progress*Math.PI*6),character==='ghost'?.67:.72);dryTowel.current.rotation.z=.04*Math.sin(q.progress*Math.PI*6)}
+  if(drying){dryTowel.current.position.set(0,.72+.065*Math.sin(q.progress*Math.PI*6),isGhostFamily(character)?.67:.72);dryTowel.current.rotation.z=.04*Math.sin(q.progress*Math.PI*6)}
   pen.current.visible=!!writing
   if(writing){const t=(Date.now()-q.started)/1000;pen.current.rotation.set(.7,0,-.4+.03*Math.sin(t*12));pen.current.getObjectByName('writing-pen').material.color.set(PENS.find(p=>p.id===q.pen)?.color||'#343c40');pen.current.position.set(.28+.008*Math.sin(t*13),.84+.004*Math.sin(t*17),.55)}
   const ritual=pose?.current?.ritual,bathing=pose?.current?.bathing,bar=pose?.current?.bookbar,barSide=seatDrinkHand(pose?.current?.seatId)
   bathParts.forEach(p=>{p.node.visible=bathing?false:p.visible})
   towel.current.visible=Boolean(bathing)
-  if(bathing){const head=model.getObjectByName(isFoxFamily(character)?'Head_•_cream_cheek_mask':character==='labrador'?'Body_material_3':'GHOST_OnePiece_Sheet');if(head){head.updateWorldMatrix(true,true);rig.box.setFromObject(head).applyMatrix4(rig.inverse);rig.box.getCenter(rig.center);towel.current.position.set(rig.center.x,rig.box.max.y+.04,rig.center.z)}}
+  if(bathing){const head=model.getObjectByName(isFoxFamily(character)?'Head_•_cream_cheek_mask':isDogFamily(character)?'Body_material_3':'GHOST_OnePiece_Sheet');if(head){head.updateWorldMatrix(true,true);rig.box.setFromObject(head).applyMatrix4(rig.inverse);rig.box.getCenter(rig.center);towel.current.position.set(rig.center.x,rig.box.max.y+.04,rig.center.z)}}
   teaCup.current.visible=!!ritual&&ritual.kind==='tea'&&['ready','sipping','lifting','placing'].includes(ritual.stage)
   if(teaCup.current.visible){const liquid=teaCup.current.getObjectByName('drink-liquid');if(liquid&&ritual.color)liquid.material.color.set(ritual.color)}
   const p=player?.current,wear=kit.slippers&&p&&p.level>=0&&p.level<.6&&cinemaInside(p.x,p.z)
@@ -125,7 +125,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   <CinemaBlanket model={model} character={character} pose={pose} enabled={kit.blanket}/>
   <group name="Cinema popcorn kernel" ref={snackRoot} visible={false}><mesh ref={kernel}><BlenderPropGeometry kind="sphere" args={[.045,1]}/><meshStandardMaterial color="#f1deb0"/></mesh></group>
   <group name="Cinema cola" ref={soda} visible={false}><CafeDrinkModel drink={{vessel:'glass',color:'#362820',straw:'cinema',strawTip}}/></group>
-  {["left","right"].map(side=><mesh key={side} name={"Ghost hand "+side} ref={node=>ghostHands.current[side]=node} visible={false} scale={[.065,.07,.065]}><BlenderPropGeometry kind="sphere" args={[1,12,8]}/><meshStandardMaterial color="#f2e8db" roughness={.9}/></mesh>)}
+  {["left","right"].map(side=><mesh key={side} name={"Ghost hand "+side} ref={node=>ghostHands.current[side]=node} visible={false} scale={[.065,.07,.065]}><BlenderPropGeometry kind="sphere" args={[1,12,8]}/><meshStandardMaterial color={characterProfile(character).color} roughness={.98}/></mesh>)}
   <group name="Cinema popcorn bucket" ref={popcornBucket} visible={false} position={[.60,.575,.48]}><mesh><BlenderPropGeometry kind="cylinder" args={[.18,.13,.35,14]}/><meshStandardMaterial color="#eadfc5"/></mesh>{Array.from({length:9},(_,i)=><mesh key={i} position={[Math.cos(i*2.4)*.1,.18+Math.sin(i)*.03,Math.sin(i*2.4)*.1]}><BlenderPropGeometry kind="sphere" args={[.055,0]}/><meshStandardMaterial color="#efe0ac"/></mesh>)}</group>
   {drink&&<group ref={cup}><CafeDrinkModel drink={drink}/></group>}
  </group>
