@@ -1,0 +1,118 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Box3,Vector3,Texture} from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {prepareLabrador,animateLabrador,disposeLabrador} from '../src/labradorMotion.js'
+
+const loader=new GLTFLoader().register(()=>({name:'dog-reference-texture',loadTexture:()=>Promise.resolve(new Texture())}))
+async function load(stem){
+ const data=readFileSync(`public/models/${stem}.glb`)
+ const {scene}=await loader.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
+ scene.updateMatrixWorld(true)
+ return scene
+}
+const [fox,rado,jindo]=await Promise.all(['fox_librarian','labrador_arsenal','jindo_ufc'].map(load))
+function normalizedShape(mesh){
+ const positions=mesh.geometry.attributes.position,points=[]
+ for(let i=0;i<positions.count;i++)points.push(new Vector3().fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld))
+ const bounds=new Box3().setFromPoints(points),center=bounds.getCenter(new Vector3()),size=bounds.getSize(new Vector3())
+ return [...new Set(points.map(p=>p.sub(center).divide(size).toArray().map(v=>v.toFixed(3).replace('-0.000','0.000')).join(',')))].sort()
+}
+
+test('both dog eyes share the rounded fox contour, rather than only matching its dimensions',()=>{
+ const expected=normalizedShape(fox.getObjectByName('Eye_L'))
+ for(const scene of [rado,jindo])for(const side of ['L','R']){
+  assert.deepEqual(normalizedShape(scene.getObjectByName('LabradorEye'+side)),expected)
+ }
+})
+
+test('reference breeds have creamy beige floppy ears and ivory white triangular ears',()=>{
+ assert.equal(rado.getObjectByName('Body_material_3').material.color.getHexString(),'f3ddbb')
+ assert.equal(jindo.getObjectByName('Body_material_3').material.color.getHexString(),'fffdf7')
+ for(const side of ['L','R']){
+  const floppy=rado.getObjectByName('Rado_floppy_ear_'+side),upright=jindo.getObjectByName('Jindo_upright_ear_'+side)
+  const f=new Box3().setFromObject(floppy),u=new Box3().setFromObject(upright)
+  const face=new Box3().setFromObject(jindo.getObjectByName('Body_material_3'))
+  assert.equal(floppy.material.color.getHexString(),'f3ddbb','ear roots share the head color')
+  assert.equal(upright.material.color.getHexString(),'fffdf7')
+  assert.ok(f.min.y<2&&f.max.y<3.25,'Labrador ears hang along the cheeks')
+  assert.ok(f.getSize(new Vector3()).z>.80,'Labrador ear has a broad side silhouette')
+  assert.ok(u.getSize(new Vector3()).z>.50,'Jindo ear has thickness from the side')
+  assert.ok(u.max.y>face.max.y+.30&&u.min.y<face.max.y-.35,'Jindo ears stand up with roots inside the head')
+  const p=upright.geometry.attributes.position,tip=[]
+  for(let i=0;i<p.count;i++){
+   const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(upright.matrixWorld)
+   if(v.y>u.max.y-.10)tip.push(v)
+  }
+  const tipWidth=new Box3().setFromPoints(tip).getSize(new Vector3()).x
+  assert.ok(tipWidth>.13&&tipWidth<u.getSize(new Vector3()).x*.60,'Jindo has a rounded triangular corner, not a needle tip')
+  const fp=floppy.geometry.attributes.position,upper=[],lower=[]
+  for(let i=0;i<fp.count;i++){
+   const v=new Vector3().fromBufferAttribute(fp,i).applyMatrix4(floppy.matrixWorld)
+   if(v.y>3.02&&v.y<3.16)upper.push(v)
+   if(v.y>2.13&&v.y<2.36)lower.push(v)
+  }
+  assert.ok(new Box3().setFromPoints(lower).getSize(new Vector3()).z>new Box3().setFromPoints(upper).getSize(new Vector3()).z*1.5,'Labrador lobe broadens toward the bottom')
+ }
+ for(const scene of [rado,jindo]){
+  assert.ok(scene.getObjectByName('Body_material_3').material.roughness>=.96)
+  assert.ok(new Box3().setFromObject(scene.getObjectByName('Dog_belly')).max.y<1.8,'no old cut head fragments protrude through the collar')
+ }
+})
+
+test('head, body, arms and tails retain balanced companion proportions in all views',()=>{
+ for(const scene of [rado,jindo]){
+  const head=new Box3().setFromObject(scene.getObjectByName('Body_material_3'))
+  const torso=new Box3().setFromObject(scene.getObjectByName('Body_material_6'))
+  const foot=new Box3().setFromObject(scene.getObjectByName('LabradorLegL'))
+  const headHeight=head.max.y-head.min.y,bodyHeight=head.min.y-foot.min.y
+  assert.ok(headHeight/bodyHeight>.90&&headHeight/bodyHeight<1.12,'head and body are close in height')
+  for(const side of ['L','R']){
+   const arm=new Box3().setFromObject(scene.getObjectByName('Arm'+side+'_material_0'))
+   assert.ok(arm.min.y>torso.min.y+.25&&arm.max.y<torso.max.y+.05,'paws rest beside the waist')
+   assert.ok(arm.getSize(new Vector3()).y/bodyHeight>.32&&arm.getSize(new Vector3()).y/bodyHeight<.45)
+  }
+  const tail=new Box3().setFromObject(scene.getObjectByName('LabradorTail'))
+  assert.ok(tail.min.y<bodyHeight*.5&&tail.max.y<head.min.y+.20,'tail stays attached below the neck')
+  scene.getObjectByName('LabradorTail').traverse(o=>{
+   if(!o.isMesh)return
+   assert.equal(o.material,scene.getObjectByName('Body_material_3').material,'tail uses the same matte coat as the head')
+   assert.ok(o.geometry.attributes.uv,'tail carries continuous short-coat texture coordinates')
+   const p=o.geometry.attributes.position,index=o.geometry.index,a=new Vector3(),b=new Vector3(),c=new Vector3()
+   let volume=0
+   for(let i=0;i<(index?.count||p.count);i+=3){
+    a.fromBufferAttribute(p,index?index.getX(i):i);b.fromBufferAttribute(p,index?index.getX(i+1):i+1);c.fromBufferAttribute(p,index?index.getX(i+2):i+2)
+    volume+=a.dot(b.cross(c))/6
+   }
+   assert.ok(volume>0,'tail faces point outward for correct coat lighting')
+  })
+ }
+})
+
+test('tailored sleeves and Jindo wristband follow the arms through walking and reading',()=>{
+ for(const [id,scene,prefix] of [['labrador',rado,'Arsenal_white_sleeve_'],['jindo',jindo,'Jindo_sweatshirt_sleeve_']]){
+  const model=prepareLabrador(scene,id)
+  try{
+   for(const side of ['L','R']){
+    const sleeve=model.copy.getObjectByName(prefix+side)
+    assert.equal(sleeve.parent,model.parts['Arm'+side].node)
+    const local=sleeve.matrix.clone()
+    animateLabrador(model,.5,1/60,true,true,0)
+    model.copy.updateMatrixWorld(true)
+    assert.deepEqual(sleeve.matrix.elements,local.elements,'fabric stays attached to the arm')
+   }
+   if(id==='jindo'){
+    assert.equal(model.copy.getObjectByName('Jindo_red_wristband').parent,model.parts.ArmL.node)
+    assert.ok(model.copy.getObjectByName('Jindo_UFC_red_patch'))
+    assert.ok(model.copy.getObjectByName('Jindo_kangaroo_pocket'))
+   }else{
+    assert.ok(model.copy.getObjectByName('Arsenal_shield_patch'))
+    assert.ok(model.copy.getObjectByName('Arsenal_original_knitted_scarf'))
+    assert.ok(model.copy.getObjectByName('Arsenal_original_scarf_fringe'))
+    assert.equal(model.copy.getObjectByName('Arsenal_scarf_lettering'),undefined,'original scarf has no added ARSENAL text')
+    assert.equal(model.parts.Football,undefined)
+   }
+  }finally{disposeLabrador(model)}
+ }
+})

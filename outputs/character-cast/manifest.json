@@ -56,20 +56,6 @@
     "expression": "neutral"
   },
   {
-    "id": "jindo",
-    "label": "Jindo",
-    "source": "assets\\blender\\character_sources\\labrador_arsenal.glb",
-    "sourceSha256": "0ce0092e7a3e04c08e41b5ec71288160979b35e9beeb634c2f9146058e37edfb",
-    "model": "public\\models\\jindo_ufc.glb",
-    "modelSha256": "84f9a6d8d6d75e8d0b54da579def94501a8e568c633be48da1307ec371a0d2d3",
-    "blend": "assets\\blender\\characters\\jindo.blend",
-    "referenceHeight": 4.007696013897657,
-    "height": 4.0511463694274426,
-    "triangles": 42980,
-    "renderer": "Blender Cycles",
-    "expression": "neutral"
-  },
-  {
     "id": "rabbit",
     "label": "Ore",
     "source": "assets\\blender\\character_sources\\rabbit_librarian.glb",
@@ -103,11 +89,25 @@
     "source": "assets\\blender\\character_sources\\labrador_arsenal.glb",
     "sourceSha256": "0ce0092e7a3e04c08e41b5ec71288160979b35e9beeb634c2f9146058e37edfb",
     "model": "public\\models\\labrador_arsenal.glb",
-    "modelSha256": "cc7a73e9af5f16dab93c24f9e691007323f4d0fad7925e5b275641a986473459",
+    "modelSha256": "9d3f1fc35477471daffff5a67c937bbbadb79857b38952584ab3807dbf3c5f62",
     "blend": "assets\\blender\\characters\\labrador.blend",
     "referenceHeight": 4.007696013897657,
-    "height": 3.5760294012725353,
-    "triangles": 47708,
+    "height": 3.531146388500929,
+    "triangles": 47871,
+    "renderer": "Blender Cycles",
+    "expression": "neutral"
+  },
+  {
+    "id": "jindo",
+    "label": "Jindo",
+    "source": "assets\\blender\\character_sources\\labrador_arsenal.glb",
+    "sourceSha256": "0ce0092e7a3e04c08e41b5ec71288160979b35e9beeb634c2f9146058e37edfb",
+    "model": "public\\models\\jindo_ufc.glb",
+    "modelSha256": "912b1367edc2b8d4bf8d02feaad17505cdc50c9394ba445587c8a3cf9db258d2",
+    "blend": "assets\\blender\\characters\\jindo.blend",
+    "referenceHeight": 4.007696013897657,
+    "height": 3.8511463217437267,
+    "triangles": 37702,
     "renderer": "Blender Cycles",
     "expression": "neutral"
   }

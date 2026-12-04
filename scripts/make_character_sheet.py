@@ -26,3 +26,22 @@ for i,(id,name,species,taste) in enumerate(rows):
 draw.text((76,1296),'같은 모델을 웹용 GLB와 편집용 .blend로 저장했습니다.',font=face(18),fill='#817468')
 sheet.save(FOLDER/'eight-characters-blender.png')
 print(FOLDER/'eight-characters-blender.png')
+
+if all((FOLDER/(id+'-back.png')).exists() for id in ['labrador','jindo']):
+ dogs=Image.new('RGB',(1800,1360),'#f4f0e7');draw=ImageDraw.Draw(dogs)
+ draw.text((68,35),'라도 · 진도',font=face(46),fill='#332e29')
+ draw.text((70,104),'BLENDER CYCLES  /  참고 이미지 반영 · 실제 사이트 모델',font=face(21),fill='#756b60')
+ for row,(id,title,detail) in enumerate([
+   ('labrador','라도 · 래브라도','크림 베이지 · 넓게 처진 귀 · 아스날 유니폼과 목도리'),
+   ('jindo','진도 · 진돗개','아이보리 화이트 · 선 삼각 귀 · UFC 후드와 빨간 손목 밴드')]):
+  y=160+row*578
+  draw.rounded_rectangle((50,y,1750,y+552),radius=24,fill='#faf8f3',outline='#ded7ca',width=2)
+  for col,(suffix,label) in enumerate([('-front','정면'),('-side','측면'),('-back','후면')]):
+   frame=Image.open(FOLDER/(id+suffix+'.png')).convert('RGBA');frame.thumbnail((500,430),Image.Resampling.LANCZOS)
+   x=85+col*550
+   dogs.paste(frame,(x+(500-frame.width)//2,y+14+(430-frame.height)//2),frame)
+   draw.text((x+250,y+446),label,font=face(18),fill='#8a7c6c',anchor='mt')
+  draw.text((82,y+480),title,font=face(25),fill='#40382e')
+  draw.text((430,y+485),detail,font=face(20),fill='#766954')
+ dogs.save(FOLDER/'dogs-reference-blender.png')
+ print(FOLDER/'dogs-reference-blender.png')

@@ -16,6 +16,7 @@ import bmesh
 from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
 SOURCE = ROOT / 'assets/blender/character_sources'
 BLENDS = ROOT / 'assets/blender/characters'
 OUTPUT = ROOT / 'outputs/character-cast'
@@ -168,6 +169,7 @@ def replace_materials(mapping):
 
 def load_source(stem, label, char):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.preferences.filepaths.save_version=0
     bpy.ops.import_scene.gltf(filepath=str(SOURCE / (stem + '.glb')))
     scene = next((s for s in bpy.data.scenes if any(o.name == 'Pear body' for o in s.objects)), bpy.context.scene)
     bpy.context.window.scene = scene
@@ -277,83 +279,10 @@ def strip_dog(root):
     root['avatarReferenceDepth'] = 2.513
 
 
-def dog_ear(name, side, mat, inset, parent):
-    base = Vector((side*.66, -.01, 3.06))
-    rows, sides = 32, 32
-    vertices, faces = [], []
-    for j in range(rows+1):
-        t = j/rows
-        width = .36 * max(.0005, math.sin(math.pi*t))**.65 * (1-.22*t)
-        depth = .185 * max(.0005, math.sin(math.pi*t))**.55
-        center = base + Vector((side*.23*t, .04*t, 1.03*t))
-        for i in range(sides):
-            a = math.tau*i/sides
-            vertices.append(tuple(center + Vector((width*math.cos(a), depth*math.sin(a), 0))))
-            if j < rows:
-                q = j*sides+i; n=j*sides+(i+1)%sides
-                faces.append((q,n,n+sides,q+sides))
-    data = bpy.data.meshes.new(name); data.from_pydata(vertices,[],faces); data.update()
-    obj=bpy.data.objects.new(name,data);bpy.context.collection.objects.link(obj)
-    obj.data.materials.append(mat); parent_world(obj,parent); smooth(obj)
-    # A tapered inset follows the front of the padded outer ear.
-    vertices,faces=[],[]
-    for j in range(25):
-        t=.17+.67*j/24
-        width=.36*math.sin(math.pi*t)**.65*(1-.22*t)
-        depth=.185*math.sin(math.pi*t)**.55
-        center=base+Vector((side*.23*t,.04*t,1.03*t))
-        for i in range(13):
-            x=.21*math.sin(math.pi*j/24)**.65*(2*i/12-1)
-            y=-depth*math.sqrt(max(0,1-(x/width)**2))-.007
-            vertices.append(tuple(center+Vector((x,y,0))))
-            if j<24 and i<12:
-                k=j*13+i;faces.append((k,k+1,k+14,k+13))
-    data=bpy.data.meshes.new(name+' inset');data.from_pydata(vertices,[],faces);data.update()
-    obj=bpy.data.objects.new(name+' inset',data);bpy.context.collection.objects.link(obj)
-    obj.data.materials.append(inset);parent_world(obj,parent);smooth(obj)
-
-
 def make_dog(root, jindo=False):
     strip_dog(root)
-    fur=material('Jindo / white coat' if jindo else 'Rado / beige coat','FFFDF8' if jindo else 'E7CFAD',.98,.05)
-    crease=material('Jindo / soft paw creases' if jindo else 'Rado / soft paw creases','DAD2C9' if jindo else 'C6A981',1,.02)
-    red=material('Jindo / red wristband' if jindo else 'Rado / Arsenal red','C52330' if jindo else 'D82032',.98)
-    cream=material('Clothing / warm white','FFF4E7',.98)
-    grey=material('Jindo / heather grey hoodie','92918E',.99,.04)
-    if jindo:
-        replace_materials({'Fur / warm cream':fur,'Fur / folded ear':crease,
-            'Uniform / red fabric':grey,'Uniform / white details':grey})
-    body=bpy.data.objects['LabradorBody']
-    if not jindo:
-        # An unobstructed Arsenal wordmark sits on the existing knit scarf.
-        box('Arsenal scarf name patch',(0,-.91,1.86),(.75,.045,.22),red,body,.035)
-        lettering('Arsenal scarf lettering','ARSENAL',(0,-.941,1.86),.135,cream,body)
-        return
-    for name in ['Body_material_2','Body_material_5','Body_material_7','Body_material_10','Body_material_11']:
-        remove(bpy.data.objects.get(name))
-    # Tighten the lower cheeks slightly into the Jindo's soft wedge shape.
-    head=bpy.data.objects['Body_material_3']
-    deform_world(head,lambda p:Vector((p.x*(1-.065*math.exp(-((p.z-2.34)/.35)**2)),p.y,p.z)))
-    inner=material('Jindo / rose ear inset','DAB9AE',.98)
-    for side,label in [(-1,'L'),(1,'R')]:dog_ear('Jindo upright ear '+label,side,fur,inner,body)
-    tail=bpy.data.objects['LabradorTail']
-    for child in list(tail.children):remove(child)
-    curve('Jindo curled tail',[(.22,.63,.84),(.57,.99,1.10),(.71,1.03,1.54),(.53,.94,1.86),(.24,.85,1.90),(.09,.79,1.69),(.26,.78,1.54)],.215,fur,tail)
-    # The lowered hood hugs the neckline. No head covering obscures the ears.
-    curve('Jindo lowered hood',[(-.69,-.22,1.87),(-.52,.28,2.04),(0,.48,2.10),(.52,.28,2.04),(.69,-.22,1.87),(.34,-.67,1.76),(0,-.74,1.74),(-.34,-.67,1.76)],.145,grey,body,True)
-    seam=material('Jindo / hoodie seams','747572',1,.02)
-    for side,label in [(-1,'L'),(1,'R')]:
-        arm=bpy.data.objects['LabradorArm'+label]
-        sphere('Jindo sleeve '+label,(side*.79,-.15,1.43),(.27,.265,.30),grey,arm)
-        curve('Hood drawstring '+label,[(side*.18,-.76,1.77),(side*.20,-.77,1.53),(side*.22,-.77,1.36)],.018,cream,body)
-        sphere('Drawstring knot '+label,(side*.22,-.77,1.36),(.034,.028,.042),cream,body)
-    curve('Jindo kangaroo pocket',[(-.41,-.724,.91),(-.30,-.752,1.20),(.30,-.752,1.20),(.41,-.724,.91)],.019,seam,body)
-    curve('Jindo pocket hem',[(-.41,-.724,.91),(0,-.77,.85),(.41,-.724,.91)],.014,seam,body)
-    box('Jindo UFC red patch',(.35,-.755,1.47),(.38,.035,.21),red,body,.02)
-    lettering('Jindo UFC lettering','UFC',(.35,-.779,1.47),.16,cream,body)
-    # Anatomical right is the authored L arm. The band follows that hand.
-    arm=bpy.data.objects['LabradorArmL']
-    sphere('Jindo red wristband',(-.87,-.31,1.12),(.272,.23,.095),red,arm)
+    from character_dogs import build_dog
+    build_dog(root, jindo, globals())
 
 
 def make_rabbit(root, beige=False):
@@ -423,34 +352,6 @@ def studio(root,label):
     scene.world.use_nodes=True
     scene.world.node_tree.nodes['Background'].inputs['Color'].default_value=(1,1,1,1)
     scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.8
-    # The web renderer recolors the original Labrador textile maps by their
-    # luminance. Mirror that display shader in the editable studio, after GLB
-    # export, so the beige portrait agrees with the live avatar.
-    if label=='Rado':
-        palette={'Fur / warm cream':('E7CFAD',.2995),'Fur / folded ear':('DDC19E',.55126),
-            'Uniform / red fabric':('F21C33',.03684),'Uniform / white details':('FFF0E9',.89104),
-            'Scarf / red knit':('ED1930',.04308),'Scarf / cream knit':('FFF2E9',.74493)}
-        for mat in list(bpy.data.materials):
-            if mat.name not in palette:continue
-            color,luminance=palette[mat.name]
-            shader=mat.node_tree.nodes.get('Principled BSDF')
-            base=shader.inputs['Base Color']
-            if base.is_linked:
-                source=base.links[0].from_socket
-                bw=mat.node_tree.nodes.new('ShaderNodeRGBToBW')
-                divide=mat.node_tree.nodes.new('ShaderNodeMath');divide.operation='DIVIDE';divide.inputs[1].default_value=luminance
-                clamp=mat.node_tree.nodes.new('ShaderNodeClamp');clamp.inputs['Min'].default_value=.73;clamp.inputs['Max'].default_value=1.22
-                multiply=mat.node_tree.nodes.new('ShaderNodeMixRGB');multiply.blend_type='MULTIPLY';multiply.inputs[0].default_value=1;multiply.inputs[2].default_value=rgba(color)
-                links=mat.node_tree.links
-                links.new(source,bw.inputs[0]);links.new(bw.outputs[0],divide.inputs[0]);links.new(divide.outputs[0],clamp.inputs[0]);links.new(clamp.outputs[0],multiply.inputs[1]);links.new(multiply.outputs[0],base)
-            else:base.default_value=rgba(color)
-        for name in ['LabradorEyeL','LabradorEyeR','Body_material_14']:
-            obj=bpy.data.objects.get(name)
-            if not obj:continue
-            for mat in obj.data.materials:
-                shader=mat.node_tree.nodes.get('Principled BSDF')
-                shader.inputs['Roughness'].default_value=1
-                shader.inputs['Specular IOR Level'].default_value=0
     low,high=bounds(root.children_recursive)
     height=high.z-low.z
     target=((low.x+high.x)/2,0,(low.z+high.z)/2)
@@ -487,6 +388,8 @@ for char,label,source,output in CAST:
     scene=studio(root,label)
     scene.render.filepath=str(OUTPUT/(char+'.png'))
     text=bpy.data.texts.new('build_character_cast.py');text.write(Path(__file__).read_text(encoding='utf-8'))
+    if char in ['labrador','jindo']:
+        text=bpy.data.texts.new('character_dogs.py');text.write((ROOT/'scripts/character_dogs.py').read_text(encoding='utf-8'))
     bpy.ops.wm.save_as_mainfile(filepath=str(BLENDS/(char+'.blend')))
     lo,hi=bounds(root.children_recursive)
     manifest.append({'id':char,'label':label,'source':str((SOURCE/(source+'.glb')).relative_to(ROOT)),

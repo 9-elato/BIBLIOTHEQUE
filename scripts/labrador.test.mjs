@@ -42,7 +42,7 @@ test('labrador export contains animated parts within a real-time mesh budget',()
  const model=prepareLabrador(gltf.scene)
  assert.equal(Object.keys(model.parts).length,5)
  const size=new Box3().setFromObject(model.copy).getSize(new Vector3())
- assert.ok(size.y>1.50&&size.y<1.60,'removing the cap does not enlarge the body')
+ assert.ok(size.y>1.45&&size.y<1.60,'the round reference head keeps the body below its former capped height')
  assert.equal(model.copy.getObjectByName('LabradorFootball'),undefined)
  model.copy.traverse(n=>assert.ok(!/Cap \//.test(n.material?.name||'')))
  let triangles=0,calls=0
@@ -83,10 +83,11 @@ test('plush surface normal texture is embedded in the GLB for browser delivery',
 
 test('fur, knit and jersey retain distinct normal maps and UV scales in the web asset',()=>{
  const json=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
- const materials=['Fur / warm cream','Scarf / red knit','Uniform / red fabric'].map(name=>json.materials.find(m=>m.name===name))
+ const materials=['Rado / cream beige coat','Rado / red scarf knit','Rado / red jersey'].map(name=>json.materials.find(m=>m.name===name))
  assert.equal(new Set(materials.map(m=>m.normalTexture.index)).size,3)
- // Fibre colour detail must be delivered to the browser, not just the studio shader.
- assert.equal(new Set(materials.map(m=>m.pbrMetallicRoughness.baseColorTexture.index)).size,3)
+ // Remove the old baked golden tint: the reference colors are now in the GLB
+ // itself and agree in Blender and the browser, without a runtime color fix.
+ for(const material of materials)assert.equal(material.pbrMetallicRoughness.baseColorTexture,undefined)
  assert.deepEqual(materials[1].normalTexture.extensions.KHR_texture_transform.scale,[3,3])
  assert.deepEqual(materials[2].normalTexture.extensions.KHR_texture_transform.scale,[7,7])
  assert.ok(materials[1].pbrMetallicRoughness.roughnessFactor>materials[2].pbrMetallicRoughness.roughnessFactor)
