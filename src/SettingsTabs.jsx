@@ -1,8 +1,8 @@
 import React,{useState,useRef,useId} from 'react'
 import {Leaf,Footprints,Mail} from 'lucide-react'
 const icons=[Leaf,Footprints,Mail]
-export default function SettingsTabs({sections}){
- const [selected,setSelected]=useState(0),buttons=useRef([]),id=useId()
+export default function SettingsTabs({sections,initialSection}){
+ const [selected,setSelected]=useState(()=>Math.max(0,sections.findIndex(s=>s.id===initialSection))),buttons=useRef([]),id=useId()
  function keyDown(event,index){
   const next=event.key==='ArrowRight'?(index+1)%sections.length:event.key==='ArrowLeft'?(index+sections.length-1)%sections.length:event.key==='Home'?0:event.key==='End'?sections.length-1:null
   if(next===null)return;event.preventDefault();setSelected(next);buttons.current[next]?.focus()

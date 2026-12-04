@@ -2,18 +2,20 @@
 .experience-dialog.movable-panel,.quiet-dialog.movable-panel{max-height:min(76dvh,var(--panel-available-height,76dvh))}
 .drawer.movable-panel{height:min(82dvh,900px);max-height:var(--panel-available-height,82dvh);align-self:center;margin:8px;border:1px solid #cbb796;border-radius:20px;padding-top:20px}
 .seat-status.movable-panel{max-height:min(45dvh,var(--panel-available-height,45dvh));overflow:auto}
-.movable-panel .panel-mover{display:flex;gap:4px;align-items:center;position:sticky;top:0;z-index:5;margin:0 64px 12px 0;padding:3px;border:1px solid #bcaa8b;border-radius:12px;background:#f5ead7;color:#604b35;clear:none}
+.movable-panel .panel-mover{display:flex;gap:4px;align-items:center;justify-content:flex-end;position:static;margin:0 64px 4px 0;padding:0;border:0;background:transparent;color:#604b35;clear:none}
+.movable-panel :is(h2,h3,.eyebrow){cursor:grab;touch-action:none}
+.movable-panel :is(h2,h3,.eyebrow):active{cursor:grabbing}
 .movable-panel .panel-mover button{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:40px;padding:6px 8px;background:transparent;color:inherit;border:0;border-radius:8px;box-shadow:none;font:inherit;line-height:1.2;transition:none}
 .movable-panel .panel-mover .panel-drag-handle{flex:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .movable-panel .panel-mover .panel-drag-handle:active{cursor:grabbing;background:#e5d5ba}
 .movable-panel .panel-mover .panel-reset{flex:none;width:40px;cursor:pointer}
 .movable-panel .panel-mover .panel-fold{flex:none;width:40px;cursor:pointer}
 .movable-panel .panel-mover button:focus-visible{outline:3px solid #77856a;outline-offset:1px}
-.seat-status .panel-mover{margin:0 0 9px;background:#514534;border-color:#a58e69;color:#f5e5c7}
+.seat-status .panel-mover{margin:0 0 4px;background:transparent;color:#f5e5c7}
 .seat-status .panel-mover span{margin:0;color:inherit}
-.seat-status .panel-mover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seat-status .panel-mover{display:flex}
 .seat-status .panel-mover .panel-drag-handle{grid-column:1/-1}
-.seat-status .panel-mover .panel-reset,.seat-status .panel-mover .panel-fold{width:100%}
+.seat-status .panel-mover .panel-reset,.seat-status .panel-mover .panel-fold{width:44px}
 .movable-panel.panel-folded{width:min(320px,var(--panel-available-width,90vw))!important;height:auto!important;min-height:0;padding:10px;font-size:0;overflow:visible}
 .movable-panel.panel-folded>:not(.panel-mover):not(.drawer-close):not(.experience-close):not(.quiet-close){display:none!important}
 .movable-panel.panel-folded>.panel-mover{margin:0 78px 0 0;font-size:12px}

@@ -7,7 +7,7 @@ export function estateTreePositions(end=45){
  cached=Array.from({length:90},(_,i)=>{const east=i<42,bank=i>=64
   const x=bank?8+(i*5.17)%33:east?30+(i*7.31)%34:-35+(i*5.17)%67,z=bank?19+(i*9.21)%26:east?-3+(i*11.67)%47:120+(i*7.13)%18
   return [x,z>=34?meadowHeight(x,z):x<28.2&&z>6.7&&z<27.1?-5.5:0,z]
- }).filter(([x,,z])=>!(Math.abs(x)<11&&z>10&&z<34)&&!buildings.some(([l,r,b,f])=>x>l-4&&x<r+4&&z>b-4&&z<f+4))
+ }).concat(Array.from({length:8},(_,i)=>{const x=-26.5+(i%3)*2.1,z=51+Math.floor(i/3)*3.1;return [x,meadowHeight(x,z),z]})).filter(([x,,z])=>!(Math.abs(x)<11&&z>10&&z<34)&&!buildings.some(([l,r,b,f])=>x>l-4&&x<r+4&&z>b-4&&z<f+4))
  cachedEnd=end;cells=new Map()
  for(const p of cached){const key=`${Math.floor(p[0]/4)},${Math.floor(p[2]/4)}`;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
  return cached

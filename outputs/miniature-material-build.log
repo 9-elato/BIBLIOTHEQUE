@@ -1,0 +1,56 @@
+
+> my-virtual-library@2.5.0 prebuild
+> npm run check:assets
+
+
+> my-virtual-library@2.5.0 check:assets
+> node scripts/check-assets.mjs
+
+OK models/starlight_attic.glb
+OK models/cafe_reference_goods.glb
+OK models/terrace_furniture.glb
+OK models/manor_estate.glb
+OK models/reading_nook.glb
+OK models/fox_librarian.glb
+OK models/ghost_avatar.glb
+OK models/labrador_arsenal.glb
+OK models/bookbar_furniture.glb
+OK models/veranda_furniture.glb
+Verified 10 referenced GLB assets.
+
+> my-virtual-library@2.5.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 2430 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/build-info.json                        0.05 kB │ gzip:   0.07 kB
+dist/index.html                             0.39 kB │ gzip:   0.31 kB
+dist/assets/index-CNLVW6kI.css             46.87 kB │ gzip:  11.62 kB
+dist/assets/FoxAvatar-DHFAe-VB.js           2.49 kB │ gzip:   1.25 kB
+dist/assets/LabradorAvatar-B5AGFxRn.js      4.48 kB │ gzip:   2.14 kB
+dist/assets/AtticGLB-CvuXX3Ap.js           31.32 kB │ gzip:  11.64 kB
+dist/assets/index--GLXwXtV.js           3,302.38 kB │ gzip: 820.17 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 9.39s
+
+> my-virtual-library@2.5.0 postbuild
+> node scripts/compress-models.mjs
+
+bookbar_furniture.glb: 850452 -> 148893 bytes (5.71x smaller)
+cafe_reference_goods.glb: 452948 -> 53374 bytes (8.49x smaller)
+fox_librarian.glb: 1187260 -> 793505 bytes (1.50x smaller)
+ghost_avatar.glb: 294628 -> 207553 bytes (1.42x smaller)
+labrador_arsenal.glb: 2046928 -> 1207099 bytes (1.70x smaller)
+manor_estate.glb: 1975248 -> 314638 bytes (6.28x smaller)
+manor_facade.glb: 893028 -> 37475 bytes (23.83x smaller)
+reading_nook.glb: 298516 -> 77959 bytes (3.83x smaller)
+starlight_attic.glb: 1455024 -> 491854 bytes (2.96x smaller)
+terrace_furniture.glb: 203608 -> 59655 bytes (3.41x smaller)
+veranda_furniture.glb: 235096 -> 58092 bytes (4.05x smaller)

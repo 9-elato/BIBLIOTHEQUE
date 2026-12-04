@@ -31,7 +31,9 @@ export function poseCinemaArm(rig,targetWorld,amount){
    rig.point.z+=Math.sin(Math.PI*w)*.10*amount
    rig.point.applyMatrix4(p.fromArm);attr.setXYZ(i,rig.point.x,rig.point.y,rig.point.z)
   }
-  attr.needsUpdate=true;p.geometry.computeVertexNormals();p.geometry.computeBoundingBox();p.geometry.computeBoundingSphere()
+  // Tiny fur blades carry the skin's authored normals. Recomputing their face
+  // normals turns a soft coat into dark bristles whenever the hand moves.
+  attr.needsUpdate=true;if(!p.mesh.userData.rabbitFur)p.geometry.computeVertexNormals();p.geometry.computeBoundingBox();p.geometry.computeBoundingSphere()
  }
  rig.active=amount>0
 }

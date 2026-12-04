@@ -1,12 +1,13 @@
 import {orderSnapshot} from './cafeDrink.js'
-import {cafeLocal,PRIVATE_ROOMS} from './cafeExpansion.js'
+import {cafeLocal,PRIVATE_ROOMS,PRIVATE_PANTRY} from './cafeExpansion.js'
 
 // Visitor-side approach zones, not the positions of objects behind the counter.
 export function cafeBrowseAction(player){
  const [x,z]=cafeLocal(player.x,player.z)
  if(Math.abs(player.level-7.2)<.1){
-  const room=PRIVATE_ROOMS.find(r=>Math.abs(x-r.x)<.7&&z>22.15&&z<23.2)
-  return room?{type:'cafePrivate',roomId:room.id,label:room.name+' · 예약 수첩 확인'}:null
+  if(Math.hypot(player.x-PRIVATE_PANTRY.approach.x,player.z-PRIVATE_PANTRY.approach.z)<1.1)return {type:'cafePantry',label:'커피 내리기 · 다과 챙기기'}
+  const room=PRIVATE_ROOMS.find(r=>Math.abs(x-r.x)<.7&&z>r.doorZ-1.2&&z<r.doorZ-.15)
+  return room?{type:'cafePrivate',roomId:room.id,label:room.name+' · 자유 이용 안내'}:null
  }
  if(Math.abs(player.level)>.1)return null
  if(x>-20.2&&x<-18.55&&z>20.65&&z<21.35)return {type:'cafeMenu',label:'메뉴 보기 · 음료 주문'}

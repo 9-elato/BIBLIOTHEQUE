@@ -1,0 +1,47 @@
+✔ wide entrance has one continuous flush floor surface, without overlapping sill slabs (14.0947ms)
+✔ order, pickup and working approaches are distinct and reachable without crossing a counter (43.1837ms)
+✔ window seats face the view and private sofa backs face the circulation aisle (247.5119ms)
+✔ representative goods use flat trays, a supported raised shelf and a smaller hanging keyring (12.0233ms)
+✔ visitor-side cafe approach zones are walkable and open the matching object (2.1994ms)
+✔ each private-room doorway offers its own reservation notebook (0.3519ms)
+✔ cinema preparations tolerate corrupt saved data and only accept explicit selections (0.5883ms)
+✔ all three private window seats connect to their own staircase (240.1738ms)
+✔ cinema is reached through rear dogleg corridor, not through front sightline or exterior walls (13.1707ms)
+✔ personal reservation validates dates, rejects duplicate slots and expires after two hours (2.4137ms)
+✔ cloth has a closed thick edge without modifying its source mesh (2.2302ms)
+✔ existing Blender blankets remain finite and inexpensive after adding thickness (26.3241ms)
+✔ writing requires copy, fold and seal before posting; retries do not duplicate letters (23.2707ms)
+✔ failed draft write after posting can be retried without losing or duplicating the letter (0.5871ms)
+✔ tea sequence cannot drink empty cups and supports another sip (0.329ms)
+✔ private actions require a completed sit and stop outside the room (0.2381ms)
+✔ all new activities have valid visitor positions and ground click routes (18.1468ms)
+✔ covered stair preserves dry walk route and roof headroom (1.643ms)
+✔ rain layers fade by distance and remain off in dry weather (0.8552ms)
+✔ rain alcove seating and standing table keep the stair landing clear (3.3811ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (13.8259ms)
+✔ both garden benches are reachable from the path and allow walking after standing (3.8991ms)
+✔ all seat and bath approaches are reachable and select the correct seat (3.5869ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (12.6756ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.2743ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.5766ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (453.2014ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (0.9773ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.4604ms)
+✔ free endpoints do not allow sitting through furniture between them (0.3535ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.3967ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.2595ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1484ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (0.6149ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (0.8592ms)
+✔ all seat transitions pass live floor validation without false blocking (18.776ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (3.3857ms)
+✔ floor exit replans a newly blocked segment without changing the current position (2.9605ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.3859ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 737.3595

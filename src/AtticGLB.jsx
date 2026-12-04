@@ -1,4 +1,6 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
+import {ATTIC_DOOR_Z} from './atticAccess.js'
+import AtticSpaceDetails from './AtticSpaceDetails.jsx'
 import AtticTerracePortal from './AtticTerracePortal'
 import {ATTIC_SHELL_SCALE} from './atticLayout'
 import {prepareAtticModel,disposeAtticModel} from './atticModel'
@@ -20,14 +22,13 @@ export default function AtticGLB({time,weather}){
  const model=useMemo(()=>prepareAtticModel(scene,textures),[scene,textures])
  useEffect(()=>()=>disposeAtticModel(model),[model])
  const panel=(p,s,color='#dfd2bd')=><mesh position={p} castShadow receiveShadow><BlenderPropGeometry kind="box" args={s}/><meshStandardMaterial color={color} roughness={.85}/></mesh>
- return <group><AtticDetails time={time}/><group position={ATTIC_ORIGIN}>
+ return <group><AtticDetails time={time}/><group position={ATTIC_ORIGIN}><AtticSpaceDetails time={time}/>
   {panel([0,-.10,0],[8.72,.16,13.4],'#70553e')}<AtticTerracePortal/><AtticTerraceCinema time={time} weather={weather}/><primitive object={model}/><AtticFurnishings/><mesh position={[-3.67,2.8,-3.7]} rotation={[0,Math.PI/2,0]}><BlenderPropGeometry kind="plane" args={[2.87,2.09]}/><meshStandardMaterial map={textures.chalk} roughness={1}/></mesh><group scale={[1,ATTIC_SHELL_SCALE,1]}><AtticSky time={time} weather={weather}/><PanoramicRoofFrame map={textures.roof}/></group><AtticCosmos time={time} textures={textures}/>
   <group scale={[1,ATTIC_SHELL_SCALE,1]}>
-  {panel([4.16,2.15,-.92],[.19,4.3,11.44])}
-  {panel([4.16,2.15,6.56],[.19,4.3,.16])}
-  {panel([4.16,3.48,5.64],[.19,1.64,1.68])}
-  {[4.8,6.48].map(z=><group key={z}>{panel([4.02,1.35,z],[.22,2.7,.14],'#795337')}</group>)}
-  {panel([4.02,2.72,5.64],[.22,.18,1.82],'#aa8251')}
-  {panel([4.02,.14,-.92],[.12,.24,11.44],'#795337')}
+  {panel([4.16,2.15,(-6.64+ATTIC_DOOR_Z-.84)/2],[.19,4.3,ATTIC_DOOR_Z-.84+6.64])}
+  {panel([4.16,2.15,(ATTIC_DOOR_Z+.84+6.64)/2],[.19,4.3,6.64-ATTIC_DOOR_Z-.84])}
+  {panel([4.16,3.48,ATTIC_DOOR_Z],[.19,1.64,1.68])}
+  {[-.84,.84].map(z=><group key={z}>{panel([4.02,1.35,ATTIC_DOOR_Z+z],[.22,2.7,.14],'#795337')}</group>)}
+  {panel([4.02,2.72,ATTIC_DOOR_Z],[.22,.18,1.82],'#aa8251')}
  </group></group></group>
 }

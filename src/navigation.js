@@ -1,4 +1,6 @@
 import {onRainPaving} from './quietLayout.js'
+import {cafeWallBlocks} from './cafeWallCollision.js'
+import {ATTIC_ACCESS_STAIRS,ATTIC_DOOR_Z,ATTIC_MID_LANDING,ATTIC_GALLERY_LINK,ROOF_REST,ROOF_RAILS} from './atticAccess.js'
 import {QUIET_SOLIDS} from './quietLayout.js'
 import {estateTrunkBlocks} from './estateTreeLayout.js'
 import {CAFE_STAIR,cinemaGround,cinemaCurtainBlocks,cinemaFloor,cinemaInside,privateInside,cinemaSolids} from './cafeExpansion.js'
@@ -27,7 +29,7 @@ export const PLAYER_RADIUS=.23
 export const STAIRS=[
  BASEMENT_STAIR,MEADOW_STAIRS,CAFE_STAIR,
   {id:'main',from:[-6.35,0,5.25],to:[-6.35,GALLERY_HEIGHT,-4.85],width:1.9,steps:36},
-  {id:'attic',from:[-7.2,GALLERY_HEIGHT,5.65],to:[-11.45,ATTIC_HEIGHT,5.65],width:1.7,steps:18},
+  ...ATTIC_ACCESS_STAIRS,
 ]
 
 export function stairPoint(stair,t,side=0){
@@ -45,6 +47,7 @@ const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25
   [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,BOOKBAR_ROOM[1]-.14,BOOKBAR_ROOM[2]+.14,BOOKBAR_ROOM[3]-.14]]
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
+ ...ROOF_RAILS,
  ...loungeTraySolids(SOFAS),
  ...QUIET_SOLIDS,
  ...cinemaSolids,
@@ -94,14 +97,15 @@ function occupied(x,z,y){
 }
 const SUPPORT_OFFSETS=[[0,0],[PLAYER_RADIUS,0],[-PLAYER_RADIUS,0],[0,PLAYER_RADIUS],[0,-PLAYER_RADIUS]]
 const basementRegions=[BASEMENT_BOUNDS,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION]
-const atticRegions=[ATTIC_TERRACE_BOUNDS,[atticX(-19.5),-11.65,-6.35,6.35],[-12,-11.43,5.03,6.27]]
-const atticLanding=[-11.7,-11.43,5.15,6.15]
+const atticRegions=[ATTIC_TERRACE_BOUNDS,[atticX(-19.5),-11.65,-6.35,6.35],[-12,-11.43,ATTIC_DOOR_Z-.62,ATTIC_DOOR_Z+.62]]
+const atticLanding=[-11.7,-11.43,ATTIC_DOOR_Z-.5,ATTIC_DOOR_Z+.5]
 function supported(regions,x,z){
   return SUPPORT_OFFSETS
     .every(([dx,dz])=>regions.some(rect=>inRect(x+dx,z+dz,rect)))
 }
 
 export function walkHeight(x,z,previousY,world){
+ if(cafeWallBlocks(x,z,previousY))return null
  if(Math.abs(previousY)<.18&&cinemaCurtainBlocks(x,z))return null
   if(Math.abs(previousY-GALLERY_HEIGHT)<.18&&(gardenWaterBlocks(x,z)||glassDoorBlocks(x,z,world.glassDoor)||(Math.abs(z+6.95)<.29&&Math.abs(x)>1.16)))return null
   if(Math.abs(previousY)<.18&&studyDoorBlocks(x,z,world.studyDoor))return null
@@ -111,6 +115,8 @@ export function walkHeight(x,z,previousY,world){
   if(!world.entranceDoor&&previousY<.18&&world.entranceOpen&&z>10.15&&z<11.95&&Math.abs(x)>.65&&Math.abs(x)<1.75)return null
   if(previousY<.18&&world.ladders?.some(s=>ladderBlocks(s,x,z)))return null
   const candidates=[]
+  // The gallery connector crosses above the low main-stair treads.
+  if(inRect(x,z,ATTIC_GALLERY_LINK.rect)&&!ATTIC_ACCESS_STAIRS.some(stair=>{const p=stairCoordinates(stair,x,z);return p.t>=0&&p.t<=1&&Math.abs(p.side)<=stair.width/2}))candidates.push(ATTIC_GALLERY_LINK.level)
   let onStair=false
   for(const stair of STAIRS){
     const {t,side}=stairCoordinates(stair,x,z)
@@ -120,6 +126,8 @@ export function walkHeight(x,z,previousY,world){
     }
   }
   if(!onStair){
+    if(inRect(x,z,ATTIC_MID_LANDING.rect))candidates.push(ATTIC_MID_LANDING.level)
+    if(inRect(x,z,ROOF_REST.rect))candidates.push(ROOF_REST.level)
     if(canWalk(x,z,world))candidates.push(cinemaInside(x,z)?cinemaGround(x,z):!inCafe(x,z)&&!cinemaInside(x,z)&&inMeadow(x,z)?meadowHeight(x,z):0)
     if(supported(basementRegions,x,z))candidates.push(BASEMENT_HEIGHT)
     const {to,width}=MEADOW_STAIRS
@@ -169,6 +177,7 @@ export function movePlayer(position,dx,dz,world,scratch){
   return next
 }
 export function floorName(x,z,y){
+ if(Math.abs(y-ROOF_REST.level)<.15&&inRect(x,z,ROOF_REST.rect))return '작은 지붕 쉼터'
  if(Math.abs(y)<.12&&onRainPaving(x,z))return '지붕 있는 회랑'
  if(cinemaInside(x,z)&&y<.6)return 'BOOk 안쪽 영화관'
  if(privateInside(x,z)){if(Math.abs(y-7.2)<.18)return 'BOOk 2층 프라이빗 라운지';if(y>.18&&y<7.02)return 'BOOk 2층 계단';if(Math.abs(y)<.18)return 'BOOk 북카페'}

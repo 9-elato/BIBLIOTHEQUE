@@ -1,0 +1,33 @@
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_bookbar_furniture.py:7: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
+00:19.313  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_50640_85380856c15eafdafb93815aaed11821.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Warning: No mesh data to join
+Warning: No mesh data to join
+Info: Saved as "bookbar_furniture.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+23:16:29 | INFO: Starting glTF 2.0 export
+23:16:29 | INFO: Extracting primitive: Cube.691
+23:16:29 | INFO: Primitives created: 1
+23:16:29 | INFO: Extracting primitive: Cube.689
+23:16:29 | INFO: Primitives created: 1
+23:16:29 | INFO: Extracting primitive: Cube.011
+23:16:29 | INFO: Primitives created: 1
+23:16:29 | INFO: Extracting primitive: Cube
+23:16:29 | INFO: Primitives created: 1
+23:16:29 | INFO: Extracting primitive: Kotatsu blanket folds
+23:16:29 | INFO: Primitives created: 1
+23:16:29 | INFO: Extracting primitive: Continuous curved back
+23:16:29 | INFO: Primitives created: 1
+23:16:29 | INFO: Extracting primitive: Cube.690
+23:16:29 | INFO: Primitives created: 1
+23:16:29 | INFO: Extracting primitive: Curved walnut plinth
+23:16:29 | INFO: Primitives created: 1
+23:16:29 | INFO: Extracting primitive: Curved inner seam 00
+23:16:29 | INFO: Primitives created: 1
+23:16:29 | INFO: Finished glTF 2.0 export in 0.16090798377990723 s
+
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

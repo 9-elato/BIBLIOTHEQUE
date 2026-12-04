@@ -1,0 +1,588 @@
+
+> my-virtual-library@2.5.0 test
+> node --test scripts/*.test.mjs
+
+✔ attendance is idempotent per local day and survives reload (3.602ms)
+✔ library ledgers use existing book status instead of duplicating books (0.2321ms)
+✔ forest sofa can be reached from the stacks entrance and has two valid seats (9.583ms)
+✔ slow ambient effects stop under hidden ancestors and resume without stale frames (0.7742ms)
+✔ real attic model owns each customized material once and releases every clone (66.8532ms)
+✔ attic gables share raised roof height and screen stays below both roof slopes (1.2618ms)
+✔ actual GLB rear piers are replaced and every rafter follows the raised architecture (3.5956ms)
+✔ moving planets stay outside the projected cinema frame footprint (0.1702ms)
+✔ audio waits for activation and fades once before suspending idle DSP (2.2341ms)
+✔ returning before fade completes cancels suspension (0.4305ms)
+✔ hide/show race with delayed suspend resumes only when sound is wanted (0.4796ms)
+✔ pending resume followed by hide suspends when the resume completes (0.497ms)
+✔ cleanup cancels timers and prevents a queued resume after close (0.2794ms)
+✔ suspend rejection stays muted without an unhandled rejection or retry loop (0.3643ms)
+✔ ground-level basement stair guard prevents the body passing through its visible rail (3.3986ms)
+✔ guardrails leave the basement stair entrance and both floor landings unobstructed (5.7971ms)
+✔ basement is reached by a continuous stair and returns to the hall (26.2029ms)
+✔ slabs leave the stair aperture open, upper floor above it stays walkable (0.4906ms)
+✔ basement seating has clear approaches and bath cannot be walked through (0.2698ms)
+✔ forest spring dry promenade loops around pool without entering water or garden edges (14.3824ms)
+✔ stairwell lining blocks underground shortcuts while its landing remains open (0.5397ms)
+✔ spring curb collision matches the visible stone boundary and leaves the loop clear (0.5833ms)
+✔ every Blender component has finite matching attributes and nonempty bounds (27.5543ms)
+✔ Blender geometric surfaces face outwards, including rings and tapered cups (4.4905ms)
+✔ resized Blender furniture preserves collision envelope (2.7777ms)
+✔ open lampshades have no cap and small props use fewer vertices (3.3039ms)
+✔ Blender cloth and sculptural props keep their authored envelopes (4.8723ms)
+✔ page count controls thickness within shelf slots; missing pages have a default (0.8755ms)
+✔ spine and cover retain their image proportions within the book face (0.2129ms)
+✔ back cover takes the dominant colour and ignores transparent pixels (1.3338ms)
+✔ ratings permit half stars from one to five and an unrated record (1.4031ms)
+✔ shelved books prefer JPG spines and fall back to cover URLs (1.3009ms)
+✔ metadata validates page count and preserves legacy unrated books (0.1999ms)
+✔ spine import rejects disguised or excessive files before decoding (0.9186ms)
+✔ book bar counter blocks passage while its approach and sofa aisle remain connected (10.7644ms)
+✔ production bookcases preserve colored surfaces and reduce visible meshes for every genre and orientation (808.0407ms)
+✔ taking, returning and registering books keeps frame batches stable and picking alive (73.7758ms)
+✔ changing a frame finish rebuilds its batches while retaining the live book (48.9934ms)
+✔ wide entrance has one continuous flush floor surface, without overlapping sill slabs (15.4449ms)
+✔ order, pickup and working approaches are distinct and reachable without crossing a counter (57.0025ms)
+✖ window seats face the view and private sofa backs face the circulation aisle (50.1297ms)
+✔ representative goods use flat trays, a supported raised shelf and a smaller hanging keyring (19.653ms)
+✔ indoor fill stays readable in all time/weather combinations without brightening outdoors (3.1153ms)
+✔ small fixed light budget covers goods and table lamps rest on existing tables (0.4515ms)
+✔ miniature finishes share bounded relief textures and material instances (43.1908ms)
+✔ full collection retains every item in exactly one category, including custom items (5.2233ms)
+✔ curation preserves owner order, fills eight slots and retains registered metadata (1.3794ms)
+✔ same title by a different author does not replace representative book metadata (0.2057ms)
+✔ default event migration never overwrites bookkeeper event text or image (0.6185ms)
+✔ screening list excludes a screening that has already started in Korean time (31.2879ms)
+✔ compact cinema retains two front seats and three elevated rear seats (0.8172ms)
+✔ rear riser can be walked up and down without jumping or passing through seats (12.4815ms)
+✔ click routes follow all five stairways in both directions (24.4006ms)
+✔ U bar has continuous joints without overlapping coplanar countertops (1.7808ms)
+✔ visitor-side cafe approach zones are walkable and open the matching object (3.1437ms)
+✔ each private-room doorway offers its own reservation notebook (0.6257ms)
+✔ cinema preparations tolerate corrupt saved data and only accept explicit selections (0.8362ms)
+✔ cafe entrance keeps the whole avatar clear of both door jambs (11.2814ms)
+✔ diagonal movement slides away from cafe jamb and resumes through the opening (1.1655ms)
+✔ matcha uses the same green drink in a hot mug and an iced glass (1.0836ms)
+✔ cold-only recipes and pairing sets retain their actual beverage (0.3383ms)
+✔ ordering replaces one held drink, returning clears it and subscribers are released (1.515ms)
+✔ four genre displays each contain eight unique representative books (2.0407ms)
+✔ cafe stair reaches the upper lobby continuously and returns to ground (74.4168ms)
+✔ curtain blocks closed entrance and all five private seats connect to lobby when open (113.3419ms)
+✔ cafe entrance floor tiles meet without overlapping surfaces (1.5255ms)
+✔ window planting is rooted in the ground outside the cafe wall (0.7246ms)
+✔ Blender furniture contains tailored details within a modest rendering budget (6.8313ms)
+✔ membership awards one stamp per Korean day and renews every nine visits (5.937ms)
+✔ membership tolerates unavailable storage and removes duplicate visit dates (0.4388ms)
+✔ welcome gift preference survives subsequent visits and reload (0.2383ms)
+✔ all three private window seats connect to their own staircase (406.4397ms)
+✔ cinema is reached through rear dogleg corridor, not through front sightline or exterior walls (8.3455ms)
+✔ personal reservation validates dates, rejects duplicate slots and expires after two hours (2.9122ms)
+✔ cafe furniture footprints reject walking through their centres (2.2358ms)
+✔ entrance remains continuous from garden through threshold into cafe (6.3224ms)
+✔ large movement cannot tunnel through the coffee counter (1.7323ms)
+✔ U bar blocks all three arms while keeping west entry and browsing routes clear (103.8819ms)
+✔ reference menu has 20 items and respects hot-only, cold-only and desserts (1.069ms)
+✔ window garden leaves and branches remain outside cafe glazing with wind clearance (24.5808ms)
+✔ cafe footprint is half-sized and all seating is beyond the display zone (0.8089ms)
+✖ all relocated cafe seats remain connected to the entrance (68.0711ms)
+✔ Thursday screening uses the whole date divisible by three (25.4608ms)
+✔ garden connects to cafe and cinema via clear door and aisle (16.4738ms)
+✔ cafe overhanging counter and cinema screen block the avatar while the doorway stays open (4.2204ms)
+✔ poster defaults preserve bookkeeper choices and reject unsafe image sources (1.2688ms)
+✔ cinema partition blocks both wings but retains the dedicated doorway (0.3063ms)
+✔ invited guests can open the entrance pamphlet without blocking the entrance (0.7951ms)
+✔ ghost collective concept preserves custom content and migrates goods once (0.4117ms)
+✔ illustrated menu preserves edited prices and uses neutral artwork for custom dishes (1.1318ms)
+✔ cinema snack console blocks its cabinet but preserves the viewing aisle (0.191ms)
+✔ slow mailbox opens from its approach without capturing seated interactions (0.2685ms)
+✔ new stationery migrates previous cafe settings once (0.1903ms)
+✔ expanded cafe wing is walkable but displays and outer wall remain solid (0.1917ms)
+✔ genre displays retain selected books when categories exceed four (0.2601ms)
+✔ two avatars can pass side by side between the cafe sofa returns (2.3455ms)
+✔ cafe entrance offers invitation while display approaches offer books (0.3062ms)
+✔ camera obstacles exclude hidden rooms, avatar and transparent glass (3.3471ms)
+✔ camera bounds reject empty box corners before triangle tests and refresh changed positions (2.7338ms)
+✔ camera bounds leave skinned, instanced and morph targets to their own raycasters (1.5418ms)
+✔ bounds preserve every production bookcase camera hit across a grid of viewing rays (1098.1492ms)
+✔ orbit does not change stationary facing; movement follows the camera and turns toward travel (0.9729ms)
+✔ attic expands west while its stair landing remains fixed (0.1641ms)
+✔ daybed reclines smoothly and standing returns to a safe floor position (4.877ms)
+✔ cinema actions require settled seating, selected snacks and prevent overlapping gestures (1.5452ms)
+✔ popcorn completes three separate mouth visits before returning to rest (1.2967ms)
+✔ standing interruption lowers the cup before releasing its grip (0.2783ms)
+✔ upright cola straw meets the mouth while its glass stays in front of the body (0.2795ms)
+✔ book bar offers six distinct literary drinks with retained color and alcohol-free options (0.2255ms)
+✔ all recliners tilt smoothly, toggle upright and allow safe standing (10.1084ms)
+✔ labrador: snack gestures keep shoulder geometry attached and restore the arm (42.5019ms)
+✔ fox: snack gestures keep shoulder geometry attached and restore the arm (24.5966ms)
+✔ labrador: fitted blanket clears seated body, has thickness and a bounded mesh cost (576.984ms)
+✔ fox: fitted blanket clears seated body, has thickness and a bounded mesh cost (230.4366ms)
+✔ ghost: fitted blanket clears seated body, has thickness and a bounded mesh cost (396.492ms)
+✔ four attached posters and the screen still exist as local deployable assets (10.6883ms)
+✔ film defaults add the attached media without duplicating posters or overwriting later edits (1.5561ms)
+✔ YouTube API loader shares one script and recovers from a network error (2.7691ms)
+✔ actual rendered cafe floor click produces a collision-safe walking route (42.7843ms)
+✔ furniture tops and clickable signs do not send the player to the floor behind them (1.7616ms)
+✔ instanced floor normals include the instance rotation (0.9595ms)
+✔ click walking reaches cafe through the real entrance and avoids furniture (37.6902ms)
+✔ click walking rejects solid furniture and out-of-range clicks, supports connected floors (1276.4533ms)
+✔ terrace is usable, glass is solid and benches cannot be crossed (0.2373ms)
+✔ ghost bell rings only while entering the doorway at ground level (0.1999ms)
+✔ cloth has a closed thick edge without modifying its source mesh (2.6658ms)
+✔ existing Blender blankets remain finite and inexpensive after adding thickness (35.1301ms)
+✔ cover accepts plain, angle-wrapped and pasted Markdown image links (1.1511ms)
+✔ cover rejects invalid and executable URL schemes (0.3353ms)
+✔ study closing reverses for a late visitor without crossing their body (1.0931ms)
+✔ sliding veranda door cannot close through a visitor even over a long frame (0.2546ms)
+✔ entrance uses its current leaf position, not just an open flag (8.055ms)
+✔ entrance reopens when someone enters its closing arc (0.1969ms)
+✔ doors ignore a visitor on another floor and complete without drift (0.2581ms)
+✔ bookbar sill is a single flush floor and both directions remain clear (8.2353ms)
+✔ cinema passage floor is flat; jambs stop bodies while wall-parallel movement remains clear (3.394ms)
+✔ menu reference survives edited prices and CRLF; custom dishes are preserved (0.5762ms)
+✔ coast and woodland produce distinct proximity mixes (1.0026ms)
+✔ walking toward shore changes targets smoothly and keeps all levels bounded (1.9896ms)
+✔ bird intervals vary and evening/rain reduce calls (0.2153ms)
+✔ mobile has a smaller render budget; detail decays with distance (0.186ms)
+✔ wind evolves over time rather than remaining a still pose (0.2401ms)
+✔ LOD leaf size is bounded and eases without overshoot across frame rates (0.2755ms)
+✔ indoor and outdoor destination floors accept clicks and nearby walkable approaches (40.4341ms)
+✔ rain and glowing particles in front of the ground cannot intercept walking taps (1.3064ms)
+✔ saved cafe receives reference menu once, then preserves later owner edits (0.4425ms)
+✔ book bar Blender geometry stays inside registered furniture footprints (43.9865ms)
+✔ season resolution includes events and every month without losing weather snow override (3.0694ms)
+✔ all time-weather lighting settings are finite and evening overcast skies darken (0.9699ms)
+✔ tree placement and trunk collision share positions and preserve garden access (2.5428ms)
+✔ twice-wide terrace opens both extensions while keeping rear and edge guards (9.6307ms)
+✔ spring garden is accessible through open long side and returns without crossing water or glass (14.9776ms)
+✔ all four wing seats support E entry and collision-free exit after shelf growth (4.8796ms)
+✔ prepared E action matches validated sitting and still rejects a changed obstruction (1.2916ms)
+✔ first stacks pendant and crossbeam sit inside the actual ceiling slab (0.2453ms)
+✔ E preparation removes the repeated path query without changing the sitting pose (0.7724ms)
+✔ rail ladder reaches both stops, stops for a visitor and blocks walking (2.6265ms)
+✔ greenhouse connects to the north gallery and has safe floor edges (12.6996ms)
+✔ board game blocks winning threats and never plays after game end (19.9493ms)
+✔ entrance pendants reach actual ceiling underside, including after ceiling resize (2.0017ms)
+✔ invalid pendant mounts cannot silently create inverted support geometry (0.4569ms)
+✔ floor partition preserves union and removes repeated top faces (2.9128ms)
+✔ ground floor joins are covered once across shelf lengths and stair opening stays open (1.5433ms)
+✔ gallery, book bar and greenhouse share edges without cutting walking routes (0.6083ms)
+✔ attic deck boards stop before the single sill (1.112ms)
+✔ cafe entrance, rear cinema passage, private floor and basement keep disjoint slabs (0.4519ms)
+✔ forest seed 824 retains exact transforms, root data and both weather palettes (7.4226ms)
+✔ forest seed 997 retains exact transforms, root data and both weather palettes (7.1527ms)
+✔ forest seed 1170 retains exact transforms, root data and both weather palettes (3.5614ms)
+✔ front view places camera along character facing for arbitrary body rotation (0.7617ms)
+✖ automated furniture tour completes all seats (secret open: true) (110.9782ms)
+✖ automated furniture tour completes all seats (secret open: false) (53.5582ms)
+✔ tour timeout returns to a verified floor position instead of dropping inside a cushion (0.5764ms)
+✔ slow mail uses Korean calendar and clamps leap day to February end (32.1709ms)
+✔ letters persist without overwriting earlier envelopes (1.7063ms)
+✔ corrupt storage and quota failures cannot silently replace letters (0.7936ms)
+✔ hard puzzles have eight pairs, meaningful shuffles and adjacent-only moves (11.05ms)
+✔ strong moon player cannot lose against any legal player sequence (195.231ms)
+✔ reading room clear height and east hall wall use one matching ceiling boundary (0.2375ms)
+✔ stacks ceiling clears upstairs footprint and the default camera rises by three metres (0.2005ms)
+✔ low garden light has a continuous support from floor to lantern base (0.9625ms)
+✔ both wall light brackets meet the existing greenhouse columns and lantern (1.3433ms)
+✔ garden lamp keeps one live light and updates glow after batching (1434.2107ms)
+✔ all 27 cards and 117 possible valid triples obey each attribute independently (20.446ms)
+✔ gyul scoring rejects duplicates and premature declarations and freezes a finished board (1.2922ms)
+✔ rounds have nine distinct cards and black-white cannot reuse spent tiles or change committed order (1.3089ms)
+✔ every default cafe product has its own photo or shaped bookmark design (1.2212ms)
+✔ new product images are distinct deployable WebP files within the download budget (29.691ms)
+✔ new themed goods migrate once, retain edited goods and use the correct categories (1.632ms)
+✔ reference collection migrates once and keeps custom goods and recipes (17.7628ms)
+✔ Blender reference goods export all three display pieces (1.3233ms)
+✔ roof precipitation skips hidden updates, caps visible uploads and resumes at current time (130.2927ms)
+✔ switching rain to snow initializes the new buffer without waiting for the old budget (42.307ms)
+✔ butterflies and dust pause beneath hidden parents and resume continuous clock phases (34.6519ms)
+✔ winter garden changes sunlight, lamps and wildlife with time and weather (0.8234ms)
+✔ rain stays on the outer roof and snow remains above glass and dome (5.1152ms)
+(node:29948) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ winter garden keeps static surfaces through time, weather and event changes (1854.8973ms)
+✔ static room batching is not repeated on event changes (2664.2182ms)
+✔ west greenhouse wall has unbroken glazing; east glazing remains solid outside the stair opening (4.2452ms)
+✔ closing the rear side-bay glazing leaves the interior garden route accessible (9.3271ms)
+✔ east greenhouse glazing and framed stair opening exactly fill the return-wall span (0.2935ms)
+✔ outdoor stair crosses the visible greenhouse opening in both directions without intersecting glass (1.2355ms)
+✔ winter garden water, front glazing and outer edges block walking (2.5197ms)
+✔ glass door opens from both approaches and never closes on a visitor (1.3281ms)
+✔ central garden circuit reaches tropical planting and both side bays (21.8909ms)
+✔ nearby visitors can open glass leaves away from either approach (0.5685ms)
+✔ closing glass door detects a late visitor across a long frame and reopens (0.2705ms)
+✔ ground-floor visitor does not freeze a second-floor door (0.1535ms)
+✔ arched wall fills the upper opening but leaves the curved passage clear (9.7258ms)
+✔ four hall archways allow centred round trips and block jamb penetration (7.0197ms)
+✔ entry console and coat stand block the body without obstructing the entrance route (1.6513ms)
+✔ inspection rejects distant objects and other floors (1.1941ms)
+✔ inspection respects opaque obstacles but permits transparent glazing (3.5025ms)
+✔ parts of the clicked prop do not obstruct it, but a separate wall still does (1.0096ms)
+✔ nearest seat search retains tie order and rechecks changed obstructions (6.7911ms)
+✔ cafe seat retains priority over cafe menu and unavailable seating returns menu (1.4332ms)
+Labrador budget: 59604 triangles / 29 material draws / 2046928 bytes
+✔ Labrador eyes and overall depth match the displayed fox dimensions (34.0724ms)
+✔ Labrador uses the same untextured onyx and blink timing as fox eyes (3.3718ms)
+✔ relaxed Labrador keeps an animatable bare arm without boxing materials (0.4444ms)
+✔ labrador export contains animated parts within a real-time mesh budget (3.2035ms)
+✔ labrador walking, reading, sitting and returning to idle do not accumulate transforms (7.0366ms)
+✔ plush surface normal texture is embedded in the GLB for browser delivery (0.4429ms)
+✔ fur, knit and jersey retain distinct normal maps and UV scales in the web asset (0.7547ms)
+✔ repeated Labrador switches dispose owned eyes and palette without releasing cached assets (26.5483ms)
+✔ rider climbs, travels along rail, descends and waits for a blocked landing (12.5567ms)
+✔ blocked or distant boarding is refused without moving the character (0.463ms)
+✔ T gallery reaches both arms and the centered east meadow arch without crossing shelves (23.7125ms)
+✔ ladder boarding pauses before a newly blocked floor segment and resumes without snapping (0.9027ms)
+✔ E during ladder boarding cancels in place instead of snapping to the entry (0.8123ms)
+✔ manual descent waits above a blocked landing and resumes gradually (0.3284ms)
+✔ room hide and light removal clear stale light slots on the very next frame (26.202ms)
+✔ teleport selects the new room lighting without the 200ms polling wait (6.0383ms)
+✔ literary menu separates work title, recipe and undecided price (2.1719ms)
+✔ pairings keep both recipes and illustrations and migrate the earlier menu (0.4092ms)
+✔ old default menu is migrated without replacing edited recipes (0.2025ms)
+✔ meadow shares a continuous height with the garden and supports round trips over hills (71.7873ms)
+✔ lying on the hillside and standing restores a safe supported position (1.5369ms)
+✔ grass and sky do not enter expensive camera collision checks (0.6981ms)
+✔ memory deck keeps all four pairs and shelf swap can solve the puzzle (1.4842ms)
+✔ cipher handles exact, displaced, repeated and invalid guesses (0.4174ms)
+✔ secret bookcase opens on time at low and high frame rates and closes fully (0.4867ms)
+✔ each new game has a walkable approach with its own E hint (35.3535ms)
+✔ opening bookcase gives feedback without retriggering the key (0.2076ms)
+✔ blanket can be reached without entering furniture and door hint reaches safe approach (0.5261ms)
+✔ cushion tailoring depresses the centre without moving the perimeter or underside (2.3021ms)
+✔ surface finishes share small filtered maps and reusable materials (15.3144ms)
+✔ Blender finish adapter preserves original assets, geometry and placement (2.6893ms)
+✔ adapter preserves image labels, transparency and unclassified materials (0.5582ms)
+✔ goods distinguish plush toys, knit scarves, ceramic statues and resin magnets (5.7014ms)
+✔ compressed GLB decodes byte-for-byte, including hosts that decode it already (57.0315ms)
+✔ corrupt compressed response rejects so the loader can use the original GLB (2.857ms)
+✔ bay mesh keeps sub-metre sampling with fewer vertices and a smaller mobile budget (1.0467ms)
+✔ tree shaders share CPU gust without repeating envelope per vertex (0.9289ms)
+✔ vegetation polling is distributed and catches up directly after a long pause (0.3443ms)
+✔ forest distance layers retain readable atmospheric contrast in all supported moods (1.4528ms)
+✔ surface relief remains small, deterministic and contains continuous material variation (19.425ms)
+✔ movement carries avatar state once while collision substeps slide along furniture (5.9658ms)
+✔ collision optimization sees newly placed and relocated blockers without stale caches (0.3886ms)
+✔ floor probe scratch movement agrees with normal movement across rooms and stairs (10.855ms)
+✔ east meadow exits work both ways and respect the secret passage lock (28.6565ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (7.1826ms)
+✔ garden loop connects both sides of the path without trapping the player (32.8194ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (2.1487ms)
+✔ central table detour connects to the genre aisle and north corridor (24.0605ms)
+✔ basement: continuous ascent including both landings (4.2204ms)
+✔ basement: continuous descent including both landings (1.3791ms)
+✔ meadow: continuous ascent including both landings (3.9818ms)
+✔ meadow: continuous descent including both landings (1.2798ms)
+✔ cafe: continuous ascent including both landings (2.5682ms)
+✔ cafe: continuous descent including both landings (2.5289ms)
+✔ main: continuous ascent including both landings (1.5731ms)
+✔ main: continuous descent including both landings (0.8565ms)
+✔ attic: continuous ascent including both landings (0.5648ms)
+✔ attic: continuous descent including both landings (0.5129ms)
+✔ cannot step sideways off a stair or walk across atrium (0.9145ms)
+✔ all registered furniture blocks its own floor (5.2918ms)
+✔ large frame steps cannot tunnel through a wall or furniture (2.199ms)
+✔ attic doorway connects but closed wall sections do not (0.153ms)
+✔ wall clock sampling excludes warmup and includes long stalls (3.4406ms)
+✔ hidden run cannot be reported as a valid benchmark (0.3191ms)
+✔ invalid geometry is not a zero triangle count (0.2453ms)
+✔ hint scans are throttled and resume immediately after overlays (0.2797ms)
+✔ interaction metrics separate resolution, execution and next callback time (0.2965ms)
+✔ placements survive serialization, title/category changes, and book ordering (2.0329ms)
+✔ table books leave shelves, shelf slots stay stable after deletion and insertion (0.5435ms)
+✔ occupied and invalid placements are rejected without modifying source (0.8063ms)
+✔ full tables have no free place and duplicate saved slots are repaired (0.3651ms)
+✔ corrupt saved data is not overwritten and quota errors are visible (0.189ms)
+✔ public book writes strip personal text without changing source or public metadata (1.3631ms)
+✔ private notes are account scoped and included in record synchronization (0.4555ms)
+✔ legacy note imports preserve existing entries and malformed local data (0.4214ms)
+✔ independent private book edits on two devices merge without losing either (0.4387ms)
+✔ new-project SQL prevents private text in public rows and scopes account rows (0.9179ms)
+✔ writing requires copy, fold and seal before posting; retries do not duplicate letters (25.8448ms)
+✔ failed draft write after posting can be retried without losing or duplicating the letter (0.5055ms)
+✔ tea sequence cannot drink empty cups and supports another sip (0.213ms)
+✔ private actions require a completed sit and stop outside the room (0.3205ms)
+✔ all new activities have valid visitor positions and ground click routes (16.8526ms)
+✔ covered stair preserves dry walk route and roof headroom (1.9332ms)
+✔ rain layers fade by distance and remain off in dry weather (0.8216ms)
+✔ rain alcove seating and standing table keep the stair landing clear (8.4679ms)
+✔ central reading sofa seats are reachable through the open west side (17.6367ms)
+✔ independent device attendance, letters and gift choices survive merge (2.8788ms)
+✔ reading time merges device deltas without double counting retry or in-flight reading (0.244ms)
+✔ unmodified remote fields win, changed local fields survive and deletions remain deleted (0.2103ms)
+✔ account stores never read guest data or another account records (0.4654ms)
+✔ ten LP selections address distinct videos in the original playlist (1.4933ms)
+✔ requested books preserve existing editions and never invent reading history (1.7526ms)
+✔ concurrent cover users share one load and dispose only after the last release (1.6071ms)
+✔ unmounted pending cover releases without disposing a newer request (1.0819ms)
+✔ failed covers can retry and releasing a failed lease leaves retry alive (1.0106ms)
+✔ rock shapes are deterministic, distinct and finite with wet and dry regions (42.3816ms)
+✔ sun and scene share normalized directions for all four times (0.6979ms)
+✔ ocean time advances, pauses while hidden and resumes without freezing (25.2034ms)
+(node:50036) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual terrace gable geometry closes above the opening and keeps doorway clear (17.7562ms)
+✔ shore joins grass to submerged wet rock continuously on both coastal sides (0.8667ms)
+✔ expanded greenhouse rear and east meadow doorway remain walkable (12.064ms)
+✔ veranda ocean mix is quieter while keeping independent water bands (0.2293ms)
+✔ shared sky cloud shader receives advancing time through side windows and skylights (5.1259ms)
+✔ world sea waves use shared world coordinates and update surface normals (2.4678ms)
+✔ attic far wall closes former horizontal gaps outside the glazed aperture (8.847ms)
+✔ attic rear wallpaper is attached below the clear window aperture (24.8548ms)
+✔ bounded seat search rejects sealed, distant and invalid landings (1.0393ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (25.1867ms)
+✔ both garden benches are reachable from the path and allow walking after standing (3.8104ms)
+✖ all seat and bath approaches are reachable and select the correct seat (4.2752ms)
+✖ every seat smoothly reaches its cushion and returns to a collision-free origin (8.9541ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.2708ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.4062ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (509.1801ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (1.2517ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.7629ms)
+✔ free endpoints do not allow sitting through furniture between them (0.6498ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.7733ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.4418ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.2943ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (1.2242ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (1.398ms)
+✖ all seat transitions pass live floor validation without false blocking (20.8764ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (6.2465ms)
+✔ floor exit replans a newly blocked segment without changing the current position (4.6532ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.758ms)
+✔ interaction shortcut codes are unique and repeat-safe (0.8768ms)
+✔ typing, IME composition and browser modifier keys never trigger world shortcuts (0.218ms)
+✔ stamps retain each visiting character after switching, reload and coupon renewal (3.757ms)
+✔ offline stamp merges preserve different days and choose first stamp on the same day (1.4493ms)
+✔ finishes preserve clear stack exits, spring access and close deck elevations (11.3012ms)
+✔ terrace retains guard height while reducing opaque obstruction; book bar remains brighter (0.4016ms)
+✔ spirit turns away before crossing a visitor, including coincident positions (1.034ms)
+✔ a visitor on another floor does not change the route (0.6846ms)
+✔ hidden interior skips navigation and preserves spirit route and pause state (2.741ms)
+✔ visible spirit moves at its existing speed and waits at route points (0.4817ms)
+✔ paused spirit prioritizes yielding to nearby visitor and rejects worsening overlap (0.1892ms)
+✔ blocked spirit chooses its next route point without walking through the obstacle (0.338ms)
+✔ invalid or zero frame deltas cannot advance the spirit (0.8382ms)
+✔ half bath steps above the rim before lowering and returns to a dry exit (9.2774ms)
+✔ blocked bath exit remains in the water rather than emerging into furniture (3.3309ms)
+✔ submerged bath has no dry floor slab cutting through it (0.2852ms)
+✔ batch preserves transformed surfaces, per-object colors and camera collision (9.1801ms)
+✔ transparent decorations and hidden objects are not baked; cells stay separately cullable (1.5576ms)
+✔ animated and interactive subtrees explicitly opt out of batching (0.4128ms)
+✔ custom instanced geometry is never flattened or stripped of shader attributes (0.5667ms)
+✔ batched plant geometry follows its animated parent without changing local surfaces (2.89ms)
+✔ isolated detailed geometry is not copied or de-indexed for an unused batch (0.3333ms)
+✔ batch colors multiply vertex colors only when the source material enables them (0.8002ms)
+✔ partly open study door can close when visitor stands outside its remaining sweep (3.1581ms)
+✔ partial study door still refuses a visitor within the actual closing sweep (0.2118ms)
+✔ study toggle and animation consistently ignore visitors on another floor (0.1662ms)
+✔ closing study door can reverse to opening without rescanning the already cleared arc (0.2967ms)
+✔ a visitor overlapping the current study panel blocks either toggle direction (0.2002ms)
+✔ study resources wait for approach, survive closing and reopening, and release on unmount (510.143ms)
+✔ study door blocks closed passage and clears the central route when open (7.4891ms)
+✔ study desk and window seats are reachable along clear circulation routes (5.7016ms)
+✔ seasonal study details use the month with snow overriding to winter (0.2204ms)
+✔ study door opens away from nearby visitors on both sides and finishes in real time (0.5663ms)
+✔ coastal study entrance reaches writing desk, left counter and right record player (19.2023ms)
+✔ Blender terrace vertices are covered by exported collision footprints (19.2521ms)
+✔ terrace rails stop long steps and central passage stays clear (6.7598ms)
+✔ the open attic rear connects both ways through the furnished terrace aisles (15.3189ms)
+✔ cinema accepts only YouTube video URLs and rejects arbitrary iframe sources (0.4453ms)
+✔ cozy terrace keeps the doorway and central sky-view aisle clear (8.9565ms)
+✔ ground backing seals garden and meadow seams without sealing lower rooms or stairs (1.0811ms)
+✔ continuous distant sea extends beyond camera range on all sides (0.2401ms)
+✔ both old gables and terrace window trim are replaced and front walls are replaced continuously (0.3153ms)
+✔ veranda inlet has no ground backing in its sea sightline (0.2047ms)
+✔ second-floor gallery connects stair landing, reading aisle and conservatory both ways (54.6254ms)
+✔ conservatory side panes close the shell up to alcoves and gable roof (0.3724ms)
+✔ raised conservatory doorway and suspended lighting fit below the glass shell (0.1709ms)
+✔ gallery void and outer edges are blocked while stair landings remain usable (0.3129ms)
+✔ gallery guardrails stop body penetration without blocking parallel sliding (0.7927ms)
+✔ vegetation density falls continuously with distance and retains a distant canopy (4.2994ms)
+✔ calm wind moves leaves without large branch sway and storms engage the hierarchy (0.7662ms)
+✔ visible and depth shaders use identical wind geometry and shadow coordinates use displaced positions (1.203ms)
+✔ tea pours, steeps, serves six sips and cannot skip brewing (1.7987ms)
+✔ breathing cycle changes smoothly from inhaling to exhaling (0.2577ms)
+✔ half bath leaves the seated upper torso above water in world units (0.1595ms)
+✔ veranda door allows a continuous round trip and closed panel blocks passage (20.3318ms)
+✔ hidden rain and snow perform no buffer writes and resume the original clamped movement (24.3206ms)
+✔ visible weather keeps per-frame motion, and changing weather preserves particle locations (7.5899ms)
+✔ culling bounds include every particle at the top and bottom of its falling path (4.803ms)
+✔ wide greenhouse windows fill rectangular frame corners without inverted arch geometry (10.4546ms)
+✔ existing arched windows retain the rounded upper corners (0.9081ms)
+✔ storybook directory preserves accessible destinations on all floors (26.8266ms)
+✔ door can be operated from both sides, but never sweeps through the visitor (1.6166ms)
+✔ standing and nearby objects take precedence over a held book (0.3397ms)
+✔ opened secret gate no longer offers key collection (0.2195ms)
+✔ shelf growth preserves all books and extends walkable space (0.818ms)
+✔ closed entrance prevents walking through the door (0.2194ms)
+ℹ tests 408
+ℹ suites 0
+ℹ pass 401
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8801.5391
+
+✖ failing tests:
+
+test at scripts\cafe-arrangement.test.mjs:47:1
+✖ window seats face the view and private sofa backs face the circulation aisle (50.1297ms)
+  AssertionError [ERR_ASSERTION]: {"x":-18.592724864350675,"z":30.08002909033904,"level":0}
+      at checkRoute (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-arrangement.test.mjs:16:49)
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-arrangement.test.mjs:54:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\cafe-zoning.test.mjs:15:1
+✖ all relocated cafe seats remain connected to the entrance (68.0711ms)
+  AssertionError [ERR_ASSERTION]: cafe-seat-1
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-zoning.test.mjs:19:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\furniture-tour.test.mjs:6:37
+✖ automated furniture tour completes all seats (secret open: true) (110.9782ms)
+  AssertionError [ERR_ASSERTION]: [{"id":"basement-sofa-west","label":"지하 크림 소파","result":"통과: 접근·착석·하차"},{"id":"basement-sofa-east","label":"지하 숲 전망 소파","result":"통과: 접근·착석·하차"},{"id":"forest-sofa-west","label":"숲 전망 소파","result":"통과: 접근·착석·하차"},{"id":"forest-sofa-center","label":"숲 전망 소파 가운데","result":"통과: 접근·착석·하차"},{"id":"veranda-west","label":"바다 마루 서쪽 방석","result":"통과: 접근·착석·하차"},{"id":"veranda-east","label":"바다 마루 동쪽 방석","result":"통과: 접근·착석·하차"},{"id":"conservatory-sofa-left","label":"온실 라탄 소파 왼쪽","result":"통과: 접근·착석·하차"},{"id":"conservatory-sofa-right","label":"온실 라탄 소파 오른쪽","result":"통과: 접근·착석·하차"},{"id":"conservatory-pond","label":"연못 옆 철제 벤치","result":"통과: 접근·착석·하차"},{"id":"conservatory-flowers","label":"허브 정원 라탄 의자","result":"통과: 접근·착석·하차"},{"id":"conservatory-reading","label":"분수 옆 독서 의자","result":"통과: 접근·착석·하차"},{"id":"study-window","label":"작업실 창가 벤치","result":"통과: 접근·착석·하차"},{"id":"study-desk","label":"작업실 집필 의자","result":"통과: 접근·착석·하차"},{"id":"study-chair","label":"작업실 독서 안락의자","result":"통과: 접근·착석·하차"},{"id":"lounge-0-0","label":"버건디 긴 소파 · 1번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-1","label":"버건디 긴 소파 · 2번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-2","label":"버건디 긴 소파 · 3번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-3","label":"버건디 긴 소파 · 4번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-4","label":"버건디 긴 소파 · 5번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-5","label":"버건디 긴 소파 · 6번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-1-0","label":"딥그린 소파 · 1번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-1-1","label":"딥그린 소파 · 2번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-1-2","label":"딥그린 소파 · 3번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-2-0","label":"가죽 소파 · 1번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-2-1","label":"가죽 소파 · 2번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-3-0","label":"독서 안락의자","result":"통과: 접근·착석·하차"},{"id":"attic-0","label":"다락 별빛 빈백","result":"통과: 접근·착석·하차"},{"id":"attic-1","label":"다락 코냑 가죽 빈백","result":"통과: 접근·착석·하차"},{"id":"attic-daybed","label":"다락 데이베드","result":"통과: 접근·착석·하차"},{"id":"terrace-sofa","label":"테라스 소파","result":"통과: 접근·착석·하차"},{"id":"garden-0","label":"서쪽 정원 벤치","result":"통과: 접근·착석·하차"},{"id":"garden-1","label":"동쪽 정원 벤치","result":"통과: 접근·착석·하차"},{"id":"upper-0","label":"북바 쿠션 소파 · 북쪽","result":"통과: 접근·착석·하차"},{"id":"upper-1","label":"북바 쿠션 소파 · 남쪽","result":"통과: 접근·착석·하차"},{"id":"reading-sofa-east","label":"북바 쿠션 소파 · 안쪽","result":"통과: 접근·착석·하차"},{"id":"spring-bath","label":"숲 온천","result":"통과: 접근·착석·하차"},{"id":"cafe-seat-0","label":"북카페 창가 1인 소파","result":"통과: 접근·착석·하차"},{"id":"cafe-seat-1","label":"북카페 창가 1인 소파","result":"실패: 접근 경로 막힘"},{"id":"cafe-seat-2","label":"북카페 프라이빗 소파","result":"통과: 접근·착석·하차"},{"id":"cafe-seat-3","label":"북카페 프라이빗 소파","result":"통과: 접근·착석·하차"},{"id":"cafe-seat-4","label":"북카페 벽난로 좌식","result":"통과: 접근·착석·하차"},{"id":"cafe-private-0","label":"Room 1","result":"통과: 접근·착석·하차"},{"id":"cafe-private-1","label":"Room 2","result":"통과: 접근·착석·하차"},{"id":"cafe-private-2","label":"Room 3","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-0","label":"극장 리클라이너 1","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-1","label":"극장 리클라이너 2","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-2","label":"극장 리클라이너 3","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-3","label":"극장 리클라이너 4","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-4","label":"극장 리클라이너 5","result":"통과: 접근·착석·하차"},{"id":"rain-alcove-bench","label":"회랑 벽감 벤치","result":"통과: 접근·착석·하차"}]
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/furniture-tour.test.mjs:14:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\furniture-tour.test.mjs:6:37
+✖ automated furniture tour completes all seats (secret open: false) (53.5582ms)
+  AssertionError [ERR_ASSERTION]: [{"id":"basement-sofa-west","label":"지하 크림 소파","result":"통과: 접근·착석·하차"},{"id":"basement-sofa-east","label":"지하 숲 전망 소파","result":"통과: 접근·착석·하차"},{"id":"forest-sofa-west","label":"숲 전망 소파","result":"통과: 접근·착석·하차"},{"id":"forest-sofa-center","label":"숲 전망 소파 가운데","result":"통과: 접근·착석·하차"},{"id":"veranda-west","label":"바다 마루 서쪽 방석","result":"통과: 접근·착석·하차"},{"id":"veranda-east","label":"바다 마루 동쪽 방석","result":"통과: 접근·착석·하차"},{"id":"conservatory-sofa-left","label":"온실 라탄 소파 왼쪽","result":"통과: 접근·착석·하차"},{"id":"conservatory-sofa-right","label":"온실 라탄 소파 오른쪽","result":"통과: 접근·착석·하차"},{"id":"conservatory-pond","label":"연못 옆 철제 벤치","result":"통과: 접근·착석·하차"},{"id":"conservatory-flowers","label":"허브 정원 라탄 의자","result":"통과: 접근·착석·하차"},{"id":"conservatory-reading","label":"분수 옆 독서 의자","result":"통과: 접근·착석·하차"},{"id":"study-window","label":"작업실 창가 벤치","result":"건너뜀: 비밀 책장을 먼저 여세요"},{"id":"study-desk","label":"작업실 집필 의자","result":"건너뜀: 비밀 책장을 먼저 여세요"},{"id":"study-chair","label":"작업실 독서 안락의자","result":"건너뜀: 비밀 책장을 먼저 여세요"},{"id":"lounge-0-0","label":"버건디 긴 소파 · 1번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-1","label":"버건디 긴 소파 · 2번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-2","label":"버건디 긴 소파 · 3번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-3","label":"버건디 긴 소파 · 4번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-4","label":"버건디 긴 소파 · 5번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-0-5","label":"버건디 긴 소파 · 6번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-1-0","label":"딥그린 소파 · 1번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-1-1","label":"딥그린 소파 · 2번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-1-2","label":"딥그린 소파 · 3번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-2-0","label":"가죽 소파 · 1번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-2-1","label":"가죽 소파 · 2번 자리","result":"통과: 접근·착석·하차"},{"id":"lounge-3-0","label":"독서 안락의자","result":"통과: 접근·착석·하차"},{"id":"attic-0","label":"다락 별빛 빈백","result":"통과: 접근·착석·하차"},{"id":"attic-1","label":"다락 코냑 가죽 빈백","result":"통과: 접근·착석·하차"},{"id":"attic-daybed","label":"다락 데이베드","result":"통과: 접근·착석·하차"},{"id":"terrace-sofa","label":"테라스 소파","result":"통과: 접근·착석·하차"},{"id":"garden-0","label":"서쪽 정원 벤치","result":"통과: 접근·착석·하차"},{"id":"garden-1","label":"동쪽 정원 벤치","result":"통과: 접근·착석·하차"},{"id":"upper-0","label":"북바 쿠션 소파 · 북쪽","result":"통과: 접근·착석·하차"},{"id":"upper-1","label":"북바 쿠션 소파 · 남쪽","result":"통과: 접근·착석·하차"},{"id":"reading-sofa-east","label":"북바 쿠션 소파 · 안쪽","result":"통과: 접근·착석·하차"},{"id":"spring-bath","label":"숲 온천","result":"통과: 접근·착석·하차"},{"id":"cafe-seat-0","label":"북카페 창가 1인 소파","result":"통과: 접근·착석·하차"},{"id":"cafe-seat-1","label":"북카페 창가 1인 소파","result":"실패: 접근 경로 막힘"},{"id":"cafe-seat-2","label":"북카페 프라이빗 소파","result":"통과: 접근·착석·하차"},{"id":"cafe-seat-3","label":"북카페 프라이빗 소파","result":"통과: 접근·착석·하차"},{"id":"cafe-seat-4","label":"북카페 벽난로 좌식","result":"통과: 접근·착석·하차"},{"id":"cafe-private-0","label":"Room 1","result":"통과: 접근·착석·하차"},{"id":"cafe-private-1","label":"Room 2","result":"통과: 접근·착석·하차"},{"id":"cafe-private-2","label":"Room 3","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-0","label":"극장 리클라이너 1","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-1","label":"극장 리클라이너 2","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-2","label":"극장 리클라이너 3","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-3","label":"극장 리클라이너 4","result":"통과: 접근·착석·하차"},{"id":"cinema-recliner-4","label":"극장 리클라이너 5","result":"통과: 접근·착석·하차"},{"id":"rain-alcove-bench","label":"회랑 벽감 벤치","result":"통과: 접근·착석·하차"}]
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/furniture-tour.test.mjs:14:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\seating.test.mjs:36:1
+✖ all seat and bath approaches are reachable and select the correct seat (4.2752ms)
+  AssertionError [ERR_ASSERTION]: cafe-seat-1
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/seating.test.mjs:38:31)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\seating.test.mjs:40:1
+✖ every seat smoothly reaches its cushion and returns to a collision-free origin (8.9541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   duration: 1.05,
+  +   elapsed: 1.05,
+  +   exitBlocked: true,
+  +   origin: {
+  +     bodyYaw: -0.6,
+  +     level: 0,
+  +     x: -18.592724864350675,
+  +     yaw: 0.6,
+  +     z: 30.08002909033904
+  +   },
+  +   phase: 'seated',
+  +   posture: 'sitting',
+  +   recline: 0,
+  +   seat: {
+  +     anchor: {
+  +       x: -18.489015869776647,
+  +       z: 28.93923015002474
+  +     },
+  +     entry: {
+  +       x: -18.592724864350675,
+  +       z: 30.08002909033904
+  +     },
+  +     height: 0.63,
+  +     id: 'cafe-seat-1',
+  +     label: '북카페 창가 1인 소파',
+  +     level: 0,
+  +     turn: 1.5707963267948966
+  +   }
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/seating.test.mjs:48:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { seat: { id: 'cafe-seat-1', label: '북카페 창가 1인 소파', turn: 1.5707963267948966, level: 0, height: 0.63, anchor: [Object], entry: [Object] }, posture: 'sitting', phase: 'seated', elapsed: 1.05, duration: 1.05, origin: { x: -18.592724864350675, z: 30.08002909033904, level: 0, yaw: 0.6, bodyYaw: -0.6 }, recline: 0, exitBlocked: true },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\seating.test.mjs:210:1
+✖ all seat transitions pass live floor validation without false blocking (20.8764ms)
+  TypeError [Error]: Cannot read properties of null (reading 'duration')
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/seating.test.mjs:213:33)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

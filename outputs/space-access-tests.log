@@ -1,0 +1,110 @@
+✔ visitor-side cafe approach zones are walkable and open the matching object (3.5857ms)
+✔ each private-room doorway offers its own free-use guide (0.9428ms)
+✔ cinema preparations tolerate corrupt saved data and only accept explicit selections (0.9085ms)
+✔ private rooms offer sitting without any reservation, with clear approach and dismount (509.6385ms)
+✔ cafe staircase remains connected while the west wall blocks at every tread height (5.8995ms)
+✔ walls block shoulder penetration from both sides and room doorways stay open (3.7958ms)
+✔ thick private throw clears the armrest and lap cloth fits between both arms (49.9001ms)
+✔ all three private window seats connect to their own staircase (1121.8114ms)
+✔ cinema is reached through rear dogleg corridor, not through front sightline or exterior walls (48.7463ms)
+✔ personal reservation validates dates, rejects duplicate slots and expires after two hours (2.8746ms)
+✔ east meadow exits work both ways and respect the secret passage lock (27.695ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (9.7254ms)
+✖ garden loop connects both sides of the path without trapping the player (39.6784ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (2.9496ms)
+✔ central table detour connects to the genre aisle and north corridor (83.0107ms)
+✔ basement: continuous ascent including both landings (2.7813ms)
+✔ basement: continuous descent including both landings (2.3855ms)
+✔ meadow: continuous ascent including both landings (2.8029ms)
+✔ meadow: continuous descent including both landings (2.8742ms)
+✔ cafe: continuous ascent including both landings (4.5992ms)
+✔ cafe: continuous descent including both landings (3.1094ms)
+✔ main: continuous ascent including both landings (2.1137ms)
+✔ main: continuous descent including both landings (2.2826ms)
+✔ attic-approach: continuous ascent including both landings (0.5021ms)
+✖ attic-approach: continuous descent including both landings (0.9571ms)
+✖ attic: continuous ascent including both landings (0.138ms)
+✖ attic: continuous descent including both landings (0.119ms)
+✔ attic-roof: continuous ascent including both landings (0.6551ms)
+✔ attic-roof: continuous descent including both landings (0.5225ms)
+✔ cannot step sideways off a stair or walk across atrium (38.3935ms)
+✔ all registered furniture blocks its own floor (3.0458ms)
+✔ large frame steps cannot tunnel through a wall or furniture (3.8134ms)
+✔ attic doorway connects but closed wall sections do not (0.1262ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 29
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1869.5964
+
+✖ failing tests:
+
+test at scripts\navigation.test.mjs:28:1
+✖ garden loop connects both sides of the path without trapping the player (39.6784ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'startsWith')
+      at file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/navigation.test.mjs:34:49
+      at Array.filter (<anonymous>)
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/navigation.test.mjs:34:34)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts\navigation.test.mjs:58:61
+✖ attic-approach: continuous descent including both landings (0.9571ms)
+  AssertionError [ERR_ASSERTION]: must not get stuck
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/navigation.test.mjs:67:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\navigation.test.mjs:58:61
+✖ attic: continuous ascent including both landings (0.138ms)
+  AssertionError [ERR_ASSERTION]: height must change smoothly
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/navigation.test.mjs:66:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\navigation.test.mjs:58:61
+✖ attic: continuous descent including both landings (0.119ms)
+  AssertionError [ERR_ASSERTION]: height must change smoothly
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/navigation.test.mjs:66:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

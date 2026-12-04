@@ -1,0 +1,41 @@
+✔ activity priorities release carried props and restore open eyes after meditation (0.9475ms)
+✔ ghost: real model has valid eyes, limbs and removable bath accessories (37.8643ms)
+✔ fox: real model has valid eyes, limbs and removable bath accessories (38.65ms)
+✔ rabbit: real model has valid eyes, limbs and removable bath accessories (21.1571ms)
+✔ labrador: real model has valid eyes, limbs and removable bath accessories (12.9148ms)
+✔ labrador: snack gestures keep shoulder geometry attached and restore the arm (55.967ms)
+✔ fox: snack gestures keep shoulder geometry attached and restore the arm (36.4596ms)
+✔ rabbit: snack gestures keep shoulder geometry attached and restore the arm (87.1958ms)
+✔ labrador: fitted blanket clears seated body, has thickness and a bounded mesh cost (647.0309ms)
+✔ fox: fitted blanket clears seated body, has thickness and a bounded mesh cost (214.624ms)
+✔ rabbit: fitted blanket clears seated body, has thickness and a bounded mesh cost (1073.3598ms)
+✔ ghost: fitted blanket clears seated body, has thickness and a bounded mesh cost (406.6222ms)
+✔ rabbit has padded ears, fuller cheeks and torso, a smaller tail and no spectacles (86.1462ms)
+✔ rabbit animation and clone disposal leave the cached model reusable (528.4769ms)
+✔ rabbit selection and dated membership stamps survive reload and merge (2.8091ms)
+✔ rabbit has measured daybed support throughout recline (1.1609ms)
+✔ each fireplace seat has a separate tray clear of sofas, other trays and the central table (1.1212ms)
+✔ dry bench is immediately reachable from the bath exit and has a real sitting approach (2.5829ms)
+✔ sea and room sound targets remain continuous when crossing the veranda doorway (1.5468ms)
+✔ veranda seating lowers the view smoothly and keeps the horizon near eye level (0.2322ms)
+✔ stamps retain each visiting character after switching, reload and coupon renewal (3.276ms)
+✔ offline stamp merges preserve different days and choose first stamp on the same day (1.4454ms)
+✔ finishes preserve clear stack exits, spring access and close deck elevations (11.5433ms)
+✔ terrace retains guard height while reducing opaque obstruction; book bar remains brighter (0.2332ms)
+✔ curved book bar keeps broad outer aisles and all Blender furniture inside the enlarged shell (2.5889ms)
+✔ corridor table leaves a 1.9m gap beside the bench and a clear two-way landing (6.7269ms)
+✔ extended rain paving does not duplicate building floors; upper sill remains a single surface (0.7115ms)
+✔ ghost: daybed support remains just above the quilt throughout recline and returns to floor (14.0036ms)
+✔ fox: daybed support remains just above the quilt throughout recline and returns to floor (6.4819ms)
+✔ labrador: daybed support remains just above the quilt throughout recline and returns to floor (3.6314ms)
+✔ bath sits on the rim before lowering feet, then lowers into the water (0.991ms)
+✔ all three characters can complete continuous entry and reverse exit (24.2692ms)
+✔ veranda stream starts after the pot lifts and stops before it rests (0.3311ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2796.0646

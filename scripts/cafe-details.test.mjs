@@ -18,9 +18,9 @@ test('visitor-side cafe approach zones are walkable and open the matching object
  assert.equal(cafeBrowseAction(position(-26.5,20)),null)
  assert.equal(cafeBrowseAction(position(-20.7,20,10.6)),null)
 })
-test('each private-room doorway offers its own reservation notebook',()=>{
+test('each private-room doorway offers its own free-use guide',()=>{
  for(const r of PRIVATE_ROOMS){
-  const p=position(r.x,22.8,7.2)
+  const p=position(r.x,r.doorZ-.8,7.2)
   assert.equal(walkHeight(p.x,p.z,p.level,world),7.2)
   assert.equal(interactionAt(p,{world}).roomId,r.id)
  }

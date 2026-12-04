@@ -1,0 +1,43 @@
+✔ activity priorities release carried props and restore open eyes after meditation (0.7675ms)
+✔ ghost: real model has valid eyes, limbs and removable bath accessories (6.4315ms)
+✔ fox: real model has valid eyes, limbs and removable bath accessories (9.0344ms)
+✔ labrador: real model has valid eyes, limbs and removable bath accessories (8.099ms)
+✔ mobile floor taps tolerate finger jitter without becoming camera drags (0.6038ms)
+✔ drag, pinch pointers, cancellation and off-canvas releases never start walking (0.1365ms)
+✔ central reading sofa seats are reachable through the open west side (9.5675ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (10.7515ms)
+✔ both garden benches are reachable from the path and allow walking after standing (2.7201ms)
+✔ all seat and bath approaches are reachable and select the correct seat (3.0008ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (7.9663ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.2856ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.5272ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (240.2186ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (1.1717ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.7716ms)
+✔ free endpoints do not allow sitting through furniture between them (0.5388ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.3457ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.2596ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1447ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (0.5917ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (0.7688ms)
+✔ all seat transitions pass live floor validation without false blocking (17.5638ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (3.0716ms)
+✔ floor exit replans a newly blocked segment without changing the current position (2.312ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.3892ms)
+✔ each literary cocktail has its own uncropped menu image and both ordering choices (19.1275ms)
+✔ both garden and greenhouse maps expose the covered corridor as a named destination (13.8357ms)
+✔ attic idle Earth picture is a deployable local image (1.3596ms)
+✔ book bar aisles clear the sofa backs by 1.35m at bar and 1.4m at bookshelves (1.6044ms)
+✔ corridor table leaves a 1.9m gap beside the bench and a clear two-way landing (4.351ms)
+✔ extended rain paving does not duplicate building floors; upper sill remains a single surface (0.566ms)
+✔ ghost: daybed support remains just above the quilt throughout recline and returns to floor (4.2044ms)
+✔ fox: daybed support remains just above the quilt throughout recline and returns to floor (5.1541ms)
+✔ labrador: daybed support remains just above the quilt throughout recline and returns to floor (3.1007ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 936.4028

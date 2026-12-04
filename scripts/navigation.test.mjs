@@ -90,6 +90,6 @@ test('large frame steps cannot tunnel through a wall or furniture',()=>{
   assert.ok(q.x<11.2)
 })
 test('attic doorway connects but closed wall sections do not',()=>{
-  assert.equal(walkHeight(-11.5,5.65,ATTIC_HEIGHT,world),ATTIC_HEIGHT)
+  assert.equal(walkHeight(-11.5,3.7,ATTIC_HEIGHT,world),ATTIC_HEIGHT)
   assert.equal(walkHeight(-11.4,0,ATTIC_HEIGHT,world),null)
 })

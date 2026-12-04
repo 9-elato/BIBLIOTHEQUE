@@ -1,0 +1,23 @@
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_terrace_furniture.py:14: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
+00:01.625  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_1108_7e2e87fff597f351d8ddfd37344051eb.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Info: Saved as "terrace_furniture.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+23:07:19 | INFO: Starting glTF 2.0 export
+23:07:19 | INFO: Extracting primitive: Cube.009
+23:07:19 | INFO: Primitives created: 1
+23:07:19 | INFO: Extracting primitive: Cube
+23:07:19 | INFO: Primitives created: 1
+23:07:19 | INFO: Extracting primitive: Cushion welt
+23:07:19 | INFO: Primitives created: 1
+23:07:19 | INFO: Extracting primitive: Cube.001
+23:07:19 | INFO: Primitives created: 1
+23:07:19 | INFO: Extracting primitive: Cube.004
+23:07:19 | INFO: Primitives created: 1
+23:07:19 | INFO: Finished glTF 2.0 export in 0.09209680557250977 s
+
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

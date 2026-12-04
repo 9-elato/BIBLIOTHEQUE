@@ -4,16 +4,19 @@ import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Box3,Texture,Matrix4,Mesh,MeshBasicMaterial,DoubleSide,Raycaster,Vector3} from 'three'
 import {prepareLabrador,animateLabrador,disposeLabrador} from '../src/labradorMotion.js'
+import {prepareFoxAvatar,animateFoxAvatar,disposeFoxAvatar} from '../src/foxAvatarMotion.js'
+import {isFoxFamily} from '../src/avatarCharacters.js'
 import {fitCinemaBlanket} from '../src/cinemaBlanket.js'
 import {positionCinemaCup} from '../src/cinemaActions.js'
 import {SOFAS} from '../src/layout.js'
 import {LOUNGE_TRAY} from '../src/loungeRestLayout.js'
 const loader=new GLTFLoader().register(()=>({name:'node-test-texture',loadTexture:()=>Promise.resolve(new Texture())}))
-for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_librarian'],['ghost','ghost_avatar']]){
+for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_librarian'],['rabbit','rabbit_librarian'],['ghost','ghost_avatar']]){
  test(`${character}: fitted blanket clears seated body, has thickness and a bounded mesh cost`,async()=>{
   const data=readFileSync(new URL(`../public/models/${file}.glb`,import.meta.url))
   let {scene}=await loader.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');let prepared
   if(character==='labrador'){prepared=prepareLabrador(scene);for(let i=0;i<180;i++)animateLabrador(prepared,0,1/60,false,false,1);scene=prepared.copy}
+  else if(isFoxFamily(character)){prepared=prepareFoxAvatar(scene,character);for(let i=0;i<180;i++)animateFoxAvatar(prepared,0,1/60,false,{amount:1});scene=prepared.copy}
   else {const box=new Box3().setFromObject(scene),scale=(character==='fox'?1.7:1.45)/(box.max.y-box.min.y);scene.scale.set(scale,scale*(character==='fox'?.82:1),scale*(character==='fox'?1.25:1));scene.position.y=-box.min.y*scale}
   scene.updateMatrixWorld(true)
   const g=fitCinemaBlanket(scene,new Matrix4(),character),cloth=new Mesh(g,new MeshBasicMaterial({side:DoubleSide})),body=[]
@@ -29,7 +32,7 @@ for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_libra
   }
   assert.ok(checks>60)
   // The lower half of the glass must not cut through the fitted lap fabric.
-  const mouth=new Vector3(0,character==='fox'?.73:.82,character==='labrador'?.527:.58),cup=new Vector3(),p=g.attributes.position
+  const mouth=new Vector3(0,isFoxFamily(character)?.73:.82,character==='labrador'?.527:.58),cup=new Vector3(),p=g.attributes.position
   for(let lift=0;lift<=1;lift+=.05){positionCinemaCup(cup,mouth,lift);for(let i=0;i<p.count;i++){
    const inside=p.getY(i)>cup.y&&p.getY(i)<cup.y+.38&&Math.hypot(p.getX(i)-cup.x,p.getZ(i)-cup.z)<.095
    assert.equal(inside,false,`${character}: cup intersects blanket at lift ${lift}`)
@@ -45,6 +48,6 @@ for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_libra
     assert.equal(tabletop,false,`${character}: blanket intersects personal tray`)
    }
   }
-  lounge.dispose();g.dispose();cloth.material.dispose();if(prepared)disposeLabrador(prepared)
+  lounge.dispose();g.dispose();cloth.material.dispose();if(prepared){if(isFoxFamily(character))disposeFoxAvatar(prepared);else disposeLabrador(prepared)}
  })
 }

@@ -1,0 +1,17 @@
+✔ cinema actions require settled seating, selected snacks and prevent overlapping gestures (0.6366ms)
+✔ popcorn completes three separate mouth visits before returning to rest (0.6458ms)
+✔ standing interruption lowers the cup before releasing its grip (0.1542ms)
+✔ upright cola straw meets the mouth while its glass stays in front of the body (0.1706ms)
+✔ book bar offers six distinct literary drinks with retained color and alcohol-free options (0.147ms)
+✔ all recliners tilt smoothly, toggle upright and allow safe standing (4.6391ms)
+✔ labrador: fitted blanket clears seated body, has thickness and a bounded mesh cost (271.2016ms)
+✔ fox: fitted blanket clears seated body, has thickness and a bounded mesh cost (97.5662ms)
+✔ ghost: fitted blanket clears seated body, has thickness and a bounded mesh cost (188.8136ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 673.8827

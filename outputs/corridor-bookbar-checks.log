@@ -1,0 +1,41 @@
+✔ book bar counter blocks passage while its approach and sofa aisle remain connected (4.9169ms)
+✔ floor partition preserves union and removes repeated top faces (1.9864ms)
+✔ ground floor joins are covered once across shelf lengths and stair opening stays open (0.7633ms)
+✔ gallery, book bar and greenhouse share edges without cutting walking routes (0.4358ms)
+✔ attic deck boards stop before the single sill (0.7825ms)
+✔ cafe entrance, rear cinema passage, private floor and basement keep disjoint slabs (0.256ms)
+✔ writing requires copy, fold and seal before posting; retries do not duplicate letters (18.7139ms)
+✔ failed draft write after posting can be retried without losing or duplicating the letter (0.3299ms)
+✔ tea sequence cannot drink empty cups and supports another sip (0.1406ms)
+✔ private actions require a completed sit and stop outside the room (0.1486ms)
+✔ all new activities have valid visitor positions and ground click routes (9.4939ms)
+✔ covered stair preserves dry walk route and roof headroom (1.1666ms)
+✔ rain layers fade by distance and remain off in dry weather (0.6055ms)
+✔ rain alcove seating and standing table keep the stair landing clear (2.195ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (10.0799ms)
+✔ both garden benches are reachable from the path and allow walking after standing (2.2183ms)
+✔ all seat and bath approaches are reachable and select the correct seat (1.9021ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (5.6083ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.1784ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.2544ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (218.9203ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (0.6044ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.6703ms)
+✔ free endpoints do not allow sitting through furniture between them (0.3757ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.4549ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.2611ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1494ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (0.5794ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (0.5766ms)
+✔ all seat transitions pass live floor validation without false blocking (16.2031ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (3.0276ms)
+✔ floor exit replans a newly blocked segment without changing the current position (2.2999ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.3628ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 404.5471

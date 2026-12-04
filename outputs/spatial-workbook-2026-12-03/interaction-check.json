@@ -1,0 +1,18 @@
+{
+  "questions": 1000,
+  "ideas": 1000,
+  "recommendations": 16,
+  "themeCounts": "4 x 250",
+  "spaceCounts": "25 x 40",
+  "checks": [
+    "JSON counts and unique IDs",
+    "no external scripts or requests",
+    "search",
+    "theme and space filters",
+    "pagination",
+    "local answer storage",
+    "review flags",
+    "recommendation tab"
+  ],
+  "method": "Node VM with minimal DOM stubs; no browser or visual inspection"
+}

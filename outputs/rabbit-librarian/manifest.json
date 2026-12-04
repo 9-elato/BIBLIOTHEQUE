@@ -1,0 +1,25 @@
+{
+  "source": "public/models/fox_librarian.glb",
+  "source_sha256": "43367670aa130d99c46608f22cbf32ad017ff66546aa10bbd362f3ee33f78d95",
+  "revision": "white-plush-pout-v3",
+  "expression": "mild pout",
+  "white_fibre_shading": "unlit white; no dark procedural grain",
+  "blend": "assets/blender/rabbit_librarian.blend",
+  "glb": "public/models/rabbit_librarian.glb",
+  "reference_height": 3.8635792657732964,
+  "rabbit_height": 4.638177387416363,
+  "meshes": 27,
+  "fur_strands": 59136,
+  "triangles": 158672,
+  "renderer": "Blender Cycles",
+  "samples": 96,
+  "resolution": [
+    1200,
+    1500
+  ],
+  "renders": [
+    "rabbit_white_pout.png",
+    "rabbit_white_pout_front.png",
+    "rabbit_white_pout_back.png"
+  ]
+}

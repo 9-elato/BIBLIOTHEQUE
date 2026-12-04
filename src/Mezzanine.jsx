@@ -1,4 +1,5 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
+import AtticAccess from './AtticAccess.jsx'
 import {GALLERY_FLOORS,slab} from './floorSurfaces.js'
 import {GALLERY_RAILS,READING_CLEAR_HEIGHT as RH} from './upperArchitecture'
 import React from 'react'
@@ -60,6 +61,7 @@ function UpperReadingRoom({time}){const y=GALLERY_HEIGHT;return <group>
   <ReadingLounge/>
  </group>}
 export default function Mezzanine({time}){const y=GALLERY_HEIGHT;return <group>
+  <AtticAccess/>
   <UpperReadingRoom time={time}/>
   {/* Leave a real stairwell in the west balcony; the east balcony remains continuous. */}
   {GALLERY_FLOORS.map(({id,rect})=><B key={id} {...slab(rect,y,.26)} c={id.startsWith('bookbar-sill')?trim:id.startsWith('reading')?'#a4774f':oak}/>)}

@@ -1,0 +1,99 @@
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+10:31:05 | INFO: Data are loaded, start creating Blender stuff
+10:31:05 | INFO: Blender create Mesh node Cube
+10:31:05 | INFO: Blender create Mesh node Boot L
+10:31:05 | INFO: Blender create Mesh node Boot R
+10:31:05 | INFO: Blender create Mesh node Bridge
+10:31:05 | INFO: Blender create Mesh node Sphere.002
+10:31:05 | INFO: Blender create Mesh node Sphere.003
+10:31:05 | INFO: Blender create Mesh node Head • cream cheek mask
+10:31:05 | INFO: Blender create Mesh node Sphere.001
+10:31:05 | INFO: Blender create Mesh node Mouth • small smile
+10:31:05 | INFO: Blender create Mesh node Sphere.004
+10:31:05 | INFO: Blender create Mesh node Sphere
+10:31:05 | INFO: Blender create Mesh node Plume • ivory dipped brush
+10:31:05 | INFO: Blender create Mesh node Relaxed forepaw L
+10:31:05 | INFO: Blender create Mesh node Relaxed forepaw R
+10:31:05 | INFO: Blender create Mesh node Sculpted ear L
+10:31:05 | INFO: Blender create Mesh node Sculpted ear R
+10:31:05 | INFO: Blender create Mesh node Sphere.005
+10:31:05 | INFO: Blender create Mesh node Sphere.006
+10:31:05 | INFO: Blender create Mesh node Spectacle rim L
+10:31:05 | INFO: Blender create Mesh node Spectacle rim R
+10:31:05 | INFO: Blender create Mesh node Temple L
+10:31:05 | INFO: Blender create Mesh node Temple R
+10:31:05 | INFO: glTF import finished in 0.11s
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_rabbit.py:48: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_rabbit.py:72: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+10:31:07 | INFO: Starting glTF 2.0 export
+10:31:07 | INFO: Extracting primitive: Boot L
+10:31:07 | INFO: Primitives created: 2
+10:31:07 | INFO: Extracting primitive: Plush fibres / Boot L
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Boot R
+10:31:07 | INFO: Primitives created: 2
+10:31:07 | INFO: Extracting primitive: Plush fibres / Boot R
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Sphere.002
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Sphere.003
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Sphere.007
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Plush fibres / Head • cream cheek mask
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Mouth • small smile.001
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Sphere.008
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Sphere
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Plush fibres / Pear body
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Rabbit philtrum
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Sphere.009
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Plush fibres / Rabbit tail
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Relaxed forepaw L
+10:31:07 | INFO: Primitives created: 2
+10:31:07 | INFO: Extracting primitive: Plush fibres / Relaxed forepaw L
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Relaxed forepaw R
+10:31:07 | INFO: Primitives created: 2
+10:31:07 | INFO: Extracting primitive: Plush fibres / Relaxed forepaw R
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Sculpted ear L.001
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Plush fibres / Sculpted ear L
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Rabbit inner ear L
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Plush fibres / Rabbit inner ear L
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Sculpted ear R.001
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Plush fibres / Sculpted ear R
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Rabbit inner ear R
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Extracting primitive: Plush fibres / Rabbit inner ear R
+10:31:07 | INFO: Primitives created: 1
+10:31:07 | INFO: Finished glTF 2.0 export in 0.26380133628845215 s
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_rabbit.py:423: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes = True
+00:04.031  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_43292_fb8e40fdf7c0dbce57ce7a5de98332b4.png.png"
+01:02.062  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\rabbit-librarian\rabbit_white_pout.png'
+02:05.219  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\rabbit-librarian\rabbit_white_pout_front.png'
+03:02.766  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\rabbit-librarian\rabbit_white_pout_back.png'
+
+Info: Saved as "rabbit_librarian.blend"
+RABBIT_OUTPUT {"source": "public/models/fox_librarian.glb", "source_sha256": "43367670aa130d99c46608f22cbf32ad017ff66546aa10bbd362f3ee33f78d95", "revision": "white-plush-pout-v3", "expression": "mild pout", "white_fibre_shading": "unlit white; no dark procedural grain", "blend": "assets/blender/rabbit_librarian.blend", "glb": "public/models/rabbit_librarian.glb", "reference_height": 3.8635792657732964, "rabbit_height": 4.638177387416363, "meshes": 27, "fur_strands": 59136, "triangles": 158672, "renderer": "Blender Cycles", "samples": 96, "resolution": [1200, 1500], "renders": ["rabbit_white_pout.png", "rabbit_white_pout_front.png", "rabbit_white_pout_back.png"]}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

@@ -1,0 +1,67 @@
+✔ bookbar sill is a single flush floor and both directions remain clear (5.5628ms)
+✔ cinema passage floor is flat; jambs stop bodies while wall-parallel movement remains clear (2.3713ms)
+✔ menu reference survives edited prices and CRLF; custom dishes are preserved (0.4075ms)
+✖ book bar Blender geometry stays inside registered furniture footprints (44.245ms)
+✔ season resolution includes events and every month without losing weather snow override (3.0145ms)
+✔ all time-weather lighting settings are finite and evening overcast skies darken (0.9362ms)
+✔ tree placement and trunk collision share positions and preserve garden access (2.1389ms)
+✔ east meadow exits work both ways and respect the secret passage lock (9.1444ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (5.8497ms)
+✔ garden loop connects both sides of the path without trapping the player (15.0369ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (1.778ms)
+✔ central table detour connects to the genre aisle and north corridor (18.3465ms)
+✔ basement: continuous ascent including both landings (1.3146ms)
+✔ basement: continuous descent including both landings (0.952ms)
+✔ meadow: continuous ascent including both landings (1.1194ms)
+✔ meadow: continuous descent including both landings (1.2131ms)
+✔ cafe: continuous ascent including both landings (2.4261ms)
+✔ cafe: continuous descent including both landings (1.614ms)
+✔ main: continuous ascent including both landings (0.9986ms)
+✔ main: continuous descent including both landings (0.7466ms)
+✔ attic: continuous ascent including both landings (0.3069ms)
+✔ attic: continuous descent including both landings (0.374ms)
+✔ cannot step sideways off a stair or walk across atrium (0.5414ms)
+✔ all registered furniture blocks its own floor (2.3607ms)
+✔ large frame steps cannot tunnel through a wall or furniture (2.5963ms)
+✔ attic doorway connects but closed wall sections do not (0.1193ms)
+✔ central reading sofa seats are reachable through the open west side (35.942ms)
+✔ curved book bar keeps broad outer aisles and all Blender furniture inside the enlarged shell (2.6006ms)
+✔ corridor table leaves a 1.9m gap beside the bench and a clear two-way landing (5.4934ms)
+✔ extended rain paving does not duplicate building floors; upper sill remains a single surface (0.5983ms)
+✔ ghost: daybed support remains just above the quilt throughout recline and returns to floor (5.1987ms)
+✔ fox: daybed support remains just above the quilt throughout recline and returns to floor (6.14ms)
+✔ labrador: daybed support remains just above the quilt throughout recline and returns to floor (2.3685ms)
+✔ Blender terrace vertices are covered by exported collision footprints (12.8801ms)
+✔ terrace rails stop long steps and central passage stays clear (3.644ms)
+✔ second-floor gallery connects stair landing, reading aisle and conservatory both ways (37.5704ms)
+✔ conservatory side panes close the shell up to alcoves and gable roof (0.2648ms)
+✔ raised conservatory doorway and suspended lighting fit below the glass shell (0.1727ms)
+✔ gallery void and outer edges are blocked while stair landings remain usable (0.327ms)
+✔ gallery guardrails stop body penetration without blocking parallel sliding (0.4181ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 39
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.3355
+
+✖ failing tests:
+
+test at scripts\estate-environment-audit.test.mjs:10:1
+✖ book bar Blender geometry stays inside registered furniture footprints (44.245ms)
+  AssertionError [ERR_ASSERTION]: Book_bar_Oiled_walnut: 17.233001708984375,0,6.188000202178955
+      at file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/estate-environment-audit.test.mjs:14:209
+      at Mesh.traverse (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/three/build/three.core.js:14200:3)
+      at Group.traverse (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/node_modules/three/build/three.core.js:14206:18)
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/estate-environment-audit.test.mjs:14:8)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

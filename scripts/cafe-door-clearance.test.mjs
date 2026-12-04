@@ -7,12 +7,13 @@ const movePlayer=(p,dx,dz,w)=>{const q=moveWorld({...p,x:cafeX(p.x),z:cafeZ(p.z)
 const world={end:45,gateReady:true,entranceOpen:true}
 
 test('cafe entrance keeps the whole avatar clear of both door jambs',()=>{
- for(const z of [21.05,21.15,23.4]){
+ // Shoulder clearance now includes the projecting facade trim, not just feet.
+ for(const z of [21.05,21.15,21.25,23.25,23.4]){
   assert.equal(walkHeight(-16,z,0,world),null,`radius overlaps the doorway at z=${z}`)
   const q=movePlayer({x:-17,z,level:0},2,0,world)
   assert.ok(q.x<=-16.4,'cannot cross the jamb along the wall edge')
  }
- for(const z of [21.25,22.25,23.25]){
+ for(const z of [21.35,22.25,23.15]){
   assert.equal(walkHeight(-16,z,0,world),0)
   for(const [x,dx] of [[-17,2],[-15,-2]]){
    const q=movePlayer({x,z,level:0},dx,0,world)

@@ -1,3 +1,4 @@
+import {isFoxFamily} from './avatarCharacters.js'
 import {drinkSipContact} from './seatDrinkPose.js'
 import {avatarActionState,bathAccessory} from './avatarActionState.js'
 import {upholstery} from './cafeUpholstery.js'
@@ -24,7 +25,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
  const [kit,setKit]=useState(readKit)
  useEffect(()=>{const sync=()=>setKit(readKit());window.addEventListener('library-records-dirty',sync);window.addEventListener('library-records-updated',sync);return()=>{window.removeEventListener('library-records-dirty',sync);window.removeEventListener('library-records-updated',sync)}},[])
  const root=useRef(),cup=useRef(),snackRoot=useRef(),kernel=useRef(),soda=useRef(),teaCup=useRef(),feet=useRef([]),drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
- const rig=useMemo(()=>({feet:character==='fox'?['Boot_L','Boot_R'].map(n=>model.getObjectByName(n)):character==='labrador'?['LabradorLegL','LabradorLegR'].map(n=>model.getObjectByName(n)):[],hand:model.getObjectByName(character==='fox'?'Relaxed_forepaw_L':'LabradorArmL'),right:model.getObjectByName(character==='fox'?'Relaxed_forepaw_R':'LabradorArmR'),mouth:model.getObjectByName(character==='fox'?'Mouth_•_small_smile':'Body_material_8'),box:new Box3(),inverse:new Matrix4(),parentInverse:new Matrix4(),size:new Vector3(),center:new Vector3(),target:new Vector3(),mouthPoint:new Vector3(),delta:new Vector3()}),[model,character])
+ const rig=useMemo(()=>({feet:isFoxFamily(character)?['Boot_L','Boot_R'].map(n=>model.getObjectByName(n)):character==='labrador'?['LabradorLegL','LabradorLegR'].map(n=>model.getObjectByName(n)):[],hand:model.getObjectByName(isFoxFamily(character)?'Relaxed_forepaw_L':'LabradorArmL'),right:model.getObjectByName(isFoxFamily(character)?'Relaxed_forepaw_R':'LabradorArmR'),mouth:model.getObjectByName(isFoxFamily(character)?'Mouth_•_small_smile':'Body_material_8'),box:new Box3(),inverse:new Matrix4(),parentInverse:new Matrix4(),size:new Vector3(),center:new Vector3(),target:new Vector3(),mouthPoint:new Vector3(),delta:new Vector3()}),[model,character])
  const bathParts=useMemo(()=>{const a=[];model.traverse(o=>{if(bathAccessory(o,character))a.push({node:o,visible:o.visible})});return a},[model,character])
  useEffect(()=>()=>bathParts.forEach(p=>{p.node.visible=p.visible}),[bathParts])
  const hands=useMemo(()=>({left:{target:new Vector3(),reach:0},right:{target:new Vector3(),reach:0}}),[model])
@@ -47,7 +48,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   const ritual=pose?.current?.ritual,bathing=pose?.current?.bathing,bar=pose?.current?.bookbar,barSide=seatDrinkHand(pose?.current?.seatId)
   bathParts.forEach(p=>{p.node.visible=bathing?false:p.visible})
   towel.current.visible=Boolean(bathing)
-  if(bathing){const head=model.getObjectByName(character==='fox'?'Head_•_cream_cheek_mask':character==='labrador'?'Body_material_3':'GHOST_OnePiece_Sheet');if(head){head.updateWorldMatrix(true,true);rig.box.setFromObject(head).applyMatrix4(rig.inverse);rig.box.getCenter(rig.center);towel.current.position.set(rig.center.x,rig.box.max.y+.04,rig.center.z)}}
+  if(bathing){const head=model.getObjectByName(isFoxFamily(character)?'Head_•_cream_cheek_mask':character==='labrador'?'Body_material_3':'GHOST_OnePiece_Sheet');if(head){head.updateWorldMatrix(true,true);rig.box.setFromObject(head).applyMatrix4(rig.inverse);rig.box.getCenter(rig.center);towel.current.position.set(rig.center.x,rig.box.max.y+.04,rig.center.z)}}
   teaCup.current.visible=!!ritual&&ritual.kind==='tea'&&['ready','sipping','lifting','placing'].includes(ritual.stage)
   if(teaCup.current.visible){const liquid=teaCup.current.getObjectByName('drink-liquid');if(liquid&&ritual.color)liquid.material.color.set(ritual.color)}
   const p=player?.current,wear=kit.slippers&&p&&p.level>=0&&p.level<.6&&cinemaInside(p.x,p.z)
@@ -62,7 +63,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   kernel.current.visible=motion.kernel
   soda.current.visible=Boolean(cinema&&kit.cola)
   ghostPaw.current.visible=Boolean(character==='ghost'&&((cinema&&snack)||teaCup.current.visible||writing||drying||(bar&&drink&&bar.stage!=='parked')))
-  rig.mouthPoint.set(0,character==='ghost'?.82:character==='fox'?.73:.82,.55)
+  rig.mouthPoint.set(0,character==='ghost'?.82:isFoxFamily(character)?.73:.82,.55)
   if(rig.mouth){rig.mouth.updateWorldMatrix(true,true);rig.box.setFromObject(rig.mouth).applyMatrix4(rig.inverse);rig.box.getCenter(rig.mouthPoint);rig.mouthPoint.z=rig.box.max.z+.025}
   if(teaCup.current.visible){const lift=ritual.stage==='sipping'?Math.sin(Math.PI*Math.min(2.4,ritual.elapsed)/2.4):0;teaCup.current.position.set(-.28,.65,.61).lerp(rig.target.copy(rig.mouthPoint).add(rig.delta.set(0,-.28,.13)),lift);teaCup.current.rotation.z=0}
   if(teaCup.current.visible&&q?.kind==='quiet-spring-tea'){

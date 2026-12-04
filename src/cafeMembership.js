@@ -1,5 +1,5 @@
 import {recordStorage} from './recordStorage.js'
-export const STAMP_CHARACTERS=['fox','labrador','ghost']
+export const STAMP_CHARACTERS=['fox','rabbit','labrador','ghost']
 const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)
 export function normalizeMembership(value){
  const visits=[...new Set((Array.isArray(value?.visits)?value.visits:[]).filter(validDay))].sort()

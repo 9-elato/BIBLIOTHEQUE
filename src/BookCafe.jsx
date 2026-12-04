@@ -68,7 +68,7 @@ export default function BookCafe({config,books,onOpen,time,weather}){
 
  </StaticBatch>
  <WritingAlcove Sign={Sign}/><CafeFinish/><CafeShopfront/><CafeDoorBell/><CafeLighting time={time} weather={weather}/>
- <Sign text={'2F PRIVATE\n예약 전용 · 1인 공간\n← 계단으로 올라오세요'} position={[-33.84,2.1,30]} rotation={[0,Math.PI/2,0]} size={[1.2,.8]} dark compact action={{type:'cafe-sign',privateBooking:true}}/>
+ <Sign text={'2F PRIVATE\n예약 없이 · 자유 이용\n← 계단으로 올라오세요'} position={[-33.84,2.1,30]} rotation={[0,Math.PI/2,0]} size={[1.2,.8]} dark compact action={{type:'cafe-sign',privateBooking:true}}/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',goodsZone:true})}}><CafeGoodsDetails onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/></group>
  <B p={[-22.65,.015,16.65]} s={[4.4,.025,1.9]} c="#b8a68c"/>
  <B p={[-25,1.1,15.88]} s={[.12,2.2,1]} c="#40382f"/>
@@ -125,8 +125,8 @@ export default function BookCafe({config,books,onOpen,time,weather}){
  <B p={[-22.75,.65,15.9]} s={[5,1.3,1.5]} c="#68523a"/>
  </group>
  <CafeReferenceGoods onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/>
- <Sign text={config.eventTitle+'\n'+config.eventNote} position={[-33.8,3.65,22]} rotation={[0,Math.PI/2,0]} size={[2.8,1.6]}/>
- <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',text:config.eventTitle,image:config.eventPoster})}}><BookCoverMesh url={config.eventPoster} position={[-33.78,1.8,22]} rotation={[0,Math.PI/2,0]} size={[1.2,1.6]}/></group>
+ <Sign text={config.eventTitle+'\n'+config.eventNote} position={[-25.8,2.95,30.85]} rotation={[0,Math.PI,0]} size={[1.6,.7]} dark compact/>
+ <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',text:config.eventTitle,image:config.eventPoster})}}><BookCoverMesh url={config.eventPoster} position={[-25.8,1.65,30.84]} rotation={[0,Math.PI,0]} size={[1.2,1.6]}/></group>
  </group>
  <StaticBatch revision={time}>
  {CAFE_LOCAL_SEATS.map(([x,z],i)=><group key={i} position={[x,0,z]} rotation={[0,CAFE_SEAT_TURNS[i]-Math.PI,0]}>{i<2?<CafeLoungeChair/>:<CafeSoftSeat floor={i===4} dark={false} privateBack={i===2||i===3}/>}</group>)}

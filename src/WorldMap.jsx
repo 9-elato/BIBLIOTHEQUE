@@ -4,6 +4,7 @@ import {STAIRS} from './navigation'
 import {GREENHOUSE_REGIONS,FOUNTAIN,POND} from './greenhouseLayout'
 import {BASEMENT_BOUNDS,BASEMENT_PORTAL,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION,SPRING_POOL} from './basementLayout'
 import {atticX,ATTIC_TERRACE_BOUNDS} from './atticLayout'
+import {ATTIC_DOOR_Z,ROOF_REST} from './atticAccess.js'
 
 const room=(id,name,space,label,kind='room')=>({id,name,space,label,kind})
 export function floors(end){
@@ -34,11 +35,12 @@ export function floors(end){
    room('raincorridor','지붕 있는 회랑',[8.55,26.5,-18.25,-14.4],[19.5,-17.2],'covered'),
   ],doors:[[[-1.35,-6.65],[1.35,-6.65]],[[8.4,-16.9],[8.4,-14.9]],[[7.6,-4.7],[7.6,4.7]]],
   links:[['stairs','중앙 계단'],['attic','다락 계단'],['eastmeadow','동쪽 잔디 들판']]},
-  {bounds:[-26,-6,-8,16],rooms:[
+  {bounds:[-26,-5,-8,16],rooms:[
+   room(null,'작은 지붕 쉼터',ROOF_REST.rect,[-9.55,-1.2],'outdoor'),
    room('attic','다락방',[atticX(-19.8),-11.45,-6.62,6.35],[-15.4,2]),
    room('terrace','별빛 테라스',ATTIC_TERRACE_BOUNDS,[-15.9,12.2],'outdoor'),
    room('terrace','별빛 텐트 통로',[atticX(-19.3),atticX(-11.9),6.35,10.9],[-15.8,8.6],'covered'),
-  ],doors:[[[ATTIC_TERRACE_BOUNDS[0],6.35],[ATTIC_TERRACE_BOUNDS[1],6.35]], [[-11.45,4.8],[-11.45,6.48]]],
+  ],doors:[[[ATTIC_TERRACE_BOUNDS[0],6.35],[ATTIC_TERRACE_BOUNDS[1],6.35]], [[-11.45,ATTIC_DOOR_Z-.84],[-11.45,ATTIC_DOOR_Z+.84]]],
   links:[['atticbed','다락 데이베드'],['mezzanine','2층 갤러리']]},
   {bounds:[2,30,-8,29],rooms:[room('basement','지하 숲 라운지',[BASEMENT_BOUNDS[0],BASEMENT_PORTAL.x,BASEMENT_BOUNDS[2],BASEMENT_BOUNDS[3]],[14,0]),room('bathroom','숲 온천',[BASEMENT_PORTAL.x,BASEMENT_BOUNDS[1],BASEMENT_BOUNDS[2],6.2],[23,-2]),room('bathroom','숲 온천',SPRING_WALK_REGION,null,'outdoor'),room('bathroom','온천 숲 데크',SPRING_OUTDOOR_REGION,[19,24],'outdoor')],doors:[[[BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]]],links:[['basementstairs','1층 중앙 홀']]},
  ]
@@ -46,7 +48,7 @@ export function floors(end){
 
 const floorNames=['1층','2층','3층','지하']
 const upperZones=['2층 갤러리','북바','다락 계단','실내 온실','온실 계단']
-export function floorForZone(zone){return ['지하 숲 라운지','숲 온천','지하 계단'].includes(zone)?3:['다락방','별빛 테라스'].includes(zone)?2:upperZones.includes(zone)?1:0}
+export function floorForZone(zone){return ['지하 숲 라운지','숲 온천','지하 계단'].includes(zone)?3:['다락방','별빛 테라스','작은 지붕 쉼터'].includes(zone)?2:upperZones.includes(zone)?1:0}
 
 function Rect({rect,...props}){
  const [x,right,z,south]=rect
@@ -105,7 +107,7 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
     {floor===1&&[FOUNTAIN,POND].map(({x,z,radius})=><circle className="plan-water" key={x} cx={x} cy={z} r={radius}/>)}
     {floor===3&&<Rect className="plan-water" rect={[SPRING_POOL.x-SPRING_POOL.rx,SPRING_POOL.x+SPRING_POOL.rx,SPRING_POOL.z-SPRING_POOL.rz,SPRING_POOL.z+SPRING_POOL.rz]} rx={.15}/>}
     <g style={{'--plan-arrow':`url(#${pattern}up)`}}>
-     {(plan.stairs||(floor===3?STAIRS.filter(s=>s.id!=='cafe'&&s.id==='basement'):floor===2?STAIRS.filter(s=>s.id!=='cafe'&&s.id==='attic'):floor===0?STAIRS.filter(s=>s.id!=='cafe'&&s.id!=='attic'):STAIRS.filter(s=>s.id!=='cafe'&&s.id!=='basement'))).map(stair=><StairTreads key={stair.id} stair={stair}/>)}
+     {(plan.stairs||(floor===3?STAIRS.filter(s=>s.id!=='cafe'&&s.id==='basement'):floor===2?STAIRS.filter(s=>s.id!=='cafe'&&s.id.startsWith('attic')):floor===0?STAIRS.filter(s=>s.id!=='cafe'&&!s.id.startsWith('attic')):STAIRS.filter(s=>s.id!=='cafe'&&s.id!=='basement'))).map(stair=><StairTreads key={stair.id} stair={stair}/>)}
     </g>
     {plan.rooms.map(r=>r.label&&<text key={r.name} x={r.label[0]} y={r.label[1]} textAnchor="middle" className={currentRoom(r)?'plan-label current':'plan-label'} style={{fontSize:floor===0?(r.name==='북쪽 복도'||r.name==='현관'?'2.15px':'2.55px'):floor===1?'.92px':'.63px'}}>{r.name==='북쪽 복도'?<><tspan x={r.label[0]}>북쪽</tspan><tspan x={r.label[0]} dy="2.6">복도</tspan></>:r.name}</text>)}
     <text x={right-(right-left)*.065} y={north+(south-north)*.085} className="plan-label" style={{fontSize:(right-left)*.028}}>↑ N</text>

@@ -67,7 +67,7 @@ test('held books prioritize sitting and standing; invalid origin falls back to s
  assert.equal(exit.x,s.entry.x);assert.equal(exit.z,s.entry.z)
 })
 test('upstairs seats have walkable routes from their floor landing without crossing furniture',()=>{
- for(const start of [{x:-6.35,z:-5.7,level:7.2},{x:-11.65,z:5.65,level:10.6}]){
+ for(const start of [{x:-6.35,z:-5.7,level:7.2},{x:-11.65,z:3.7,level:10.6}]){
   const targets=SEATS.filter(s=>s.level===start.level&&!s.id.startsWith('cinema-')&&!s.id.startsWith('cafe-private-')),found=new Set(),queue=[start],visited=new Set(['0,0'])
   for(let i=0;i<queue.length&&found.size<targets.length;i++){
    const p=queue[i]

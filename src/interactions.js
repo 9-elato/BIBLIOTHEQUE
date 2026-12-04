@@ -1,8 +1,6 @@
 import {quietActionAt} from './quietLayout.js'
 import {BOOK_BAR} from './readingLoungeLayout.js'
 import {cafeBrowseAction} from './cafeInteractionPoints.js'
-import {recordStorage} from './recordStorage.js'
-import {RESERVATION_KEY,hasRoomReservation} from './cafeReservations.js'
 import {cafeX,cafeZ,cinemaZ,cinemaCurtain} from './cafeExpansion.js'
 import {inCafe as isCafe} from './cafeLayout.js'
 import {meadowRest} from './meadowLayout.js'
@@ -36,7 +34,6 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   const rest=meadowRest(s)
   if(rest&&Math.abs(s.level-rest.level)<.15)return {type:'seat',seat:rest,label:'잔디에 누워 하늘 보기'}
   const seat=inCafe?cafeSeat:prepareSeat?prepared?.seat:nearbySeat(s,world)
-  if(seat?.id.startsWith('cafe-private-')){let reservations=[];try{reservations=JSON.parse(recordStorage.getItem(RESERVATION_KEY)||'[]')}catch{}if(!Array.isArray(reservations)||!hasRoomReservation(reservations,seat.id))return {type:'cafePrivate',roomId:seat.id,label:'1인실 예약 수첩 열기'}}
   if(seat)return {type:'seat',seat,sitting:prepared,label:seat.bathing?'따뜻한 숲 온천에서 반신욕하기':seat.label+(seat.recliner?'에서 영화 감상하기':heldBook?'에 앉아 읽기':'에 앉기')}
   if(Math.abs(s.level-7.2)<.1){const browse=cafeBrowseAction(s);if(browse)return browse}
   if(Math.abs(s.level-7.2)<.1&&world?.glassDoor&&near(0,-6.95,2.65))return {type:'glassDoor',label:!canToggleGlassDoor(world.glassDoor,s)?'유리문 회전 공간을 비워주세요':world.glassDoor.open?'온실 유리문 닫기':'온실 유리문 열기'}

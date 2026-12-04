@@ -15,15 +15,19 @@ export const privateInside=(x,z)=>{const [a,b]=cafeLocal(x,z);return a>-33.8&&a<
 export function cinemaFloor(x,z){const [a,b]=cafeLocal(x,z);return privateInside(x,z)&&(a> -31.5||b<17.8)}
 
 export const cinemaInside=(x,z)=>{const [a,b]=cafeLocal(x,z);return a>-33.65&&a<-16.35&&b>30.6&&b<cinemaZ(47.65)&&(b>32.35||(a>-30.77&&a<-29.23))}
-export const PRIVATE_ROOMS=[-28.5,-24.5,-20.5].map((x,i)=>({id:'cafe-private-'+i,name:'Room '+(i+1),x,z:18.5,level:7.2}))
+export const PRIVATE_ROOMS=[[-28.5,'바다 사색실',-Math.PI/2],[-24.5,'숲 사색실',0],[-19.5,'들판 사색실',Math.PI/2]].map(([x,name,turn],i)=>({id:'cafe-private-'+i,name,x,z:27.5,turn,level:7.2,doorZ:24}))
+export const PRIVATE_PANTRY={x:-22,z:16.6,approach:{x:cafeX(-22),z:cafeZ(18)}}
+export function privatePoint(r,x,z){return {x:cafeX(r.x)+Math.cos(r.turn)*x+Math.sin(r.turn)*z,z:cafeZ(r.z)-Math.sin(r.turn)*x+Math.cos(r.turn)*z}}
+export function privateRect(r,x,z,w,d){const corners=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([a,b])=>privatePoint(r,x+a*w/2,z+b*d/2));return [Math.min(...corners.map(p=>p.x)),Math.max(...corners.map(p=>p.x)),Math.min(...corners.map(p=>p.z)),Math.max(...corners.map(p=>p.z))]}
+export const PRIVATE_WALL_RECTS=[...[-30.5,-26.5,-22.5].map(x=>[x-.07,x+.07,24,31]),...PRIVATE_ROOMS.flatMap((r,i)=>[[i===0?-30.5:i===1?-26.5:-22.5,r.x-.7,23.92,24.08],[r.x+.7,i===0?-26.5:i===1?-22.5:-16,23.92,24.08]])]
 const worldRect=r=>[cafeX(r[0]),cafeX(r[1]),cafeZ(r[2]),cafeZ(r[3])]
 export const privateSolids=[
- ...[-30.5,-26.5,-22.5,-18.5].map(x=>({id:'private-wall-'+x,floor:7.2,rect:worldRect([x-.07,x+.07,15,22])})),
+ ...PRIVATE_WALL_RECTS.map((rect,i)=>({id:'private-wall-'+i,floor:7.2,rect:worldRect(rect)})),
+ {id:'private-pantry',floor:7.2,rect:worldRect([-24.5,-19.5,16,17.2])},
  ...PRIVATE_ROOMS.flatMap(r=>[
- ...[[r.x-2,r.x-.7,21.92,22.08],[r.x+.7,r.x+2,21.92,22.08]].map((rect,i)=>({id:r.id+'-entry-'+i,floor:7.2,rect:worldRect(rect)})),
- {id:r.id,floor:7.2,rect:[cafeX(r.x)-.65,cafeX(r.x)+.65,cafeZ(r.z)-.65,cafeZ(r.z)+.65]},
- {id:r.id+'-table',floor:7.2,rect:[cafeX(r.x)+1.1,cafeX(r.x)+1.9,cafeZ(r.z)-.4,cafeZ(r.z)+.4]},
- {id:r.id+'-foot',floor:7.2,rect:[cafeX(r.x)-.5,cafeX(r.x)+.5,cafeZ(r.z)-1.65,cafeZ(r.z)-1.05]}
+ {id:r.id,floor:7.2,rect:privateRect(r,0,0,1.36,1.3)},
+ {id:r.id+'-table',floor:7.2,rect:privateRect(r,-1.5,0,.8,.8)},
+ {id:r.id+'-foot',floor:7.2,rect:privateRect(r,-.55,1.35,1,.6)}
  ]),
  {id:'private-stair-guard',floor:7.2,rect:worldRect([-31.7,-31.55,17.8,30.8])},
 ]

@@ -1,0 +1,37 @@
+✔ new attic furniture clusters are separate, contained and blocked on their real footprints (1.6854ms)
+✔ tent leaves a continuous two-way passage and extended terrace remains reachable (7.2322ms)
+✔ legacy attic furniture and west opaque wall do not duplicate the rebuilt furnishings or window (39.5526ms)
+✔ roof and wall share the same window vertices and UVs at the fold (0.4253ms)
+✔ Labrador eyes and nose are matte without mutating the cached source materials (11.4452ms)
+✔ kotatsu rug and blanket share burgundy while retaining distinct pile and knit finishes (16.1216ms)
+✔ book bar Blender geometry stays inside registered furniture footprints (51.158ms)
+✔ season resolution includes events and every month without losing weather snow override (2.1674ms)
+✔ all time-weather lighting settings are finite and evening overcast skies darken (0.7857ms)
+✔ tree placement and trunk collision share positions and preserve garden access (1.3518ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (9.5147ms)
+✔ both garden benches are reachable from the path and allow walking after standing (2.5915ms)
+✔ all seat and bath approaches are reachable and select the correct seat (2.5378ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (6.68ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.2356ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.4303ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (322.6059ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (0.8724ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (0.5576ms)
+✔ free endpoints do not allow sitting through furniture between them (0.4939ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.3887ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.2688ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1513ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (0.5885ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (1.1748ms)
+✔ all seat transitions pass live floor validation without false blocking (17.695ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (4.1112ms)
+✔ floor exit replans a newly blocked segment without changing the current position (3.11ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.3986ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 507.1066

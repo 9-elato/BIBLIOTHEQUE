@@ -1,0 +1,37 @@
+import fs from 'node:fs'
+import vm from 'node:vm'
+import assert from 'node:assert/strict'
+const root='outputs/spatial-workbook-2026-12-03/',html=fs.readFileSync(root+'index.html','utf8')
+const payload=JSON.parse(html.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1])
+assert.equal(payload.questions.length,1000);assert.equal(payload.ideas.length,1000)
+assert.equal(new Set(payload.questions.map(q=>q.question)).size,1000)
+assert.equal(new Set(payload.ideas.map(i=>i.id)).size,1000)
+assert.equal(payload.recommendations.length,16)
+for(const theme of new Set(payload.ideas.map(i=>i.season)))assert.equal(payload.ideas.filter(i=>i.season===theme).length,250)
+for(const space of new Set(payload.questions.map(i=>i.space)))assert.equal(payload.questions.filter(i=>i.space===space).length,40)
+assert.ok(!/<script[^>]+src=/.test(html));assert.ok(!/https?:\/\//.test(html))
+function element(){return {value:'',textContent:'',innerHTML:'',dataset:{},listeners:{},options:[],add(o){this.options.push(o)},replaceChildren(...options){this.options=options;this.value=options[0]?.value||''},addEventListener(type,fn){this.listeners[type]=fn},setAttribute(){},scrollIntoView(){}}}
+const nodes=new Map(),tabs=['questions','ideas','recommendations'].map(type=>({...element(),dataset:{tab:type}})),storage=new Map()
+const get=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)}
+get('data').textContent=JSON.stringify(payload)
+const context=vm.createContext({document:{getElementById:get,querySelectorAll:()=>tabs},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},Option:class{constructor(text,value){this.text=text;this.value=value}},Blob,URL,setTimeout,console})
+vm.runInContext(html.match(/<script>\s*([\s\S]*?)<\/script>/)[1],context)
+const run=s=>vm.runInContext(s,context)
+assert.equal(run('filtered().length'),1000)
+assert.equal((get('cards').innerHTML.match(/<article/g)||[]).length,40)
+get('search').value='프라이빗실';get('search').listeners.input();assert.equal(run('filtered().length'),40)
+get('search').value='';get('search').listeners.input();tabs[1].listeners.click()
+get('theme').value='눈 오는 날';get('theme').listeners.change();assert.equal(run('filtered().length'),250)
+get('space').value='숲 온천';get('space').listeners.change();assert.equal(run('filtered().length'),10)
+get('space').value='';get('space').listeners.change();get('theme').value='';get('theme').listeners.change()
+get('next').listeners.click();assert.equal(run('page'),1)
+tabs[0].listeners.click();assert.equal(run('page'),0)
+get('cards').listeners.input({target:{dataset:{note:'Q0001'},value:'크림색과 은은한 반사'}})
+assert.equal(JSON.parse(storage.values().next().value).Q0001.answer,'크림색과 은은한 반사')
+get('state').value='답변 있음';get('state').listeners.change();assert.equal(run('filtered().length'),1)
+get('cards').listeners.click({target:{closest:()=>({dataset:{mark:'Q0001',value:'우선 검토'}})}})
+assert.equal(run('notes.Q0001.state'),'우선 검토')
+get('state').value='';get('state').listeners.change();tabs[2].listeners.click();assert.equal(run('filtered().length'),16)
+const report={questions:1000,ideas:1000,recommendations:16,themeCounts:'4 x 250',spaceCounts:'25 x 40',checks:['JSON counts and unique IDs','no external scripts or requests','search','theme and space filters','pagination','local answer storage','review flags','recommendation tab'],method:'Node VM with minimal DOM stubs; no browser or visual inspection'}
+fs.writeFileSync(root+'interaction-check.json',JSON.stringify(report,null,2))
+console.log(JSON.stringify(report,null,2))
