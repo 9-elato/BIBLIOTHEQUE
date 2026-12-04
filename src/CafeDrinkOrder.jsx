@@ -5,7 +5,7 @@ import MenuItemArt from './MenuItemArt.jsx'
 import './cafeOrder.css'
 export default function CafeDrinkOrder({menu,onClose}){
  const pending=useSyncExternalStore(subscribeOrder,orderSnapshot,orderSnapshot)
- const held=useSyncExternalStore(subscribeDrink,drinkSnapshot,subscribeOrder,orderSnapshot,orderDrink,drinkSnapshot),[temperature,setTemperature]=useState('hot')
+ const held=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot),[temperature,setTemperature]=useState('hot')
  return <section className="cafe-order-menu" aria-label="그림 메뉴판과 주문">
  <p className="eyebrow">BOOk · DRINKS & DESSERTS</p><p>음료를 고르면 수령대의 받침 위에 준비됩니다. 메뉴를 닫고 PICK UP 자리에서 클릭하거나 E를 눌러 받아주세요.</p>
  <fieldset><legend>음료 온도</legend>{[['hot','따뜻하게'],['iced','차갑게']].map(([value,label])=><label key={value}><input type="radio" name="drink-temperature" value={value} checked={temperature===value} onChange={()=>setTemperature(value)}/>{label}</label>)}</fieldset>

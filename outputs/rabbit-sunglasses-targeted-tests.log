@@ -1,0 +1,19 @@
+✔ activity priorities release carried props and restore open eyes after meditation (0.5785ms)
+✔ ghost: real model has valid eyes, limbs and removable bath accessories (4.6112ms)
+✔ fox: real model has valid eyes, limbs and removable bath accessories (7.322ms)
+✔ rabbit: real model has valid eyes, limbs and removable bath accessories (12.6775ms)
+✔ labrador: real model has valid eyes, limbs and removable bath accessories (9.0027ms)
+✔ rabbit has padded ears, fuller cheeks and torso, a smaller tail and no inherited fox spectacles (31.1561ms)
+✔ slim opaque black sunglasses reveal the upper eyes and come off for bathing (13.414ms)
+✔ rabbit animation and clone disposal leave the cached model reusable (359.7939ms)
+✔ white rabbit fibres remain unlit white and the face keeps its mild pout (11.6224ms)
+✔ rabbit selection and dated membership stamps survive reload and merge (1.8623ms)
+✔ rabbit has measured daybed support throughout recline (0.6868ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 554.1017

@@ -1,3 +1,4 @@
+import {LOBBY_FIXTURES} from './cinemaLobbyLayout.js'
 import {quietActionAt} from './quietLayout.js'
 import {BOOK_BAR} from './readingLoungeLayout.js'
 import {cafeBrowseAction} from './cafeInteractionPoints.js'
@@ -23,7 +24,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   const quiet=quietActionAt(s);if(quiet)return quiet
   if(Math.abs(s.level-BOOK_BAR.level)<.1&&near(BOOK_BAR.point.x,BOOK_BAR.point.z,1.1))return {type:'bookbar',label:'북바 음료 고르기'}
   if(s.level===0&&near(cafeX(-17.8),cafeZ(23.6),1))return {type:'cafeMail',label:'1년 뒤의 나에게 편지 보내기'}
-  if(Math.abs(s.level)<.1&&near(cafeX(-19.5),cafeZ(cinemaZ(35)),3))return {type:'cinemaLobby',label:'슬리퍼·담요·관람 간식 준비'}
+  if(Math.abs(s.level)<.1&&LOBBY_FIXTURES.some(f=>near(cafeX(f.x),cafeZ(cinemaZ(f.z+17+f.depth/2+1.2)),1.5)))return {type:'cinemaLobby',label:'슬리퍼·담요·관람 간식 준비'}
   if(Math.abs(s.level)<.1&&!cinemaCurtain.open&&near(cafeX(-23),cafeZ(cinemaZ(38.3)),3))return {type:'cinemaCurtain',label:'영화관 커튼 열기'}
   // Resolve cafe seating once: the reachability query includes floor collision checks.
   const inCafe=s.level===0&&isCafe(s.x,s.z)

@@ -1,0 +1,1 @@
+import{a1 as s,D as n,a2 as r}from"./index-CRCn5daa.js";const t=[.006048833,.005605392,.005181517];function h(){return new s({name:"Shared onyx eyes",color:new r().fromArray(t),roughness:.315,metalness:0,sheen:0,side:n})}function i(a,e=0){return(1-.85*Math.max(0,Math.min(1,e)))*(1-Math.max(0,1-Math.abs(a%4.9-4.72)/.105)**2*.9)}export{h as a,i as e};

@@ -17,7 +17,7 @@ export default function PrivatePantry({onOpen}){return <group position={[PRIVATE
  {/* The drippers rest on a bridge, with space for the cups below. */}
  {[-.85,.7].map(x=><B key={x} p={[x,1.285,-.15]} s={[.035,.37,.035]} c="#9e8056"/>)}
  <B p={[-.075,1.465,-.15]} s={[1.6,.035,.45]} c="#9e8056"/>
- {[-.55,.4].map(x=><group key={x}><mesh position={[x,1.2,0]}><BlenderPropGeometry kind="cylinder" args={[.12,.09,.2,20,1,true]}/><meshStandardMaterial color="#ede3cd" side={2} roughness={.3}/></mesh><mesh position={[x,1.48,0]}><BlenderPropGeometry kind="cone" args={[.16,.2,20,1,true]}/><meshStandardMaterial color="#c9b48e" side={2}/></mesh></group>)}
+ {[-.55,.4].map(x=><group key={x}><mesh position={[x,1.2,0]}><BlenderPropGeometry kind="cylinder" args={[.12,.09,.2,20,1,true]}/><meshStandardMaterial color="#ede3cd" side={2} roughness={.3}/></mesh><mesh position={[x+.13,1.21,0]}><BlenderPropGeometry kind="torus" args={[.055,.012,8,16]}/><meshStandardMaterial color="#ede3cd" roughness={.3}/></mesh><mesh position={[x,1.585,0]}><BlenderPropGeometry kind="cylinder" args={[.16,.045,.2,20,1,true]}/><meshStandardMaterial color="#c9b48e" side={2}/></mesh></group>)}
  <MiniatureSurface p={[1.6,1.13,0]} s={[.85,.04,.7]} c="#d6c6a9" kind="ceramic"/>
  {[-.22,0,.22].map(x=><mesh key={x} position={[1.6+x,1.17,0]}><BlenderPropGeometry kind="cylinder" args={[.1,.1,.04,16]}/><meshStandardMaterial color="#bd9859" roughness={.9}/></mesh>)}
  </group>}
