@@ -17,6 +17,6 @@ for(const [character,file] of [['ghost','ghost_avatar'],['fox','fox_librarian'],
  for(const n of names)assert.ok(scene.getObjectByName(n),n)
  if(isFoxFamily(character))for(const prefix of ['Boot','Relaxed_forepaw','Sculpted_ear']){assert.equal(foxSide(prefix+'_L'),1);assert.equal(foxSide(prefix+'_R'),-1)}
  const removable=[];scene.traverse(n=>{if(bathAccessory(n,character))removable.push(n)})
- assert.equal(removable.length>0,['fox','labrador'].includes(character))
+ assert.equal(removable.length>0,['fox','rabbit','labrador'].includes(character))
  assert.ok(removable.every(n=>!/Eye|Fur/.test(n.material?.name||n.name)))
 })

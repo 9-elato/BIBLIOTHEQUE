@@ -11,7 +11,7 @@ export function prepareFoxAvatar(scene,character='fox'){
  const scale=1.7/(reference||box.max.y-box.min.y),parts=[],materials=new Map()
  copy.traverse(o=>{
   if(!o.isMesh)return
-  o.castShadow=!o.userData.rabbitFur
+  o.castShadow=!o.userData.rabbitFur&&!o.userData.rabbitSunglassLens
   const sources=Array.isArray(o.material)?o.material:[o.material]
   const refined=sources.map(source=>{
    const kind=/frames/i.test(source.name)?'metal':/black|Espresso|smile|nose/i.test(source.name)?'leather':'fur'

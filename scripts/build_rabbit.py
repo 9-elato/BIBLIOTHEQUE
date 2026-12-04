@@ -8,6 +8,7 @@ Run from any directory with Blender 4.3+:
 The fox's animation node names and interaction scale are retained.
 The reference revision has full cheeks, padded ears and short plush fibres.
 White fibres use unlit materials to avoid dark stubble; the face has a mild pout.
+Slim opaque black sunglasses sit low enough to reveal the narrowed upper eyes.
 All outputs stay inside this repository; the source fox is read-only.
 """
 import argparse
@@ -156,9 +157,10 @@ rabbit = bpy.data.objects.new('RABBIT_ROOT', None)
 source_scene.collection.objects.link(rabbit)
 rabbit['avatarReferenceHeight'] = reference_height
 rabbit['sourceModel'] = 'fox_librarian.glb'
-rabbit['description'] = 'White plush rabbit with full cheeks, padded ears, a small tail and a mild pout; no spectacles.'
-rabbit['designRevision'] = 'white-plush-pout-v3'
+rabbit['description'] = 'White plush rabbit with full cheeks, padded ears, a small tail and narrowed eyes peeking above slim black sunglasses.'
+rabbit['designRevision'] = 'white-plush-sunglasses-v4'
 rabbit['expression'] = 'mild pout'
+rabbit['eyewear'] = 'slim opaque black sunglasses worn low to reveal the upper eyes'
 for obj in source_objects:
     world = obj.matrix_world.copy()
     obj.parent = rabbit
@@ -231,6 +233,46 @@ for vert in nose.data.vertices:
 curve('Mouth • small smile', [(-.15, -1.025, 2.095), (-.08, -1.035, 2.126),
                             (0, -1.042, 2.14), (.08, -1.035, 2.126), (.15, -1.025, 2.095)], .009, mouth_mat)
 curve('Rabbit philtrum', [(0, -1.102, 2.235), (0, -1.073, 2.18), (0, -1.042, 2.14)], .008, mouth_mat)
+
+
+# Slim, softly squared sunglasses sit low on the nose. The opaque black
+# lenses cover the lower eyes while the mildly narrowed upper eyes peek above.
+frames = material('Rabbit / black frames', '050507', .44)
+lenses = material('Rabbit / black sunglasses lenses', '050507', .32)
+lens_shader = lenses.node_tree.nodes.get('Principled BSDF')
+lens_shader.inputs['Specular IOR Level'].default_value = .18
+
+
+def glasses_depth(x):
+    return -1.155 + .075 * (abs(x) / .85) ** 2
+
+
+for side, label in [(-1, 'L'), (1, 'R')]:
+    contour = []
+    for i in range(64):
+        angle = math.tau * i / 64
+        c, s = math.cos(angle), math.sin(angle)
+        x = side * .45 + .325 * math.copysign(abs(c) ** .72, c)
+        z = 2.43 + .10 * math.copysign(abs(s) ** .82, s)
+        contour.append((x, glasses_depth(x), z))
+    rim = curve('Rabbit sunglasses frame ' + label, contour[::4], .023, frames)
+    rim.data.splines[0].use_cyclic_u = True
+    rim.data.resolution_u = 3
+    rim.data.bevel_resolution = 2
+    center = (side * .45, glasses_depth(side * .45) + .006, 2.43)
+    lens = mesh('Rabbit sunglasses lens ' + label, [center, *contour],
+                [(0, i + 1, (i + 1) % len(contour) + 1) for i in range(len(contour))], lenses)
+    lens['rabbitSunglassLens'] = True
+    lens.visible_shadow = False
+    temple = curve('Rabbit sunglasses temple ' + label,
+                  [(side * .78, glasses_depth(.78), 2.46),
+                   (side * .94, -.87, 2.50), (side * 1.07, -.43, 2.53),
+                   (side * 1.04, -.12, 2.46)], .021, frames)
+    for part in [rim, lens, temple]:
+        part['rabbitEyewear'] = True
+bridge = curve('Rabbit sunglasses bridge',
+               [(-.12, -1.155, 2.46), (0, -1.19, 2.49), (.12, -1.155, 2.46)], .023, frames)
+bridge['rabbitEyewear'] = True
 
 
 def ear_shape(t, side):
@@ -456,9 +498,9 @@ camera.data.type = 'ORTHO'
 camera.data.ortho_scale = 5.65
 scene.camera = camera
 target = (0, 0, 2.36)
-view_config = {'portrait': ('rabbit_white_pout', (5.4, -12, 5.4)),
-               'front': ('rabbit_white_pout_front', (0, -14, 4.6)),
-               'back': ('rabbit_white_pout_back', (7.8, 10, 5.8))}
+view_config = {'portrait': ('rabbit_black_sunglasses', (5.4, -12, 5.4)),
+               'front': ('rabbit_black_sunglasses_front', (0, -14, 4.6)),
+               'back': ('rabbit_black_sunglasses_back', (7.8, 10, 5.8))}
 views = [view_config[name] for name in options.views]
 camera.location = views[0][1]
 aim(camera, target)
@@ -478,8 +520,9 @@ lo, hi = bounds(rabbit.children_recursive)
 manifest = {
     'source': str(SOURCE.relative_to(ROOT)).replace('\\', '/'),
     'source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
-    'revision': 'white-plush-pout-v3',
+    'revision': 'white-plush-sunglasses-v4',
     'expression': 'mild pout',
+    'eyewear': 'opaque black sunglasses with slim lenses; upper eyes visible above the frame',
     'white_fibre_shading': 'unlit white; no dark procedural grain',
     'blend': str(BLEND.relative_to(ROOT)).replace('\\', '/'),
     'glb': str(GLB.relative_to(ROOT)).replace('\\', '/'),

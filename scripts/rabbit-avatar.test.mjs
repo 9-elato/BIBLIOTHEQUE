@@ -7,13 +7,14 @@ import {prepareFoxAvatar,animateFoxAvatar,disposeFoxAvatar} from '../src/foxAvat
 import {CHARACTER_CHOICES,savedCharacter} from '../src/avatarCharacters.js'
 import {stampVisit,normalizeMembership,mergeMembershipStamps} from '../src/cafeMembership.js'
 import {DAYBED_SUPPORT,daybedHeight,DAYBED_QUILT_TOP} from '../src/daybedContact.js'
+import {bathAccessory} from '../src/avatarActionState.js'
 
 async function load(character){
  const b=readFileSync(`public/models/${character}_librarian.glb`)
  return (await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene
 }
 
-test('rabbit has padded ears, fuller cheeks and torso, a smaller tail and no spectacles',async()=>{
+test('rabbit has padded ears, fuller cheeks and torso, a smaller tail and no inherited fox spectacles',async()=>{
  const fox=prepareFoxAvatar(await load('fox')),rabbit=prepareFoxAvatar(await load('rabbit'),'rabbit')
  try{
   assert.ok(Math.abs(fox.scale-rabbit.scale)<1e-8)
@@ -47,6 +48,32 @@ test('rabbit has padded ears, fuller cheeks and torso, a smaller tail and no spe
   assert.ok(strands>25000,'short fibres are present in the actual web model')
   assert.ok(triangles<180000,'bounded character mesh cost')
  }finally{disposeFoxAvatar(fox);disposeFoxAvatar(rabbit)}
+})
+
+test('slim opaque black sunglasses reveal the upper eyes and come off for bathing',async()=>{
+ const source=await load('rabbit'),model=prepareFoxAvatar(source,'rabbit')
+ try{
+  model.copy.updateMatrixWorld(true)
+  const eyewear=[];model.copy.traverse(node=>{if(node.userData.rabbitEyewear)eyewear.push(node)})
+  assert.equal(eyewear.length,7,'two frames, lenses and temples plus a bridge')
+  assert.ok(eyewear.every(node=>bathAccessory(node,'rabbit')))
+  for(const side of ['L','R']){
+   const lens=model.copy.getObjectByName('Rabbit_sunglasses_lens_'+side),eye=model.copy.getObjectByName('Eye_'+side)
+   assert.equal(lens.material.transparent,false)
+   assert.equal(lens.material.opacity,1,'the eyes show above the opaque lenses')
+   assert.ok(Math.max(...lens.material.color.toArray())<.005,'black lens')
+   assert.equal(lens.material.depthWrite,true)
+   assert.equal(lens.castShadow,false)
+   const cover=new Box3().setFromObject(lens),eyes=new Box3().setFromObject(eye),center=eyes.getCenter(new Vector3())
+   assert.ok(cover.min.x<center.x&&cover.max.x>center.x&&cover.min.y<center.y&&cover.max.y>center.y)
+   const lensSize=cover.getSize(new Vector3()),eyeSize=eyes.getSize(new Vector3())
+   assert.ok(lensSize.y<lensSize.x*.35,'narrow horizontal sunglasses')
+   const exposed=(eyes.max.y-cover.max.y)/eyeSize.y
+   assert.ok(exposed>.15&&exposed<.4,'a small part of the upper eye peeks above the frame')
+   assert.ok(cover.min.z>eyes.max.z,'lenses sit ahead of the eyes without intersecting them')
+   assert.equal(bathAccessory(eye,'rabbit'),false)
+  }
+ }finally{disposeFoxAvatar(model)}
 })
 
 test('rabbit animation and clone disposal leave the cached model reusable',async()=>{
