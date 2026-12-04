@@ -13,7 +13,7 @@ test('four genre displays each contain eight unique representative books',()=>{
  assert.ok(Math.abs(CAFE_SCALE-2.2/1.5/Math.sqrt(2))<1e-9)
 })
 test('cafe stair reaches the upper lobby continuously and returns to ground',()=>{
- assert.ok(findClickPath({x:cafeX(-20.8),z:22.25,level:0},{x:CAFE_STAIR.from[0],z:CAFE_STAIR.from[2]+.5,level:0},world),'entrance aisle reaches stair approach')
+ assert.ok(findClickPath({x:cafeX(-20.8),z:cafeZ(22.25),level:0},{x:CAFE_STAIR.from[0],z:CAFE_STAIR.from[2]+.5,level:0},world),'entrance aisle reaches stair approach')
  let p={x:CAFE_STAIR.from[0],z:CAFE_STAIR.from[2],level:0}
  for(const direction of [1,-1])for(let i=1;i<=400;i++){
   const t=direction===1?i/400:1-i/400,q=stairPoint(CAFE_STAIR,t)

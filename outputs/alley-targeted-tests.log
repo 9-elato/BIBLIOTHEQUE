@@ -1,0 +1,26 @@
+✔ four genre displays each contain eight unique representative books (1.2142ms)
+✔ cafe stair reaches the upper lobby continuously and returns to ground (124.2977ms)
+✔ curtain blocks closed entrance and all five private seats connect to lobby when open (298.6578ms)
+✔ occupied rooms conceal their seated visitor from the corridor, landing and library (131.2603ms)
+✔ privacy curtains block passage only when closed and reopen before walking resumes (0.9725ms)
+✔ room viewing directions lead to the existing sea, southern grove and open meadow (0.1108ms)
+✔ adjoining book-gallery and overlapping greenhouse wings have no false internal walls (1.9254ms)
+✔ mini-game markers follow playable props and stay inside their floor-plan rooms (3.454ms)
+✔ map seating and cafe service fixtures follow the implemented room layouts (0.7308ms)
+✔ growing book collections add matching map shelves and remain finite on every floor (1.96ms)
+✔ meadow shares a continuous height with the garden and supports round trips over hills (107.6929ms)
+✔ lying on the hillside and standing restores a safe supported position (1.9878ms)
+✔ grass and sky do not enter expensive camera collision checks (0.7136ms)
+✔ cafe render coordinates, doors, upstairs and travel share the detached site (125.8883ms)
+✔ garden path, through-pub arch and shop doors form a continuous two-way walk (88.992ms)
+✔ shops do not overlap the cafe, and their floors stay clear of meadow grass (1.254ms)
+✔ all five shop shells render finite geometry and survive season-weather changes (342.8293ms)
+✔ storybook directory preserves accessible destinations on all floors (111.5045ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1038.3067

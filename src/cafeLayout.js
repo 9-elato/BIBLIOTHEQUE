@@ -1,6 +1,6 @@
 import {CAFE_SCALE,cafeX,cafeZ,cafeLocal,cinemaInside} from './cafeExpansion.js'
 import {GOODS_ISLAND,BOOK_BAYS,CURATION_CASE,MAGAZINE_RACK} from './cafeZoning.js'
-export const CAFE_BOUNDS=[cafeX(-34),-16,cafeZ(15),cafeZ(31)]
+export const CAFE_BOUNDS=[cafeX(-34),cafeX(-16),cafeZ(15),cafeZ(31)]
 export const CAFE_LOCAL_SEATS=[[-18.5,26.2],[-18.5,28.7],[-25,26],[-21,26],[-23,29]]
 export const CAFE_SEATS=CAFE_LOCAL_SEATS.map(([x,z])=>[cafeX(x),cafeZ(z)])
 export const CAFE_SEAT_TURNS=[Math.PI/2,Math.PI/2,0,0,Math.PI]

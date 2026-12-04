@@ -1,3 +1,4 @@
+import {stampPassport} from './passport.js'
 import React,{useState,useEffect} from 'react'
 import {TEAS,teaStep,breathState} from './verandaRitual.js'
 export default function VerandaRitual({kind}){
@@ -6,6 +7,7 @@ export default function VerandaRitual({kind}){
  useEffect(()=>{const timer=setInterval(()=>{if(document.hidden)return;if(kind==='tea')setTea(s=>teaStep(s,.25));else if(playing)setElapsed(t=>Math.min(duration,t+.25))},250);return()=>clearInterval(timer)},[kind,playing,duration])
  useEffect(()=>{window.dispatchEvent(new CustomEvent('veranda-ritual-state',{detail:{kind,stage:tea.stage,elapsed:tea.elapsed,color:TEAS[choice].color,breathing:playing&&elapsed<duration}}))},[kind,tea,choice,playing,elapsed,duration])
  useEffect(()=>()=>window.dispatchEvent(new CustomEvent('veranda-ritual-state',{detail:null})),[])
+ useEffect(()=>{if(kind==='tea'&&tea.sips>0)stampPassport('sea:tea');if(kind==='meditation'&&elapsed>=duration)stampPassport('sea:meditation')},[kind,tea.sips,elapsed,duration])
  const breath=breathState(elapsed),done=elapsed>=duration
  if(kind==='meditation')return <>
   <h2>바다를 바라보며 숨 고르기</h2><p>편한 자세로 어깨의 힘을 풀어 보세요. 원이 커지면 들이쉬고, 작아지면 내쉽니다. 자신의 편한 호흡에 맞춰 쉬어도 좋습니다.</p>

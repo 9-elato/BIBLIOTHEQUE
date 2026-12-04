@@ -189,22 +189,32 @@ canvas { touch-action:none; }
 .plan-floor-0 .plan-stairs .plan-symbol,.plan-floor-0 .plan-basementstairs .plan-symbol{font-size:14px}
 
 .spine-preview{display:flex;align-items:center;gap:1rem}.spine-preview img{max-width:110px;max-height:220px;object-fit:contain}.edit-grid button:disabled{opacity:.55;cursor:wait}
-/* Architectural directory: fine walls and contained room symbols at every zoom. */
+/* Illustrated floor plans: architectural walls, scene furniture and watercolor grounds. */
 .detailed-map{background:#fff7e8;border:1px solid #c9b99c;border-radius:18px;box-shadow:0 14px 44px #38271624}
-.floor-drawing.story-map{height:auto;max-height:none;background:#fcfaf4;border:1px solid #ddd7c9;border-radius:4px}
-.story-map .plan-room{fill:#faf7ee;stroke:#918c7d;stroke-width:1;vector-effect:non-scaling-stroke;filter:none}
-.story-map .plan-room.outdoor{fill:#eef2e5;stroke:#99a38c}.story-map .plan-room.glass{fill:#edf3ed;stroke:#91a292}
-.story-map .plan-room.water,.story-map .plan-water{fill:#e7f0f1;stroke:#8ca5a7;stroke-width:1;vector-effect:non-scaling-stroke}
-.story-map .plan-room.void{fill:#f3f1eb;stroke:#aaa79b;stroke-dasharray:4 3}
-.story-map .plan-room.is-current{stroke:#637c57;stroke-width:1.25;fill:#edf0df}
-.story-map .plan-room.outdoor.is-current{fill:#e6edda}
-.story-map .plan-room[role=button]:hover,.story-map .plan-room[role=button]:focus-visible{stroke:#506946;stroke-width:1.75;filter:none}
-.story-map .map-art,.story-map .plan-label{pointer-events:none}
-.story-map .map-art{color:#8c8775}.story-map .map-art :is(path,circle){stroke-width:1;vector-effect:non-scaling-stroke}.story-map .map-symbol-fill{fill:#b3b79a;fill-opacity:.18}
-.story-map .plan-label{fill:#514d40;font-weight:400;stroke:#fcfaf4;stroke-width:2;vector-effect:non-scaling-stroke}.story-map .plan-label.current{fill:#47603c;font-weight:600}
-.story-map .plan-current-marker{fill:#637c57;stroke:#fcfaf4;stroke-width:1;vector-effect:non-scaling-stroke}
-.story-map .plan-door{stroke-width:2;stroke:#b58d54;stroke-linecap:butt;vector-effect:non-scaling-stroke}
-.story-map .plan-stair rect{fill:#f0eadb;stroke:#a79e89;stroke-width:.85;vector-effect:non-scaling-stroke}.story-map .plan-stair line{stroke:#aaa28f;stroke-width:.65;vector-effect:non-scaling-stroke}.story-map .plan-stair .plan-up{stroke:#948875;stroke-width:.75;vector-effect:non-scaling-stroke}
+.floor-drawing.story-map{height:auto;max-height:none;background:#fcf6eb;border:1px solid #ddd7c9;border-radius:4px}
+.story-map .plan-room{fill:#fcf4e4;stroke:none;filter:none}
+.story-map .plan-room.outdoor,.story-map .plan-room.covered{fill:transparent;stroke:none}
+.story-map .plan-room.glass{fill:#f1f2df}.story-map .plan-room.deck{fill:#f4ead4}
+.story-map .plan-room.void{fill:#ede8db;stroke:#b8ae96;stroke-width:.7;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.story-map .plan-room.is-current{fill:#f7efd8}.story-map .plan-room.outdoor.is-current,.story-map .plan-room.covered.is-current{fill:transparent}
+.story-map .plan-room[role=button]:hover{fill:#ece9d0;filter:none}.story-map .plan-room.outdoor[role=button]:hover{fill:#9bb3771c}
+.story-map .plan-room[role=button]:focus-visible{stroke:#657d50;stroke-width:2;vector-effect:non-scaling-stroke;outline:none}
+.story-map .plan-wall-outline,.story-map .plan-wall-core{fill:none;stroke-linejoin:miter;stroke-linecap:square}.story-map .plan-wall-outline{stroke:#79765c}.story-map .plan-wall-core{stroke:#e6ddc5}
+.story-map .plan-window rect{fill:#fbf7eb;stroke:#93896d;stroke-width:.65;vector-effect:non-scaling-stroke}.story-map .plan-window path{fill:none;stroke:#b4b9a3;stroke-width:.6;vector-effect:non-scaling-stroke}
+.story-map .plan-opening-gap{stroke:#fcf4e4;stroke-linecap:butt}.story-map .plan-jamb,.story-map .plan-door-leaf,.story-map .plan-door-arc{fill:none;stroke:#8b8062;stroke-width:.8;vector-effect:non-scaling-stroke}.story-map .plan-door-arc{stroke:#a69a7e;stroke-width:.7}
+.story-map .plan-label{pointer-events:none;fill:#303126;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:700;paint-order:stroke;stroke:#fcf4e4;stroke-linejoin:round}.story-map .plan-label.current{fill:#3d5130}
+.story-map .plan-current-marker{fill:#6c8252;stroke:#fff8e9;stroke-width:1;vector-effect:non-scaling-stroke}
+.story-map .map-art{pointer-events:none;fill:none;stroke:#968667;stroke-linejoin:round;stroke-linecap:round}.story-map .map-fixture :is(rect,path,circle,ellipse){stroke-width:.65;vector-effect:non-scaling-stroke}
+.story-map .map-wood{fill:#c7b18a}.story-map .map-tabletop{fill:#e4d1a9}.story-map .map-display{fill:#d7c8a6}.story-map .map-paper,.story-map .map-cup{fill:#fff8e7}.story-map .map-brass{fill:#c6b482}
+.story-map .map-upholstery{fill:#a8ad89}.story-map .map-seat{fill:#d9d8b8}.story-map .map-rug{fill:#e6e1b8;stroke:#c2b786}.story-map .map-rug-border{stroke:#f7f0d4}.story-map .map-linen{fill:#e6deca}.story-map .map-blanket{stroke:#a4af94;stroke-width:2}
+.story-map .map-stone,.story-map .map-pot{fill:#cfc3a4}.story-map .map-leaf{fill:#a9b483;stroke:#8c9d72}.story-map .map-herb{fill:#b8c193;stroke:#9ca780}
+.story-map .map-pool{fill:#bbd6cf;stroke:#8fa9a0;stroke-width:.7;vector-effect:non-scaling-stroke}.story-map .map-pool-rim{fill:#e9dfc6;stroke:#a79b7e;stroke-width:.8;vector-effect:non-scaling-stroke}.story-map .map-water-line{fill:none;stroke:#f6f8e9;stroke-width:1;vector-effect:non-scaling-stroke}
+.story-map .map-fixture .map-curve-outline{fill:none;stroke:#8e987a;stroke-width:1.23;vector-effect:none}.story-map .map-fixture .map-curve-cushion{fill:none;stroke:#c1c7a5;stroke-width:.95;vector-effect:none}
+.story-map .plan-roof{fill:none;stroke:#a18e6b;stroke-width:.65;stroke-linejoin:round}.story-map .plan-roof :is(path,rect){vector-effect:non-scaling-stroke}.story-map .map-covered-floor{fill:#f6edd7;stroke:#c8bd9e}.story-map .map-roof-post{stroke:#a99267;stroke-width:1.6}.story-map .map-roof-surface{fill:#c9bea0;stroke:#988a69;stroke-width:.85}.story-map .is-tent .map-roof-surface{fill:#e9e0ca}.story-map .map-roof-hatch{stroke:#ad9f80;stroke-width:.4;opacity:.65}
+.story-map .map-paper-grain{opacity:.065;mix-blend-mode:multiply;pointer-events:none}
+.story-map .plan-stair rect{fill:#f0e6cc;stroke:#a2987d;stroke-width:.75;vector-effect:non-scaling-stroke}.story-map .plan-stair line{stroke:#b7aa8b;stroke-width:.55;vector-effect:non-scaling-stroke}.story-map .plan-stair .plan-up{stroke:#8d836b;stroke-width:.65;vector-effect:non-scaling-stroke}
+.story-map .plan-north{fill:#58533b}.story-map .plan-north path{fill:none;stroke:#58533b;stroke-width:1.15;vector-effect:non-scaling-stroke}.story-map .plan-north text{font-family:Georgia,serif}
+.map-game-marker{pointer-events:none}.map-game-die{fill:#fff7de;stroke:#8c683c;stroke-width:.85;vector-effect:non-scaling-stroke}.map-game-pip{fill:#8c683c;stroke:none}.map-game-key{display:inline-flex;align-items:center;gap:4px}.map-game-key svg{width:15px;height:15px;flex:none}
 .map-scale-note{text-align:center;font-size:11px;color:#8a7557;margin:7px 0}
 .detailed-map .map-legend{padding:12px 8px;border:1px solid #d7cebb;border-radius:8px;background:#faf6eb;color:#746b58}
 .detailed-map .plan-destinations button{border-radius:12px;background:#fff7e7}
@@ -220,9 +230,9 @@ canvas { touch-action:none; }
 .map-zoom-tools button{min-width:40px;min-height:40px;border:1px solid #b89a6c;border-radius:9px;background:#fff4df;color:#694b32;padding:5px 10px}
 .map-zoom-tools button:disabled{opacity:.4;cursor:default}
 .map-zoom-tools output{min-width:45px;text-align:center;font-size:13px}
-.map-canvas{user-select:none;-webkit-user-select:none;width:100%;height:clamp(150px,45dvh,475px);overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.map-canvas{user-select:none;-webkit-user-select:none;width:100%;height:clamp(280px,62dvh,640px);overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .map-canvas .floor-drawing.story-map{display:block;min-width:0;max-width:none;max-height:none;margin:0;border:0;border-radius:0}
-@media(max-width:700px){.detailed-map{max-height:calc(100dvh - 76px)}.map-zoom-tools{gap:5px}.map-canvas{height:clamp(150px,43dvh,420px)}}
+@media(max-width:700px){.detailed-map{max-height:calc(100dvh - 76px)}.map-zoom-tools{gap:5px}.map-canvas{height:clamp(220px,calc((100vw - 64px)*1.12),62dvh)}}
 
 /* Action controls occupy the right edge, leaving the avatar and left joystick clear. */
 .cinema-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-width:330px}
@@ -238,4 +248,5 @@ canvas { touch-action:none; }
 
 .shortcut-guide{display:grid;grid-template-columns:max-content 1fr;gap:10px 16px}.shortcut-guide dd{margin:0}.shortcut-guide kbd{font-family:inherit;font-size:.85em;background:#e8decb;padding:3px 6px;border-radius:5px}@media(max-width:500px){.shortcut-guide{grid-template-columns:1fr;gap:5px}.shortcut-guide dd{margin-bottom:10px}}
 
-.floor-drawing .plan-room.covered{fill:#f1eee3;stroke:#a09a88;stroke-dasharray:4 3}
+.season-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.season-description{font-size:.9rem;line-height:1.6;color:#715d44;margin:10px 0}.season-help{font-size:.85rem;line-height:1.6;color:#786c5c}.map-snow-cover .map-roof-surface{fill:#e3ece6}.map-season-spring .map-herb{fill:#edc0cf}.map-season-summer .map-herb{fill:#9caed7}.map-season-autumn .map-herb{fill:#c2a06e}
+.map-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.alley-shop-panel{width:min(620px,94vw);text-align:left}.alley-shop-panel h2{color:var(--shop-ink)}.alley-shop-intro{padding:15px;border-left:3px solid var(--shop-ink);background:#ece6d9;line-height:1.8}.alley-catalog{display:grid;gap:14px;margin:24px 0}.alley-catalog article{display:grid;grid-template-columns:90px 1fr;gap:18px;padding-bottom:17px;border-bottom:1px solid #d7cbb7}.alley-catalog h3{margin:0 0 7px}.alley-catalog p{font-size:.9rem;line-height:1.7;margin:0 0 9px}.alley-catalog button{font-size:.85rem;padding:7px 12px}.alley-catalog button[aria-pressed=true]{background:var(--shop-ink);color:#fff6e7}.alley-product-art{height:100px;display:grid;place-items:center;position:relative;border-radius:42px 42px 8px 8px;background:#e5dcc8;color:var(--shop-ink);font-size:2.3rem}.alley-product-art small{position:absolute;bottom:8px;right:10px;font-size:.7rem}.alley-product-art.candy{background:#ead5de}.alley-product-art.pottery{background:#d7dfd6}.alley-product-art.bakery{background:#efdfbf}@media(max-width:480px){.alley-catalog article{grid-template-columns:65px 1fr;gap:12px}.alley-product-art{height:86px}.map-tabs button{padding-inline:4px}}

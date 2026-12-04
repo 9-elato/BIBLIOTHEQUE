@@ -1,10 +1,15 @@
 import {onRainPaving} from './quietLayout.js'
+import {STATION_SOLIDS} from './transportLayout.js'
+import {transportSnapshot} from './transportState.js'
+import {ALLEY_SOLIDS,onAlleyGround} from './villageLayout.js'
+import {GROUND_SHELL_SOLIDS} from './groundShellLayout.js'
 import {OUTDOOR_TRANSITION_SOLIDS} from './outdoorTransitions.js'
 import {STUDY_FURNITURE_SOLIDS} from './studyFurnitureLayout.js'
 import {studyGardenDoorBlocks} from './studyGardenDoor.js'
 import {SCENT_SOLIDS} from './scentRoomLayout.js'
 import {cafeEntranceBlocks} from './cafeEntrance.js'
 import {cafeWallBlocks} from './cafeWallCollision.js'
+import {privateCurtainBlocks} from './privateCurtain.js'
 import {ATTIC_ACCESS_STAIRS,ATTIC_DOOR_Z,ATTIC_MID_LANDING,ATTIC_GALLERY_LINK,ROOF_REST,ROOF_RAILS} from './atticAccess.js'
 import {QUIET_SOLIDS} from './quietLayout.js'
 import {estateTrunkBlocks} from './estateTreeLayout.js'
@@ -23,7 +28,7 @@ import {atticX,ATTIC_TERRACE_BOUNDS} from './atticLayout.js'
 import {ladderBlocks} from './ladderSystem.js'
 import {GARDEN_SOLIDS} from './gardenLayout.js'
 import {canWalk,SOFAS} from './layout.js'
-import {loungeTraySolids} from './loungeRestLayout.js'
+import {loungeTraySolids,REST_SHELL_SOLIDS} from './loungeRestLayout.js'
 import {READING_CHAIRS} from './roomFurniture.js'
 import atticBounds from './generated/atticFurnishingBounds.json' with {type:'json'}
 
@@ -52,11 +57,15 @@ const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25
   [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,BOOKBAR_ROOM[1]-.14,BOOKBAR_ROOM[2]+.14,BOOKBAR_ROOM[3]-.14]]
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
+ ...STATION_SOLIDS,
+ ...ALLEY_SOLIDS,
+ ...GROUND_SHELL_SOLIDS,
  ...OUTDOOR_TRANSITION_SOLIDS,
  ...STUDY_FURNITURE_SOLIDS,
  ...SCENT_SOLIDS,
  ...ROOF_RAILS,
  ...loungeTraySolids(SOFAS),
+ ...REST_SHELL_SOLIDS,
  ...QUIET_SOLIDS,
  ...cinemaSolids,
  ...GALLERY_RAIL_SOLIDS.map(s=>({...s,floor:GALLERY_HEIGHT})),
@@ -94,8 +103,10 @@ FURNITURE.forEach(item=>{if(item.floor===ATTIC_HEIGHT){item.rect[0]=atticX(item.
 // Scalar checks avoid creating an expanded rectangle for every obstacle, every step.
 // Read the live list so temporary blockers and furniture relocation remain supported.
 function occupied(x,z,y){
+  const parked=transportSnapshot().riding?'parked-'+transportSnapshot().kind:null
   for(let i=0;i<FURNITURE.length;i++){
     const item=FURNITURE[i],r=item.rect
+    if(item.id===parked)continue
     if(Math.abs(y-item.floor)<.2&&x>=r[0]-PLAYER_RADIUS&&x<=r[1]+PLAYER_RADIUS&&z>=r[2]-PLAYER_RADIUS&&z<=r[3]+PLAYER_RADIUS)return true
   }
   return false
@@ -112,6 +123,7 @@ function supported(regions,x,z){
 export function walkHeight(x,z,previousY,world){
  if(Math.abs(previousY)<.18&&studyGardenDoorBlocks(x,z,world.gardenDoor))return null
  if(cafeWallBlocks(x,z,previousY))return null
+ if(privateCurtainBlocks(x,z,previousY))return null
  if(Math.abs(previousY)<.18&&cafeEntranceBlocks(x,z,world.cafeDoor))return null
  if(Math.abs(previousY)<.18&&cinemaCurtainBlocks(x,z))return null
   if(Math.abs(previousY-GALLERY_HEIGHT)<.18&&(gardenWaterBlocks(x,z)||glassDoorBlocks(x,z,world.glassDoor)||(Math.abs(z+6.95)<.29&&Math.abs(x)>1.16)))return null
@@ -135,7 +147,7 @@ export function walkHeight(x,z,previousY,world){
   if(!onStair){
     if(inRect(x,z,ATTIC_MID_LANDING.rect))candidates.push(ATTIC_MID_LANDING.level)
     if(inRect(x,z,ROOF_REST.rect))candidates.push(ROOF_REST.level)
-    if(canWalk(x,z,world))candidates.push(cinemaInside(x,z)?cinemaGround(x,z):!inCafe(x,z)&&!cinemaInside(x,z)&&inMeadow(x,z)?meadowHeight(x,z):0)
+    if(canWalk(x,z,world))candidates.push(cinemaInside(x,z)?cinemaGround(x,z):!inCafe(x,z)&&!onAlleyGround(x,z)&&inMeadow(x,z)?meadowHeight(x,z):0)
     if(supported(basementRegions,x,z))candidates.push(BASEMENT_HEIGHT)
     const {to,width}=MEADOW_STAIRS
     if(cinemaFloor(x,z)||supported(upperRegions,x,z)||(x>=to[0]-PLAYER_RADIUS&&x<=to[0]&&Math.abs(z-to[2])<=width/2-PLAYER_RADIUS))candidates.push(GALLERY_HEIGHT)

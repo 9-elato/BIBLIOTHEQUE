@@ -1,0 +1,27 @@
+Use case: stylized-concept.
+Asset type: revised eight-character identity lineup for a cozy 3D library world. A concept illustration, not a screenshot or finished Blender model.
+Create one cohesive wide landscape design board, two rows of FOUR full-body characters, 3:2 aspect ratio, clear neutral standing poses, slight front three-quarter view, generous separation and clean warm ivory background. Soft studio lighting, subtle contact shadows. All eight characters must fit completely, including ears and feet. No background scenery or additional props.
+Visual style: charming rounded stylized 3D mascots. Large heads, plump substantial torsos, short thick arms and legs, smooth matte coats with subtle velvety surface only, no visible individual fur strands, no sparkle, no oily skin. Only eyes and glasses may have small controlled highlights. Animal characters are bipedal with exactly two arms and two legs. Sheet ghosts float without legs and without permanent arms.
+Top row in this exact order:
+1. WHITE SHEET GHOST, Korean name "여백". Warm clean WHITE, rounded tall draped sheet and softly scalloped hem, two small BLACK vertical oval eyes. Almost expressionless, very quiet and blunt, not smiling, no eyebrows, no visible mouth, no accessories. It is a silent lover of letters, poetry and rain.
+2. BLACK SHEET GHOST, name "누아". Deep ink BLACK with subtle broad charcoal folds, rounded draped sheet and softly scalloped hem, two IVORY oval eyes. Calm understated expression, no teeth, no glowing eyes, no spooky grin, no accessories. A nocturnal silent-film projectionist. It remains clearly black rather than grey.
+3. ORANGE FOX, name "우여". Round orange head and chunky pear body, cream cheek mask and belly, fluffy-shaped orange tail with an ivory tip, black bead eyes, small muzzle. Two moderate triangular ears. Signature ROUND DARK SPECTACLES tilted slightly crooked across the face; the glasses must visibly but subtly sit unevenly. Meticulous serious expression, closed neutral small mouth, no broad smile. No clothes, no hats. A lover of mysteries and espresso.
+4. FENNEC FOX, name "사하". Pale sandy BEIGE coat, cream cheeks and belly, extraordinarily large broad triangular ears with soft pink interiors, much larger than the orange fox's ears. Compact plump body, a sweeping tail with a muted brown tip. Curious attentive eyes. Signature SMALL VINTAGE COMPACT CAMERA HANGING FROM A STRAP AROUND THE NECK, at upper chest level. Both paws relaxed and free. The strap is around the neck, not a crossbody bag. NO satchel, NO handbag, NO glasses or headwear.
+Bottom row in this exact order:
+5. BEIGE LABRADOR DOG, name "라도". Warm cream-BEIGE body, floppy rounded ears, rounded muzzle, black nose and eyes, short sturdy limbs, gentle enthusiastic look. Wear a recognizable ARSENAL football shirt with red body and WHITE sleeves, and an ARSENAL red-and-white scarf loosely draped at the neck. A small Arsenal crest can appear on the shirt and the scarf can read "ARSENAL". The head is bare so floppy ears are completely visible. BOTH HANDS EMPTY. Absolutely NO football, NO soccer ball, NO cap, NO hat anywhere on or around this character. An Arsenal supporter, not wearing UFC items.
+6. WHITE KOREAN JINDO DOG, name "진도". Clean WHITE coat, softly wedge-shaped canine face, two upright medium triangular ears, a distinctive thick tail curled over the back, black nose and dark eyes. Compact sturdy friendly build. Wear a GREY hoodie with hood DOWN and a small RED patch that reads exactly "UFC", and a RED WRISTBAND on one wrist. Both paws empty and visible. Exactly two legs. No cap, no ball, no gloves, no fighting pose. An attentive UFC fan, calm slight closed-mouth smile.
+7. WHITE RABBIT, name "오레". Clean WHITE matte coat, chubby ROUND cheeks, thick torso, TWO LONG THICK UPRIGHT ROUND-TIPPED EARS with soft pink interiors, tiny round tail. Signature SLIM BLACK SUNGLASSES: solid black opaque lenses, very shallow vertical height, worn low enough that a little of the eyes is visible above them. The expression is STOIC and BLUNT: tiny nearly horizontal closed mouth, relaxed low eyelids, minimal brow angle, NO smile and NO exaggerated downturned pout. No clothing, no scarf, no hat. A quiet black-and-white-film lover.
+8. BEIGE RABBIT, name "오트". WARM OATMEAL BEIGE matte coat with cream belly, very rounded plump cheeks and torso, two thick long round-tipped bunny ears, one upper ear gently bent, tiny round cream tail. Signature SLIM BLACK SUNGLASSES with opaque shallow lenses revealing a little of the eyes above. Distinctly mild SULKY POUT: a small downturned mouth and puffed cheeks, subtle inward brow slope. Not smiling, not aggressive or snarling. No scarf or neckerchief, no clothing, no hat. A tea-and-cookie experimenter.
+Exact Korean text, clean legible dark brown typography:
+Title at top: "여덟 개의 책갈피"
+Subtitle: "캐릭터 정체성 02"
+Under each character, its name once in a large clear font and the following species in a smaller font:
+"여백" / "흰 유령"
+"누아" / "검은 유령"
+"우여" / "주황 여우"
+"사하" / "사막여우"
+"라도" / "래브라도"
+"진도" / "진돗개"
+"오레" / "흰 토끼"
+"오트" / "베이지 토끼"
+Constraints: exactly eight characters in the specified positions, no duplicates, consistent world and body proportions. Preserve the WHITE/BLACK/ORANGE/SAND/BEIGE/WHITE/WHITE/BEIGE identity colors. No footballs or caps anywhere. No cheerful rabbit smiles. Both rabbits MUST wear slim black sunglasses, with visibly different stoic versus pouty mouths. No goggles, no transparent lenses. No additional characters, labels, paragraphs, watermarks or decorative objects.

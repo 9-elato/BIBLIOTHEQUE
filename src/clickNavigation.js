@@ -1,4 +1,4 @@
-import {cafeLocal} from './cafeExpansion.js'
+import {cafeLocal,cafeX,cafeZ,cinemaInside} from './cafeExpansion.js'
 import {movePlayer,walkHeight} from './navigation.js'
 export function clearClickSegment(a,b,world){
  const length=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.max(1,Math.ceil(length/.12));let p={...a}
@@ -7,11 +7,19 @@ export function clearClickSegment(a,b,world){
 }
 // Bounded weighted A*: a modest goal bias keeps the enlarged cafe responsive.
 // Every edge still checks collisions; the route need not be the shortest one.
-function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.level)>.2?12000:5000){
+function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.level)>.2?12000:5000,usePortal=true){
  // Automatic cafe doors open on approach; actual movement still checks the live leaves.
  world={...world,cafeDoor:world.cafeDoor?{open:true,amount:1}:undefined,gardenDoor:world.gardenDoor&&world.gateReady?{open:true,amount:1}:world.gardenDoor}
  if(Math.hypot(goal.x-start.x,goal.z-start.z)>220||walkHeight(goal.x,goal.z,goal.level,world)===null)return null
  if(clearClickSegment(start,goal,world))return [goal]
+ // Restart the search grid at the actual dogleg passage when crossing into
+ // the cinema. A grid anchored in the cafe can miss the narrow seat aisles.
+ // Both legs still use live wall, furniture and curtain collision checks.
+ if(usePortal&&Math.abs(start.level)<.5&&Math.abs(goal.level)<.5&&cinemaInside(start.x,start.z)!==cinemaInside(goal.x,goal.z)){
+  const passage={x:cafeX(-30),z:cafeZ(32.5),level:0}
+  const first=yield* clickPathSteps(start,passage,world,maxNodes,false)
+  if(first){const last=yield* clickPathSteps(passage,goal,world,maxNodes,false);if(last)return [...first,...last]}
+ }
  const size=.45,heuristic=p=>Math.hypot(goal.x-p.x,goal.z-p.z),nodes=[{...start,g:0,f:heuristic(start),parent:-1,gx:0,gz:0}],open=[0],best=new Map([['0,0',0]])
  for(let count=0;open.length&&count<maxNodes;count++){
   if(count%24===23)yield
@@ -29,4 +37,4 @@ function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.lev
 }
 export function findClickPath(...args){const job=clickPathSteps(...args);let result;do{result=job.next()}while(!result.done);return result.value}
 export async function findClickPathAsync(start,goal,world,active=()=>true){const job=clickPathSteps(start,goal,world);while(active()){const result=job.next();if(result.done)return result.value;await new Promise(resolve=>setTimeout(resolve,0))}return null}
-export function enteringCafe(a,b){return a.x>=-16&&b.x< -16&&cafeLocal(b.x,b.z)[1]>21&&cafeLocal(b.x,b.z)[1]<23.5&&Math.abs(b.level)<.15}
+export function enteringCafe(a,b){return a.x>=cafeX(-16)&&b.x<cafeX(-16)&&cafeLocal(b.x,b.z)[1]>21&&cafeLocal(b.x,b.z)[1]<23.5&&Math.abs(b.level)<.15}

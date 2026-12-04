@@ -1,14 +1,16 @@
 import {LOBBY_FIXTURES} from './cinemaLobbyLayout.js'
+import {nearStation,transportFor,VEHICLES} from './transportLayout.js'
 import {scentRoomAction} from './scentRoomLayout.js'
 import {quietActionAt} from './quietLayout.js'
 import {BOOK_BAR} from './readingLoungeLayout.js'
 import {cafeBrowseAction} from './cafeInteractionPoints.js'
+import {nearbyAlleyShop} from './villageLayout.js'
 import {cafeX,cafeZ,cinemaZ,cinemaCurtain} from './cafeExpansion.js'
 import {inCafe as isCafe} from './cafeLayout.js'
 import {meadowRest} from './meadowLayout.js'
 import {canToggleStudyDoor} from './studyLayout.js'
 import {GAME_SPOTS,LOUNGE_GAME} from './miniGames.js'
-import {atticX} from './atticLayout.js'
+import {ATTIC_TELESCOPE} from './atticLayout.js'
 import {ATTIC_HEIGHT} from './navigation.js'
 import {DESKS} from './layout.js'
 import {TABLES} from './placements.js'
@@ -17,11 +19,14 @@ import {canToggleGlassDoor} from './greenhouseLayout.js'
 
 export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bookcases=[], heldBook, canPlace=false,world},prepareSeat=false) {
   const near = (x,z,r=1.8) => (s.x-x)**2+(s.z-z)**2<r*r
+  if(s.ride)return {type:'transport',label:'내리기 · 교통수단을 정거장에 돌려보내기'}
+  if(!s.seated&&!s.ladder&&nearStation(s))return {type:'transport',label:VEHICLES[transportFor(s.character)].label+' 타기'}
   if(s.ladder)return {type:'ladderExit',label:s.ladder.blocked?(s.ladder.phase==='boarding'?'탑승 경로 대기 중 · E 취소':'하차 공간 대기 중'):'W/S 오르내리기 · A/D 레일 사다리 이동 · E 내려오기'}
   if (s.seated) {
     if(s.seated.transitionBlocked)return {type:'wait',label:'이동 공간이 막혀 잠시 멈췄습니다 · 공간이 비면 이어집니다'}
     return s.seated.phase&&s.seated.phase!=='seated'?null:{type:'stand',label:s.seated.exitBlocked?'하차 공간이 막혀 있습니다 · 공간을 비운 뒤 다시 시도':s.seated.seat?.bathing?'온천에서 천천히 나오기':heldBook?'책을 들고 일어나기':'일어나기'}
   }
+  const shop=nearbyAlleyShop(s);if(shop)return {type:'alleyShop',shopId:shop.id,label:shop.name+' 둘러보기'}
   const magazine=cafeBrowseAction(s);if(magazine?.type==='cafeMagazine')return magazine
   const scent=scentRoomAction(s);if(scent)return scent
   const quiet=quietActionAt(s);if(quiet)return quiet
@@ -39,12 +44,13 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   if(rest&&Math.abs(s.level-rest.level)<.15)return {type:'seat',seat:rest,label:'잔디에 누워 하늘 보기'}
   const seat=inCafe?cafeSeat:prepareSeat?prepared?.seat:nearbySeat(s,world)
   if(seat)return {type:'seat',seat,sitting:prepared,label:seat.bathing?'따뜻한 숲 온천에서 반신욕하기':seat.label+(seat.recliner?'에서 영화 감상하기':heldBook?'에 앉아 읽기':'에 앉기')}
+  if(Math.abs(s.level-ATTIC_HEIGHT)<.1&&near(ATTIC_TELESCOPE.x,ATTIC_TELESCOPE.z,ATTIC_TELESCOPE.range))return {type:'telescope',label:'망원경으로 달과 별자리 살펴보기'}
   if(Math.abs(s.level-7.2)<.1){const browse=cafeBrowseAction(s);if(browse)return browse}
   if(Math.abs(s.level-7.2)<.1&&world?.glassDoor&&near(0,-6.95,2.65))return {type:'glassDoor',label:!canToggleGlassDoor(world.glassDoor,s)?'유리문 회전 공간을 비워주세요':world.glassDoor.open?'온실 유리문 닫기':'온실 유리문 열기'}
   if(Math.abs(s.level-7.2)<.1&&near(0,-14,2.7))return {type:'gardenWater',label:'분수 물소리 켜고 끄기'}
   if(s.level===0&&world?.studyDoor){
    if(Math.abs(s.x)<1.3&&Math.abs(s.z+19)<3)return {type:'studyDoor',label:!canToggleStudyDoor(world.studyDoor,s)?'문 옆에서 한 걸음 물러나세요':world.studyDoor.open?'작업실 나무문 닫기':'작업실 나무문 열기'}
-   if(near(6.40,-25.9,2.2))return {type:'music',label:'LP 플레이어와 음악 열기'}
+   if(s.x<6.9&&s.z<-19.3&&s.z>-29.3&&near(6.40,-25.9,2.2))return {type:'music',label:'LP 플레이어와 음악 열기'}
    if(s.x<-.5&&near(-.95,-28.72,1.85))return {type:'studyLamp',label:'책상 조명 켜고 끄기'}
   }
   const game=GAME_SPOTS.find(g=>Math.abs(s.level-g.level)<.1&&near(g.x,g.z,1.65))

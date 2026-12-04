@@ -92,12 +92,13 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    poseCinemaArm(drinking?arms.current.right:arms.current.left,rig.target,motion.reach)
    poseCinemaArm(drinking?arms.current.left:arms.current.right,rig.target,0)
   }else {
-   const reading=book&&(!drink||bar?.stage==='parked')&&avatarActionState(pose?.current).carry,climbing=pose?.current?.climbing
+   const reading=book&&(!drink||bar?.stage==='parked')&&avatarActionState(pose?.current).carry,climbing=pose?.current?.climbing,handlebar=['bicycle','motorcycle'].includes(pose?.current?.transport)
    const carriedBook=reading?root.current.parent.getObjectByName('Carried book'):null
    carriedBook?.updateWorldMatrix(true,true)
    for(const side of ['left','right']){
-    const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
-    if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.fromArray(drinkGripPoint(drink));if(drink.cocktailId&&side==='right')hand.target.x*=-1;hand.target.applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
+    const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(handlebar||drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
+    if(handlebar)hand.target.set(HAND_SIGN[side]*.35,.96-(pose.current.transport==='bicycle'?.22:.26)-.025,.45)
+    else if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.fromArray(drinkGripPoint(drink));if(drink.cocktailId&&side==='right')hand.target.x*=-1;hand.target.applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
     else if(drying)hand.target.copy(dryTowel.current.position).add(rig.delta.set(HAND_SIGN[side]*.24,0,.015))
     else if(carriedBook)hand.target.set(-HAND_SIGN[side]*.32,-.05,.03).applyMatrix4(carriedBook.matrixWorld).applyMatrix4(rig.inverse)
     else if(climbing)hand.target.set(HAND_SIGN[side]*.28,1.18+.10*Math.sin(Date.now()*.003+(side==='left'?0:Math.PI)),.55)

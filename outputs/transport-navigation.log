@@ -1,0 +1,31 @@
+✔ east meadow exits work both ways and respect the secret passage lock (9.5847ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (7.5953ms)
+✔ garden loop connects both sides of the path without trapping the player (32.3256ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (2.1408ms)
+✔ central table detour connects to the genre aisle and north corridor (37.2578ms)
+✔ basement: continuous ascent including both landings (2.2566ms)
+✔ basement: continuous descent including both landings (2.6121ms)
+✔ meadow: continuous ascent including both landings (2.4079ms)
+✔ meadow: continuous descent including both landings (2.0602ms)
+✔ cafe: continuous ascent including both landings (3.2747ms)
+✔ cafe: continuous descent including both landings (2.9497ms)
+✔ main: continuous ascent including both landings (2.1677ms)
+✔ main: continuous descent including both landings (1.6899ms)
+✔ attic-approach: continuous ascent including both landings (0.421ms)
+✔ attic-approach: continuous descent including both landings (0.914ms)
+✔ attic: continuous ascent including both landings (0.6453ms)
+✔ attic: continuous descent including both landings (0.5472ms)
+✔ attic-roof: continuous ascent including both landings (0.5031ms)
+✔ attic-roof: continuous descent including both landings (0.4144ms)
+✔ cannot step sideways off a stair or walk across atrium (1.1541ms)
+✔ all registered furniture blocks its own floor (2.6715ms)
+✔ large frame steps cannot tunnel through a wall or furniture (3.9627ms)
+✔ attic doorway connects but closed wall sections do not (0.1432ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.4614

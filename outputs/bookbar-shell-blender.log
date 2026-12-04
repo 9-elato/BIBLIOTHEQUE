@@ -1,0 +1,46 @@
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_bookbar_furniture.py:7: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+15:13:48 | INFO: Starting glTF 2.0 export
+15:13:48 | INFO: Extracting primitive: Padded lap pattern
+15:13:48 | INFO: Primitives created: 1
+15:13:48 | INFO: Finished glTF 2.0 export in 0.05874752998352051 s
+00:38.484  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_46768_85380856c15eafdafb93815aaed11821.png.png"
+
+Warning: No mesh data to join
+Warning: No mesh data to join
+Info: Saved as "bookbar_furniture.blend"
+15:13:58 | INFO: Starting glTF 2.0 export
+15:13:58 | INFO: Extracting primitive: Cube.690
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Cube.688
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Cube.010
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Espresso spout
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Bound pile rug
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Kotatsu blanket folds
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Continuous curved back
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Cube.722
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Cube.689
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Curved walnut plinth
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Curved inner seam 00
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Pleated lantern shade
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Extracting primitive: Cube.725
+15:13:58 | INFO: Primitives created: 1
+15:13:58 | INFO: Finished glTF 2.0 export in 0.13079833984375 s
+
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

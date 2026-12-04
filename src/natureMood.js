@@ -1,3 +1,4 @@
+import {resolvedSeason,SEASON_PROFILES,hasSnowCover} from './seasonPalette.js'
 export const TIME_CHOICES=[['morning','아침 · 부드러운 빛'],['noon','낮 · 밝은 자연광'],['evening','저녁 · 따뜻한 실내등']]
 // All outdoor renderers use this world-space direction toward the sun.
 export function solarProfile(time='afternoon'){
@@ -6,13 +7,15 @@ export function solarProfile(time='afternoon'){
  return {...p,direction:p.direction.map(v=>v/l)}
 }
 // Shared daylight, weather and depth palette for the manor and its views.
-export function natureMood(time='afternoon',weather='sunny'){
- const solar=solarProfile(time)
+export function natureMood(time='afternoon',weather='sunny',season='none'){
+ const solar=solarProfile(time),selected=resolvedSeason(season),profile=SEASON_PROFILES[selected]
+ if(profile){const direction=[...solar.direction];direction[1]*=selected==='autumn'?.62:selected==='winter'?.5:1;const length=Math.hypot(...direction);solar.direction=direction.map(v=>v/length);if(time!=='evening'&&time!=='night')solar.color=profile.light;solar.strength*=selected==='spring'?.88:selected==='winter'?.8:1}
  const evening=time==='evening'||time==='night',wet=weather==='rain',snow=weather==='snow',overcast=wet||snow
- return {evening,wet,snow,sunDirection:solar.direction,sunStrength:overcast?.25:solar.strength,sky:overcast?(evening?'#465766':'#a4b7bc'):solar.sky,horizon:overcast?(evening?'#7f8589':'#ccd5ce'):solar.horizon,fog:evening?'#647782':overcast?'#b8c7c4':'#b5cbc4',far:evening?'#60777a':overcast?'#97b0a6':'#93b4a3',mid:evening?'#354e49':snow?'#8d9e89':'#527c59',near:evening?'#1f3630':snow?'#657b63':'#2c5339',sea:evening?'#315b77':wet?'#4f7c8b':'#258db3',sun:overcast?'#dbe5e0':solar.color,wind:wet?.75:.28,fogNear:overcast?43:70,fogFar:overcast?145:185}
+ const climate={season:selected,snowCover:hasSnowCover(selected,weather),frost:selected==='winter'}
+ return {...climate,evening,wet,snow,sunDirection:solar.direction,sunStrength:overcast?.25:solar.strength,sky:overcast?(evening?'#465766':'#a4b7bc'):solar.sky,horizon:overcast?(evening?'#7f8589':'#ccd5ce'):solar.horizon,fog:evening?'#647782':overcast?'#b8c7c4':'#b5cbc4',far:evening?'#60777a':overcast?'#97b0a6':'#93b4a3',mid:evening?'#354e49':snow?'#8d9e89':'#527c59',near:evening?'#1f3630':snow?'#657b63':'#2c5339',sea:evening?'#315b77':wet?'#4f7c8b':'#258db3',sun:overcast?'#dbe5e0':solar.color,wind:wet?.75:.28,fogNear:overcast?43:70,fogFar:overcast?145:185}
 }
-export function sceneLighting({time,weather,outside=false,greenhouse=false,cozy=false}){
- const m=natureMood(time,weather)
+export function sceneLighting({time,weather,season='none',outside=false,greenhouse=false,cozy=false}){
+ const m=natureMood(time,weather,season)
  const indoorFloor=outside?0:.46,indoorBounce=outside?0:.72
  return {...m,ambientColor:outside&&m.evening?'#b9c5d4':'#f4f0e2',bounceColor:outside?m.sky:'#e9e5dc',ambient:Math.max(indoorFloor,greenhouse?.25:m.evening?(outside?.23:.30):(cozy?.32:.44)),hemisphere:Math.max(indoorBounce,m.evening?(outside?.40:.48):(cozy?.62:.90)),direct:greenhouse?0:m.evening?(outside?.50:.38):(m.wet||m.snow?.65:outside?1.65*m.sunStrength:cozy?.65*m.sunStrength:1.10*m.sunStrength)}
 }

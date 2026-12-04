@@ -1,3 +1,4 @@
+import {groundColor,hasSnowCover} from './seasonPalette.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import StaticBatch from './StaticBatch'
 import React, {useRef} from 'react'
@@ -90,16 +91,16 @@ function Vestibule({evening}){const mount=suspension(VESTIBULE_LIGHT_Y,underside
   <MeshBox p={[2.29,.36,9.2]} s={[.32,.65,.32]} c="#89725b"/>
   {/* The shared vestibule floor owns the sill. */}
  </group>}
-export default function ManorEntrance({open=false,onToggle=()=>{},season='spring',time='afternoon',door,playerPosition}){
+export default function ManorEntrance({open=false,onToggle=()=>{},season='spring',weather='sunny',time='afternoon',door,playerPosition}){
  const evening=time==='evening';
- const snow=season==='winter'||season==='christmas', autumn=season==='autumn'||season==='halloween';
- return <group><FrontDoor open={open} onToggle={onToggle} door={door} playerPosition={playerPosition}/><StaticBatch revision={season+evening}>
+ const snow=hasSnowCover(season,weather), autumn=season==='autumn'||season==='halloween';
+ return <group><FrontDoor open={open} onToggle={onToggle} door={door} playerPosition={playerPosition}/><StaticBatch revision={season+weather+evening}>
   {/* A level garden ground and a continuous stone footpath. The starting position is z=23. */}
-  <MeshBox p={[-3.35,-.26,21.5]} s={[20.3,.32,25]} c="#788c65"/>
+  <MeshBox p={[-3.35,-.26,21.5]} s={[20.3,.32,25]} c={groundColor(season,weather)}/>
   {/* Split the eastern lawn around the open lower garden instead of roofing it over. */}
-  <MeshBox p={[8.325,-.26,25.55]} s={[3.05,.32,16.9]} c="#788c65"/>
-  <MeshBox p={[11.675,-.26,18.65]} s={[3.65,.32,3.1]} c="#788c65"/>
-  <MeshBox p={[11.675,-.26,30.55]} s={[3.65,.32,6.9]} c="#788c65"/>
+  <MeshBox p={[8.325,-.26,25.55]} s={[3.05,.32,16.9]} c={groundColor(season,weather)}/>
+  <MeshBox p={[11.675,-.26,18.65]} s={[3.65,.32,3.1]} c={groundColor(season,weather)}/>
+  <MeshBox p={[11.675,-.26,30.55]} s={[3.65,.32,6.9]} c={groundColor(season,weather)}/>
   {/* The eastern sunken garden opens daylight to the basement glazing. */}
   <MeshBox p={[6.8,-2.85,13]} s={[.32,5.4,8.2]} c="#858573"/>
   <MeshBox p={[10.15,-2.85,17.1]} s={[6.7,5.4,.32]} c="#858573"/>
@@ -107,7 +108,7 @@ export default function ManorEntrance({open=false,onToggle=()=>{},season='spring
   <MeshBox p={[10.15,1,17.1]} s={[6.7,.08,.08]} c="#65533b"/>
   {[9,11,13,15,17].map(z=><MeshBox key={'well'+z} p={[6.8,.5,z]} s={[.08,1,.08]} c="#65533b"/>)}
   {[8,10,12,13.5].map(x=><MeshBox key={'edge'+x} p={[x,.5,17.1]} s={[.08,1,.08]} c="#65533b"/>)}
-  <MeshBox p={[0,-.05,20.5]} s={[3.8,.1,17]} c="#c7b7a1"/>
+  <MeshBox p={[0,-.05,20.5]} s={[3.8,.1,17]} c={weather==='rain'?'#929f98':'#c7b7a1'}/>
 
   {[-1,1].map(side=><group key={side}>
     {Array.from({length:7},(_,i)=><group key={i}><Round p={[side*(3.4+(i%3)*.55),.24,17.7+i*1.55]} r={.29} c={i%3===0?'#a48862':i%3===1?'#809469':'#9da873'}/></group>)}
@@ -120,7 +121,7 @@ export default function ManorEntrance({open=false,onToggle=()=>{},season='spring
   {/* A single continuous footpath, with grout lines raised above the paving to prevent z-fighting. */}{Array.from({length:24},(_,i)=><MeshBox key={i} p={[0,.008,12.15+i*.70]} s={[3.66,.012,.025]} c="#d8c5aa"/>)}
   <MeshBox p={[-5.45,1.12,13.4]} s={[.20,1.65,.22]} c={P.woodTrim}/><MeshBox p={[-5.45,1.88,13.56]} s={[.94,.58,.32]} c="#7b624c"/>
   <MeshBox p={[-5.45,1.87,13.77]} s={[.78,.30,.04]} c={P.brass} metalness={.4}/>
-  <Vestibule evening={evening}/><GardenDetails season={season} evening={evening}/>
+  <Vestibule evening={evening}/><GardenDetails season={season} weather={weather} evening={evening}/>
   {snow&&[-6.2,6.2].map(x=><MeshBox key={x} p={[x,.011,19.5]} s={[4,.025,9]} c="#eff0e8"/>)}
   {autumn&&[-7,7].map(x=><Round key={x} p={[x,.2,14.2]} r={.22} c="#ba7744"/>)}
  </StaticBatch></group>

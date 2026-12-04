@@ -1,0 +1,398 @@
+[
+  {
+    "path": "assets/blender/bookbar_furniture.blend",
+    "sha256": "bea319f021c0f2d3ed399f1ed7c6762aafdc9a0b17741a4f01c091578924722b"
+  },
+  {
+    "path": "assets/blender/cocktails/alice.blend",
+    "sha256": "8c1809fda7254c3e3f87a0cbb3b9bf551adf3fad513518b5ec74f076a2df34d9"
+  },
+  {
+    "path": "assets/blender/cocktails/gatsby.blend",
+    "sha256": "aa349ad711cadba3926f6522d1f3781a99f56ab919d6d3c63d384d8a0b6bf8a0"
+  },
+  {
+    "path": "assets/blender/cocktails/little-prince.blend",
+    "sha256": "ba4d59f23ef249f5b815190450bb3e19a167a41f14d74f2912c0cd1c66099893"
+  },
+  {
+    "path": "assets/blender/cocktails/midsummer.blend",
+    "sha256": "c8a95a3590dc94576270205428e808167d2219210a4b9567a1a3abb4c5d6a5cc"
+  },
+  {
+    "path": "assets/blender/cocktails/old-man-sea.blend",
+    "sha256": "1a96a553a5c04ca5876a0e0d2f88c0e6d10e8b3b3be625a3eb80baeb7a1b9ab7"
+  },
+  {
+    "path": "assets/blender/cocktails/secret-garden.blend",
+    "sha256": "98c7960fd75c58b03cf7b81e105d503ff22a19b39cc1b96a8480dd7e1e355b70"
+  },
+  {
+    "path": "public/menu/cocktails/alice.png",
+    "sha256": "331bd9f3eb443199761a87b2362c5d06d27b07a3de3524d44674d96cf364309e"
+  },
+  {
+    "path": "public/menu/cocktails/gatsby.png",
+    "sha256": "8e563bf5ab4d542d3153655cc63fefaae141e074dc626be5611b7a018c05962a"
+  },
+  {
+    "path": "public/menu/cocktails/little-prince.png",
+    "sha256": "3a9047a9486c06f265481dfd74ce31afdb361ab892a9c40cf305605c23912152"
+  },
+  {
+    "path": "public/menu/cocktails/midsummer.png",
+    "sha256": "aa5fa70803c9bfaaddf917ac8af26b34c7fec86ca1fb2b4d4835ae4a153f27d0"
+  },
+  {
+    "path": "public/menu/cocktails/old-man-sea.png",
+    "sha256": "b60f5d5806a803bb27c7574594b430dfae7b78d46f66f832eb5040ec174eace8"
+  },
+  {
+    "path": "public/menu/cocktails/secret-garden.png",
+    "sha256": "741ea80abae37242d5d6d25b30b62798640ac9df446c35bd1aff55a915f65717"
+  },
+  {
+    "path": "public/models/bookbar_furniture.glb",
+    "sha256": "b1add6d524301391ce47c4870434fc5c131da569bef309f882108bf78aa802da"
+  },
+  {
+    "path": "public/models/bookbar_lap_quilt.glb",
+    "sha256": "6298f54216811c5efb0e7c2295bf82a71d8cd804e505302873ab8a8c185739bd"
+  },
+  {
+    "path": "public/models/cocktails/alice.glb",
+    "sha256": "5ec56d87a6042122478532acda59744ff14d5041d00f7f6e2c0546dea520ebc0"
+  },
+  {
+    "path": "public/models/cocktails/gatsby.glb",
+    "sha256": "796a90b97dc6408b2d4ac0898663718802aec9e5621a1e020989e9317df600bc"
+  },
+  {
+    "path": "public/models/cocktails/little-prince.glb",
+    "sha256": "f4154ae229d2bb4ebfbe11a92b497253e2df7154506b0ffb9ed84eeb57e2d06f"
+  },
+  {
+    "path": "public/models/cocktails/midsummer.glb",
+    "sha256": "8b69ad8944de8d65115366ada6bb5ce175874ee6a47cd87e1e4d0a2b085faf34"
+  },
+  {
+    "path": "public/models/cocktails/old-man-sea.glb",
+    "sha256": "5aa0312c7c0dc2e551a313ecbfbdb5dd66ed1e2e51cd532f0c979a5f59f393cb"
+  },
+  {
+    "path": "public/models/cocktails/secret-garden.glb",
+    "sha256": "4e617b74c18542b321fafa26ebf35292481d0a5f0d796368d002cf2e6791b346"
+  },
+  {
+    "path": "scripts/bookbar-cocktails.test.mjs",
+    "sha256": "f7f0e7bc707283d5a3d56f8ac128d96b22e1d1aa1e587da50e2a44888150b6ff"
+  },
+  {
+    "path": "scripts/bookbar-shell-audit.test.mjs",
+    "sha256": "3ee4609081ddf7845d9953bf059b0b119b118ebd8c455dab656e7b3c0b3c78ac"
+  },
+  {
+    "path": "scripts/build_bookbar_cocktails.py",
+    "sha256": "ac13f15b90c9e84df30287f910e485094fd6f9018fddbf133af69d51d6c4a7fe"
+  },
+  {
+    "path": "scripts/build_bookbar_furniture.py",
+    "sha256": "c54776c0cbdf8f24a38c26cea9433d45b55faf1e51ed6539bbe4408a6c0c51b9"
+  },
+  {
+    "path": "scripts/cafe-details.test.mjs",
+    "sha256": "fa53fc655d427bc2bb38f6baaec46561755aa7014a0072a9959018e96d17e1ac"
+  },
+  {
+    "path": "scripts/cafe-open-plan.test.mjs",
+    "sha256": "b3ee2679f7dcabc02b294b5c30ace8239975ba55c3beef3044a68b86148bd16f"
+  },
+  {
+    "path": "scripts/cafe.test.mjs",
+    "sha256": "d4cae335914b4734f6c4d7229c96f269f226178e22ec4e2b12f99f6a6c732309"
+  },
+  {
+    "path": "scripts/cinema-blanket.test.mjs",
+    "sha256": "03b5022d2308eab7d9cb0c65c4b2aa9139b23df7180fed39226b7b98bcac2cdc"
+  },
+  {
+    "path": "scripts/compress-models.mjs",
+    "sha256": "20bb1a7e99c7483944132d6e0b13fc19ee7dbf9d64658328523250ad2abbd124"
+  },
+  {
+    "path": "scripts/estate-environment-audit.test.mjs",
+    "sha256": "207d60867bcd538843574847cdc1df7686de4e274a9d09851a67debd5f578428"
+  },
+  {
+    "path": "scripts/outdoor-study-transitions.test.mjs",
+    "sha256": "f9a38dbab76965a570490ebb7389b9b09355a91ef10a04b89a584b4a1de6c7fc"
+  },
+  {
+    "path": "scripts/scent-records.test.mjs",
+    "sha256": "e7e580cdf7857c3d8365cd13ed19af467f4b08fa9e952d4cdb73bbdcb8464ee9"
+  },
+  {
+    "path": "scripts/seating.test.mjs",
+    "sha256": "2c9779fd39c8aac4b42379adfc3fe05548c4623c6bb215ff3fd39e6010a7663c"
+  },
+  {
+    "path": "scripts/spatial-menu-map-ui.test.mjs",
+    "sha256": "58ac943dfe67a1f73e4eb208122302f3b2186b1dd71d0f040d56553263e01fd6"
+  },
+  {
+    "path": "src/ArchiveScene.jsx",
+    "sha256": "d5ccb7c646f1678ee6c0086a20fa1470818e4b00f35624e0f8fa9840e9263393"
+  },
+  {
+    "path": "src/AvatarCafeAccessories.jsx",
+    "sha256": "7ff26dc1899c99f3a8febbc973caf1bf10e4be6b66c38e91e788609635c0c448"
+  },
+  {
+    "path": "src/BookBar.jsx",
+    "sha256": "52852c4adf363981eda2ae6ea4c3b491a74ab7ba2328c875539e97e972d8d43f"
+  },
+  {
+    "path": "src/BookBarLighting.jsx",
+    "sha256": "98868963a5f36ed63411ed44e73d45693da5ebb97bb2b27663b775c3692c2ba9"
+  },
+  {
+    "path": "src/BookCafe.jsx",
+    "sha256": "3a2c29cf593befe34782eaef22cdf8831984baba3c352f300c8969fb200f49d2"
+  },
+  {
+    "path": "src/BookCocktailModel.jsx",
+    "sha256": "d5d5dfa7461e369e5067f4035c32fae51a455c2cc3488a175cd3e44e3f43a7e4"
+  },
+  {
+    "path": "src/CafeBooksZone.jsx",
+    "sha256": "3d1166840dc1af0cb50b0cb84b728c1fb52b4d04554cae059961f16fb61a6426"
+  },
+  {
+    "path": "src/CafeCoffeeBar.jsx",
+    "sha256": "c242c736a50730981a22d740c70ab0ee277a08771515e61e64cf1db749e025a5"
+  },
+  {
+    "path": "src/CafeDrinkModel.jsx",
+    "sha256": "f2d21f04cef8c09d93314200e48ba84771e20bac03b77903f636c7bdfbc03223"
+  },
+  {
+    "path": "src/CafeEntranceDoor.jsx",
+    "sha256": "5846bc0d492be384b2d458d62b951db981a3a81128114cb6e58574d9d9d7e283"
+  },
+  {
+    "path": "src/CafeFinish.jsx",
+    "sha256": "3c73a7901ce40116dcfdaad9d9304c4b2c3bc79f6ae23a705e4dd292a6832870"
+  },
+  {
+    "path": "src/CafeInvitation.jsx",
+    "sha256": "b1d432811e281d2c0a62ba497054c104f353dd33b48a5596efae4a31be7cb9bf"
+  },
+  {
+    "path": "src/CafeLighting.jsx",
+    "sha256": "847a760ff7ece2e4d57d825d7d7c439bf22ab2e08e6b721d92584c40ff2a3d5c"
+  },
+  {
+    "path": "src/CafeMagazine.jsx",
+    "sha256": "177589c5d90024989b7138f3dea33525d84dc6205be11e84676acbd83e27ad87"
+  },
+  {
+    "path": "src/CafeMagazineRack.jsx",
+    "sha256": "3f6f8b96480612f1077b9a65fbefe868ca6064a61a96636c994d27fef6f6c8fd"
+  },
+  {
+    "path": "src/CafePanel.jsx",
+    "sha256": "291beb92531ece5e389818791965d96c347ed4cc09cf9aefe30a3d83ab96851d"
+  },
+  {
+    "path": "src/CafeShopfront.jsx",
+    "sha256": "c1a896af304f2b8a817a15a619ce5ad5376819f117151a74754848021ea975c1"
+  },
+  {
+    "path": "src/CinemaBlanket.jsx",
+    "sha256": "2c5cc40e9d9fc7e739b35e6085af0fa79f9b92dc6b37533bdf4161cddc72536b"
+  },
+  {
+    "path": "src/CoastalStudy.jsx",
+    "sha256": "5a307c0c343c480eb83f94bd99a605c14e848fb0db30ccb421b858243036a189"
+  },
+  {
+    "path": "src/EastMeadow.jsx",
+    "sha256": "dfeba58183934314576b325203eb3d8c909985cc4aac186493d699f4191f753f"
+  },
+  {
+    "path": "src/EstateLandscape.jsx",
+    "sha256": "7deb68e89916b37d73f34b5a2adb249c46e29b2facb21ba617d5e970b0712949"
+  },
+  {
+    "path": "src/GroundFloor.jsx",
+    "sha256": "f5b8a8f88dbfa8c6df573a2d306f0dfcdcd7b757be5eb6fde39abd9460a50f1f"
+  },
+  {
+    "path": "src/InteractiveProps.jsx",
+    "sha256": "8693dc41aac912e2eb58a7433d60071e75e670c97ece155997a4c42a5db6545c"
+  },
+  {
+    "path": "src/ManorEntrance.jsx",
+    "sha256": "41b42eb62d7cbbf9a3fc7a8cde8563d3358277f98af63d546eddf1d7ef2f64bb"
+  },
+  {
+    "path": "src/Mezzanine.jsx",
+    "sha256": "80da0f877fbc6bbb7fd20f5b3ec2e981e58395fe53836b09335814054e52cf2e"
+  },
+  {
+    "path": "src/OutdoorTransitions.jsx",
+    "sha256": "fdabdd0432a0460b12b332ed9f6087f2c86d45516a07f9a283e523fcab416e82"
+  },
+  {
+    "path": "src/QuietSpaces.jsx",
+    "sha256": "1e4cc51482f2d0da9b82fe029667bffc4fab58c53de039b725fcc9de407b2b0c"
+  },
+  {
+    "path": "src/ReadingLounge.jsx",
+    "sha256": "5dde7480f6e0b36f83eea7ec1836e73d790f0dd0e2d74b6bf80866dd14dee56a"
+  },
+  {
+    "path": "src/ScentRoomPanel.jsx",
+    "sha256": "dc8a1aab2ceba32962589c0badc8230ae55eca8ff17edaf241dcb8d71d83c900"
+  },
+  {
+    "path": "src/SecretDetails.jsx",
+    "sha256": "7d28953fada1dbe437ddd59a2556ef6cec8391a246cae7246f16438c596167d9"
+  },
+  {
+    "path": "src/StudyGardenDoor.jsx",
+    "sha256": "752d47bd6b4fa37ac76d22c83fc44a913cdda278a5ec4f0a75d5f883981c251b"
+  },
+  {
+    "path": "src/StudyRoom.jsx",
+    "sha256": "789a88e7ec7aba070f7f632e97632e710108fb3f0cb9bacc743da6bcde2a7b40"
+  },
+  {
+    "path": "src/bookBarFurniture.json",
+    "sha256": "f4bc31201c836e82ed855ace0acb758fd51b91bbf6c1508b7b8e84595f73fd74"
+  },
+  {
+    "path": "src/bookBarMenu.js",
+    "sha256": "7b6272525bc45eb6c6a61d466cac353ff7fcabc8d2fc678cc3b10fc899afb392"
+  },
+  {
+    "path": "src/bookCocktailDesigns.json",
+    "sha256": "f1529f43bc752a96b446d9e0eda2d04c9f9c2be509d6c99c617b52619fa5010a"
+  },
+  {
+    "path": "src/cafeAtmosphere.js",
+    "sha256": "842e06b0edbdcdf185877c4b51f91cdd3359f0ec1025ee20c18bd0a3734a0fe8"
+  },
+  {
+    "path": "src/cafeEntrance.js",
+    "sha256": "6e8dc5e1d231183da9b06904fcff84213911c7245127ef31a9b3e759e076fc02"
+  },
+  {
+    "path": "src/cafeInteractionPoints.js",
+    "sha256": "d406555d1b472fcbb8ab3b3cf2702713f4b3f366cc52de6eab9e97e938785a22"
+  },
+  {
+    "path": "src/cafeLayout.js",
+    "sha256": "fa9d5484a9ea12de34f09d00008e1c5bd47bc42ed9d146f291862f5d58cc4fe9"
+  },
+  {
+    "path": "src/cafeMagazine.css",
+    "sha256": "afef7228d173b3ec2031c49aba6ecf6ed95c3ef5a807b1ce8d7c97927d11a488"
+  },
+  {
+    "path": "src/cafeMagazine.js",
+    "sha256": "2eb7b58c7ad9a6d7674a85a0b3c3aab6b06ad62228aa597073e5c8c209580343"
+  },
+  {
+    "path": "src/cafeZoning.js",
+    "sha256": "d14ae800bdd5ea264458881c1c0ad0dd1ab2fedd066ee88d77ea0bbb35b1f356"
+  },
+  {
+    "path": "src/cinemaBlanket.js",
+    "sha256": "1c9a2b8ac69a3b68295545d06328454d85834408b1eec65c28822435ae4de1f0"
+  },
+  {
+    "path": "src/clickNavigation.js",
+    "sha256": "cb116b0d6b6fa8e6ad63f91eb15c47b4a5815dbe3491832f209928977c5667d6"
+  },
+  {
+    "path": "src/gardenLayout.js",
+    "sha256": "05ef523589584fc9110623f0ece9845bcf8d3b61318c7ae0bff040bf6baab80d"
+  },
+  {
+    "path": "src/generated/bookbarBounds.json",
+    "sha256": "ce09d926d5cdc0f4565f39c9f16bc044879ea217d8b638f8bf85b5e06215ed5f"
+  },
+  {
+    "path": "src/generated/bookbarQuilt.json",
+    "sha256": "7df91d0b9cd80f5828bff6128cb4d47bb18c18514576f17aba0ecfb81c6ad07a"
+  },
+  {
+    "path": "src/interactions.js",
+    "sha256": "14941beeb714122b0f7ca90a9304d4d967a1424936fa53e844fbc0386d20e8d4"
+  },
+  {
+    "path": "src/layout.js",
+    "sha256": "2bab66664b1faeefb8f7292e9510b1da3bed31fe47d424f67ae48252a8cee142"
+  },
+  {
+    "path": "src/miniGames.js",
+    "sha256": "b71608a5ece5539b286985ad5ec55e9109437e1d6a11d4c27f253598073f132f"
+  },
+  {
+    "path": "src/miniatureUi.css",
+    "sha256": "475e9b75b84e4573db292f02adb3ea7bf5da5a5972a56eda8864beab535c6a17"
+  },
+  {
+    "path": "src/navigation.js",
+    "sha256": "0b2fd70ae24b61e1dd18231ce36125d3b18c3a8e54668e1801d7e1125c1058a3"
+  },
+  {
+    "path": "src/outdoorTransitions.js",
+    "sha256": "2b0e3e144b20d0bb837339f93b8146ae9fe67d2cf4f56732dfed64f9f5b2b0b0"
+  },
+  {
+    "path": "src/quietLayout.js",
+    "sha256": "5d41fa4eadaa1f2d7f55d1215f007c706e8d3d126a9bbb6fdbebe8f54cfbdece"
+  },
+  {
+    "path": "src/readingLoungeLayout.js",
+    "sha256": "4b9060b887719db316b24d9e9099d8475a00ca37110c97ad29b12c3dd0187b2e"
+  },
+  {
+    "path": "src/recordStorage.js",
+    "sha256": "6fd8267832b6533277eae68bcd82d60c9a42b81e4fed96d26a34ed197a8feac5"
+  },
+  {
+    "path": "src/roomFurniture.js",
+    "sha256": "d8a0463e3006c1caa83257e01c65f39517384256e2c28df0aabc5790d9b546b0"
+  },
+  {
+    "path": "src/scentProfiles.js",
+    "sha256": "c77ad9d2cdfca6a020b0f9cf9f20807b1dea9e541ffd4dd59ecff7e23f9c5a6f"
+  },
+  {
+    "path": "src/scentRecords.js",
+    "sha256": "6904ec007f9d119131dfbfad04ed66b928fb948126864e9262890f0f9c400b06"
+  },
+  {
+    "path": "src/scentRoom.css",
+    "sha256": "71815c695daa1c7a51d662ffdd1796c3312c902a913f5cbb91b458adc7e61e83"
+  },
+  {
+    "path": "src/seatDrinkPose.js",
+    "sha256": "afad7f047091310b4896d4a1ebbc80ed146acf269e463c66450dc5ead0b08e2e"
+  },
+  {
+    "path": "src/seating.js",
+    "sha256": "7b98f62831f39b96769bbb4c5b956207a536299aaf96e522d2a66379086f8da2"
+  },
+  {
+    "path": "src/studyFurnitureLayout.js",
+    "sha256": "6531fbdc9085aee5c39d35e8c84d64b1d03692548c6f86403a3c6f57f4631b5e"
+  },
+  {
+    "path": "src/studyGardenDoor.js",
+    "sha256": "a23fabfcd082bdc1ce66c483313ca6ff0ccf0b46505e27765e20e4d48b4c5ad8"
+  }
+]

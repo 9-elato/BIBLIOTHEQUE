@@ -1,3 +1,4 @@
+import {stampPassport} from './passport.js'
 let held=null
 let pending=null
 const listeners=new Set()
@@ -8,7 +9,7 @@ export function orderDrink(recipe){pending=recipe?{...recipe}:null;orders.forEac
 export function collectDrink(){
  if(!pending)return false
  // A guest returns their previous cup before picking up another one.
- holdDrink(pending);orderDrink(null);return true
+ holdDrink(pending);orderDrink(null);stampPassport('cafe:pickup');return true
 }
 export const drinkSnapshot=()=>held
 export const subscribeDrink=fn=>{listeners.add(fn);return()=>listeners.delete(fn)}

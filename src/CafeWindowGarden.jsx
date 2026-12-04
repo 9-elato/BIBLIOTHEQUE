@@ -1,3 +1,4 @@
+import {groundColor,hasSnowCover} from './seasonPalette.js'
 import {SeasonContext} from './SeasonContext.js'
 import {seasonalTint} from './seasonPalette.js'
 import React,{useMemo,useEffect,useContext} from 'react'
@@ -11,7 +12,7 @@ export default function CafeWindowGarden({weather}){
   const [l,r,b,f]=CAFE_GARDEN_BOUNDS,g=new THREE.PlaneGeometry(r-l,f-b,8,32)
   g.rotateX(-Math.PI/2);g.translate((l+r)/2,0,(b+f)/2)
   const p=g.attributes.position,colors=[]
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,cafeGardenHeight(x,z));const c=new THREE.Color(weather==='snow'?'#d9e0d4':'#719951');if(weather!=='snow'&&seasonalTint(season))c.lerp(new THREE.Color(seasonalTint(season)),.4);c.multiplyScalar(.94+.06*Math.sin(z*1.3+x));colors.push(c.r,c.g,c.b)}
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,cafeGardenHeight(x,z));const c=new THREE.Color(groundColor(season,weather));if(!hasSnowCover(season,weather)&&seasonalTint(season))c.lerp(new THREE.Color(seasonalTint(season)),.4);c.multiplyScalar(.94+.06*Math.sin(z*1.3+x));colors.push(c.r,c.g,c.b)}
   g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g
  },[weather,season])
  useEffect(()=>()=>ground.dispose(),[ground])

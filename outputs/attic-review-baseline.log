@@ -1,0 +1,27 @@
+✔ gallery, split landing, attic doorway and roof form a continuous round trip (16.9021ms)
+✔ roof and connector guards block bodies; shifted exit clears tent footprint (0.2977ms)
+✔ floor-click paths reach both split-stair destinations (2.4469ms)
+✔ real attic model owns each customized material once and releases every clone (62.1605ms)
+✔ new attic furniture clusters are separate, contained and blocked on their real footprints (2.1258ms)
+✔ tent leaves a continuous two-way passage and extended terrace remains reachable (13.5827ms)
+✔ legacy attic furniture and west opaque wall do not duplicate the rebuilt furnishings or window (36.3732ms)
+✔ rebuilt attic fabric, leather, pottery and book pages receive miniature finishes (17.8865ms)
+✔ roof and wall share the same window vertices and UVs at the fold (0.4514ms)
+✔ Labrador eyes and nose are matte without mutating the cached source materials (9.5013ms)
+✔ kotatsu rug and blanket share burgundy while retaining distinct pile and knit finishes (10.266ms)
+✔ attic gables share raised roof height and screen stays below both roof slopes (3.178ms)
+✔ actual GLB rear piers are replaced and every rafter follows the raised architecture (3.6862ms)
+✔ moving planets stay outside the projected cinema frame footprint (0.1948ms)
+✔ Blender terrace vertices are covered by exported collision footprints (16.35ms)
+✔ terrace rails stop long steps and central passage stays clear (5.6509ms)
+✔ the open attic rear connects both ways through the furnished terrace aisles (8.6388ms)
+✔ cinema accepts only YouTube video URLs and rejects arbitrary iframe sources (0.4675ms)
+✔ cozy terrace keeps the doorway and central sky-view aisle clear (7.445ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 370.5505

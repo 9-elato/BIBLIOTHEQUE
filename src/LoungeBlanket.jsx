@@ -2,6 +2,7 @@ import {upholstery} from './cafeUpholstery.js'
 import {propGeometry} from './propGeometry.js'
 import {clothThickness} from './clothThickness.js'
 import {PRIVATE_LAP_WIDTH_SCALE} from './privateCloth.js'
+import {canReachEvent} from './interactionReach.js'
 import React,{useMemo,useEffect,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
@@ -11,9 +12,9 @@ export default function LoungeBlanket({lap=false,pose,onClick,privateOnly=false,
  const ref=useRef()
  const geometry=useMemo(()=>{const source=propGeometry(lap?'lap_blanket':'lounge_blanket');if(!lap)return source;if(privateOnly)source.scale(PRIVATE_LAP_WIDTH_SCALE,1,1);const thick=clothThickness(source,.022);source.dispose();return thick},[lap,privateOnly])
  useEffect(()=>()=>geometry.dispose(),[geometry])
- useFrame((_,dt)=>{if(!lap||!ref.current)return;const p=pose?.current||{},allowed=!p.cinema&&!p.bathing&&!p.climbing&&!p.bookbar&&(privateOnly?!!p.privateRoom:!p.privateRoom&&enabled&&!p.seatId?.startsWith('lounge-'));const amount=allowed?p.amount||0:0;ref.current.scale.setScalar(THREE.MathUtils.damp(ref.current.scale.x,amount,10,dt));ref.current.visible=ref.current.scale.x>.02})
+ useFrame((_,dt)=>{if(!lap||!ref.current)return;const p=pose?.current||{},allowed=!p.transport&&!p.cinema&&!p.bathing&&!p.climbing&&!p.bookbar&&(privateOnly?!!p.privateRoom:!p.privateRoom&&enabled&&!p.seatId?.startsWith('lounge-'));const amount=allowed?p.amount||0:0;ref.current.scale.setScalar(THREE.MathUtils.damp(ref.current.scale.x,amount,10,dt));ref.current.visible=ref.current.scale.x>.02})
  const material=useMemo(()=>{const m=upholstery(privateOnly?'#b6b09a':'#815060','knit').clone();m.side=THREE.DoubleSide;return m},[privateOnly]);useEffect(()=>()=>material.dispose(),[material])
- return <group ref={ref} position={lap?[0,0,0]:[-16.8,.24,-1.8]} rotation={lap?[0,0,0]:[-Math.PI/2,0,.36]} scale={lap?.001:1} onClick={onClick}>
+ return <group ref={ref} position={lap?[0,0,0]:[-16.8,.24,-1.8]} rotation={lap?[0,0,0]:[-Math.PI/2,0,.36]} scale={lap?.001:1} onClick={onClick?e=>{e.stopPropagation();if(canReachEvent(e))onClick(e)}:undefined}>
   <mesh geometry={geometry}><primitive object={material} attach="material" dispose={null}/></mesh>
 
  </group>

@@ -1,0 +1,20 @@
+✔ independent device attendance, letters and gift choices survive merge (1.5525ms)
+✔ reading time merges device deltas without double counting retry or in-flight reading (0.1404ms)
+✔ unmodified remote fields win, changed local fields survive and deletions remain deleted (0.1136ms)
+✔ account stores never read guest data or another account records (0.2664ms)
+✔ product defaults keep supplied notes and tea-specific descriptions editable (0.9317ms)
+✔ saving, reloading and removing an image preserves descriptions and other items (1.0218ms)
+✔ invalid image schemes, malformed records and storage failures preserve originals (0.5246ms)
+✔ concurrent changes merge independent fields and reject conflicting edits (0.8531ms)
+✔ images and descriptions participate in account backups and sync without crossing accounts (0.3157ms)
+✔ study annex has a level doorway and reachable perfume and tea approaches (25.4343ms)
+✔ annex walls, cabinets and closed secret access block walking (0.2917ms)
+✔ annex and existing floors meet without duplicate horizontal surfaces (0.4469ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.003

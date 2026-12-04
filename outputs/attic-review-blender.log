@@ -1,0 +1,39 @@
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_attic_furnishings.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
+00:18.281  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_49208_49bf8b4fd8f8f7dc668c3512a25acd1d.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Info: Saved as "attic_furnishings.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+16:42:57 | INFO: Starting glTF 2.0 export
+16:42:57 | INFO: Extracting primitive: Cylinder
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Sphere
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Cube.005
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Cylinder.057
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Sphere.005
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Hollow mug
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Cube
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Cube.015
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Cube.107
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Cube.001
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Curtain tie
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Cylinder.064
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Extracting primitive: Canvas side
+16:42:57 | INFO: Primitives created: 1
+16:42:57 | INFO: Finished glTF 2.0 export in 0.3418858051300049 s
+
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

@@ -13,7 +13,7 @@ export default function AtmosphereDetails({time,weather,event,secretOpen}){
   {[-1,1].map(a=><group key={a}>
    <group position={[a*4.5,9.2,7.08]} rotation={[0,Math.PI,0]}><WindowLandscape width={2.8} height={3.1} time={time} weather={weather} event={event}/></group>
   </group>)}
-  {event!=='none'&&[-6.65,7.05].map(z=><group key={z}>
+  {['christmas','halloween'].includes(event)&&[-6.65,7.05].map(z=><group key={z}>
    {Array.from({length:13},(_,i)=><mesh key={i} position={[-1.8+i*.3,4.1+.2*Math.sin(i*.5),z]}><BlenderPropGeometry kind="sphere" args={[.09,10,8]}/><meshStandardMaterial color={event==='christmas'?(i%2?'#5d7b55':'#cfae63'):'#bd743a'} emissive={i%2?'#000000':'#ffb050'} emissiveIntensity={dark?1:.25}/></mesh>)}
   </group>)}
   {weather==='rain'&&<group position={[2.29,.65,9.2]}><B p={[0,.35,0]} s={[.035,.8,.035]} c="#a68c5f"/><mesh position={[0,.28,0]}><BlenderPropGeometry kind="cone" args={[.14,.65,12]}/><meshStandardMaterial color="#3b5962"/></mesh></group>}

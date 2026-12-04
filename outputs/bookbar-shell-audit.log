@@ -1,0 +1,12 @@
+✔ bookbar shell contains furniture and overhead fixtures; rug owns a distinct upper surface (85.7848ms)
+✔ bookbar floor has one owner, while walls and returns stop movement (7.5228ms)
+✔ entry, service counter, game tray and all sofa exits are reachable without crossing solids (92.3931ms)
+✔ menu and game remain clickable in front of their Blender props, but not remotely (13.8324ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 352.5693

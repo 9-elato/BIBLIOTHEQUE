@@ -1,0 +1,12 @@
+✔ lounge production geometry: doorway stays open, ceilings are above all seats and trays support their cups (276.5864ms)
+✔ lounge blanket and stacks ladder clicks require proximity and an unobstructed view (16.6492ms)
+✔ sea Blender model: cushion contacts and table height agree with seating and tea support (4.0441ms)
+✔ stacks production meshes and book instances stay below the upstairs floor (103.5722ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 797.7315

@@ -1,9 +1,11 @@
+import {SeasonContext} from './SeasonContext.js'
+import {seasonProfile} from './seasonPalette.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {ambientUpdateDue} from './ambientUpdates'
 import {gardenLampSupports} from './gardenLampSupports'
 import StaticBatch from './StaticBatch'
-import {GREENHOUSE_HEIGHT_SCALE,GREENHOUSE_CEILING_LAMP_Y,greenhouseCeilingAt} from './greenhouseLayout'
-import React,{useEffect,useMemo,useRef} from 'react'
+import {GARDEN_LOW_LIGHTS,GREENHOUSE_HEIGHT_SCALE,GREENHOUSE_CEILING_LAMP_Y,greenhouseCeilingAt} from './greenhouseLayout'
+import React,{useEffect,useMemo,useRef,useContext} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
@@ -29,12 +31,14 @@ function RoofWeather({weather}){
  {[-1,1].map(a=><group key={a}>{[-7.3,-9,-11,-13,-15,-17,-19,-21,-29.8].map((z,i)=><mesh key={z} position={[a*(i%2?4.7:3.5),gardenRoofY(i%2?4.7:3.5)+.11,z]} rotation={[0,0,-a*.37]} scale={[i%2?.65:1.4,.055,.22]}><BlenderPropGeometry kind="sphere" args={[1,16,8]}/><meshStandardMaterial color="#e6edf0" roughness={1}/></mesh>)}<B p={[a*6.9,4.49,-11.1]} s={[3.2,.06,.24]} c="#e5edf1"/></group>)}
  </group>
 }
+function WinterRoofSnow(){return <group name="winter-greenhouse-snow">{[-1,1].map(a=><group key={a}>{[-7.3,-11,-15,-19,-24,-29.8].map((z,i)=><mesh key={z} position={[a*(i%2?4.7:3.5),gardenRoofY(i%2?4.7:3.5)+.11,z]} rotation={[0,0,-a*.37]} scale={[i%2?.65:1.4,.055,.22]}><sphereGeometry args={[1,12,6]}/><meshStandardMaterial color="#e6edf0" roughness={1}/></mesh>)}<B p={[a*6.9,4.49,-11.1]} s={[3.2,.06,.24]} c="#e5edf1"/></group>)}</group>}
 function SunDust({visible}){const ref=useRef(),lastUpdate=useRef(null);const data=useMemo(()=>Float32Array.from({length:240},(_,i)=>i%3===0?Math.sin(i*12.3)*3:i%3===1?.5+Math.abs(Math.sin(i*9.1))*4:-8-Math.abs(Math.sin(i*7.7))*15),[]);useFrame(({clock})=>{if(!ambientUpdateDue(ref.current,clock.elapsedTime,lastUpdate.current))return;lastUpdate.current=clock.elapsedTime;ref.current.position.x=Math.sin(clock.elapsedTime*.14)*.13});return <points ref={ref} visible={visible}><bufferGeometry><bufferAttribute attach="attributes-position" args={[data,3]}/></bufferGeometry><pointsMaterial color="#ffe8bf" size={.022} transparent opacity={.28} depthWrite={false}/></points>}
 export default function GreenhouseAtmosphere({time,weather,active}){
- const c=gardenClimate(time,weather),target=useMemo(()=>{const o=new THREE.Object3D();o.position.set(0,0,-16);return o},[])
- return <group><primitive object={target}/><directionalLight position={c.position} target={target} color={c.color} intensity={active?c.sun:0} castShadow={active} shadow-mapSize={[1024,1024]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} shadow-camera-near={.5} shadow-camera-far={40} shadow-bias={-.0003} shadow-normalBias={.025}/>
- <SunDust visible={c.dust}/>{c.butterflies&&<Butterflies/>}<group scale={[1,GREENHOUSE_HEIGHT_SCALE,1]}><RoofWeather weather={weather}/></group>
- {[-1,1].map(a=><group key={a}><B p={[a*3.4,(greenhouseCeilingAt(3.4)+GREENHOUSE_CEILING_LAMP_Y+.5)/2,-16]} s={[.025,greenhouseCeilingAt(3.4)-GREENHOUSE_CEILING_LAMP_Y-.5,.025]} c="#b59a59" metal={.65}/><Lamp position={[a*3.4,GREENHOUSE_CEILING_LAMP_Y,-16]} kind="ceiling" on={c.lamps}/><Lamp position={[a*5.1,2.8,-11.2]} kind="wall" side={a} on={c.lamps}/><Lamp position={[a*3.1,.42,-20.1]} kind="low" on={c.lamps}/></group>)}
+ const season=useContext(SeasonContext),c=gardenClimate(time,weather),target=useMemo(()=>{const o=new THREE.Object3D();o.position.set(0,0,-16);return o},[])
+ return <group><primitive object={target}/><directionalLight position={c.position} target={target} color={time==='evening'?c.color:seasonProfile(season).light} intensity={active?c.sun:0} castShadow={active} shadow-mapSize={[1024,1024]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} shadow-camera-near={.5} shadow-camera-far={40} shadow-bias={-.0003} shadow-normalBias={.025}/>
+ <SunDust visible={c.dust}/>{c.butterflies&&['spring','summer','none'].includes(season)&&<Butterflies/>}<group scale={[1,GREENHOUSE_HEIGHT_SCALE,1]}><RoofWeather weather={weather}/>{season==='winter'&&weather!=='snow'&&<WinterRoofSnow/>}</group>
+ {[-1,1].map(a=><group key={a}><B p={[a*3.4,(greenhouseCeilingAt(3.4)+GREENHOUSE_CEILING_LAMP_Y+.5)/2,-16]} s={[.025,greenhouseCeilingAt(3.4)-GREENHOUSE_CEILING_LAMP_Y-.5,.025]} c="#b59a59" metal={.65}/><Lamp position={[a*3.4,GREENHOUSE_CEILING_LAMP_Y,-16]} kind="ceiling" on={c.lamps}/><Lamp position={[a*5.1,2.8,-11.2]} kind="wall" side={a} on={c.lamps}/></group>)}
+ {GARDEN_LOW_LIGHTS.map((p,i)=><Lamp key={i} position={[p.x,.42,p.z]} kind="low" on={c.lamps}/>)}
  {weather==='sunny'&&!c.night&&[-1,1].map(a=><mesh key={a} position={[a*5.27,3.2,-19.4]} rotation={[0,Math.PI/2,0]}><BlenderPropGeometry kind="plane" args={[2.7,.045]}/><meshBasicMaterial color={c.color} transparent opacity={.32} side={THREE.DoubleSide} depthWrite={false}/></mesh>)}
  </group>
 }

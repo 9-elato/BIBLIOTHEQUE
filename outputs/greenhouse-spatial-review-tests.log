@@ -1,0 +1,19 @@
+✔ actual pot geometry including scale is contained by walking collision (283.734ms)
+✔ low lamp geometry clears nearby pots and has its own collision (7.3493ms)
+✔ water edge collision includes decorative coping and pond stones (20.1415ms)
+✔ every greenhouse seat and tea station is reachable with safe sit/stand transitions (435.6265ms)
+✔ herb cup leaves preparation table when held and returns on cancellation (13.4443ms)
+✔ winter garden water, front glazing and outer edges block walking (2.0605ms)
+✔ glass door opens from both approaches and never closes on a visitor (1.3131ms)
+✔ central garden circuit reaches tropical planting and both side bays (19.6087ms)
+✔ nearby visitors can open glass leaves away from either approach (0.3044ms)
+✔ closing glass door detects a late visitor across a long frame and reopens (0.2873ms)
+✔ ground-floor visitor does not freeze a second-floor door (0.1435ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1797.6799

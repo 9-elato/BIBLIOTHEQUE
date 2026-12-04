@@ -27,7 +27,8 @@ test('entrance supports a continuous round trip and a closed door blocks passage
 })
 test('garden loop connects both sides of the path without trapping the player',()=>{
  let p={x:0,z:23,level:0}
- for(const [x,z] of [[0,30],[8,30],[8,22],[4,22],[4,16.5],[0,16.5],[-3.5,16.5],[-3.5,22],[-8,22],[-8,30],[0,30],[0,23]]){
+ // The western loop passes in front of the parked vehicles at the station.
+ for(const [x,z] of [[0,30],[8,30],[8,22],[4,22],[4,16.5],[0,16.5],[-3.5,16.5],[-3.5,22],[-8,22],[-8,28],[-1.5,28],[-1.5,30],[0,30],[0,23]]){
   p=movePlayer(p,x-p.x,z-p.z,world)
   assert.ok(Math.abs(p.x-x)<.01&&Math.abs(p.z-z)<.01,`garden route blocked at ${x},${z}`)
  }

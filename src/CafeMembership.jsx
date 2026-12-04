@@ -4,7 +4,7 @@ import './cafeGoods.css'
 import {recordStorage} from './recordStorage'
 import React,{useState,useEffect} from 'react'
 import {stampVisit,readMembership,membershipLevel} from './cafeMembership.js'
-function Paw({character}){return <svg viewBox="0 0 60 60" width="48" height="48" aria-hidden="true"><g fill="currentColor">
+export function Paw({character}){return <svg viewBox="0 0 60 60" width="48" height="48" aria-hidden="true"><g fill="currentColor">
  {isGhostFamily(character)?<path d="M17 37C11 24 16 10 28 9C43 7 48 24 43 35L48 44Q45 51 38 45Q32 53 26 46Q17 52 13 44Z"/>:isRabbitFamily(character)?<><ellipse cx="20" cy="19" rx="5" ry="12" transform="rotate(-12 20 19)"/><ellipse cx="38" cy="19" rx="5" ry="12" transform="rotate(12 38 19)"/><ellipse cx="29" cy="40" rx="12" ry="10"/></>:<>
  {[[-12,21],[-4,14],[6,14],[15,23]].map(([x,y],i)=><ellipse key={i} cx={29+x} cy={y} rx={character==='fox'||character==='saha'?4:5} ry={character==='fox'||character==='saha'?6:5.5} transform={`rotate(${(i-1.5)*14} ${29+x} ${y})`}/> )}
  <path d={character==='fox'||character==='saha'?'M19 40Q21 30 30 28Q40 31 42 41Q42 48 30 44Q16 49 19 40':'M16 39Q18 27 30 28Q42 27 45 40Q46 51 31 46Q14 51 16 39'}/>

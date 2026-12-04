@@ -13,7 +13,7 @@ export function ForestWindow({x,z=5.62,width,height=6.8,y=4.25,time,weather}){
  </group>
 }
 export default function ForestReadingNook({time,weather}){return <group>
- <ForestWindow x={10.6} width={5.6} height={7.4} y={4.25} time={time} weather={weather}/>
+ <ForestWindow x={10.6} width={5.6} height={6} y={3.55} time={time} weather={weather}/>
  <Suspense fallback={null}><ReadingNookModel/></Suspense>
  <StaticBatch revision={time}>
  <WovenRug p={[11,.03,2.85]} size={[5.1,4.1]} color="#d4c8ad"/>

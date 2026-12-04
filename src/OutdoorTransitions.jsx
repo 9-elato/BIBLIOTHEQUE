@@ -1,4 +1,6 @@
-import React,{useMemo} from 'react'
+import {groundColor,hasSnowCover} from './seasonPalette.js'
+import {SeasonContext} from './SeasonContext.js'
+import React,{useContext,useMemo} from 'react'
 import {FOREST_BANKS,RAIN_GARDEN} from './outdoorTransitions.js'
 import NaturalRocks from './NaturalRocks.jsx'
 import ForestTrees from './ForestTrees.jsx'
@@ -6,6 +8,7 @@ import {CarvedBox as B} from './StorybookDecor.jsx'
 import StaticBatch from './StaticBatch.jsx'
 
 export function ForestBanks({weather}){
+ const season=useContext(SeasonContext)
  const rocks=useMemo(()=>FOREST_BANKS.flatMap(({rect:[l,r,b,f]},k)=>{
   const alongX=r-l>f-b,length=alongX?r-l:f-b,count=Math.ceil(length/1.6)
   return Array.from({length:count},(_,i)=>({
@@ -14,10 +17,10 @@ export function ForestBanks({weather}){
    seed:211+k*31+i,moss:true,waterLevel:-5.3,
   }))
  }),[])
- return <group><StaticBatch revision={weather}>
+ return <group><StaticBatch revision={season+weather}>
   {FOREST_BANKS.map(({id,rect:[l,r,b,f]})=><group key={id}>
    <B p={[(l+r)/2,-2.85,(b+f)/2]} s={[r-l,5.7,f-b]} c="#626555"/>
-   <B p={[(l+r)/2,.1,(b+f)/2]} s={[r-l,.2,f-b]} c={weather==='snow'?'#dce1d4':'#70845a'} r={.08}/>
+   <B p={[(l+r)/2,.1,(b+f)/2]} s={[r-l,.2,f-b]} c={groundColor(season,weather)} r={.08}/>
   </group>)}
  </StaticBatch><NaturalRocks rocks={rocks}/></group>
 }
@@ -25,10 +28,11 @@ export function ForestBanks({weather}){
 // An open sightline from the alcove bench ends at water, moss and foliage,
 // with more than 1.6m between the shelter edge and the planted bed.
 export function RainViewGarden({weather}){
+ const season=useContext(SeasonContext)
  const rocks=useMemo(()=>Array.from({length:9},(_,i)=>({position:[20.3+i*.58,.16,-8.8-Math.sin(i*.7)*.38],scale:[.38,.3+(i%3)*.08,.32],seed:290+i,moss:true,waterLevel:weather==='rain'?.15:-1})),[weather])
  const [l,r,b,f]=RAIN_GARDEN.rect,[x,y,z]=RAIN_GARDEN.basin
- return <group><StaticBatch revision={weather}>
-  <B p={[(l+r)/2,.045,(b+f)/2]} s={[r-l,.09,f-b]} c={weather==='snow'?'#dce1d4':'#596448'} r={.04}/>
+ return <group><StaticBatch revision={season+weather}>
+  <B p={[(l+r)/2,.045,(b+f)/2]} s={[r-l,.09,f-b]} c={groundColor(season,weather)} r={.04}/>
   <group position={[x,y,z]}>
    <mesh scale={[1.1,.18,.72]}><sphereGeometry args={[1,24,12]}/><meshStandardMaterial color="#7a8070" roughness={.87}/></mesh>
    <mesh position={[0,.13,0]} rotation={[-Math.PI/2,0,0]} scale={[1,.62,1]}><circleGeometry args={[.84,32]}/><meshPhysicalMaterial color="#557e78" roughness={.19} metalness={.25} clearcoat={1}/></mesh>

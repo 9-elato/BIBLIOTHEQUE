@@ -8,12 +8,16 @@ import {useFrame} from '@react-three/fiber'
 import {Box as B} from './GroundFloor'
 import StoryWindow from './WindowLandscape'
 import {toggleLadder} from './ladderSystem'
-function Ladder({item}){
+import {canReachEvent} from './interactionReach.js'
+import {stackBayTop,belowBookbar} from './stacksLayout.js'
+export function Ladder({item}){
  const ref=useRef();useFrame(()=>{if(ref.current)ref.current.position.x=item.x})
- return <group ref={ref} position={[item.x,0,item.z]} onClick={e=>{e.stopPropagation();toggleLadder(item)}}>
+ return <group ref={ref} position={[item.x,0,item.z]} onClick={e=>{e.stopPropagation();if(canReachEvent(e))toggleLadder(item)}}>
+  <group scale={[1,(item.height??7.5)/7.5,1]}>
   {[-.35,.35].map(x=><B key={x} p={[x,3.7,-.4]} s={[.09,7.5,.11]} rot={[-.12,0,0]} c="#8f613b"/>)}
   {Array.from({length:23},(_,i)=><B key={i} p={[0,.18+i*.32,-i*.038]} s={[.8,.07,.15]} c="#b18a59"/>)}
   {[-.35,.35].map(x=><mesh key={x} position={[x,.12,0]} rotation={[0,0,Math.PI/2]}><BlenderPropGeometry kind="cylinder" args={[.12,.12,.08,14]}/><meshStandardMaterial color="#775733" metalness={.7}/></mesh>)}
+  </group>
  </group>
 }
 const colors=['#735342','#4c6657','#6c4b56','#b09569','#475570']
@@ -34,19 +38,19 @@ export default function TallStacks({layout,ladders,time,weather,event}){
  </group>)}
  {layout.sections.map(({start,cases,genre},j)=><group key={genre.id}>
   {cases.map(c=><group key={c.number} position={[c.x,0,c.z]} rotation={[0,c.z>0?Math.PI:0,0]}>
-   {c.z<0&&<><B p={[0,6.35,-.3]} s={[2.95,4.8,.3]} c={genre.wood}/>
-   {[-1.4,1.4].map(x=><B key={x} p={[x,6.35,.02]} s={[.14,4.8,.65]} c={genre.trim}/>)}
-   {[4.1,4.85,5.6,6.35,7.1,7.85,8.6].map((y,k)=><group key={y}>
+   {c.z<0&&<><B p={[0,(stackBayTop(c.x)+3.95)/2,-.3]} s={[2.95,stackBayTop(c.x)-3.95,.3]} c={genre.wood}/>
+   {[-1.4,1.4].map(x=><B key={x} p={[x,(stackBayTop(c.x)+3.95)/2,.02]} s={[.14,stackBayTop(c.x)-3.95,.65]} c={genre.trim}/>)}
+   {[4.1,4.85,5.6,6.35,7.1,7.85,8.6].filter(y=>y<stackBayTop(c.x)-.06).map((y,k)=><group key={y}>
     <B p={[0,y,.02]} s={[3,.12,.7]} c={genre.trim}/>
 
    </group>)}
-   <BookRows offset={j}/></>}
+   <BookRows offset={j} rows={stackBayTop(c.x)<7?3:6}/></>}
    {/* Decorative folios fill unused lower shelves; real records keep their slots. */}
    {Array.from({length:24},(_,i)=>!c.books[i]&&<B key={i} p={[(i%6-2.5)*.373,.9+Math.floor(i/6)*.65,.1]} s={[.23,.4,.3]} c={colors[(i+j)%5]}/>)}
   </group>)}
-  {cases.filter(c=>c.z>0).map(c=><ForestWindow key={c.number} x={c.x} width={3.1} height={4.4} y={6.25} time={time} weather={weather}/>)}
-  {j<layout.sections.length-1&&[-1].map(a=><group key={a} userData={{noBatch:true}}><StoryWindow position={[Math.max(...cases.map(c=>c.x))+2.5,4.6,a*5.65]} rotation={[0,a>0?Math.PI:0,0]} width={1.35} height={6.4} time={time} weather={weather} event={event} curtain={j%2?'#582d3a':'#294b3d'}/></group>)}
-  <mesh position={[(ladders[j].min+ladders[j].max)/2,7.25,-4.7]} rotation={[0,0,Math.PI/2]}><BlenderPropGeometry kind="cylinder" args={[.045,.045,ladders[j].max-ladders[j].min+1,12]}/><meshStandardMaterial color="#b4975b" metalness={.75}/></mesh>
+  {cases.filter(c=>c.z>0).map(c=><ForestWindow key={c.number} x={c.x} width={3.1} height={stackBayTop(c.x)<7?2.5:4.4} y={stackBayTop(c.x)<7?5.3:6.25} time={time} weather={weather}/>)}
+  {j<layout.sections.length-1&&[-1].map(a=>{const x=Math.max(...cases.map(c=>c.x))+2.5,low=belowBookbar(x-1.2,x+1.2);return <group key={a} userData={{noBatch:true}}><StoryWindow position={[x,low?3.85:4.6,a*5.65]} rotation={[0,a>0?Math.PI:0,0]} width={1.35} height={low?4.9:6.4} time={time} weather={weather} event={event} curtain={j%2?'#582d3a':'#294b3d'}/></group>})}
+  <mesh position={[(ladders[j].min+ladders[j].max)/2,ladders[j].railHeight??7.25,-4.7]} rotation={[0,0,Math.PI/2]}><BlenderPropGeometry kind="cylinder" args={[.045,.045,ladders[j].max-ladders[j].min+1,12]}/><meshStandardMaterial color="#b4975b" metalness={.75}/></mesh>
   <group userData={{noBatch:true}}><Ladder item={ladders[j]}/></group>
  </group>)}
  </StaticBatch></group>

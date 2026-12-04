@@ -1,0 +1,12 @@
+✔ cafe render coordinates, doors, upstairs and travel share the detached site (88.6872ms)
+✔ garden path, through-pub arch and shop doors form a continuous two-way walk (57.706ms)
+✔ shops do not overlap the cafe, and their floors stay clear of meadow grass (0.7969ms)
+✔ all five shop shells render finite geometry and survive season-weather changes (345.4425ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 890.3028

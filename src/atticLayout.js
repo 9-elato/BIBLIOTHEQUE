@@ -22,3 +22,4 @@ export function replaceAtticEndWall(name,z){
 export function atticArchitecture(name){return /^(ROOF|RAFTER|WALL|WINDOW|SKYLIGHT|GABLE)/.test(name)}
 
 export const ATTIC_MOBILE=[0,6.7,3.8]
+export const ATTIC_TELESCOPE={x:atticX(-17.25),z:4.6,range:1.65}

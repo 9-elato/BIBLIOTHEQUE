@@ -1,6 +1,6 @@
 import {isRabbitFamily} from './avatarCharacters.js'
 export function avatarActionState(pose={}){
- const exclusive=Boolean(pose.bathing||pose.climbing||pose.cinema||pose.quiet||pose.ritual||(pose.bookbar&&(!pose.bookbar.cafe||(pose.bookbar.hasDrink&&pose.bookbar.stage!=='parked'))))
+ const exclusive=Boolean(pose.transport||pose.bathing||pose.climbing||pose.cinema||pose.quiet||pose.ritual||(pose.bookbar&&(!pose.bookbar.cafe||(pose.bookbar.hasDrink&&pose.bookbar.stage!=='parked'))))
  return {carry:!exclusive,eyeRest:Math.max(pose.privateRelax||0,pose.ritual?.kind==='meditation'&&pose.ritual.breathing?1:0),bathing:Boolean(pose.bathing)}
 }
 export const foxSide=name=>/_(?:L)(?:_|$)| L$/.test(name)?1:-1

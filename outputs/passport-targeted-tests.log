@@ -1,0 +1,28 @@
+✔ upper landing connects to the pantry and all three private room doors (155.3459ms)
+✔ private rooms offer sitting without any reservation, with clear approach and dismount (305.1551ms)
+✔ cafe staircase remains connected while the west wall blocks at every tread height (5.2127ms)
+✔ walls block shoulder penetration from both sides and room doorways stay open (3.372ms)
+✔ thick private throw clears the armrest and lap cloth fits between both arms (35.7106ms)
+✔ all three private window seats connect to their own staircase (843.4143ms)
+✔ cinema is reached through rear dogleg corridor, not through front sightline or exterior walls (69.297ms)
+✔ personal reservation validates dates, rejects duplicate slots and expires after two hours (3.762ms)
+✔ passport stamps the first completed date and character only once (4.3492ms)
+✔ passport isolates guest and accounts, includes backup and restores snapshots (0.573ms)
+✔ storage failure and malformed records do not award or overwrite data (1.5919ms)
+✔ invalid ids and invalid merged payloads are rejected (0.2971ms)
+✔ multi-device merge unions stamps and keeps earliest date with its character (0.5043ms)
+✔ catalogue has unique ids and covers every fixed and expanding shelf seat (0.6239ms)
+✔ only fully seated transitions count, not blocked entry or leaving (0.2549ms)
+✔ cinema popcorn earns one stamp after full animation and none after cancellation (0.4323ms)
+✔ cinema cola earns one stamp after full animation and none after cancellation (0.2241ms)
+✔ lost drink cannot award a sip; normal completed sip and coaster placement can (0.3514ms)
+✔ leaning threshold is reachable and awarded once (0.2313ms)
+✔ pickup stamps only when an actual ordered drink is collected (0.2498ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1078.8811

@@ -12,12 +12,14 @@ import FutureLetterPanel from './FutureLetterPanel'
 import {cafeIdentity,CAFE_IDENTITY} from './cafeData'
 import CafeInvitation from './CafeInvitation'
 import {withCafePoster,importPoster,posterSource} from './cafePoster'
-import React,{useState} from 'react'
+import {stampPassport} from './passport.js'
+import React,{useState,useEffect} from 'react'
 import {youtubeVideoId} from './cinemaLink'
 import {upcomingScreenings,validCafeTime} from './cafeData'
 export default function CafePanel({config,books,owner,onSave,initialSection='invitation',notice,onClose,character}){
  config=withCafePoster(cafeIdentity(config))
  const [draft,setDraft]=useState(config),[editing,setEditing]=useState(false),[error,setError]=useState(''),[play,setPlay]=useState(false),[busy,setBusy]=useState(false),[section,setSection]=useState(initialSection)
+ useEffect(()=>{if(notice||editing)return;const id={invitation:'cafe',menu:'cafe-menu',books:'cafe-books',goods:'goods',posters:'cafe-posters',journal:'movie-journal',mail:'cafe-mail'}[section];if(id)stampPassport('browse:'+id)},[section,notice,editing])
  const update=(key,value)=>setDraft(d=>({...d,[key]:value})),video=youtubeVideoId(config.filmUrl),dates=upcomingScreenings(config.startTime)
  if(notice?.goodsZone||notice?.goodsName)return <CafeGoodsGallery key={notice.goodsName||'collection'} goods={config.goods} initialName={notice.goodsName}/>
  if(notice?.privateBooking)return <CafeReservations roomId={notice.roomId}/>

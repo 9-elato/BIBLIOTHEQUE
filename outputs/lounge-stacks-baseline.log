@@ -1,0 +1,29 @@
+✔ production bookcases preserve colored surfaces and reduce visible meshes for every genre and orientation (388.7332ms)
+✔ taking, returning and registering books keeps frame batches stable and picking alive (30.6197ms)
+✔ changing a frame finish rebuilds its batches while retaining the live book (23.0172ms)
+(node:46520) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ writing requires copy, fold and seal before posting; retries do not duplicate letters (14.7852ms)
+✔ failed draft write after posting can be retried without losing or duplicating the letter (0.9435ms)
+✔ tea sequence cannot drink empty cups and supports another sip (0.1481ms)
+✔ private actions require a completed sit and stop outside the room (0.353ms)
+✔ all new activities have valid visitor positions and ground click routes (27.5885ms)
+✔ covered stair preserves dry walk route and roof headroom (2.2663ms)
+✔ rain layers fade by distance and remain off in dry weather (0.4943ms)
+✔ rain alcove seating and standing table keep the stair landing clear (3.6838ms)
+✔ ground backing seals garden and meadow seams without sealing lower rooms or stairs (0.826ms)
+✔ continuous distant sea extends beyond camera range on all sides (0.1851ms)
+✔ both old gables and terrace window trim are replaced and front walls are replaced continuously (0.2679ms)
+✔ veranda inlet has no ground backing in its sea sightline (0.1799ms)
+✔ tea pours, steeps, serves six sips and cannot skip brewing (1.5212ms)
+✔ breathing cycle changes smoothly from inhaling to exhaling (0.2581ms)
+✔ half bath leaves the seated upper torso above water in world units (0.1221ms)
+✔ veranda door allows a continuous round trip and closed panel blocks passage (21.1369ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 972.7145

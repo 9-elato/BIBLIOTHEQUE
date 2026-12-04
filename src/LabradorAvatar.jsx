@@ -19,6 +19,7 @@ export default function LabradorAvatar({moving,book,pose,player,character='labra
   animateLabrador(model,t,dt,moving.current,avatarActionState(pose?.current).carry&&Boolean(book||drink),sit,avatarActionState(pose?.current).eyeRest,pose?.current?.bathFeet||0)
   if(pose?.current?.quiet&&model.parts.Football)model.parts.Football.node.visible=false
   if(pose?.current?.cinema&&model.parts.Football)model.parts.Football.node.visible=false
+  if(pose?.current?.transport&&model.parts.Football)model.parts.Football.node.visible=false
   if(pose?.current?.climbing){for(const key of ['ArmL','ArmR']){const part=model.parts[key];if(part){part.node.rotation.x-=1.2;}}if(model.parts.Football)model.parts.Football.node.visible=false}
   if((pose?.current?.bathing||pose?.current?.ritual||pose?.current?.bookbar)&&model.parts.Football)model.parts.Football.node.visible=false
   root.current.position.y=.02+Math.sin(t*9)*.018*(moving.current?1:0)*(1-sit)

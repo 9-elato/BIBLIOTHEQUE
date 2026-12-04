@@ -1,5 +1,5 @@
 import {SeasonContext} from './SeasonContext.js'
-import {seasonalTint} from './seasonPalette.js'
+import {seasonalTint,hasSnowCover,evergreenAt,autumnTreeColor} from './seasonPalette.js'
 import {nextVegetationPoll} from './vegetationSchedule.js'
 import {meadowHeight} from './meadowLayout'
 import {createForestTreeAssets} from './forestTreeAssets.js'
@@ -15,16 +15,16 @@ function TreeCell({trees,seed,weather,quality}){
  const uniforms=useMemo(()=>({clock:{value:0},strength:{value:0},gust:{value:0},detail:{value:1}}),[])
  const assets=useMemo(()=>createForestTreeAssets(trees,seed,uniforms),[trees,seed,uniforms])
  const season=useContext(SeasonContext)
- const snow=weather==='snow'
+ const snow=hasSnowCover(season,weather)
  useLayoutEffect(()=>{
-  for(const [ref,matrices] of [[branches,assets.b],[leaves,assets.l]]){matrices.forEach((m,i)=>ref.current.setMatrixAt(i,m));ref.current.instanceMatrix.needsUpdate=true;ref.current.computeBoundingSphere();ref.current.boundingSphere.radius+=2}
- },[assets])
+  for(const [ref,matrices] of [[branches,assets.b],[leaves,assets.l]]){matrices.forEach((m,i)=>{let matrix=m;if(ref===leaves){const roots=assets.lg.attributes.plantRoot;matrix=m.clone();if(season==='winter'&&!evergreenAt(roots.getX(i),roots.getZ(i)))matrix.scale(new THREE.Vector3(0,0,0));else if(season==='summer')matrix.scale(new THREE.Vector3(1.15,1.15,1.15))}ref.current.setMatrixAt(i,matrix)});ref.current.instanceMatrix.needsUpdate=true;ref.current.computeBoundingSphere();ref.current.boundingSphere.radius+=2}
+ },[assets,season])
  useLayoutEffect(()=>{
   const mesh=leaves.current
   if(!mesh.instanceColor)mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(assets.colors.length),3)
   mesh.instanceColor.array.set(snow?assets.snowColors:assets.colors)
   const tint=seasonalTint(season)
-  if(!snow&&tint){const c=new THREE.Color(),t=new THREE.Color(tint);for(let i=0;i<mesh.instanceColor.count;i++){c.fromBufferAttribute(mesh.instanceColor,i).lerp(t,season==='autumn'?.7:.3);mesh.instanceColor.setXYZ(i,c.r,c.g,c.b)}}
+  if(!snow&&tint){const c=new THREE.Color(),t=new THREE.Color(tint);for(let i=0;i<mesh.instanceColor.count;i++){if(season==='autumn')t.set(autumnTreeColor(assets.lg.attributes.plantRoot.getX(i)));c.fromBufferAttribute(mesh.instanceColor,i).lerp(t,season==='autumn'?.85:season==='summer'?.4:.55);mesh.instanceColor.setXYZ(i,c.r,c.g,c.b)}}
   mesh.instanceColor.needsUpdate=true
  },[assets,snow,season])
  useEffect(()=>()=>{for(const key of ['bg','lg','bm','lm','bd','ld'])assets[key].dispose()},[assets])

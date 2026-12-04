@@ -12,7 +12,7 @@ import {canReachEvent} from './interactionReach.js'
 import {CAFE_FLOOR_TILES} from './cafeGroundLayout.js'
 import CafeFinish from './CafeFinish'
 import CafePrivateFloor from './CafePrivateFloor'
-import {CAFE_SCALE} from './cafeExpansion'
+import {CAFE_SCALE,cafeX,cafeZ} from './cafeExpansion'
 import CafeCoffeeBar from './CafeCoffeeBar'
 import CafeSoftSeat,{SoftPad} from './CafeSoftSeat'
 import CafeDoorBell from './CafeDoorBell'
@@ -56,7 +56,7 @@ export default function BookCafe({config,books,onOpen,time,weather,playerPositio
  const chosen=curatedDisplay(config,books)
  const displays=representativeDisplays(books)
  const click=e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen('cafe-books')}
- return <CafeSignContext.Provider value={kind=>kind==='quiet-copy'?window.dispatchEvent(new CustomEvent('quiet-open',{detail:kind})):onOpen(kind)}><group position={[-16,0,22.25]} scale={[CAFE_SCALE,1,CAFE_SCALE]}><group position={[16,0,-22.25]}>
+ return <CafeSignContext.Provider value={kind=>kind==='quiet-copy'?window.dispatchEvent(new CustomEvent('quiet-open',{detail:kind})):onOpen(kind)}><group position={[cafeX(-16),0,cafeZ(22.25)]} scale={[CAFE_SCALE,1,CAFE_SCALE]}><group position={[16,0,-22.25]}>
  <StaticBatch>
  {CAFE_FLOOR_TILES.map(({id,rect:[l,r,b,f],color})=><B key={id} p={[(l+r)/2,-.12,(b+f)/2]} s={[r-l,.24,f-b]} c={color}/>)}
  <B p={[-34,.45,23]} s={[.28,.9,16]} c="#eee6d8"/><B p={[-34,6.25,23]} s={[.28,1.5,16]} c="#eee6d8"/>
@@ -75,7 +75,7 @@ export default function BookCafe({config,books,onOpen,time,weather,playerPositio
  <group position={GOODS_MOVE} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen({type:'cafe-sign',goodsZone:true})}}><CafeGoodsDetails onSelect={goodsName=>onOpen(goodsName?{type:'cafe-sign',goodsName}:{type:'cafe-sign',goodsZone:true})}/></group>
  <B p={[-26.5,.015,19.5]} s={[5.4,.025,2]} c="#b8a68c"/>
 
- <CafeCinema config={config} Sign={Sign}/><CafePrivateFloor Sign={Sign} onOpen={onOpen}/>
+ <CafeCinema config={config} Sign={Sign}/><CafePrivateFloor Sign={Sign} onOpen={onOpen} time={time} weather={weather}/>
  <group onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;onOpen('cafe-books')}}>
  <B p={[-16.24,1.35,16.15]} s={[.34,.1,1.6]} c="#8f7352"/>
  {(chosen.length?chosen.slice(0,3):[{id:'display',color:'#665648'}]).map((b,i)=><group key={b.id} position={[-16.22,1.75,15.65+i*.48]}><B p={[0,0,0]} s={[.10,.7,.4]} c={b.color||'#6c5c46'}/><BookCoverMesh url={b.cover} position={[.06,0,0]} rotation={[0,Math.PI/2,0]} size={[.38,.67]}/></group>)}

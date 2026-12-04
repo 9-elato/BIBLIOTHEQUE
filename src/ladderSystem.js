@@ -1,4 +1,8 @@
-export function makeLadders(layout){return layout.sections.map(({start,cases,genre})=>({id:genre.id,x:start-.8,z:-3.85,min:start-1,max:Math.max(...cases.map(c=>c.x))+1,target:start-.8,moving:false,climb:{enabled:true,maxHeight:6.3}}))}
+import {stackLadderProfile} from './stacksLayout.js'
+export function makeLadders(layout){return layout.sections.map(({start,cases,genre})=>{
+ const min=start-1,max=Math.max(...cases.map(c=>c.x))+1,profile=stackLadderProfile(min,max)
+ return {id:genre.id,x:start-.8,z:-3.85,min,max,target:start-.8,moving:false,height:profile.height,railHeight:profile.railHeight,climb:{enabled:true,maxHeight:profile.maxHeight}}
+})}
 export function toggleLadder(s){if(s.occupied)return;if(s.moving){s.target=s.x;s.moving=false}else{s.target=Math.abs(s.x-s.max)<.15?s.min:s.max;s.moving=true}}
 export function advanceLadders(items,dt,player){
  for(const s of items){if(!s.moving)continue

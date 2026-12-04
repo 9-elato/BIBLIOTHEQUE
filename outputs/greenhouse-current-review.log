@@ -1,0 +1,47 @@
+✔ floor partition preserves union and removes repeated top faces (2.9062ms)
+✔ ground floor joins are covered once across shelf lengths and stair opening stays open (1.4476ms)
+✔ gallery, book bar and greenhouse share edges without cutting walking routes (0.3737ms)
+✔ attic deck boards stop before the single sill (0.9551ms)
+✔ cafe entrance, rear cinema passage, private floor and basement keep disjoint slabs (0.3268ms)
+✔ mouse: floor tap resolves to a collision-safe route (7.6157ms)
+✔ touch: floor tap resolves to a collision-safe route (2.2339ms)
+✔ mobile floor taps tolerate finger jitter without becoming camera drags (0.924ms)
+✔ drag, pinch pointers, cancellation and off-canvas releases never start walking (0.1702ms)
+✔ low garden light has a continuous support from floor to lantern base (0.9471ms)
+✔ both wall light brackets meet the existing greenhouse columns and lantern (0.9113ms)
+✔ garden lamp keeps one live light and updates glow after batching (415.9523ms)
+✔ roof precipitation skips hidden updates, caps visible uploads and resumes at current time (73.5348ms)
+✔ switching rain to snow initializes the new buffer without waiting for the old budget (24.1407ms)
+✔ butterflies and dust pause beneath hidden parents and resume continuous clock phases (17.6324ms)
+✔ winter garden changes sunlight, lamps and wildlife with time and weather (0.7657ms)
+✔ rain stays on the outer roof and snow remains above glass and dome (1.9794ms)
+(node:33196) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ winter garden keeps static surfaces through time, weather and event changes (2049.7335ms)
+✔ static room batching is not repeated on event changes (3011.538ms)
+✔ west greenhouse wall has unbroken glazing; east glazing remains solid outside the stair opening (3.7684ms)
+✔ closing the rear side-bay glazing leaves the interior garden route accessible (6.9096ms)
+✔ east greenhouse glazing and framed stair opening exactly fill the return-wall span (0.2685ms)
+✔ outdoor stair crosses the visible greenhouse opening in both directions without intersecting glass (1.782ms)
+✔ winter garden water, front glazing and outer edges block walking (1.9261ms)
+✔ glass door opens from both approaches and never closes on a visitor (1.7403ms)
+✔ central garden circuit reaches tropical planting and both side bays (32.9833ms)
+✔ nearby visitors can open glass leaves away from either approach (0.5349ms)
+✔ closing glass door detects a late visitor across a long frame and reopens (0.2765ms)
+✔ ground-floor visitor does not freeze a second-floor door (0.148ms)
+✔ writing requires copy, fold and seal before posting; retries do not duplicate letters (24.355ms)
+✔ failed draft write after posting can be retried without losing or duplicating the letter (0.4746ms)
+✔ tea sequence cannot drink empty cups and supports another sip (0.1821ms)
+✔ private actions require a completed sit and stop outside the room (0.247ms)
+✔ all new activities have valid visitor positions and ground click routes (39.6638ms)
+✔ covered stair preserves dry walk route and roof headroom (2.8188ms)
+✔ rain layers fade by distance and remain off in dry weather (0.8588ms)
+✔ rain alcove seating and standing table keep the stair landing clear (5.1249ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6380.4042

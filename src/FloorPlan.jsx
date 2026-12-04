@@ -1,0 +1,91 @@
+import {seasonProfile,hasSnowCover} from './seasonPalette.js'
+import React,{useId} from 'react'
+import MapIllustration,{MapLandscape,CoveredRoof} from './MapIllustration.jsx'
+import {wallSegments} from './worldMapLayout.js'
+import {STAIRS} from './navigation.js'
+import {SPRING_POOL} from './basementLayout.js'
+import {mapMiniGames} from './mapMiniGames.js'
+
+const floorNames=['1층','2층','3층','지하','골목']
+const lines={'북쪽 복도':['북쪽','복도'],'작은 지붕 쉼터':['작은 지붕','쉼터']}
+const rectProps=([l,r,t,b])=>({x:l,y:t,width:r-l,height:b-t})
+export const currentMapRoom=(r,zone)=>(r.id==='cafe'&&(zone==='북카페'||zone.startsWith('BOOk')))||zone===r.name||(r.id==='estate'&&zone==='저택 정원')
+export const mapDestination=room=>room.id||(['개인 작업실','향과 차의 방'].includes(room.name)?'corridor':null)
+
+export function MiniGameSymbol(){return <><rect x="-1.35" y="-1.35" width="2.7" height="2.7" rx=".65" className="map-game-die"/>{[[-.65,-.65],[.65,-.65],[0,0],[-.65,.65],[.65,.65]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r=".19" className="map-game-pip"/>)}</>}
+
+function Door({door,unit}){
+ const {from:[x,y],to:[tx,ty],type,side}=door,w=Math.hypot(tx-x,ty-y),angle=Math.atan2(ty-y,tx-x)*180/Math.PI,h=w/2,sweep=side>0?1:0
+ return <g className={'plan-opening '+type} transform={`translate(${x} ${y}) rotate(${angle})`}>
+  <path d={`M0 0H${w}`} className="plan-opening-gap" style={{strokeWidth:unit*.95}}/>
+  <path d={`M0 ${-unit*.48}v${unit*.96}M${w} ${-unit*.48}v${unit*.96}`} className="plan-jamb"/>
+  {type==='swing'&&<><path d={`M${w} 0A${w} ${w} 0 0 ${sweep} 0 ${side*w}`} className="plan-door-arc"/><path d={`M0 0V${side*w}`} className="plan-door-leaf"/></>}
+  {type==='double'&&<><path d={`M${h} 0A${h} ${h} 0 0 ${sweep} 0 ${side*h}M${h} 0A${h} ${h} 0 0 ${1-sweep} ${w} ${side*h}`} className="plan-door-arc"/><path d={`M0 0V${side*h}M${w} 0V${side*h}`} className="plan-door-leaf"/></>}
+ </g>
+}
+
+function PlanWindow({window,unit}){
+ const {from:[x,y],to:[tx,ty]}=window,w=Math.hypot(tx-x,ty-y),angle=Math.atan2(ty-y,tx-x)*180/Math.PI
+ return <g className="plan-window" transform={`translate(${x} ${y}) rotate(${angle})`}>
+  <rect x="0" y={-unit*.32} width={w} height={unit*.64}/>
+  <path d={`M0 0H${w}M${w/2} ${-unit*.32}v${unit*.64}`}/>
+ </g>
+}
+
+function StairTreads({stair}){
+ const [x,,y]=stair.from,[tx,,ty]=stair.to,horizontal=x!==tx,half=stair.width/2
+ return <g className="plan-stair">
+  <rect {...rectProps(horizontal?[Math.min(x,tx),Math.max(x,tx),y-half,y+half]:[x-half,x+half,Math.min(y,ty),Math.max(y,ty)])}/>
+  {Array.from({length:12},(_,i)=>{const px=x+(tx-x)*i/11,py=y+(ty-y)*i/11;return <line key={i} x1={px-(horizontal?0:half)} y1={py-(horizontal?half:0)} x2={px+(horizontal?0:half)} y2={py+(horizontal?half:0)}/>})}
+  <path d={`M${x} ${y}L${tx} ${ty}`} className="plan-up"/>
+ </g>
+}
+
+function labelSize(room,floor){
+ if(floor===4)return room.name==='수제 사탕 가게'?.8:room.name==='리키 콜드런'?1.05:.95
+ if(floor===0)return room.name==='향과 차의 방'?1.8:['북쪽 복도','현관'].includes(room.name)?2.15:2.7
+ if(floor===1)return room.id==='mezzanine'?.85:1.3
+ if(floor===2)return room.name==='작은 지붕 쉼터'?.53:room.kind==='covered'?.7:.86
+ return .9
+}
+
+export default function FloorPlan({plan,floor,zone='',onTravel,stackLayout,zoom=1,season='none',weather='sunny'}){
+ const profile=seasonProfile(season),snow=hasSnowCover(season,weather),prefix=useId(),[left,right,north,south]=plan.bounds,unit=(right-left)/100
+ const games=mapMiniGames(plan,stackLayout)
+ const walls=wallSegments(plan.rooms).map(([[x,y],[tx,ty]])=>`M${x} ${y}L${tx} ${ty}`).join('')
+ const stairs=plan.stairs||STAIRS.filter(s=>s.id!=='cafe'&&(floor===3?s.id==='basement':floor===2?s.id.startsWith('attic'):s.id!=='basement'))
+ return <svg style={{width:`${zoom*100}%`,height:`${zoom*100}%`,'--map-unit':unit}} preserveAspectRatio="xMidYMid meet" className={`floor-drawing story-map floor-${floor} map-season-${season}${snow?' map-snow-cover':''}`} viewBox={`${left} ${north} ${right-left} ${south-north}`} role="group" aria-label={floorNames[floor]+' 공간 연결 안내도'}>
+  <defs>
+   <linearGradient id={prefix+'-grass'} x1="0" y1="0" x2="1" y2="1"><stop stopColor={snow?'#f0f5f2':profile.grass} stopOpacity=".56"/><stop offset=".55" stopColor={snow?'#e5eee9':profile.grass} stopOpacity=".72"/><stop offset="1" stopColor={snow?'#d8e4dd':profile.grass} stopOpacity=".86"/></linearGradient>
+   <pattern id={prefix+'-boards'} width={unit*1.4} height={unit*1.4} patternUnits="userSpaceOnUse"><path d={`M0 ${unit*1.4}H${unit*1.4}`} stroke="#bba986" strokeWidth={unit*.035} opacity=".5"/></pattern>
+   <filter id={prefix+'-paper'} x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency={.75/unit} numOctaves="3" seed="12" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+   <marker id={prefix+'-up'} markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="#8c8265"/></marker>
+   {plan.rooms.map((room,i)=><clipPath key={i} id={`${prefix}-room-${i}`}>{(room.id==='greenhouse'?plan.rooms.filter(r=>r.id==='greenhouse'):[room]).map((r,j)=><rect key={j} {...rectProps(r.space)}/>)}</clipPath>)}
+  </defs>
+  <rect {...rectProps(plan.bounds)} fill="#fcf6eb"/>
+  <g aria-hidden="true" className="plan-decoration"><MapLandscape floor={floor} texture={prefix} season={season} weather={weather}/></g>
+  {plan.rooms.map((room,i)=>{
+   const destination=mapDestination(room),current=currentMapRoom(room,zone)
+   const activate=()=>onTravel?.(destination)
+   const game=games.find(g=>g.roomName===room.name)
+   const props=destination?{role:'button',tabIndex:0,'aria-label':room.id?room.name+' 이동':room.name+' 입구 쪽 북쪽 복도로 이동','aria-description':game?'미니게임: '+game.title:undefined,'aria-current':current?'location':undefined,onClick:activate,onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}}}:{}
+   return <rect key={i} {...rectProps(room.space)} className={`plan-room ${room.kind}${current?' is-current':''}`} {...props}/>
+  })}
+  <g className="plan-decoration" aria-hidden="true">
+   {plan.rooms.filter(r=>r.kind==='deck').map((r,i)=><rect key={i} {...rectProps(r.space)} fill={`url(#${prefix}-boards)`}/>)}
+   {plan.rooms.filter(r=>r.kind==='covered').map(r=><CoveredRoof key={r.name} room={r} unit={unit}/>)}
+   {plan.rooms.map((room,i)=><g key={i} clipPath={`url(#${prefix}-room-${i})`}><MapIllustration room={room} stackLayout={stackLayout}/></g>)}
+   <path d={walls} className="plan-wall-outline" style={{strokeWidth:unit*.76}}/>
+   <path d={walls} className="plan-wall-core" style={{strokeWidth:unit*.43}}/>
+   {plan.windows.map((window,i)=><PlanWindow key={i} window={window} unit={unit}/>)}
+   {plan.doors.map((door,i)=><Door key={i} door={door} unit={unit}/>)}
+   {floor===3&&<g className="map-spring-pool"><rect x={SPRING_POOL.x-SPRING_POOL.rx} y={SPRING_POOL.z-SPRING_POOL.rz} width={SPRING_POOL.rx*2} height={SPRING_POOL.rz*2} rx={unit*1.1} className="map-pool-rim"/><rect x={SPRING_POOL.x-SPRING_POOL.rx+unit*.6} y={SPRING_POOL.z-SPRING_POOL.rz+unit*.6} width={SPRING_POOL.rx*2-unit*1.2} height={SPRING_POOL.rz*2-unit*1.2} rx={unit*.8} className="map-pool"/>{[5,9,13].map(y=><path key={y} d={`M${SPRING_POOL.x-1.35} ${y}q.6-.35 1.2 0t1.2 0`} className="map-water-line"/>)}</g>}
+   <g style={{'--plan-arrow':`url(#${prefix}-up)`}}>{stairs.map(stair=><StairTreads key={stair.id} stair={stair}/>)}</g>
+   <rect {...rectProps(plan.bounds)} filter={`url(#${prefix}-paper)`} className="map-paper-grain"/>
+   {plan.rooms.filter(r=>r.label).map(room=>{const size=labelSize(room,floor);return <text key={room.name} x={room.label[0]} y={room.label[1]} textAnchor="middle" className={currentMapRoom(room,zone)?'plan-label current':'plan-label'} style={{fontSize:size,strokeWidth:unit*.4}}>{lines[room.name]?.map((line,i)=><tspan key={line} x={room.label[0]} dy={i?size*1.3:0}>{line}</tspan>)||room.name}</text>})}
+   {plan.rooms.filter(r=>r.label&&currentMapRoom(r,zone)).map(r=><g key={r.name} transform={`translate(${r.space[0]+unit*1.5} ${r.space[2]+unit*1.5})`}><circle className="plan-current-marker" r={unit*.7}/><circle r={unit*1.1} fill="none" stroke="#6e8054" strokeWidth={unit*.12}/></g>)}
+   <g className="plan-north" transform={`translate(${right-unit*4} ${north+unit*4.5})`}><path d={`M0 0v${unit*3}m${-unit*.65} ${-unit*2.1}L0 0l${unit*.65} ${unit*.9}`}/><text y={unit*6} textAnchor="middle" style={{fontSize:unit*3.2}}>N</text></g>
+  </g>
+  {games.map(game=><g key={game.id} className="map-game-marker" data-map-game={game.id} role="img" aria-label={`${game.roomName} 미니게임: ${game.title}`} transform={`translate(${game.point.join(' ')}) scale(${unit})`}><title>{`${game.title} · 미니게임`}</title><MiniGameSymbol/></g>)}
+ </svg>
+}

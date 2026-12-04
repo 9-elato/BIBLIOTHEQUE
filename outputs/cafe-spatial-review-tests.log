@@ -1,0 +1,13 @@
+✔ moving curtain geometry clears partition, floor, ceiling and the moved timetable (22.9357ms)
+✔ cinema poster opens nearby, but never through a wall or from another floor (5.322ms)
+✔ cafe furniture footprints do not overlap except connected architectural joints (0.9697ms)
+✔ every cafe and cinema seat has a clear route and safe entry/exit for all characters (1334.7422ms)
+✔ every cafe shell and private partition rejects a standing avatar at both occupied floors (0.2759ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1785.8295

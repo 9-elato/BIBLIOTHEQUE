@@ -1,0 +1,44 @@
+✔ gatsby: authored glass, lip contact, coaster and menu agree (7.6181ms)
+✔ little-prince: authored glass, lip contact, coaster and menu agree (4.2789ms)
+✔ midsummer: authored glass, lip contact, coaster and menu agree (5.6123ms)
+✔ old-man-sea: authored glass, lip contact, coaster and menu agree (3.0248ms)
+✔ secret-garden: authored glass, lip contact, coaster and menu agree (2.2826ms)
+✔ alice: authored glass, lip contact, coaster and menu agree (3.7839ms)
+✔ Blender props include service tools, mounted lights and a separated game tray (0.428ms)
+✔ bookbar sipping cannot overlap posture or placing and returns to held glass (1.6543ms)
+✔ standing during each glass action finishes the action and retrieves the glass first (0.5167ms)
+✔ missing drink and unrelated seats cannot trigger a sip (0.1755ms)
+✔ parked glasses remain on separate side coasters and preserve posture labels (0.229ms)
+✔ greenhouse botanical and outlook seats are separated and clear of planting (0.1304ms)
+✔ labrador: fitted blanket clears seated body, has thickness and a bounded mesh cost (1355.2159ms)
+✔ fox: fitted blanket clears seated body, has thickness and a bounded mesh cost (909.0524ms)
+✔ rabbit: fitted blanket clears seated body, has thickness and a bounded mesh cost (980.9277ms)
+✖ ghost: fitted blanket clears seated body, has thickness and a bounded mesh cost (1103.9349ms)
+✔ book bar Blender geometry stays inside registered furniture footprints (56.5892ms)
+✔ season resolution includes events and every month without losing weather snow override (2.1215ms)
+✔ all time-weather lighting settings are finite and evening overcast skies darken (0.7563ms)
+✔ tree placement and trunk collision share positions and preserve garden access (1.6978ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4521.019
+
+✖ failing tests:
+
+test at scripts\cinema-blanket.test.mjs:18:2
+✖ ghost: fitted blanket clears seated body, has thickness and a bounded mesh cost (1103.9349ms)
+  AssertionError [ERR_ASSERTION]: ghost/old-man-sea: quilt crosses glass at sip 1.0000000000000002, lean 0.12
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cinema-blanket.test.mjs:75:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

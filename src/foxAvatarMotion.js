@@ -49,6 +49,7 @@ export function animateFoxAvatar(model,t,dt,moving,pose={}){
    const feet=pose.bathFeet||0
    o.position.z+=Math.sin(t*10)*.15*walk*sign+a*.3*(1-feet)
    o.position.y+=Math.max(0,Math.cos(t*10)*sign)*.09*walk-.10*feet
+   if(pose.transport==='bicycle'){const cycle=(pose.transportDistance||0)*4,effort=Math.min(1,(pose.transportSpeed||0)/.5);o.position.y+=Math.sin(cycle)*.035*sign*effort;o.position.z+=Math.cos(cycle)*.035*sign*effort}
   }
   if(o.name.startsWith('Plume')){o.rotation.y+=Math.sin(t*(2+walk))*(.07+.04*walk);o.scale.z=s.z*(1-a*.22)}
   if(o.name==='Rabbit_tail')o.rotation.y+=Math.sin(t*3)*.045

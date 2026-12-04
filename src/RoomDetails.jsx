@@ -1,5 +1,6 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {ATTIC_SHELL_SCALE} from './atticLayout'
+import {ATTIC_DOOR_Z} from './atticAccess.js'
 import SolarMobile from './SolarMobile'
 import React from 'react'
 import {CarvedBox as B,ReadingChair,AntiqueLamp,WovenRug,Folios,Quill,WallSconce} from './StorybookDecor'
@@ -44,25 +45,19 @@ export function AtticDetails({time}){return <group>
  <group position={ATTIC_ORIGIN}>
   <pointLight position={[-2.45,1.75,-2.3]} color="#ffd29b" intensity={time==='evening'?3:1.5} distance={5}/>
   <pointLight position={[2.24,2.15,-5.47]} color="#ffdeb0" intensity={time==='evening'?3:1.5} distance={5}/>
-  <group scale={[1,ATTIC_SHELL_SCALE,1]}>
-  <B p={[0,2.13,-6.38]} s={[8.72,4.26,.13]} c="#c5b697"/>
-  <mesh position={[0,4.26,-6.38]}>
-   <bufferGeometry>
-    <bufferAttribute attach="attributes-position" args={[new Float32Array([-4.36,0,0,4.36,0,0,0,3.36,0]),3]}/>
-   </bufferGeometry>
-   <meshBasicMaterial color="#bcad91" side={2}/>
-  </mesh>
-  </group>
-  {[.17,1.16,3.35].map(h=><B key={h} p={[0,h,-6.28]} s={[8.25,.10,.11]} c="#896846"/>)}
-  <B p={[3.99,.6,-.77]} s={[.11,1.2,11.25]} c="#795d46"/>
-  {[.16,1.22].map(h=><B key={h} p={[3.9,h,-.77]} s={[.13,.09,11.25]} c="#b3996c"/>)}
-  {[-5.8,-4.5,-3.2,-1.9,-.6,.7,2,3.3,4.5].map(z=><B key={z} p={[3.91,.68,z]} s={[.08,.98,.055]} c="#a98a60"/>)}
+  {/* The rebuilt portal owns the rear wall/window. Old solid backing obscured it.
+      Wainscot and trim terminate at the relocated stair doorway. */}
+  {[[-6.395,ATTIC_DOOR_Z-.94],[ATTIC_DOOR_Z+.94,6.395]].map(([a,b])=><group key={a}>
+   <B p={[3.99,.6,(a+b)/2]} s={[.11,1.2,b-a]} c="#795d46"/>
+   {[.16,1.22].map(h=><B key={h} p={[3.9,h,(a+b)/2]} s={[.13,.09,b-a]} c="#b3996c"/>)}
+  </group>)}
+  {[-5.8,-4.5,-3.2,-1.9,-.6,.7,2,5.1,6].map(z=><B key={z} p={[3.91,.68,z]} s={[.08,.98,.055]} c="#a98a60"/>)}
   <group position={[3.94,2.13,-3.6]} rotation={[0,-Math.PI/2,0]}>
    <B s={[1.5,1.1,.08]} c="#ac8c55"/><B p={[0,0,.05]} s={[1.32,.92,.025]} c="#3d5065"/>
    {[[.4,.21],[-.3,.27],[-.13,-.1],[.38,-.24],[-.5,-.21]].map(([x,y],i)=><mesh key={i} position={[x,y,.08]}><BlenderPropGeometry kind="circle" args={[.025,8]}/><meshBasicMaterial color="#dbc28b"/></mesh>)}
    <mesh position={[.05,.15,.08]}><BlenderPropGeometry kind="ring" args={[.13,.15,32]}/><meshBasicMaterial color="#c4ac7e"/></mesh>
   </group>
-  <pointLight position={[3.6,2.15,4.15]} intensity={2} distance={4} color="#ffdfb1"/>
+  <pointLight position={[3.6,2.15,5.15]} intensity={2} distance={4} color="#ffdfb1"/>
   <pointLight position={[-3.6,2.15,-5.6]} intensity={2} distance={4} color="#ffdfb1"/>
   <SolarMobile/>
   <pointLight position={[-1.4,4.4,3.5]} color={time==='evening'?'#aebfe1':'#dbe2db'} intensity={time==='evening'?7:11} distance={10}/>

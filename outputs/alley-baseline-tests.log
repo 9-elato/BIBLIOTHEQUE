@@ -1,0 +1,274 @@
+✔ wide entrance has one continuous flush floor surface, without overlapping sill slabs (20.5854ms)
+✔ order, pickup and working approaches are distinct and reachable without crossing a counter (511.8806ms)
+✔ window seats face the view and private sofa backs face the circulation aisle (1364.2771ms)
+✔ representative goods use flat trays, a supported raised shelf and a smaller hanging keyring (20.6369ms)
+✔ indoor fill stays readable in all time/weather combinations without brightening outdoors (3.7044ms)
+✔ small fixed light budget covers goods and table lamps rest on existing tables (0.3314ms)
+✔ miniature finishes share bounded relief textures and material instances (83.9548ms)
+✔ full collection retains every item in exactly one category, including custom items (1.9321ms)
+✔ curation preserves owner order, fills eight slots and retains registered metadata (2.2589ms)
+✔ same title by a different author does not replace representative book metadata (0.2062ms)
+✔ default event migration never overwrites bookkeeper event text or image (1.5106ms)
+✔ screening list excludes a screening that has already started in Korean time (25.7416ms)
+✔ window sofas have a clear aisle from the entire stair and furniture footprints (1.1683ms)
+✔ full bell shell clears folded door throughout its swing (0.1686ms)
+✔ source photo row boundaries retain full magnets and key rings (0.2346ms)
+✔ separate lamps and umbrella holders no longer overlap nearby furniture (0.5001ms)
+✔ compact cinema retains two front seats and three elevated rear seats (2.6133ms)
+✔ rear riser can be walked up and down without jumping or passing through seats (57.326ms)
+✔ click routes follow all five stairways in both directions (165.8105ms)
+✔ U bar has continuous joints without overlapping coplanar countertops (18.4354ms)
+✔ visitor-side cafe approach zones are walkable and open the matching object (7.3237ms)
+✔ each private-room doorway offers its own free-use guide (0.7803ms)
+✔ cinema preparations tolerate corrupt saved data and only accept explicit selections (1.0579ms)
+✔ cafe entrance keeps the whole avatar clear of both door jambs (15.498ms)
+✔ diagonal movement slides away from cafe jamb and resumes through the opening (2.3739ms)
+✔ matcha uses the same green drink in a hot mug and an iced glass (2.7805ms)
+✔ cold-only recipes and pairing sets retain their actual beverage (0.5721ms)
+✔ ordering replaces one held drink, returning clears it and subscribers are released (0.4338ms)
+✔ four genre displays each contain eight unique representative books (3.2781ms)
+✖ cafe stair reaches the upper lobby continuously and returns to ground (11.5295ms)
+✔ curtain blocks closed entrance and all five private seats connect to lobby when open (489.2303ms)
+✔ cafe entrance floor tiles meet without overlapping surfaces (3.071ms)
+✔ window planting is rooted in the ground outside the cafe wall (0.2676ms)
+✔ Blender furniture contains tailored details within a modest rendering budget (1.7211ms)
+✔ membership awards one stamp per Korean day and renews every nine visits (25.2719ms)
+✔ membership tolerates unavailable storage and removes duplicate visit dates (0.4329ms)
+✔ welcome gift preference survives subsequent visits and reload (0.243ms)
+✔ one illustrated menu includes every item once with drink actions and dessert information (19.7761ms)
+✔ expanded U bar and wall shelving leave separate, generous display and seating aisles (17.085ms)
+✔ entrance connects to the magazine rack, every book bay, goods, work area and rear curation (1943.2153ms)
+✔ automatic cafe door opens before walking contact and closes only after the visitor leaves (6.9704ms)
+✔ binder preserves existing posters, supports reordering and adding pages, and tracks updated films (1.7153ms)
+✔ menu rendering shows the held cup and leaves order subscribers valid (364.8658ms)
+✔ upper landing connects to the pantry and all three private room doors (385.1429ms)
+✔ private rooms offer sitting without any reservation, with clear approach and dismount (667.9175ms)
+✔ cafe staircase remains connected while the west wall blocks at every tread height (8.6165ms)
+✔ walls block shoulder penetration from both sides and room doorways stay open (3.6604ms)
+✔ thick private throw clears the armrest and lap cloth fits between both arms (35.0409ms)
+✔ occupied rooms conceal their seated visitor from the corridor, landing and library (204.2961ms)
+✔ privacy curtains block passage only when closed and reopen before walking resumes (1.5126ms)
+✖ room viewing directions lead to the existing sea, southern grove and open meadow (0.6445ms)
+✔ all three private window seats connect to their own staircase (1602.6107ms)
+✔ cinema is reached through rear dogleg corridor, not through front sightline or exterior walls (80.6132ms)
+✔ personal reservation validates dates, rejects duplicate slots and expires after two hours (2.8217ms)
+✔ cafe furniture footprints reject walking through their centres (3.5823ms)
+✔ entrance remains continuous from garden through threshold into cafe (4.5548ms)
+✔ large movement cannot tunnel through the coffee counter (1.7265ms)
+(node:34456) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ order is prepared at pickup, not placed in the hand; cancellation and repeat pickup are safe (5.2719ms)
+✔ each cafe coaster rests on its own table and clears the reading-lamp base (0.5133ms)
+✔ pickup to every cafe seat remains navigable with the added window tables (1874.6864ms)
+✔ cafe guests park a drink, read, then retrieve it before dismounting (1.4439ms)
+✔ hot mug meets the lip with a gentle tilt; iced drinks meet the straw tip upright (0.3524ms)
+✔ moving curtain geometry clears partition, floor, ceiling and the moved timetable (41.3863ms)
+✔ cinema poster opens nearby, but never through a wall or from another floor (7.7091ms)
+✔ cafe furniture footprints do not overlap except connected architectural joints (5.2147ms)
+✔ every cafe and cinema seat has a clear route and safe entry/exit for all characters (2825.1268ms)
+✔ every cafe shell and private partition rejects a standing avatar at both occupied floors (0.2374ms)
+✔ floor-tap routes work both ways through the dogleg and never pass a closed curtain (1925.4835ms)
+✔ U bar blocks all three arms while keeping west entry and browsing routes clear (695.8546ms)
+✔ reference menu has 20 items and respects hot-only, cold-only and desserts (1.2661ms)
+✔ window garden leaves and branches remain outside cafe glazing with wind clearance (29.7069ms)
+✔ cafe footprint is half-sized and all seating is beyond the display zone (1.3758ms)
+✔ all relocated cafe seats remain connected to the entrance (1643.4173ms)
+✔ Thursday screening uses the whole date divisible by three (57.3088ms)
+✔ garden connects to cafe and cinema via clear door and aisle (23.9114ms)
+✔ cafe overhanging counter and cinema screen block the avatar while the doorway stays open (32.8304ms)
+✔ poster defaults preserve bookkeeper choices and reject unsafe image sources (1.5146ms)
+✔ cinema partition blocks both wings but retains the dedicated doorway (0.3699ms)
+✔ invited guests can open the entrance pamphlet without blocking the entrance (1.1067ms)
+✔ ghost collective concept preserves custom content and migrates goods once (1.3452ms)
+✔ illustrated menu preserves edited prices and uses neutral artwork for custom dishes (1.8926ms)
+✔ cinema snack console blocks its cabinet but preserves the viewing aisle (0.3281ms)
+✔ slow mailbox opens from its approach without capturing seated interactions (0.3895ms)
+✔ new stationery migrates previous cafe settings once (0.2573ms)
+✔ expanded cafe wing is walkable but displays and outer wall remain solid (0.3218ms)
+✔ genre displays retain selected books when categories exceed four (0.4275ms)
+✔ two avatars can pass side by side in the aisle separating display and seating zones (10.4726ms)
+✔ cafe entrance offers invitation while display approaches offer books (0.5697ms)
+✔ adjoining book-gallery and overlapping greenhouse wings have no false internal walls (3.0694ms)
+✖ mini-game markers follow playable props and stay inside their floor-plan rooms (4.7421ms)
+✖ map seating and cafe service fixtures follow the implemented room layouts (0.7479ms)
+✔ growing book collections add matching map shelves and remain finite on every floor (2.7237ms)
+✖ meadow shares a continuous height with the garden and supports round trips over hills (163.4591ms)
+✖ lying on the hillside and standing restores a safe supported position (1.2678ms)
+✔ grass and sky do not enter expensive camera collision checks (0.7987ms)
+✔ east meadow exits work both ways and respect the secret passage lock (14.1232ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (12.9297ms)
+✖ garden loop connects both sides of the path without trapping the player (52.786ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (4.1222ms)
+✔ central table detour connects to the genre aisle and north corridor (63.4014ms)
+✔ basement: continuous ascent including both landings (4.7288ms)
+✔ basement: continuous descent including both landings (2.9997ms)
+✔ meadow: continuous ascent including both landings (5.901ms)
+✔ meadow: continuous descent including both landings (4.3753ms)
+✔ cafe: continuous ascent including both landings (5.4612ms)
+✔ cafe: continuous descent including both landings (4.5004ms)
+✔ main: continuous ascent including both landings (4.6726ms)
+✔ main: continuous descent including both landings (8.1712ms)
+✔ attic-approach: continuous ascent including both landings (0.9372ms)
+✔ attic-approach: continuous descent including both landings (0.7074ms)
+✔ attic: continuous ascent including both landings (0.5894ms)
+✔ attic: continuous descent including both landings (0.7608ms)
+✔ attic-roof: continuous ascent including both landings (0.9738ms)
+✔ attic-roof: continuous descent including both landings (1.0861ms)
+✔ cannot step sideways off a stair or walk across atrium (1.6011ms)
+✔ all registered furniture blocks its own floor (6.1868ms)
+✔ large frame steps cannot tunnel through a wall or furniture (4.5918ms)
+✔ attic doorway connects but closed wall sections do not (0.3575ms)
+✔ first scene frame, floor travel, sitting and standing keep a valid player state (68.6749ms)
+✔ shelf trim remains stable when genres reuse local bookcase numbers (23.428ms)
+✖ storybook directory preserves accessible destinations on all floors (56.0988ms)
+ℹ tests 121
+ℹ suites 0
+ℹ pass 113
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7966.3234
+
+✖ failing tests:
+
+test at scripts\cafe-expansion.test.mjs:15:1
+✖ cafe stair reaches the upper lobby continuously and returns to ground (11.5295ms)
+  AssertionError [ERR_ASSERTION]: entrance aisle reaches stair approach
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-expansion.test.mjs:16:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\cafe-private-privacy.test.mjs:63:1
+✖ room viewing directions lead to the existing sea, southern grove and open meadow (0.6445ms)
+  AssertionError [ERR_ASSERTION]: field sightline crosses the open southern meadow, not the eastern forest bank
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-private-privacy.test.mjs:69:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\map-architecture.test.mjs:22:1
+✖ mini-game markers follow playable props and stay inside their floor-plan rooms (4.7421ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      2,
+      2,
+      0,
+      0,
+  +   0
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/map-architecture.test.mjs:25:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 2, 0, 0, 0 ],
+    expected: [ 2, 2, 0, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\map-architecture.test.mjs:34:1
+✖ map seating and cafe service fixtures follow the implemented room layouts (0.7479ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'id')
+      at roomFurniture (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/src/mapFurniture.js:27:16)
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/map-architecture.test.mjs:38:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at scripts\meadow.test.mjs:9:1
+✖ meadow shares a continuous height with the garden and supports round trips over hills (163.4591ms)
+  AssertionError [ERR_ASSERTION]: {"x":-15.596676737160584,"z":99.89425981873276,"level":0,"yaw":0}
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/meadow.test.mjs:13:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\meadow.test.mjs:18:1
+✖ lying on the hillside and standing restores a safe supported position (1.2678ms)
+  TypeError [Error]: Cannot read properties of null (reading 'type')
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/meadow.test.mjs:20:60)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at scripts\navigation.test.mjs:28:1
+✖ garden loop connects both sides of the path without trapping the player (52.786ms)
+  AssertionError [ERR_ASSERTION]: garden route blocked at -8,30
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/navigation.test.mjs:32:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\world-map.test.mjs:14:1
+✖ storybook directory preserves accessible destinations on all floors (56.0988ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(html.includes(name))
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/world-map.test.mjs:24:70)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

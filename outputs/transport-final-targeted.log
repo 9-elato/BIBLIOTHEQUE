@@ -1,0 +1,33 @@
+✔ activity priorities release carried props and restore open eyes after meditation (0.6715ms)
+✔ ghost: real model has valid eyes, limbs and removable bath accessories (8.3669ms)
+✔ noa: real model has valid eyes, limbs and removable bath accessories (2.1946ms)
+✔ fox: real model has valid eyes, limbs and removable bath accessories (6.0643ms)
+✔ saha: real model has valid eyes, limbs and removable bath accessories (6.2669ms)
+✔ labrador: real model has valid eyes, limbs and removable bath accessories (7.052ms)
+✔ jindo: real model has valid eyes, limbs and removable bath accessories (9.395ms)
+✔ rabbit: real model has valid eyes, limbs and removable bath accessories (4.7468ms)
+✔ oat: real model has valid eyes, limbs and removable bath accessories (10.9688ms)
+✔ labrador: snack gestures keep shoulder geometry attached and restore the arm (39.3646ms)
+✔ fox: snack gestures keep shoulder geometry attached and restore the arm (17.7938ms)
+✔ rabbit: snack gestures keep shoulder geometry attached and restore the arm (12.4616ms)
+✔ all eight characters have a matching vehicle and can board at the mapped station (13.0188ms)
+✔ the station foot approach reaches the entry axis without a furniture collision (3.265ms)
+✔ keyboard and touch direction vectors move every vehicle across garden and meadow slopes (2220.9556ms)
+✔ release decelerates and the brake latch holds until a held touch direction is released (207.0395ms)
+✔ a complete vehicle stops before the entrance, parked vehicles and narrow obstacles (1288.3863ms)
+✔ long frames cannot tunnel through a barrier (2.874ms)
+✔ mounted parking visibility and collision agree; returning restores the parked vehicle (0.1896ms)
+✔ dismount in an empty parking bay clears the returning vehicle without crossing its neighbours (0.6875ms)
+✔ no riding inside buildings, on stairs, in water, or on a higher floor (0.6787ms)
+✔ east meadow, alley and lower outdoor garden are supported, but shops and pool are not (1.6419ms)
+✔ carried books and drinks yield hands to the handlebar and recover after dismount (0.185ms)
+✔ actual Blender vehicles fit their collision envelopes and rest on the ground (2.1901ms)
+✔ wheel pivots preserve the axle centre and tire radius while rotating (1.5341ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3981.7799

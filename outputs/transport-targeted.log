@@ -1,0 +1,21 @@
+✔ all eight characters have a matching vehicle and can board at the mapped station (12.9176ms)
+✔ the station foot approach reaches the entry axis without a furniture collision (3.9019ms)
+✔ keyboard and touch direction vectors move every vehicle across garden and meadow slopes (3555.2366ms)
+✔ release decelerates and the brake latch holds until a held touch direction is released (305.861ms)
+✔ a complete vehicle stops before the entrance, parked vehicles and narrow obstacles (2153.1734ms)
+✔ long frames cannot tunnel through a barrier (6.3914ms)
+✔ mounted parking visibility and collision agree; returning restores the parked vehicle (0.3768ms)
+✔ dismount in an empty parking bay clears the returning vehicle without crossing its neighbours (1.5263ms)
+✔ no riding inside buildings, on stairs, in water, or on a higher floor (1.832ms)
+✔ east meadow, alley and lower outdoor garden are supported, but shops and pool are not (6.1773ms)
+✔ carried books and drinks yield hands to the handlebar and recover after dismount (0.3506ms)
+✔ actual Blender vehicles fit their collision envelopes and rest on the ground (4.041ms)
+✔ wheel pivots preserve the axle centre and tire radius while rotating (2.5565ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6253.3023

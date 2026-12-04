@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import {stampPassport} from './passport.js'
 import {youtubeAPI,playlistRequest,PLAYLIST_URL} from './youtubeRecords'
 export function RecordShelf({selection,onSelect,tracks}){
  return <><p className="eyebrow">DAWNTABLE RECORD COLLECTION</p><h2>오늘의 LP를 골라보세요</h2><p className="help-text">기존 재생목록의 영상 10개를 한 장씩 골라 듣습니다. 방을 나가도 음악은 계속 이어집니다.</p>
@@ -11,6 +12,7 @@ export default function RecordPlayer({selection,onSelect,onStop,onTracks,onOpenS
  latest.current=selection
  const [ready,setReady]=useState(false),[playing,setPlaying]=useState(false),[expanded,setExpanded]=useState(false),[message,setMessage]=useState('연결 중…'),[retry,setRetry]=useState(0)
  const active=Boolean(selection)
+ useEffect(()=>{if(active&&ready&&playing)stampPassport('music:play')},[active,ready,playing])
  useEffect(()=>{
   if(!active)return
   let cancelled=false,poll

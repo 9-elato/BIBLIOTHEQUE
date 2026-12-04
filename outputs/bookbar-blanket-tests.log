@@ -1,0 +1,12 @@
+✔ labrador: fitted blanket clears seated body, has thickness and a bounded mesh cost (1319.1049ms)
+✔ fox: fitted blanket clears seated body, has thickness and a bounded mesh cost (928.1367ms)
+✔ rabbit: fitted blanket clears seated body, has thickness and a bounded mesh cost (971.7143ms)
+✔ ghost: fitted blanket clears seated body, has thickness and a bounded mesh cost (1735.28ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5097.0696

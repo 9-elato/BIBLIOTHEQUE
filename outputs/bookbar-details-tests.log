@@ -1,0 +1,32 @@
+✔ bookbar sipping cannot overlap posture or placing and returns to held glass (1.7273ms)
+✔ standing during each glass action finishes the action and retrieves the glass first (0.5681ms)
+✔ missing drink and unrelated seats cannot trigger a sip (0.175ms)
+✔ parked glasses remain on separate side coasters and preserve posture labels (0.2511ms)
+✔ greenhouse botanical and outlook seats are separated and clear of planting (0.1468ms)
+✔ book bar counter blocks passage while its approach and sofa aisle remain connected (6.2996ms)
+✔ order is prepared at pickup, not placed in the hand; cancellation and repeat pickup are safe (1.806ms)
+✔ each cafe coaster rests on its own table and clears the reading-lamp base (0.3864ms)
+✔ pickup to every cafe seat remains navigable with the added window tables (665.0743ms)
+✔ cafe guests park a drink, read, then retrieve it before dismounting (0.599ms)
+✔ hot mug meets the lip with a gentle tilt; iced drinks meet the straw tip upright (0.1825ms)
+✔ cinema actions require settled seating, selected snacks and prevent overlapping gestures (1.0807ms)
+✔ popcorn completes three separate mouth visits before returning to rest (1.802ms)
+✔ standing interruption lowers the cup before releasing its grip (0.2455ms)
+✔ upright cola straw meets the mouth while its glass stays in front of the body (0.2649ms)
+✔ book bar offers six distinct literary drinks with retained color and alcohol-free options (0.2272ms)
+✔ all recliners tilt smoothly, toggle upright and allow safe standing (7.3927ms)
+✔ labrador: fitted blanket clears seated body, has thickness and a bounded mesh cost (372.8439ms)
+✔ fox: fitted blanket clears seated body, has thickness and a bounded mesh cost (125.8891ms)
+✔ rabbit: fitted blanket clears seated body, has thickness and a bounded mesh cost (90.9979ms)
+✔ ghost: fitted blanket clears seated body, has thickness and a bounded mesh cost (208.3777ms)
+✔ each literary cocktail has its own uncropped menu image and both ordering choices (8.7325ms)
+✔ both garden and greenhouse maps expose the covered corridor as a named destination (27.3514ms)
+✔ attic idle Earth picture is a deployable local image (2.9949ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1002.4519

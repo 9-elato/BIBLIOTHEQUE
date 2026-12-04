@@ -1,0 +1,28 @@
+✔ nearest seat search retains tie order and rechecks changed obstructions (5.487ms)
+✔ cafe seat retains priority over cafe menu and unavailable seating returns menu (1.5138ms)
+✔ planted banks block both levels while the sunken opening has no phantom upper floor (14.9793ms)
+✔ rain garden is in the seated sightline with a clear front walkway (20.981ms)
+✔ study chair faces the writing counter and the lamp has its own clear table footprint (2.4778ms)
+✔ garden door opens from both sides, protects the visitor, and closes only after departure (1.3267ms)
+✔ automatic garden door is included in floor-click plans and live movement still blocks a closed leaf (214.0631ms)
+✔ study annex has a level doorway and reachable perfume and tea approaches (39.137ms)
+✔ annex walls, cabinets and closed secret access block walking (0.2695ms)
+✔ annex and existing floors meet without duplicate horizontal surfaces (0.3445ms)
+✔ partly open study door can close when visitor stands outside its remaining sweep (14.3784ms)
+✔ partial study door still refuses a visitor within the actual closing sweep (0.1992ms)
+✔ study toggle and animation consistently ignore visitors on another floor (0.1668ms)
+✔ closing study door can reverse to opening without rescanning the already cleared arc (0.2702ms)
+✔ a visitor overlapping the current study panel blocks either toggle direction (0.2199ms)
+✔ study door blocks closed passage and clears the central route when open (6.7228ms)
+✔ study desk and window seats are reachable along clear circulation routes (5.0476ms)
+✔ seasonal study details use the month with snow overriding to winter (0.2006ms)
+✔ study door opens away from nearby visitors on both sides and finishes in real time (0.5524ms)
+✔ coastal study entrance reaches writing desk, left counter and right record player (10.5255ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 429.1341

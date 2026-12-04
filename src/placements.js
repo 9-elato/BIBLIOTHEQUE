@@ -1,8 +1,8 @@
 import {GENRES,genreOf} from './layout.js'
 
 export const TABLES=[
-  {id:'central',name:'중앙 독서 테이블',x:0,z:1.75,y:1.12,level:0,slots:6,width:2.8,depth:1.4},
-  {id:'lounge',name:'라운지 테이블',x:-13.4,z:.15,y:.45,level:0,slots:3,width:1.2,depth:0},
+  {id:'central',name:'중앙 독서 테이블',x:0,z:1.75,y:1.134,level:0,slots:6,width:2.8,depth:1.4},
+  {id:'lounge',name:'라운지 테이블',x:-13.4,z:.15,y:.43,level:0,slots:3,width:1.2,depth:0},
   {id:'reading',name:'2층 북바 소파 테이블',x:11.975,z:0,y:7.76,level:7.2,slots:6,width:.45,depth:0,stackColumns:2},
 ]
 export const placementKey=p=>p?.kind==='table'?`table:${p.tableId}:${p.slot}`:`shelf:${p?.genre}:${p?.slot}`
@@ -46,10 +46,10 @@ export function placementLabel(p){
   if(p.kind==='table')return `${TABLES.find(t=>t.id===p.tableId)?.name} · ${p.slot+1}번 자리`
   return `${GENRES.find(g=>g.id===p.genre)?.name} · ${Math.floor(p.slot/24)+1}번 책장 · ${Math.floor(p.slot%24/6)+1}단 ${p.slot%6+1}칸`
 }
-export function tableBookPosition(table,slot,stackHeight=0){
+export function tableBookPosition(table,slot,stackHeight=table.stackColumns?0:.035){
   if(table.stackColumns)return [table.x+(slot%table.stackColumns-.5)*table.width,table.y+stackHeight,table.z]
   const columns=3,rows=Math.ceil(table.slots/columns)
-  return [table.x+(slot%columns-1)*table.width/2,table.y+.035,table.z+(rows>1?Math.floor(slot/columns)-.5:0)*table.depth]
+  return [table.x+(slot%columns-1)*table.width/2,table.y+stackHeight,table.z+(rows>1?Math.floor(slot/columns)-.5:0)*table.depth]
 }
 export function loadPlacements(storage,key){
   try{

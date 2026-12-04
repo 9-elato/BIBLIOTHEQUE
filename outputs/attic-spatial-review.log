@@ -1,0 +1,14 @@
+✔ production trim leaves the relocated doorway and rear window physically open (36.987ms)
+✔ rebuilt Blender furniture leaves the doorway free and fittings reach their supporting walls (14.1434ms)
+✔ all attic and terrace seats support approach, sitting and standing for every character (116.8922ms)
+✔ walls, tent fabric and deck guards stop movement while the tent centre stays open (4.0268ms)
+✔ telescope is reachable through E/mobile action, but not from another floor or terrace (1.119ms)
+✔ clicking the real telescope opens observation only within reach (26.5677ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 632.2679

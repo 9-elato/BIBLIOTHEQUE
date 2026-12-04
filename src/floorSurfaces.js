@@ -3,6 +3,7 @@ import {ATTIC_SILL} from './spaceFinishes.js'
 import renovation from './atticRenovation.json' with {type:'json'}
 import {BOOKBAR_ROOM} from './readingLoungeLayout.js'
 import {SCENT_ROOM} from './scentRoomLayout.js'
+import {STUDY_EXIT_PAVING} from './eastMeadowLayout.js'
 
 // One owner per horizontal patch. Keep the union, remove overlapping top faces.
 export function partitionFloors(surfaces){
@@ -20,6 +21,7 @@ export function slab(rect,top=0,thickness=.24){
 }
 export const HALL_FLOOR=[-7.5,7.5,-6.9,7.2]
 export const LOUNGE_FLOOR=[-20.6,-7.5,-6.75,6.75]
+export const STUDY_FLOOR_FINISHES=cutFloor([-7.05,7.05,-29.5,-19.1],STUDY_EXIT_PAVING)
 export const VERANDA_FLOORS=cutFloor([-20.6,-8.8,-14.15,-6.65],LOUNGE_FLOOR)
 const [sx,,sz]=ATTIC_SILL.position,[sw,,sd]=ATTIC_SILL.size
 export const ATTIC_SILL_RECT=[sx-sw/2,sx+sw/2,sz-sd/2,sz+sd/2]
@@ -56,7 +58,9 @@ export function groundRoomFloors(end){
   {id:'scent-room',rect:SCENT_ROOM.rect},
   {id:'study-passage',rect:[-1.475,1.475,-19.04,-14.96]},
  ]
- return partitionFloors(surfaces).flatMap(surface=>cutFloor(surface.rect,BASEMENT_OPENING).map((rect,i)=>({...surface,id:`${surface.id}-${i}`,rect})))
+ return partitionFloors(surfaces).flatMap(surface=>cutFloor(surface.rect,BASEMENT_OPENING)
+  .flatMap(rect=>surface.region==='study'?cutFloor(rect,STUDY_EXIT_PAVING):[rect])
+  .map((rect,i)=>({...surface,id:`${surface.id}-${i}`,rect})))
 }
 // Door sill owns its patch, not a second slab laid over the vestibule paving.
 export const VESTIBULE_FLOORS=partitionFloors([

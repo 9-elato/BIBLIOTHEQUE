@@ -1,7 +1,8 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import StaticBatch from './StaticBatch'
 import {WindowLandscape} from './WindowLandscape'
-import React,{useMemo,useEffect,useRef} from 'react'
+import React,{useMemo,useEffect,useRef,useContext} from 'react'
+import {SeasonContext} from './SeasonContext.js'
 import {useFrame} from '@react-three/fiber'
 import BlenderShell from './BlenderShell.jsx'
 import * as THREE from 'three'
@@ -44,6 +45,7 @@ function Foot({x,z,map}){
  return <mesh position={[x,.04,z]} castShadow><BlenderPropGeometry kind="turned_foot"/><meshStandardMaterial color={wood} map={map} roughness={.7}/></mesh>
 }
 function UpholsteredSeat({item,maps}){
+ const season=useContext(SeasonContext)
  const {x,z,seats,turn,color}=item,w=seats*.72+.35,chair=seats===1
  return <group position={[x,0,z]} rotation={[0,turn,0]}>
   <Box p={[0,.31,0]} s={[w,.22,1.08]} map={maps.grain}/>
@@ -72,7 +74,7 @@ function UpholsteredSeat({item,maps}){
   </group>)}
   {/* A folded throw stays on the outside arm, leaving all seat anchors clear. */}
   {seats>2&&<group position={[w/2-.03,.96,-.31]}>
-   <SoftPad p={[.06,-.18,0]} s={[.09,.55,.30]} c="#b99d79" fabric="knit"/>
+   <SoftPad p={[.06,-.18,0]} s={[season==='winter'?.15:season==='autumn'?.12:.09,.55,.30]} c={season==='winter'?'#aa5e55':season==='autumn'?'#b1915f':'#b99d79'} fabric="knit"/>
    {Array.from({length:5},(_,i)=><Box key={i} p={[.07,-.48,-.12+i*.06]} s={[.018,.1,.018]} c="#d9c5a2"/>)}
   </group>}
  </group>
@@ -131,9 +133,9 @@ function Lamp({x,z,time}){
  </group>
 }
 export default function LoungeRoom({weather,time,event}){
- const maps=useMemo(textures,[])
+ const maps=useMemo(textures,[]),season=useContext(SeasonContext)
  useEffect(()=>()=>Object.values(maps).forEach(t=>t.dispose()),[maps])
- return <StaticBatch revision={time+weather+event}>
+ return <StaticBatch revision={time+weather+event+season}>
   <Box p={[-14.05,-.12,0]} s={[13.1,.24,13.5]} c="#8b6849" map={maps.grain}/>
   {Array.from({length:25},(_,i)=><Box key={i} p={[-13.15,.005,-6.5+i*.54]} s={[11.23,.007,.014]} c="#5d4431"/>)}
   <Box p={[-14.05,7.15,0]} s={[13.1,.18,13.5]} c="#d3c1a2"/>

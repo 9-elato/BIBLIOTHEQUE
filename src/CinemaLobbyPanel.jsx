@@ -1,3 +1,4 @@
+import {stampPassport} from './passport.js'
 import React,{useState} from 'react'
 import {recordStorage} from './recordStorage'
 import {cinemaCurtain} from './cafeExpansion'
@@ -5,7 +6,7 @@ import {CINEMA_KIT_ITEMS,readCinemaKit} from './cinemaKitState'
 
 export default function CinemaLobbyPanel({onClose}){
  const [kit,setKit]=useState(()=>{try{return readCinemaKit(recordStorage.getItem('mll-cinema-kit'))}catch{return readCinemaKit(null)}}),[error,setError]=useState('')
- const choose=(key,value)=>{try{const next={...kit,[key]:value};recordStorage.setItem('mll-cinema-kit',JSON.stringify(next));setKit(next);setError('')}catch{setError('준비 목록을 저장하지 못했습니다. 다시 선택해주세요.')}}
+ const choose=(key,value)=>{try{const next={...kit,[key]:value};recordStorage.setItem('mll-cinema-kit',JSON.stringify(next));setKit(next);setError('');if(value)stampPassport('cinema-kit:'+key)}catch{setError('준비 목록을 저장하지 못했습니다. 다시 선택해주세요.')}}
  return <section className="cafe-invitation">
   <p className="eyebrow">BOOk · CINEMA LOBBY</p><h2>영화 속으로 들어가기 전에</h2>
   <p>필요한 것만 골라주세요. 준비물 없이 입장해도 좋습니다.</p>

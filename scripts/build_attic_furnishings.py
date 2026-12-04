@@ -119,10 +119,10 @@ current='attic-rugs'
 box('Cream reading rug',(.40,.065,-1.3),(5.5,.09,5.9),plush,.12)
 box('Telescope rug',(-2.3,.065,4.35),(2.5,.09,2.7),plush,.12)
 current='attic-wall-fittings'
-for x,z in [(3.87,4.15),(-3.87,-5.6)]:
+for x,z in [(4.015,5.15),(-4.0,-5.6)]:
  box('Wall sconce plate',(x,2.15,z),(.10,.38,.20),wood)
  orb('Wall sconce opal',(x+(-.13 if x>0 else .13),2.15,z),(.13,.19,.13),ceramic)
-box('Chalkboard walnut surround',(-3.75,2.8,-3.7),(.15,2.23,3.02),wood,.025)
+box('Chalkboard walnut surround',(-3.97,2.8,-3.7),(.15,2.23,3.02),wood,.025)
 current='attic-projector'
 projector=box('Projector body',(-.9,4.2,-.4),(.50,.22,.35),linen,.035)
 projector.rotation_euler[1]=-math.atan2(2.2,3.1)

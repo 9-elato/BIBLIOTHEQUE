@@ -1,0 +1,57 @@
+✔ click walking reaches cafe through the real entrance and avoids furniture (48.4374ms)
+✔ click walking rejects solid furniture and out-of-range clicks, supports connected floors (2156.3957ms)
+✔ terrace is usable, glass is solid and benches cannot be crossed (0.1929ms)
+✔ ghost bell rings only while entering the doorway at ground level (0.1266ms)
+✔ east meadow exits work both ways and respect the secret passage lock (9.7932ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (10.8835ms)
+✖ garden loop connects both sides of the path without trapping the player (23.2627ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (3.1103ms)
+✔ central table detour connects to the genre aisle and north corridor (69.5631ms)
+✔ basement: continuous ascent including both landings (7.525ms)
+✔ basement: continuous descent including both landings (3.5078ms)
+✔ meadow: continuous ascent including both landings (4.2587ms)
+✔ meadow: continuous descent including both landings (4.5773ms)
+✔ cafe: continuous ascent including both landings (4.8472ms)
+✔ cafe: continuous descent including both landings (2.8843ms)
+✔ main: continuous ascent including both landings (2.6835ms)
+✔ main: continuous descent including both landings (3.3595ms)
+✔ attic-approach: continuous ascent including both landings (1.1091ms)
+✔ attic-approach: continuous descent including both landings (0.8503ms)
+✔ attic: continuous ascent including both landings (0.6682ms)
+✔ attic: continuous descent including both landings (0.7422ms)
+✔ attic-roof: continuous ascent including both landings (0.9675ms)
+✔ attic-roof: continuous descent including both landings (0.8398ms)
+✔ cannot step sideways off a stair or walk across atrium (1.9154ms)
+✔ all registered furniture blocks its own floor (3.8447ms)
+✔ large frame steps cannot tunnel through a wall or furniture (4.0621ms)
+✔ attic doorway connects but closed wall sections do not (0.1752ms)
+✔ first scene frame, floor travel, sitting and standing keep a valid player state (53.0759ms)
+✔ shelf trim remains stable when genres reuse local bookcase numbers (14.9278ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 28
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2334.2144
+
+✖ failing tests:
+
+test at scripts\navigation.test.mjs:28:1
+✖ garden loop connects both sides of the path without trapping the player (23.2627ms)
+  AssertionError [ERR_ASSERTION]: garden route blocked at -1.5,27.4
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/navigation.test.mjs:33:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

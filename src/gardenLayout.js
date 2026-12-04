@@ -1,7 +1,8 @@
 // Shared by the garden meshes and walking collision bounds.
 export const GARDEN_BENCHES=[[-5.6,19],[5.6,25]]
 export const GARDEN_BEDS=[[-6,25],[6,19]]
-export const GARDEN_TREES=[[-10,16],[10,16],[-10,28],[10,31.5]]
+// The western tree leaves clearance above the transport shelter in summer too.
+export const GARDEN_TREES=[[-10,16],[10,16],[-11,26.3],[10,31.5]]
 export const GARDEN_LAMPS=[[-2.65,18],[2.65,18],[-2.65,27],[2.65,27]]
 export const GARDEN_SOLIDS=[
  {id:'vestibule-console',rect:[-2.65,-2.01,8.70,10.40]},

@@ -1,0 +1,87 @@
+✔ twice-wide terrace opens both extensions while keeping rear and edge guards (235.3756ms)
+✔ spring garden is accessible through open long side and returns without crossing water or glass (10.6165ms)
+✔ all four wing seats support E entry and collision-free exit after shelf growth (3.3721ms)
+✔ prepared E action matches validated sitting and still rejects a changed obstruction (0.9839ms)
+✔ first stacks pendant and crossbeam sit inside the actual ceiling slab (0.2348ms)
+✔ E preparation removes the repeated path query without changing the sitting pose (0.6607ms)
+✔ east meadow exits work both ways and respect the secret passage lock (7.3239ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (6.4079ms)
+✔ garden loop connects both sides of the path without trapping the player (28.1646ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (1.7783ms)
+✔ central table detour connects to the genre aisle and north corridor (40.3878ms)
+✔ basement: continuous ascent including both landings (2.5814ms)
+✔ basement: continuous descent including both landings (2.0526ms)
+✔ meadow: continuous ascent including both landings (2.6378ms)
+✔ meadow: continuous descent including both landings (2.8289ms)
+✔ cafe: continuous ascent including both landings (3.9561ms)
+✔ cafe: continuous descent including both landings (2.8213ms)
+✔ main: continuous ascent including both landings (2.2183ms)
+✔ main: continuous descent including both landings (2.0942ms)
+✔ attic-approach: continuous ascent including both landings (0.4736ms)
+✔ attic-approach: continuous descent including both landings (0.7026ms)
+✔ attic: continuous ascent including both landings (0.5031ms)
+✔ attic: continuous descent including both landings (0.4893ms)
+✔ attic-roof: continuous ascent including both landings (0.5295ms)
+✔ attic-roof: continuous descent including both landings (0.7328ms)
+✔ cannot step sideways off a stair or walk across atrium (0.9962ms)
+✔ all registered furniture blocks its own floor (2.6453ms)
+✔ large frame steps cannot tunnel through a wall or furniture (2.0782ms)
+✔ attic doorway connects but closed wall sections do not (0.0797ms)
+✔ planted banks block both levels while the sunken opening has no phantom upper floor (13.6198ms)
+✔ rain garden is in the seated sightline with a clear front walkway (28.3539ms)
+✔ study chair faces the writing counter and the lamp has its own clear table footprint (2.4663ms)
+✔ garden door opens from both sides, protects the visitor, and closes only after departure (0.7639ms)
+✔ automatic garden door is included in floor-click plans and live movement still blocks a closed leaf (243.7113ms)
+✖ secret passage connects to study seating and back without crossing desk or lamp (15.4084ms)
+✔ both garden benches are reachable from the path and allow walking after standing (6.5196ms)
+✔ all seat and bath approaches are reachable and select the correct seat (3.0038ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (13.1707ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.2938ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.4266ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (819.17ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (1.7111ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (1.3491ms)
+✔ free endpoints do not allow sitting through furniture between them (0.635ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.7637ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.5661ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.2504ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (1.5463ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (1.4665ms)
+✔ all seat transitions pass live floor validation without false blocking (27.5712ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (5.7022ms)
+✔ floor exit replans a newly blocked segment without changing the current position (4.1959ms)
+✔ standing reuses the verified direct connector instead of testing it twice (0.5035ms)
+✔ study door blocks closed passage and clears the central route when open (7.0405ms)
+✔ study desk and window seats are reachable along clear circulation routes (4.7674ms)
+✔ seasonal study details use the month with snow overriding to winter (0.1333ms)
+✔ study door opens away from nearby visitors on both sides and finishes in real time (0.3519ms)
+✔ coastal study entrance reaches writing desk, left counter and right record player (14.0872ms)
+ℹ tests 58
+ℹ suites 0
+ℹ pass 57
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1098.1168
+
+✖ failing tests:
+
+test at scripts\seating.test.mjs:9:1
+✖ secret passage connects to study seating and back without crossing desk or lamp (15.4084ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.hypot(p.x-x,p.z-z)<.01)
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/seating.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

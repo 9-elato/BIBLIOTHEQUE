@@ -293,7 +293,7 @@ export default function GroundFloor({sceneTime,event,layout,map,weather,time,ope
     <Rug x={0} z={0} w={5.1} d={4.7} c="#684a41"/>
     {[-1,1].map(a=><group key={a}>
       <Wall x={a*4.79} z={-6.8} w={5.44} d={.28} h={7.2}/>
-      <Wall x={a*5.15} z={7.2} w={4.72} d={.24} h={7.2}/>
+      <Wall x={a*4.79} z={7.2} w={5.44} d={.24} h={7.2}/>
       {[-4.48,4.65].map(z=><Wall key={z} x={a*7.5} z={z} w={.25} d={z<0?4.78:5.1} h={7.2}/>)}
       <Arch x={a*7.5} z={0} turn={-a*Math.PI/2} title={a<0?'벽난로 라운지':'서가'}/>
     </group>)}

@@ -31,7 +31,8 @@ export default function MainRoomDetails({layout,time,zone}){
  useFrame(({camera})=>{if(zone!=='서가')return;let index=0;layout.sections.forEach((s,i)=>{if(Math.abs(s.start-camera.position.x)<Math.abs(layout.sections[index].start-camera.position.x))index=i});if(index!==nearest)setNearest(index)})
  return <group>
 
- <Pendant p={[0,8.6,1]} mountY={16.1} large time={time} lit={zone==='중앙 홀'}/>
+ {/* InteriorDetails owns the single hall chandelier. Keep its ambient fill. */}
+ {zone==='중앙 홀'&&<pointLight position={[0,8.5,1.75]} color="#ffe0ad" intensity={time==='evening'?7:5} distance={9}/>}
  {/* Carved table apron and brass corner details stay inside its collision bounds. */}
  {[-1,1].map(a=><group key={a}>
   <B p={[a*1.92,.88,1.75]} s={[.07,.18,2.42]} c="#ad8d57"/>

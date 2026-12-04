@@ -2,8 +2,11 @@ import {MEADOW_STAIRS} from './eastMeadowLayout.js'
 // One source of truth for planting, seating and walking footprints.
 export const GARDEN_LEVEL=7.2
 export const GREENHOUSE_REGIONS=[[-5.25,5.25,-30,-6.3],[-8.4,-4.95,-17.1,-11],[4.95,8.4,-17.1,-11]]
-export const FOUNTAIN={x:0,z:-14,radius:1.32}
-export const POND={x:-6.65,z:-14.6,radius:1.22}
+export const FOUNTAIN={x:0,z:-14,radius:1.32,outerRadius:1.35}
+export const POND={x:-6.65,z:-14.6,radius:1.22,outerRadius:1.33}
+export const GARDEN_POT_RADII={herb:.32,flower:.46,tropical:.55}
+export const GARDEN_LOW_LIGHTS=[{x:-2.4,z:-19.4},{x:2.4,z:-19.4}]
+const potRect=(x,z,r)=>[x-r,x+r,z-r,z+r]
 export const GARDEN_SEATING=[
  {id:'conservatory-sofa-left',label:'온실 라탄 소파 왼쪽',x:7.15,z:-13,turn:-Math.PI/2,height:.64,side:-.48,style:'sofa'},
  {id:'conservatory-sofa-right',label:'온실 라탄 소파 오른쪽',x:7.15,z:-13,turn:-Math.PI/2,height:.64,side:.48,style:'sofa'},
@@ -29,11 +32,12 @@ export const GARDEN_SOLIDS=[
  {id:'conservatory-flower-chair',rect:[-4.17,-3.13,-28.6,-27.4]},
  {id:'conservatory-reading-chair',rect:[2.08,3.12,-26.4,-25.2]},
  {id:'conservatory-tea',rect:[5.2,6.3,-16.25,-15.15]},
- ...HERBS.map((p,i)=>({id:'conservatory-herb-'+i,rect:[p.x-.30,p.x+.30,p.z-.30,p.z+.30]})),
- ...FLOWERS.map(([x,z],i)=>({id:'conservatory-flower-'+i,rect:[x-.45,x+.45,z-.55,z+.55]})),
- ...TROPICALS.map((p,i)=>({id:'conservatory-tropical-'+i,rect:[p.x-.58,p.x+.58,p.z-.58,p.z+.58]})),
+ ...HERBS.map((p,i)=>({id:'conservatory-herb-'+i,rect:potRect(p.x,p.z,GARDEN_POT_RADII.herb+.01)})),
+ ...FLOWERS.map(([x,z],i)=>({id:'conservatory-flower-'+i,rect:potRect(x,z,GARDEN_POT_RADII.flower+.01)})),
+ ...TROPICALS.map((p,i)=>({id:'conservatory-tropical-'+i,rect:potRect(p.x,p.z,GARDEN_POT_RADII.tropical*p.scale+.01)})),
+ ...GARDEN_LOW_LIGHTS.map((p,i)=>({id:'conservatory-low-light-'+i,rect:potRect(p.x,p.z,.15)})),
 ]
-export function gardenWaterBlocks(x,z,r=.23){return [FOUNTAIN,POND].some(p=>Math.hypot(x-p.x,z-p.z)<p.radius+r)}
+export function gardenWaterBlocks(x,z,r=.23){return [FOUNTAIN,POND].some(p=>Math.hypot(x-p.x,z-p.z)<p.outerRadius+r)}
 export function glassDoorBlocks(x,z,door,r=.23){
  if(!door)return false
  const a=(door.amount||0)*Math.PI/2

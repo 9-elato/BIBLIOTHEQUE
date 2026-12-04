@@ -9,10 +9,10 @@ test('rider climbs, travels along rail, descends and waits for a blocked landing
  const p={x:l.x,z:l.z+1.2,level:0},clear=(x,z)=>walkHeight(x,z,0,world)===0
  assert.equal(boardLadder(p,l,clear),true)
  for(let i=0;i<200;i++)advanceRider(p,.05,1,1,clear)
- assert.equal(p.level,6.3);assert.equal(l.x,l.max);assert.equal(p.x,l.x)
+ assert.equal(p.level,l.climb.maxHeight);assert.equal(l.x,l.max);assert.equal(p.x,l.x)
  p.ladder.phase='descending'
  for(let i=0;i<200;i++)advanceRider(p,.05,0,0,()=>false)
- assert.ok(p.ladder.blocked);assert.equal(p.level,6.3)
+ assert.ok(p.ladder.blocked);assert.equal(p.level,l.climb.maxHeight)
  for(let i=0;i<200&&p.ladder;i++)advanceRider(p,.05,0,0,clear);assert.equal(p.ladder,null);assert.equal(clear(p.x,p.z),true)
 })
 test('blocked or distant boarding is refused without moving the character',()=>{

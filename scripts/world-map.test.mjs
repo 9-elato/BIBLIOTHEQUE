@@ -12,21 +12,26 @@ await build({entryPoints:['src/WorldMap.jsx'],outfile:file,bundle:true,platform:
 const {default:WorldMap,floorForZone}=await import(pathToFileURL(file).href)
 after(()=>rm(dir,{recursive:true,force:true}))
 test('storybook directory preserves accessible destinations on all floors',async()=>{
- for(let floor=0;floor<4;floor++){
+ for(let floor=0;floor<5;floor++){
   const html=renderToStaticMarkup(React.createElement(WorldMap,{floor,zone:'저택 정원',stackLayout:{end:45},onFloor(){},onTravel(){},onClose(){}}))
   assert.ok(html.includes('role="tabpanel"'))
   assert.ok(html.includes('공간 바로 이동'))
   assert.ok(html.includes('class="map-art"')||html.includes('class="map-art" transform'))
   assert.ok(!html.includes('NaN'))
+  assert.equal((html.match(/data-map-game=/g)||[]).length,[2,2,0,0,0][floor])
+  assert.ok(html.includes('미니게임'))
   if(floor===0){
-   for(const name of ['북카페','서가','동쪽 잔디 들판','바다 마루','정원 산책로'])assert.ok(html.includes(name))
+   for(const name of ['작은 골목으로','서가','동쪽 잔디 들판','바다 마루','정원 산책로'])assert.ok(html.includes(name))
    assert.ok(html.includes('outdoor is-current'))
    const svg=html.match(/<svg[\s\S]*?<\/svg>/)[0]
    const css=await readFile('src/style.css','utf8')
    await writeFile('outputs/story-map-preview.html',`<!doctype html><meta charset="utf-8"><style>${css}</style><main style="width:600px;background:#fff7e8;padding:20px">${html}</main>`)
    await writeFile('outputs/story-map-preview.svg',svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace(/(<svg[^>]*>)/,`$1<style>${css.replaceAll('&','&amp;')}</style>`))
   }
+  if(floor===4)for(const name of ['북카페','소품샵','도자기 공방','수제 사탕 가게','동네 빵집','리키 콜드런'])assert.ok(html.includes(name),name)
  }
  assert.equal(floorForZone('별빛 테라스'),2)
  assert.equal(floorForZone('숲 온천'),3)
+ assert.equal(floorForZone('도자기 공방'),4)
+ assert.equal(floorForZone('BOOk 2층 프라이빗 라운지'),4)
 })

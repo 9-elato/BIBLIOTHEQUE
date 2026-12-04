@@ -1,0 +1,253 @@
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_bookbar_cocktails.py:9: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.use_nodes=True;m.diffuse_color=(*rgb,alpha)
+00:01.609  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_53948_5af21768176b08ecdab6df60cc791432.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Info: Saved as "gatsby.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+14:36:40 | INFO: Starting glTF 2.0 export
+14:36:40 | INFO: Extracting primitive: drink-liquid
+14:36:40 | INFO: Primitives created: 1
+14:36:40 | INFO: Extracting primitive: Fine lemon twist
+14:36:40 | INFO: Primitives created: 1
+14:36:40 | INFO: Extracting primitive: Glass coupe
+14:36:40 | INFO: Primitives created: 1
+14:36:40 | INFO: Extracting primitive: Rounded drinking rim
+14:36:40 | INFO: Primitives created: 1
+14:36:40 | INFO: Finished glTF 2.0 export in 0.057561397552490234 s
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_bookbar_cocktails.py:9: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.use_nodes=True;m.diffuse_color=(*rgb,alpha)
+00:05.781  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\public\menu\cocktails\gatsby.png'
+
+COCKTAIL_COMPLETE gatsby
+00:05.937  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_53948_885b5d02d71e854b5085f91fd937f527.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Info: Saved as "little-prince.blend"
+14:36:44 | INFO: Starting glTF 2.0 export
+14:36:44 | INFO: Extracting primitive: Citrus membrane
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Citrus membrane.001
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Citrus membrane.002
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Citrus membrane.003
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Citrus membrane.004
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Citrus membrane.005
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Citrus membrane.006
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: drink-liquid
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Glass nick-nora
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.001
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.002
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.003
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.004
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.005
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.006
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.007
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.008
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.009
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.010
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Sphere.011
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Rosemary stem
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Rounded drinking rim
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Cylinder
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Extracting primitive: Cylinder.001
+14:36:44 | INFO: Primitives created: 1
+14:36:44 | INFO: Finished glTF 2.0 export in 0.047821998596191406 s
+00:09.640  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\public\menu\cocktails\little-prince.png'
+
+COCKTAIL_COMPLETE little-prince
+00:09.750  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_53948_685eeca751a286d95f3ec666519e8a52.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Info: Saved as "midsummer.blend"
+14:36:48 | INFO: Starting glTF 2.0 export
+14:36:48 | INFO: Extracting primitive: Sphere
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Sphere.001
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Sphere.002
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: drink-liquid
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Glass wine
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Sphere.003
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Sphere.004
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Sphere.005
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Sphere.006
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Sphere.007
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Sphere.008
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Sphere.009
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Lavender stem
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Extracting primitive: Rounded drinking rim
+14:36:48 | INFO: Primitives created: 1
+14:36:48 | INFO: Finished glTF 2.0 export in 0.04075932502746582 s
+00:13.625  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\public\menu\cocktails\midsummer.png'
+
+COCKTAIL_COMPLETE midsummer
+00:13.781  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_53948_70fa852bcc34acadd28451ebde78f270.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Info: Saved as "old-man-sea.blend"
+14:36:52 | INFO: Starting glTF 2.0 export
+14:36:52 | INFO: Extracting primitive: Citrus membrane
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Citrus membrane.001
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Citrus membrane.002
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Citrus membrane.003
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Citrus membrane.004
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Citrus membrane.005
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Citrus membrane.006
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: drink-liquid
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Glass highball
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Cylinder
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Cylinder.001
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Rounded drinking rim
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Cube
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Cube.001
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Cube.002
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.001
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.002
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.003
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.004
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.005
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.006
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.007
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.008
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.009
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.010
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Extracting primitive: Sphere.011
+14:36:52 | INFO: Primitives created: 1
+14:36:52 | INFO: Finished glTF 2.0 export in 0.0601346492767334 s
+00:17.422  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\public\menu\cocktails\old-man-sea.png'
+
+COCKTAIL_COMPLETE old-man-sea
+00:17.515  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_53948_b576b1f84a79d5a5f0b972360ece8ade.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Info: Saved as "secret-garden.blend"
+14:36:55 | INFO: Starting glTF 2.0 export
+14:36:55 | INFO: Extracting primitive: Cucumber ribbon
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Extracting primitive: drink-liquid
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Extracting primitive: Glass collins
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Extracting primitive: Sphere
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Extracting primitive: Sphere.001
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Extracting primitive: Sphere.002
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Extracting primitive: Rounded drinking rim
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Extracting primitive: Cube
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Extracting primitive: Cube.001
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Extracting primitive: Cube.002
+14:36:55 | INFO: Primitives created: 1
+14:36:55 | INFO: Finished glTF 2.0 export in 0.04116559028625488 s
+00:21.578  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\public\menu\cocktails\secret-garden.png'
+
+COCKTAIL_COMPLETE secret-garden
+00:21.718  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_53948_075ecb2d2687310a0c169dfd1d44a1ac.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Info: Saved as "alice.blend"
+14:37:00 | INFO: Starting glTF 2.0 export
+14:37:00 | INFO: Extracting primitive: Citrus membrane
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Citrus membrane.001
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Citrus membrane.002
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Citrus membrane.003
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Citrus membrane.004
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Citrus membrane.005
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Citrus membrane.006
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: drink-liquid
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Glass rocks
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Sphere
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Sphere.001
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Sphere.002
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Rounded drinking rim
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Cube
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Cube.001
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Cube.002
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Cylinder
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Extracting primitive: Cylinder.001
+14:37:00 | INFO: Primitives created: 1
+14:37:00 | INFO: Finished glTF 2.0 export in 0.058400630950927734 s
+00:25.765  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\public\menu\cocktails\alice.png'
+
+COCKTAIL_COMPLETE alice
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
