@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Box3,Vector3,Texture} from 'three'
+import {Box3,Vector3,Texture,Matrix3,Raycaster} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {prepareLabrador,animateLabrador,disposeLabrador} from '../src/labradorMotion.js'
 
@@ -15,7 +15,9 @@ async function load(stem){
 const [fox,rado,jindo]=await Promise.all(['fox_librarian','labrador_arsenal','jindo_ufc'].map(load))
 function normalizedShape(mesh){
  const positions=mesh.geometry.attributes.position,points=[]
- for(let i=0;i<positions.count;i++)points.push(new Vector3().fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld))
+ // Eye placement follows the curved cheek normal; compare the intrinsic
+ // contour independently of that intended mounting rotation.
+ for(let i=0;i<positions.count;i++)points.push(new Vector3().fromBufferAttribute(positions,i))
  const bounds=new Box3().setFromPoints(points),center=bounds.getCenter(new Vector3()),size=bounds.getSize(new Vector3())
  return [...new Set(points.map(p=>p.sub(center).divide(size).toArray().map(v=>v.toFixed(3).replace('-0.000','0.000')).join(',')))].sort()
 }
@@ -24,6 +26,44 @@ test('both dog eyes share the rounded fox contour, rather than only matching its
  const expected=normalizedShape(fox.getObjectByName('Eye_L'))
  for(const scene of [rado,jindo])for(const side of ['L','R']){
   assert.deepEqual(normalizedShape(scene.getObjectByName('LabradorEye'+side)),expected)
+ }
+})
+
+test('ear roots share surface positions and smooth normals with the head',()=>{
+ for(const [scene,prefix] of [[rado,'Rado_floppy_ear_'],[jindo,'Jindo_upright_ear_']]){
+  const head=scene.getObjectByName('Body_material_3'),points=new Map()
+  function samples(mesh){
+   const p=mesh.geometry.attributes.position,n=mesh.geometry.attributes.normal,m=new Matrix3().getNormalMatrix(mesh.matrixWorld),out=[]
+   for(let i=0;i<p.count;i++){
+    const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld)
+    out.push([v.toArray().map(x=>x.toFixed(5)).join(','),new Vector3().fromBufferAttribute(n,i).applyMatrix3(m).normalize()])
+   }
+   return out
+  }
+  for(const [key,normal] of samples(head))points.set(key,normal)
+  for(const side of ['L','R']){
+   let shared=0
+   for(const [key,normal] of samples(scene.getObjectByName(prefix+side))){
+    if(!points.has(key))continue
+    shared++;assert.ok(points.get(key).dot(normal)>.999,'ear/head border has no hard lighting seam')
+   }
+   assert.ok(shared>20,'ear is joined to the head, not a detached overlapping lobe')
+  }
+ }
+})
+
+test('hoodie pocket and UFC patch follow the chest surface with a small sewn-on thickness',()=>{
+ const shirt=jindo.getObjectByName('Body_material_6'),ray=new Raycaster()
+ for(const [name,maxGap] of [['Jindo_UFC_red_patch',.040],['Jindo_kangaroo_pocket',.060]]){
+  const object=jindo.getObjectByName(name),p=object.geometry.attributes.position
+  for(let i=0;i<p.count;i++){
+   const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(object.matrixWorld)
+   ray.set(new Vector3(v.x,v.y,4),new Vector3(0,0,-1))
+   const hit=ray.intersectObject(shirt,false)[0]
+   assert.ok(hit,'cloth lies over the sweatshirt')
+   const gap=v.z-hit.point.z
+   assert.ok(gap>=-.003&&gap<=maxGap,`${name} surface gap ${gap}`)
+  }
  }
 })
 

@@ -13,11 +13,11 @@ const gltf=await loader.parseAsync(data.buffer.slice(data.byteOffset,data.byteOf
 test('Labrador eyes match the fox and its body keeps its scale after removing the cap and football',()=>{
  const model=prepareLabrador(gltf.scene)
  const size=new Box3().setFromObject(model.copy).getSize(new Vector3())
- assert.ok(size.z<FOX_MATCH.depth&&size.z>FOX_MATCH.depth*.80)
+ assert.ok(size.z<FOX_MATCH.depth*1.08&&size.z>FOX_MATCH.depth*.80,'sculpted muzzle and tapered tail retain the companion scale')
  assert.ok(Math.abs(model.scale-1.7/model.copy.getObjectByName('CHARACTER_ROOT').userData.avatarReferenceHeight)<1e-10)
  for(const name of ['LabradorEyeL','LabradorEyeR']){
   const eye=model.copy.getObjectByName(name);assert.ok(eye?.isMesh,name)
-  const s=new Box3().setFromObject(eye).getSize(new Vector3()).toArray()
+  const s=new Box3().setFromObject(eye,true).getSize(new Vector3()).toArray()
   s.forEach((v,i)=>assert.ok(Math.abs(v-FOX_MATCH.eye[i])<.001,`${name}: ${s}`))
   eye.material.color.toArray().forEach((v,i)=>assert.ok(Math.abs(v-FOX_MATCH.eyeColor[i])<1e-8))
  }

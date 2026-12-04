@@ -385,11 +385,16 @@ for char,label,source,output in CAST:
     glb=ROOT/'public/models'/(output+'.glb')
     bpy.ops.export_scene.gltf(filepath=str(glb),export_format='GLB',use_selection=True,
         export_apply=True,export_animations=False,export_extras=True)
+    exported_bytes=glb.read_bytes()
+    exported=json.loads(exported_bytes[20:20+int.from_bytes(exported_bytes[12:16],'little')])
+    exported_triangles=sum(exported['accessors'][primitive.get('indices',primitive['attributes']['POSITION'])]['count']//3
+        for node in exported['nodes'] if 'mesh' in node for primitive in exported['meshes'][node['mesh']]['primitives'])
     scene=studio(root,label)
     scene.render.filepath=str(OUTPUT/(char+'.png'))
     text=bpy.data.texts.new('build_character_cast.py');text.write(Path(__file__).read_text(encoding='utf-8'))
     if char in ['labrador','jindo']:
         text=bpy.data.texts.new('character_dogs.py');text.write((ROOT/'scripts/character_dogs.py').read_text(encoding='utf-8'))
+        text=bpy.data.texts.new('dog_sculpt.py');text.write((ROOT/'scripts/dog_sculpt.py').read_text(encoding='utf-8'))
     bpy.ops.wm.save_as_mainfile(filepath=str(BLENDS/(char+'.blend')))
     lo,hi=bounds(root.children_recursive)
     manifest.append({'id':char,'label':label,'source':str((SOURCE/(source+'.glb')).relative_to(ROOT)),
@@ -397,7 +402,7 @@ for char,label,source,output in CAST:
         'model':str(glb.relative_to(ROOT)),'modelSha256':hashlib.sha256(glb.read_bytes()).hexdigest(),
         'blend':str((BLENDS/(char+'.blend')).relative_to(ROOT)),
         'referenceHeight':root['avatarReferenceHeight'],'height':hi.z-lo.z,
-        'triangles':sum(len(p.vertices)-2 for o in root.children_recursive if o.type=='MESH' for p in o.data.polygons),
+        'triangles':exported_triangles,
         'renderer':'Blender Cycles','expression':root.get('expression','neutral')})
     if not args.no_render:
         bpy.ops.render.render(write_still=True)
