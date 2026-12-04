@@ -1,0 +1,73 @@
+✔ east meadow exits work both ways and respect the secret passage lock (7.8959ms)
+✔ entrance supports a continuous round trip and a closed door blocks passage (7.4975ms)
+✔ garden loop connects both sides of the path without trapping the player (30.6503ms)
+✔ lounge arch connects both directions under the high stair, while low treads stay solid (1.8364ms)
+✔ central table detour connects to the genre aisle and north corridor (32.6951ms)
+✔ basement: continuous ascent including both landings (1.9736ms)
+✔ basement: continuous descent including both landings (2.3498ms)
+✔ meadow: continuous ascent including both landings (2.1739ms)
+✔ meadow: continuous descent including both landings (2.6542ms)
+✔ cafe: continuous ascent including both landings (3.5964ms)
+✔ cafe: continuous descent including both landings (2.4049ms)
+✔ main: continuous ascent including both landings (1.7377ms)
+✔ main: continuous descent including both landings (1.994ms)
+✔ attic-approach: continuous ascent including both landings (0.7401ms)
+✔ attic-approach: continuous descent including both landings (0.6003ms)
+✔ attic: continuous ascent including both landings (0.4921ms)
+✔ attic: continuous descent including both landings (0.3446ms)
+✔ attic-roof: continuous ascent including both landings (0.4819ms)
+✔ attic-roof: continuous descent including both landings (0.4187ms)
+✔ cannot step sideways off a stair or walk across atrium (1.0758ms)
+✔ all registered furniture blocks its own floor (3.1034ms)
+✔ large frame steps cannot tunnel through a wall or furniture (2.756ms)
+✔ attic doorway connects but closed wall sections do not (0.1875ms)
+✔ all eight characters have a matching vehicle and can board at the mapped station (14.0834ms)
+✔ boarding is restricted to the station, including a matching ground level (2.2637ms)
+✔ every character can board and turn throughout the marked apron in every direction (378.0501ms)
+✔ all characters leave the actual station through its open apron and can dismount outside (1975.1595ms)
+✖ expanded platform is level, clear of meadow grass and aligned with its Blender base (1.2025ms)
+✔ the station foot approach reaches the entry axis without a furniture collision (2.1889ms)
+✔ keyboard and touch direction vectors move every vehicle across garden and meadow slopes (1885.5822ms)
+✔ release decelerates and the brake latch holds until a held touch direction is released (164.9052ms)
+✔ a complete vehicle stops before the entrance, parked vehicles and narrow obstacles (998.3154ms)
+✔ long frames cannot tunnel through a barrier (3.0783ms)
+✔ mounted parking visibility and collision agree; returning restores the parked vehicle (0.1402ms)
+✔ dismount in an empty parking bay clears the returning vehicle without crossing its neighbours (0.6125ms)
+✔ no riding inside buildings, on stairs, in water, or on a higher floor (0.3675ms)
+✔ east meadow, alley and lower outdoor garden are supported, but shops and pool are not (2.6388ms)
+✔ carried books and drinks yield hands to the handlebar and recover after dismount (0.1304ms)
+✔ actual Blender vehicles fit their collision envelopes and rest on the ground (1.3106ms)
+✔ wheel pivots preserve the axle centre and tire radius while rotating (1.3816ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 39
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5628.313
+
+✖ failing tests:
+
+test at scripts\transport.test.mjs:61:1
+✖ expanded platform is level, clear of meadow grass and aligned with its Blender base (1.2025ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + -0
+  - 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:67:101)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: -0,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

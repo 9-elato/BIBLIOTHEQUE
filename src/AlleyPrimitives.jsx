@@ -2,9 +2,9 @@ import React,{createContext,useContext} from 'react'
 import * as THREE from 'three'
 
 export const AlleyMaterials=createContext({})
-export function Box({p=[0,0,0],s,c='#87745d',rot=[0,0,0],glow,finish='wood',metal=0}){
+export function Box({p=[0,0,0],s,c='#87745d',rot=[0,0,0],glow,finish='wood',metal=0,name,userData}){
  const maps=useContext(AlleyMaterials)
- return <mesh position={p} rotation={rot} castShadow receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={c} bumpMap={metal?undefined:maps[finish]} bumpScale={finish==='plaster'?.018:.009} roughness={metal?.34:finish==='fabric'?.98:.84} metalness={metal} emissive={glow||'#000'} emissiveIntensity={glow?.7:0}/></mesh>
+ return <mesh name={name} userData={userData} position={p} rotation={rot} castShadow receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={c} bumpMap={metal?undefined:maps[finish]} bumpScale={finish==='plaster'?.018:.009} roughness={metal?.34:finish==='fabric'?.98:.84} metalness={metal} emissive={glow||'#000'} emissiveIntensity={glow?.7:0}/></mesh>
 }
 export const Ball=({p=[0,0,0],s=[1,1,1],c='#c4b49b',metal=0})=><mesh position={p} scale={s} castShadow><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color={c} roughness={metal?.3:.62} metalness={metal}/></mesh>
 export const Tube=({p=[0,0,0],r,h,c='#c4b49b',top=r,rot=[0,0,0],metal=0,roughness=metal?.3:.65})=><mesh position={p} rotation={rot} castShadow receiveShadow><cylinderGeometry args={[top,r,h,18]}/><meshStandardMaterial color={c} roughness={roughness} metalness={metal}/></mesh>

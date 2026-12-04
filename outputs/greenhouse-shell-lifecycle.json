@@ -3,6 +3,6 @@
   "eventChanges": 14,
   "baselineRecreatedBatches": 630,
   "updatedRecreatedBatches": 0,
-  "baselineMedianMs": 248.59820000000036,
-  "updatedMedianMs": 185.27890000000116
+  "baselineMedianMs": 154.02710000000116,
+  "updatedMedianMs": 89.59079999999994
 }

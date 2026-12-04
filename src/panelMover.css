@@ -47,3 +47,13 @@
 .app .transport-controls .panel-drag-handle span{word-break:keep-all}
 @media(max-width:700px){.app .transport-controls{width:min(224px,calc(100vw - 32px))}}
 @media(pointer:coarse){.app .panel-mover-compact button,.app .movable-hud-content>button{min-height:44px;min-width:36px}}
+/* Reserve a visible part of the scene even while a full record form is open. */
+.app :is(.drawer-backdrop,.experience-backdrop,.quiet-backdrop){background:transparent;backdrop-filter:none;display:flex;justify-content:flex-end;align-items:center;padding:8px}
+.app :is(.drawer,.experience-dialog,.quiet-dialog,.world-map).movable-panel{width:min(620px,48vw);max-width:48vw;max-height:min(82dvh,var(--panel-available-height,82dvh));margin:0;overflow:auto}
+.app .world-map.movable-panel{left:auto;right:12px;transform:none}
+@media(max-width:700px){
+ .app :is(.drawer-backdrop,.experience-backdrop,.quiet-backdrop){align-items:flex-end}
+ .app :is(.drawer,.experience-dialog,.quiet-dialog,.world-map).movable-panel{width:calc(100vw - 16px);max-width:calc(100vw - 16px);height:auto;max-height:min(46dvh,var(--panel-available-height,46dvh));padding:16px;border-radius:18px}
+ .app .world-map.movable-panel{top:auto;bottom:8px;right:8px}
+ .app .seat-status.movable-panel{max-height:42dvh}
+}

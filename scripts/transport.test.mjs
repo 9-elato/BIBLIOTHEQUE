@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs'
 import {Box3,Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {boardTransport,dismountTransport,advanceTransport,rideHeight,rideSupport,outdoorRidePoint} from '../src/transportMotion.js'
-import {STATION,STATION_SOLIDS,VEHICLES,transportFor,PARKED} from '../src/transportLayout.js'
+import {STATION,STATION_SOLIDS,VEHICLES,transportFor,PARKED,BOARDING_RECT,nearStation,onStationGround} from '../src/transportLayout.js'
+import {meadowHeight} from '../src/meadowLayout.js'
 import {publishTransport} from '../src/transportState.js'
 import {CHARACTER_PROFILES} from '../src/avatarCharacters.js'
 import {walkHeight,FURNITURE} from '../src/navigation.js'
@@ -12,7 +13,7 @@ import {interactionAt} from '../src/interactions.js'
 import {ROOM_SPOTS} from '../src/layout.js'
 import {floors} from '../src/worldMapLayout.js'
 import {avatarActionState} from '../src/avatarActionState.js'
-import {GARDEN_TREES} from '../src/gardenLayout.js'
+import {GARDEN_TREES,GARDEN_ROCKS} from '../src/gardenLayout.js'
 import {BASEMENT_HEIGHT} from '../src/basementLayout.js'
 import {cafeX,cafeZ} from '../src/cafeExpansion.js'
 const world={end:43.1,entranceOpen:true,gateReady:true}
@@ -29,18 +30,49 @@ test('all eight characters have a matching vehicle and can board at the mapped s
   assert.equal(dismountTransport(p,world),true)
   assert.equal(p.ride,null)
  }
- assert.deepEqual(ROOM_SPOTS.station.slice(0,3),[-6,27.7,0])
+ assert.deepEqual(ROOM_SPOTS.station.slice(0,3),[STATION.boarding.x,STATION.boarding.z,0])
  assert.ok(floors()[0].rooms.some(r=>r.id==='station'))
 })
 test('boarding is restricted to the station, including a matching ground level',()=>{
  for(const character of ['fox','rabbit','labrador','ghost']){for(const [x,z] of [[0,30],[-8,85],[30,-24]])assert.equal(boardTransport(player(character,x,z),world),false);assert.equal(boardTransport({...STATION.boarding,level:7.2,character},world),false)}
 })
+test('every character can board and turn throughout the marked apron in every direction',()=>{
+ const [l,r,b,f]=BOARDING_RECT
+ assert.ok(onStationGround(l,b)&&onStationGround(r,f),'boarding zone is inside the actual platform')
+ for(const c of CHARACTER_PROFILES)for(const x of [l,(l+r)/2,r])for(const z of [b,(b+f)/2,f])for(let yaw=0;yaw<Math.PI*2;yaw+=Math.PI/4){
+  const p={character:c.id,x,z,level:0,bodyYaw:yaw}
+  assert.ok(nearStation(p)&&boardTransport(p,world),`${c.id} ${x}/${z}/${yaw}`)
+  assert.equal(rideSupport(x,z,yaw,p.ride.kind,world),0)
+ }
+})
+test('all characters leave the actual station through its open apron and can dismount outside',()=>{
+ for(const c of CHARACTER_PROFILES){
+  const p={...STATION.boarding,character:c.id,bodyYaw:-Math.PI/2}
+  assert.ok(boardTransport(p,world))
+  for(let i=0;i<600&&p.x<0;i++)advanceTransport(p,{x:1,z:0},1/60,world)
+  assert.ok(p.x>=0,`${c.id}: station exit`)
+  p.ride.speed=0
+  for(let i=0;i<400&&p.z<37;i++)advanceTransport(p,{x:0,z:1},1/60,world)
+  assert.ok(p.z>=37,`${c.id}: garden route`)
+  assert.ok(dismountTransport(p,world))
+  assert.notEqual(walkHeight(p.x,p.z,p.level,world),null)
+ }
+})
+test('expanded platform is level, clear of meadow grass and aligned with its Blender base',()=>{
+ const station=scene.getObjectByName('station'),base=station.getObjectByName('Flush_paving_base')||station.getObjectByName('Flush paving base')
+ assert.ok(base)
+ const bounds=new Box3().setFromObject(base,true)
+ assert.ok(Math.abs(bounds.min.z+STATION.depth/2)<.001&&Math.abs(bounds.max.z-STATION.depth/2)<.001)
+ assert.ok(Math.abs(bounds.max.y)<.001)
+ for(let x=STATION.rect[0];x<=STATION.rect[1];x+=.35)for(let z=32;z<=STATION.rect[3];z+=.15){assert.equal(meadowHeight(x,z),0);assert.ok(onStationGround(x,z,.4))}
+})
 
 test('the station foot approach reaches the entry axis without a furniture collision',()=>{
  // Largest summer canopy envelope: side lobes extend 0.65 + 1.6m in X,
  // and 0.35 + 1.5m in Z. Keep the roof clear in every season.
- for(const [x,z] of GARDEN_TREES)assert.ok(x+2.25<STATION.x-3.4||x-2.25>STATION.x+3.4||z+1.85<STATION.z-1.55||z-1.85>STATION.z+1.65)
- for(let x=-6;x<=0;x+=.1)assert.equal(walkHeight(x,27.7,0,world),0,`x=${x}`)
+ for(const [x,z] of GARDEN_TREES)assert.ok(x+2.25<STATION.x-3.4||x-2.25>STATION.x+3.4||z+1.85<STATION.z+STATION.parkingZ-1.55||z-1.85>STATION.z+STATION.parkingZ+1.65)
+ for(const rock of GARDEN_ROCKS)assert.equal(onStationGround(rock.x,rock.z,.6),false)
+ for(let x=STATION.boarding.x;x<=0;x+=.1)assert.equal(walkHeight(x,STATION.boarding.z,0,world),0,`x=${x}`)
  for(let z=12.8;z<=28;z+=.1)assert.equal(walkHeight(0,z,0,world),0,`entry z=${z}`)
  for(const a of STATION_SOLIDS)for(const b of FURNITURE){
   if(b.id?.startsWith('station-')||b.id?.startsWith('parked-')||b.floor!==0)continue
@@ -74,7 +106,7 @@ test('a complete vehicle stops before the entrance, parked vehicles and narrow o
   const p=rider(character,0,19,0)
   for(let i=0;i<600;i++)advanceTransport(p,{x:0,z:-1},1/60,world)
   assert.ok(p.z>13,character);assert.equal(p.ride.speed,0)
-  assert.equal(rideSupport(-6,30.5,0,p.ride.kind,world),null)
+  assert.equal(rideSupport(PARKED[1].x,PARKED[1].z,0,p.ride.kind,world),null)
  }
  const blocker={id:'transport-test-pole',floor:0,rect:[-.04,.04,27.96,28.04]};FURNITURE.push(blocker)
  try{assert.equal(rideSupport(0,28,0,'motorcycle',world),null)}finally{FURNITURE.splice(FURNITURE.indexOf(blocker),1)}
@@ -92,11 +124,11 @@ test('mounted parking visibility and collision agree; returning restores the par
 })
 test('dismount in an empty parking bay clears the returning vehicle without crossing its neighbours',()=>{
  publishTransport({riding:true,kind:'bicycle'})
- const p={...player('fox',-8,30.5),ride:{kind:'bicycle',speed:0}}
+ const p={...player('fox',PARKED[0].x,PARKED[0].z),ride:{kind:'bicycle',speed:0}}
  assert.ok(dismountTransport(p,world))
  publishTransport({riding:false})
  assert.equal(walkHeight(p.x,p.z,p.level,world),0)
- assert.ok(p.z<29.2)
+ assert.ok(p.z<PARKED[0].z-1.3)
 })
 test('no riding inside buildings, on stairs, in water, or on a higher floor',()=>{
  for(const [x,z] of [[0,0],[0,10],[10,-15.9],[cafeX(-20),cafeZ(22)],[-9,65],[-25,1],[22,8]])assert.equal(outdoorRidePoint(x,z,world),false,`${x}/${z}`)

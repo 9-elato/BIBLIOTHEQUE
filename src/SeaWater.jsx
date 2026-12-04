@@ -4,8 +4,18 @@ import React,{useMemo,useEffect} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {natureMood} from './natureMood'
-export default function SeaWater({position,size,time,weather}){
+export default function SeaWater({position,size,time,weather,coastal=false}){
  const quality=useGraphicsQuality(),segments=oceanSegments(size,quality.density<1)
+ const surface=useMemo(()=>{
+  if(!coastal)return null
+  // One indexed water surface: concentrate vertices at the windows, without
+  // overlapping wave planes or a flat strip between the bay and open sea.
+  const axis=(min,max,nearMin,nearMax)=>{const values=[];for(let v=min;v<max;){values.push(v);v=Math.min(max,v+(v>=nearMin&&v<nearMax?(quality.density<1?1.4:.8):5))}values.push(max);return values}
+  const xs=axis(-128,104,-50,16),zs=axis(-140.5,36,-50,0),g=new THREE.PlaneGeometry(1,1,xs.length-1,zs.length-1),p=g.attributes.position
+  for(let row=0;row<zs.length;row++)for(let col=0;col<xs.length;col++)p.setXYZ(row*xs.length+col,xs[col]-position[0],position[2]-zs[row],0)
+  g.computeBoundingSphere();return g
+ },[coastal,quality.density,position[0],position[2]])
+ useEffect(()=>()=>surface?.dispose(),[surface])
  const m=natureMood(time,weather),clock=useMemo(()=>({value:0}),[])
  const material=useMemo(()=>{
   const mat=new THREE.MeshStandardMaterial({color:m.sea,metalness:.18,roughness:.26})
@@ -31,5 +41,5 @@ export default function SeaWater({position,size,time,weather}){
   return mat
  },[m.sea,clock,position[0],position[2]])
  useEffect(()=>()=>material.dispose(),[material]);useFrame(({clock:c})=>{clock.value=c.elapsedTime})
- return <mesh userData={{noBatch:true}} position={position} rotation={[-Math.PI/2,0,0]} material={material}><planeGeometry args={[...size,...segments]}/></mesh>
+ return <mesh userData={{noBatch:true}} position={position} rotation={[-Math.PI/2,0,0]} material={material} geometry={surface||undefined}>{!surface&&<planeGeometry args={[...size,...segments]}/>}</mesh>
 }

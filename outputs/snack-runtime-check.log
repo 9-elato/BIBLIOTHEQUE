@@ -1,0 +1,32 @@
+(node:24956) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ production avatars use the requested hand, meet the mouth, and return smoothly
+  ✔ ghost (79.608ms)
+  ✔ noa (34.4136ms)
+  ✔ fox (1088.3512ms)
+  ✔ saha (1029.4801ms)
+  ✔ labrador (1709.4123ms)
+  ✔ jindo (2204.4201ms)
+  ✔ rabbit (1065.7181ms)
+  ✔ oat (1079.2886ms)
+✔ production avatars use the requested hand, meet the mouth, and return smoothly (8529.0218ms)
+▶ books leave faces visible and both hands follow the book through posture changes
+  ✔ ghost (57.593ms)
+  ✔ noa (30.1832ms)
+  ✔ fox (911.7141ms)
+  ✔ saha (875.9318ms)
+  ✔ labrador (4111.6575ms)
+  ✔ jindo (5549.9853ms)
+  ✔ rabbit (871.0027ms)
+  ✔ oat (867.5706ms)
+✔ books leave faces visible and both hands follow the book through posture changes (13469.7386ms)
+✔ first scene frame, floor travel, sitting and standing keep a valid player state (39.7123ms)
+✔ shelf trim remains stable when genres reuse local bookcase numbers (13.966ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22184.7906

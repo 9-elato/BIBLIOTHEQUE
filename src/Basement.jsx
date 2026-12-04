@@ -1,6 +1,7 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import ForestSpring from './ForestSpring'
 import SpringRestStations from './SpringRestStations.jsx'
+import {BASEMENT_WALLS} from './basementLayout.js'
 import {BASEMENT_TIMBER_JOINTS,basementLightProfile} from './springSurfaces.js'
 import React from 'react'
 import * as THREE from 'three'
@@ -33,9 +34,7 @@ export default function Basement({time,weather,visible=true}){const lighting=bas
  {cutFloor(BASEMENT_BOUNDS,[SPRING_POOL.x-SPRING_POOL.rx,SPRING_POOL.x+SPRING_POOL.rx,SPRING_POOL.z-SPRING_POOL.rz,SPRING_POOL.z+SPRING_POOL.rz]).map(([l,r,b,f],i)=><B key={'floor'+i} p={[(l+r)/2,H-.13,(b+f)/2]} s={[r-l,.26,f-b]} c="#78604a"/>)}
  {BASEMENT_TIMBER_JOINTS.map(([l,r,b,f],i)=><B key={i} p={[(l+r)/2,H+.008,(b+f)/2]} s={[r-l,.012,f-b]} c="#4a392e"/>)}
  {cutFloor(BASEMENT_BOUNDS).map(([l,r,b,f],i)=><B key={i} p={[(l+r)/2,BASEMENT_CEILING,(b+f)/2]} s={[r-l,.16,f-b]} c="#6b5946"/>)}
- <B p={[16.7,H+2.45,-6.72]} s={[18.8,4.9,.18]} c="#75624c"/>
- <B p={[7.3,H+2.45,1.375]} s={[.18,4.9,10.65]} c="#86765e"/><B p={[7.3,H+2.45,-6.2]} s={[.18,4.9,1.05]} c="#86765e"/>
- <B p={[26.1,H+2.45,0]} s={[.18,4.9,13.4]} c="#6e6a5c"/>
+ {BASEMENT_WALLS.map(({id,rect:[l,r,b,f],color})=><B key={id} p={[(l+r)/2,H+2.45,(b+f)/2]} s={[r-l,4.9,f-b]} c={color}/>)}
  {/* Low timber screens keep the 2.1m central passage open to the forest. */}
  {[[-3.87,5.55],[3.75,5.5]].map(([z,length])=><group key={'screen'+z}>
   <B p={[17.92,H+.62,z]} s={[.20,1.24,length]} c="#746448"/>

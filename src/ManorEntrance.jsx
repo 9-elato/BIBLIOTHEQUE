@@ -6,6 +6,7 @@ import {useFrame} from '@react-three/fiber'
 import {Text} from '@react-three/drei'
 import * as THREE from 'three'
 import GardenDetails from './GardenDetails'
+import {GARDEN_ROCKS} from './gardenLayout.js'
 import {advanceGuardedDoor,entranceDoorBlocks} from './doorMotion'
 import {VESTIBULE_CEILING,VESTIBULE_LIGHT_Y,underside,suspension} from './fixtureMounts'
 
@@ -110,9 +111,7 @@ export default function ManorEntrance({open=false,onToggle=()=>{},season='spring
   {[8,10,12,13.5].map(x=><MeshBox key={'edge'+x} p={[x,.5,17.1]} s={[.08,1,.08]} c="#65533b"/>)}
   <MeshBox p={[0,-.05,20.5]} s={[3.8,.1,17]} c={weather==='rain'?'#929f98':'#c7b7a1'}/>
 
-  {[-1,1].map(side=><group key={side}>
-    {Array.from({length:7},(_,i)=><group key={i}><Round p={[side*(3.4+(i%3)*.55),.24,17.7+i*1.55]} r={.29} c={i%3===0?'#a48862':i%3===1?'#809469':'#9da873'}/></group>)}
-  </group>)}
+  {GARDEN_ROCKS.map(p=><Round key={p.x+':'+p.z} p={[p.x,.24,p.z]} r={.29} c={p.color}/>)}
   {/* The Blender estate supplies the masonry and roofs; keep the live door and lamps. */}
   {[-1.9,1.9].map(x=><WallLamp key={x} x={x} y={3.0} z={12.15} evening={evening}/>)}
   {/* Ivy, porch, garden details */}

@@ -146,8 +146,8 @@ export default function LoungeRoom({weather,time,event}){
   <Box p={[-14.05,5.95,6.7]} s={[13.1,2.2,.25]} c="#c4ad8e"/>
   <Box p={[-14.05,.62,6.7]} s={[13.1,1.24,.25]} c={wood}/>
   {/* Window bank ends meet the side walls, with no open strip to the exterior. */}
-  <Box p={[-19.47,2.425,6.7]} s={[2.26,4.85,.25]} c={ivory}/>
-  <Box p={[-7.72,2.425,6.7]} s={[.44,4.85,.25]} c={ivory}/>
+  <Box p={[-19.47,3.045,6.7]} s={[2.26,3.61,.25]} c={ivory}/>
+  <Box p={[-7.72,3.045,6.7]} s={[.44,3.61,.25]} c={ivory}/>
   {[.15,1.42,6.82].map(y=><group key={y}>
    <Box p={[-15,y,-6.51]} s={[7.4,.12,.15]} c={y>4?ivory:wood}/><Box p={[-8.4,y,-6.51]} s={[1.5,.12,.15]} c={y>4?ivory:wood}/>
    <Box p={[-20.4,y,0]} s={[.15,.12,13.3]} c={y>4?ivory:wood}/>
@@ -175,6 +175,11 @@ export default function LoungeRoom({weather,time,event}){
   <Box p={[-13.4,.36,.15]} s={[1.75,.14,.85]} c="#704c31" map={maps.grain} r={.065}/>
   {[-.66,.66].flatMap(x=>[-.24,.24].map(z=><Foot key={`${x}/${z}`} x={-13.4+x} z={.15+z} map={maps.grain}/>))}
   <Lamp x={-17.9} z={-3.3} time={time}/><Lamp x={-8.25} z={4.9} time={time}/>
+  {/* Three folded throws, grounded beside the wall, outside every seat route. */}
+  <group position={[-19.25,.025,-3.2]}>
+   {['#b6a48a','#815060','#7d8971'].map((c,i)=><group key={c} position={[i%2*.035,i*.095,0]}>
+    {[0,1].map(j=><SoftPad key={j} p={[0,.022+j*.043,0]} s={[.94,.046,.66]} c={c} fabric="knit" seam/>)}</group>)}
+  </group>
   {[0,1,2,3,4,5].map(i=><mesh key={i} position={[-16.35+(i%3-1)*.29,.15+Math.floor(i/3)*.25,-5.8]} rotation={[Math.PI/2,0,0]} castShadow><BlenderPropGeometry kind="cylinder" args={[.123,.15,.67,12]}/><meshStandardMaterial color={i%2?'#624431':'#926c46'} roughness={1}/></mesh>)}
  </StaticBatch>
 }

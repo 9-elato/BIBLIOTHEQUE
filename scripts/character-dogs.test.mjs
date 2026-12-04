@@ -14,6 +14,24 @@ async function load(stem){
 }
 const [fox,rado,jindo]=await Promise.all(['fox_librarian','labrador_arsenal','jindo_ufc'].map(load))
 
+test('smaller matte dog eyes are inset into the face and Rado crown glasses stay removable',()=>{
+ for(const [id,scene] of [['labrador',rado],['jindo',jindo]]){
+  const model=prepareLabrador(scene,id);model.copy.updateMatrixWorld(true)
+  const head=model.copy.getObjectByName('Body_material_3')
+  for(const {node} of model.eyes){
+   const box=new Box3().setFromObject(node,true),c=box.getCenter(new Vector3())
+   const hit=new Raycaster(new Vector3(c.x,c.y,3),new Vector3(0,0,-1)).intersectObject(head,true)[0]
+   assert.ok(hit&&box.max.z-hit.point.z>0&&box.max.z-hit.point.z<.025,'small visible eye dome')
+   assert.ok(box.min.z<hit.point.z,'eye base stays inside the face')
+   assert.equal(node.material.roughness,1);assert.equal(node.material.specularIntensity,0)
+  }
+  const glasses=[];model.copy.traverse(o=>{if(o.name.startsWith('Rado_crown_sunglass'))glasses.push(o)})
+  assert.equal(glasses.length,id==='labrador'?7:0)
+  for(const o of glasses){assert.equal(o.userData.avatarRemovable,true);assert.ok(new Box3().setFromObject(o,true).min.y>new Box3().setFromObject(model.eyes[0].node,true).max.y,'glasses above eyes')}
+  disposeLabrador(model)
+ }
+})
+
 test('Jindo has a shorter muzzle, a full curled plume and a roomy hood with attached cords',()=>{
  const nose=new Box3().setFromObject(jindo.getObjectByName('Body_material_14'))
  assert.ok(nose.max.z<1.16,'nose is tucked back toward the rounded face')

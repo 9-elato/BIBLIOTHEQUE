@@ -1,3 +1,4 @@
+export const alleyProductImage=kind=>(import.meta.env?.BASE_URL||'/')+'images/alley/'+kind+'-catalog.webp'
 export const ALLEY_CATALOG={
  gifts:[['bookmark','황동 책갈피','책 사이에 끼워 두는 작은 달과 별. 오래 읽을수록 손때가 더해집니다.'],['candle','작은 유리 촛대','저녁 책상에 놓기 좋은 호박빛 유리와 낮은 받침.'],['notebook','천 표지 수첩','산책에서 발견한 문장과 그림을 담는 손바닥 크기의 수첩.']],
  pottery:[['mug','손잡이 머그','따뜻한 차와 커피를 담는 유약 머그. 부드러운 미색과 진한 차콜색으로 빚었습니다.'],['teacup','찻잔과 받침','손끝에 얇게 닿는 작은 잔과 둥근 받침 한 쌍.'],['bowl','작은 도자기 그릇','과일이나 사탕을 담기 좋은 낮고 넓은 그릇.']],

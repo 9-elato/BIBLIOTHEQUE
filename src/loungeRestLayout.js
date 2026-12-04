@@ -2,6 +2,7 @@ export const LOUNGE_TRAY={front:1.65,width:.58,depth:.36,top:.57}
 // Solid lower walls from LoungeRoom and SeaVeranda. Navigation expands these
 // actual footprints by the avatar radius, while leaving the sliding door open.
 export const REST_SHELL_SOLIDS=[
+ {id:'lounge-folded-throws',floor:0,rect:[-19.74,-18.73,-3.55,-2.85]},
  {id:'lounge-west-wall',floor:0,rect:[-20.715,-20.465,-6.75,6.75]},
  {id:'lounge-west-panelling',floor:0,rect:[-20.475,-20.3,-6.65,6.65]},
  {id:'lounge-north-west',floor:0,rect:[-20.6,-11.1,-6.825,-6.575]},

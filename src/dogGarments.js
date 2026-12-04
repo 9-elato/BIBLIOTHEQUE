@@ -54,7 +54,7 @@ export function updateDogGarments(model,time,dt,pose={},moving=false){
  for(const key of ['ArmL','ArmR']){
   const arm=model.parts[key]?.node;if(!arm)continue
   const ik=getCinemaArmDeformation(arm)
-  signature.push(...arm.matrix.elements,ik?.active?1:0,...(ik?.active?ik.delta:[0,0,0]),ik?.active?ik.amount:0)
+   signature.push(...arm.matrix.elements,ik?.active?1:0,...(ik?.active?ik.delta:[0,0,0]),ik?.active?ik.amount:0,ik?.articulated?1:0)
  }
  if(signature.length===state.last.length&&signature.every((v,i)=>Math.abs(v-state.last[i])<1e-5))return
  state.last=signature;state.updates++

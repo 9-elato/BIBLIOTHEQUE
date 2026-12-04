@@ -10,12 +10,14 @@ export function positionCinemaCup(out,mouth,lift){return out.set(-.73*(1-lift)+m
 const smooth=t=>{const v=Math.max(0,Math.min(1,t));return v*v*(3-2*v)}
 // One clock drives the paw, food and cup. Popcorn has three complete trips.
 export function cinemaSnackMotion(snack){
- if(!snack)return {lift:0,reach:0,bite:0,kernel:false}
- if(snack.returning)return {...snack.returnFrom,lift:snack.returnFrom.lift*(1-smooth(snack.returnElapsed/.30)),reach:snack.returnFrom.reach*(1-smooth((snack.returnElapsed-.30)/.15)),kernel:false}
- const t=snack.elapsed,cola=snack.kind==='cola',cycle=cola?t:t%2.2
- const lift=cola?smooth((t-.45)/.85)*(1-smooth((t-2.65)/.75)):smooth((cycle-.25)/.55)*(1-smooth((cycle-1.25)/.65))
- return {lift,reach:smooth(t/.25)*(1-smooth((t-(cola?3.5:6.3))/.3)),bite:cola?0:Math.min(3,Math.floor(t/2.2)+1),kernel:!cola&&cycle>.22&&cycle<1.12}
+ if(!snack)return {lift:0,reach:0,upright:0,bite:0,kernel:false}
+ if(snack.returning)return {...snack.returnFrom,lift:snack.returnFrom.lift*(1-smooth(snack.returnElapsed/.30)),reach:snack.returnFrom.reach*(1-smooth((snack.returnElapsed-.30)/.15)),upright:(snack.returnFrom.upright||0)*(1-smooth((snack.returnElapsed-.30)/.15)),kernel:false}
+ const t=snack.elapsed,cola=snack.kind==='cola',cycle=Math.max(0,t-.5)%1.8
+ const lift=cola?smooth((t-.45)/.85)*(1-smooth((t-2.65)/.75)):t<.5||t>=5.9?0:smooth((cycle-.22)/.42)*(1-smooth((cycle-1.05)/.55))
+ const upright=cola?0:smooth(t/.45)*(1-smooth((t-6.1)/.5))
+ return {lift,upright,reach:cola?smooth(t/.25)*(1-smooth((t-3.5)/.3)):smooth((t-.35)/.25)*(1-smooth((t-5.9)/.25)),bite:cola?0:Math.min(3,Math.floor(Math.max(0,t-.5)/1.8)+1),kernel:!cola&&t>=.5&&t<5.9&&cycle>.22&&cycle<1.05}
 }
+export function cinemaBodyRecline(recline,snack){const m=cinemaSnackMotion(snack);return recline*(1-m.upright)-.24*m.upright*(1-m.lift)}
 export function returnCinemaSnack(snack){return snack?.returning?snack:snack?{...snack,returning:true,returnElapsed:0,returnFrom:cinemaSnackMotion(snack)}:null}
 export function applyCinemaAction(seating,action,kit){
  if(!seating?.seat.recliner||seating.phase!=='seated')return false

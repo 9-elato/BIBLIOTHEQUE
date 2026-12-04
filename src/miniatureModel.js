@@ -21,6 +21,7 @@ export function miniatureModel(source,{goods=false}={}){
    }
    if(/Olive knit/i.test(name))return upholstery('#687247','knit')
    if(/woven upholstery/i.test(name))return upholstery('#'+color,'linen')
+   if(/Forest velvet/i.test(name))return upholstery('#'+color,'velvet')
    if(/leather/i.test(name))return miniatureMaterial('#'+color,'leather')
    if(/ceramic/i.test(name))return miniatureMaterial('#'+color,'ceramic')
    if(/^Paper$/i.test(name))return miniatureMaterial('#'+color,'paper')

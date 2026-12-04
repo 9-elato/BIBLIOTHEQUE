@@ -1,5 +1,6 @@
 // Cafe-local coordinates stay stable: every rendered and interactive point uses
 // the same translation into the separate neighbourhood south of the manor.
+import {shopInterior,localShopPoint,interiorFixtures,candyGardenBlocks,candyBridgeLift} from './alleyInteriorLayout.js'
 export const CAFE_OFFSET=[0,60]
 export const ALLEY_BOUNDS=[-37,8,58,117]
 export const ALLEY_LANE=[-13,-3,70,115]
@@ -47,10 +48,12 @@ const SHOP_FIXTURES={pub:[
  ...[-.6,1.1].map(z=>({id:'stool-'+z,type:'stool',x:-2.45,z,w:.5,d:.5})),
  {id:'window',type:'display',x:-2.45,z:3.25,w:2.2,d:.6},
  ]}
-export const shopFixtures=s=>SHOP_FIXTURES[s.kind]||[]
+export const shopFixtures=s=>(s.interior?interiorFixtures:SHOP_FIXTURES)[s.kind]||[]
+export const ALLEY_INTERIORS=ALLEY_SHOPS.map(shopInterior)
+export const exteriorFixtures=s=>shopFixtures(s).filter(f=>f.id==='window')
 export const shopDoor=s=>s.kind==='pub'?null:{x:1.03,z:s.d/2+.85,w:.14,d:1.7}
-export function shopWalls(s){const gap=s.kind==='pub'?3:1.9,side=(s.w-gap)/2;return [
- ...(shopDoor(s)?[shopDoor(s)]:[]),
+export function shopWalls(s){const gap=s.kind==='pub'?3:s.interior?2.4:1.9,side=(s.w-gap)/2;return [
+ ...(!s.interior&&shopDoor(s)?[shopDoor(s)]:[]),
  {x:-s.w/2,z:0,w:.22,d:s.d},{x:s.w/2,z:0,w:.22,d:s.d},
  ...[-1,1].map(a=>({x:a*(s.w+gap)/4,z:s.d/2,w:side,d:.22})),
  ...(s.kind==='pub'?[-1,1].map(a=>({x:a*(s.w+gap)/4,z:-s.d/2,w:side,d:.22})):[{x:0,z:-s.d/2,w:s.w,d:.22}]),
@@ -61,13 +64,27 @@ export const ALLEY_STREET_PROPS=[
  {id:'lane-bench',type:'bench',x:-12.1,z:110,w:.8,d:2.1},
 ]
 export const ALLEY_SOLIDS=[
- ...ALLEY_SHOPS.flatMap(s=>[...shopWalls(s).map((p,i)=>({id:s.id+'-wall-'+i,...p})),...shopFixtures(s).map(p=>({...p,id:s.id+'-'+p.id}))].map(p=>({id:p.id,floor:0,rect:shopRect(s,p.x,p.z,p.w,p.d)}))),
+ ...[...ALLEY_SHOPS,...ALLEY_INTERIORS].flatMap(s=>[...shopWalls(s).map((p,i)=>({id:s.id+'-wall-'+i,...p})),...(s.interior?shopFixtures(s):exteriorFixtures(s)).map(p=>({...p,id:s.id+'-'+p.id}))].map(p=>({id:(s.interior?'interior-':'')+p.id,floor:0,rect:shopRect(s,p.x,p.z,p.w,p.d)}))),
  ...ALLEY_STREET_PROPS.map(p=>({id:'alley-'+p.id,floor:0,rect:[p.x-p.w/2,p.x+p.w/2,p.z-p.d/2,p.z+p.d/2]})),
 ]
 const inside=(x,z,r,margin=0)=>x>=r[0]+margin&&x<=r[1]-margin&&z>=r[2]+margin&&z<=r[3]-margin
-export const onAlleyGround=(x,z)=>inside(x,z,ALLEY_BOUNDS)||inside(x,z,ALLEY_APPROACH)
-export function alleyWalk(x,z){return onAlleyGround(x,z)?!ALLEY_SOLIDS.some(p=>inside(x,z,p.rect,-.23)):null}
-export function alleyZone(x,z){const s=ALLEY_SHOPS.find(s=>inside(x,z,shopBounds(s)));return s?.name||(inside(x,z,ALLEY_BOUNDS)?'작은 골목':inside(x,z,ALLEY_APPROACH)&&z>32?'골목 산책길':null)}
+export const alleyInteriorAt=(x,z)=>ALLEY_INTERIORS.find(s=>{const [a,b]=localShopPoint(s,x,z);return Math.abs(a)<s.w/2+.12&&Math.abs(b)<s.d/2+1.5})
+export const onAlleyGround=(x,z)=>inside(x,z,ALLEY_BOUNDS)||inside(x,z,ALLEY_APPROACH)||!!alleyInteriorAt(x,z)
+export function alleyWalk(x,z){if(!onAlleyGround(x,z))return null;const room=alleyInteriorAt(x,z);return !ALLEY_SOLIDS.some(p=>inside(x,z,p.rect,-.23))&&!(room?.kind==='candy'&&candyGardenBlocks(...localShopPoint(room,x,z)))}
+export function alleyFloorLift(x,z){const s=alleyInteriorAt(x,z);return s?.kind==='candy'?candyBridgeLift(...localShopPoint(s,x,z)):0}
+export function alleyZone(x,z){const s=alleyInteriorAt(x,z)||ALLEY_SHOPS.find(s=>inside(x,z,shopBounds(s)));return s?.name||(inside(x,z,ALLEY_BOUNDS)?'작은 골목':inside(x,z,ALLEY_APPROACH)&&z>32?'골목 산책길':null)}
 export const ALLEY_ROOM_SPOTS={alley:[-8,73,0,Math.PI],...Object.fromEntries(ALLEY_SHOPS.map(s=>{const [x,z]=shopPoint(s,0,s.d/2-1.15);return [s.id,[x,z,0,-s.turn]]}))}
 export function alleyTerrainWeight(x,z){const distance=Math.min(...[ALLEY_BOUNDS,ALLEY_APPROACH].map(r=>Math.max(r[0]-x,x-r[1],r[2]-z,z-r[3],0))),t=Math.min(1,distance/5);return t*t*(3-2*t)}
-export function nearbyAlleyShop(s){if(Math.abs(s.level)>.15)return null;return ALLEY_SHOPS.find(p=>{const [x,z]=shopPoint(p,0,p.d/2-1.15);return Math.hypot(s.x-x,s.z-z)<2.1})||null}
+export function nearbyAlleyShop(s){if(Math.abs(s.level)>.15)return null;const room=alleyInteriorAt(s.x,s.z);if(room)return ALLEY_SHOPS.find(p=>p.id===room.id);return ALLEY_SHOPS.find(p=>{const [x,z]=shopPoint(p,0,p.d/2-1.15);return Math.hypot(s.x-x,s.z-z)<2.1})||null}
+export function alleyPortalTransition(previous,current){
+ if(Math.abs(current.level)>.15)return null
+ const inner=alleyInteriorAt(current.x,current.z)
+ if(inner){const [x,z]=localShopPoint(inner,current.x,current.z),[,beforeZ]=localShopPoint(inner,previous.x,previous.z),outer=ALLEY_SHOPS.find(s=>s.id===inner.id)
+  const face=z>inner.d/2-.35&&beforeZ<=inner.d/2-.35?1:inner.kind==='pub'&&z< -inner.d/2+.35&&beforeZ>=-inner.d/2+.35?-1:0
+  if(face&&Math.abs(x)<1.05){const exitX=outer.kind==='pub'?x:Math.max(-.65,Math.min(.65,x)),[wx,wz]=shopPoint(outer,exitX,face*(outer.d/2+.85));return {x:wx,z:wz,level:0}}
+ }else for(const outer of ALLEY_SHOPS){const [x,z]=localShopPoint(outer,current.x,current.z),[,beforeZ]=localShopPoint(outer,previous.x,previous.z),threshold=outer.d/2-1.6
+  const face=z<threshold&&beforeZ>=threshold?1:outer.kind==='pub'&&z>-threshold&&beforeZ<=-threshold?-1:0
+  if(face&&Math.abs(x)<outer.w/2-.35&&Math.abs(z)<outer.d/2){const inner=ALLEY_INTERIORS.find(s=>s.id===outer.id),entryX=Math.max(-.65,Math.min(.65,x)),[wx,wz]=shopPoint(inner,entryX,face*(inner.d/2-1.5));return {x:wx,z:wz,level:0}}
+ }
+ return null
+}

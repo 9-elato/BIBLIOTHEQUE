@@ -7,6 +7,7 @@ import SpringExitDrops from './SpringExitDrops.jsx'
 import {SPRING_CUP_SHELF,springCupShelfBlend} from './springRest.js'
 import {seatDrinkCoaster,seatDrinkHand,bookBarGlassMotion} from './bookBarRest.js'
 import {createCinemaArm,poseCinemaArm,disposeCinemaArm} from './cinemaArmRig.js'
+import {createCinemaHead,poseCinemaHead,restoreCinemaHead} from './cinemaHeadPose.js'
 import {PENS} from './quietActivities.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react'
@@ -34,10 +35,13 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
  const strawTip=cinemaStrawTip(character)
  const seatCupPose=useMemo(createSeatDrinkPose,[])
  const arms=useRef({left:null,right:null})
+ const snackHead=useRef(null)
  useLayoutEffect(()=>{
   const value={left:createCinemaArm(rig.hand,character),right:createCinemaArm(rig.right,character)};arms.current=value
-  return()=>{disposeCinemaArm(value.left);disposeCinemaArm(value.right);arms.current={left:null,right:null}}
+  snackHead.current=createCinemaHead(model,root.current,character)
+  return()=>{restoreCinemaHead(snackHead.current);disposeCinemaArm(value.left);disposeCinemaArm(value.right);arms.current={left:null,right:null}}
  },[rig,character])
+ useFrame(()=>restoreCinemaHead(snackHead.current),-2.5)
  useFrame((_,dt)=>{
   if(!root.current)return
   root.current.updateWorldMatrix(true,false);rig.inverse.copy(root.current.matrixWorld).invert()
@@ -66,6 +70,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   snackRoot.current.visible=Boolean(cinema&&snack?.kind==='popcorn')
   kernel.current.visible=motion.kernel
   soda.current.visible=Boolean(cinema&&kit.cola)
+  poseCinemaHead(snackHead.current,root.current,snack?.kind==='popcorn'?motion.lift:0)
   avatarMouthPoint(model,character,rig.inverse,rig.mouthPoint,mouthProbe)
   if(teaCup.current.visible){const lift=ritual.stage==='sipping'?Math.sin(Math.PI*Math.min(2.4,ritual.elapsed)/2.4):0;teaCup.current.position.set(.28,.65,.61).lerp(rig.target.copy(rig.mouthPoint).add(rig.delta.set(0,-.28,.13)),lift);teaCup.current.rotation.z=0}
   if(teaCup.current.visible&&q?.kind==='quiet-spring-tea'){
@@ -82,14 +87,20 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   poseCinemaCup(soda.current,root.current.matrixWorld,rig.mouthPoint,drinking?lift:0,cinemaCupPose,strawTip)
   poseCinemaBucket(popcornBucket.current,cinemaCupPose)
   popcornBucket.current.updateWorldMatrix(true,false)
-  snackRoot.current.position.set(0,.205,0).applyMatrix4(popcornBucket.current.matrixWorld).applyMatrix4(rig.inverse).lerp(rig.target.copy(rig.mouthPoint).add(rig.delta.set(.025,0,.045)),lift)
-  snackRoot.current.position.z+=.34*Math.sin(Math.PI*lift)
+  snackRoot.current.position.set(-.14,.18,-.08).applyMatrix4(popcornBucket.current.matrixWorld).applyMatrix4(rig.inverse).lerp(rig.target.copy(rig.mouthPoint),lift)
+  snackRoot.current.position.z+=.045*Math.sin(Math.PI*lift)
   if(snack&&cinema){
    if(drinking){soda.current.updateWorldMatrix(true,false);rig.target.set(-.12,.24,0).applyMatrix4(soda.current.matrixWorld).applyMatrix4(rig.inverse)}
-   else rig.target.copy(snackRoot.current.position).add(rig.delta.set(.04,-.025,0))
+   else rig.target.copy(snackRoot.current.position)
    ghostHand(drinking?'right':'left',rig.target,motion.reach)
    rig.target.applyMatrix4(root.current.matrixWorld)
-   poseCinemaArm(drinking?arms.current.right:arms.current.left,rig.target,motion.reach)
+   const activeArm=drinking?arms.current.right:arms.current.left
+   poseCinemaArm(activeArm,rig.target,motion.reach,!drinking)
+   if(!drinking&&activeArm){
+    // Keep the kernel on the real paw even at the edge of its reach envelope.
+    snackRoot.current.position.copy(activeArm.reached).applyMatrix4(rig.inverse)
+    snackRoot.current.position.add(rig.delta.copy(rig.mouthPoint).sub(snackRoot.current.position).normalize().multiplyScalar(.025*lift))
+   }
    poseCinemaArm(drinking?arms.current.left:arms.current.right,rig.target,0)
   }else {
    const reading=book&&(!drink||bar?.stage==='parked')&&avatarActionState(pose?.current).carry,climbing=pose?.current?.climbing,handlebar=['bicycle','motorcycle'].includes(pose?.current?.transport)

@@ -1,4 +1,5 @@
 import {cafeWalk,inCafe} from './cafeLayout.js'
+import {STATION} from './transportLayout.js'
 import {cafeX,cafeZ} from './cafeExpansion.js'
 import {alleyWalk,alleyZone,ALLEY_ROOM_SPOTS} from './villageLayout.js'
 import {onSunkenGardenVoid} from './outdoorTransitions.js'
@@ -22,7 +23,7 @@ export function genreOf(category) {
 }
 
 export const ROOM_SPOTS = {
-  station:[-6,27.7,0,Math.PI],
+  station:[STATION.boarding.x,STATION.boarding.z,0,Math.PI/2],
   ...ALLEY_ROOM_SPOTS,
   raincorridor:[24.1,-15.9,0,0],
   eastmeadow:[21,-19,0,Math.PI/2],

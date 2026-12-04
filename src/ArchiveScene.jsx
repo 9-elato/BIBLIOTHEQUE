@@ -20,7 +20,7 @@ import {resolvedSeason,seasonEvent} from './seasonPalette.js'
 import {SeasonalOutdoors,SeasonalInteriors} from './SeasonalDetails.jsx'
 import {setInteractionWorld} from './interactionReach.js'
 import {shortcutAllowed,shortcutAction} from './shortcuts'
-import {applyCinemaAction,advanceCinemaSnack,returnCinemaSnack,cinemaSeatMotion} from './cinemaActions.js'
+import {applyCinemaAction,advanceCinemaSnack,returnCinemaSnack,cinemaSeatMotion,cinemaBodyRecline} from './cinemaActions.js'
 import {readCinemaKit} from './cinemaKitState'
 import {recordStorage} from './recordStorage'
 import CinemaKit from './CinemaKit'
@@ -28,13 +28,15 @@ import {cinemaCurtain} from './cafeExpansion'
 import {findClickPathAsync,enteringCafe} from './clickNavigation'
 import BookCafe from './BookCafe'
 import VillageAlley from './VillageAlley.jsx'
-import {alleyZone} from './villageLayout.js'
+import {alleyZone,alleyPortalTransition,alleyFloorLift} from './villageLayout.js'
 import {cafeEntranceBlocks} from './cafeEntrance.js'
 import {studyGardenDoorBlocks} from './studyGardenDoor.js'
 import VegetationSun from './VegetationSun'
 import {useEnvironmentAudio} from './environmentAudio'
 
 import {THIRD_PERSON_ELEVATION} from './upperArchitecture'
+import {drivingView,frameInRect} from './sceneFraming.js'
+import {useScenePanels} from './useScenePanels.js'
 import {verandaRestView} from './verandaView.js'
 import DriftingClouds from './DriftingClouds'
 import {sceneLighting} from './natureMood'
@@ -51,7 +53,7 @@ import LoungeBlanket from './LoungeBlanket'
 import {toggleGlassDoor} from './greenhouseLayout'
 import StudyRoom from './StudyRoom'
 import {toggleStudyDoor} from './studyLayout'
-import {movementVector,facingForMovement,frontViewYaw,behindViewYaw} from './cameraMovement'
+import {movementVector,facingForMovement,frontViewYaw,behindViewYaw,followViewYaw} from './cameraMovement'
 import {ATTIC_EXPANSION,ATTIC_SCREEN_TARGET} from './atticLayout'
 import PaperSpirits from './PaperSpirits'
 import AtmosphereDetails from './AtmosphereDetails'
@@ -89,11 +91,14 @@ import {SEATS,startSitting,startStanding,advanceSeating} from './seating'
 const MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
 const AtticGLB=lazy(()=>import('./AtticGLB'))
 function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,glassDoor,studyDoor,onMusic,ladders,onExperience,onCloseSecret,mode,blocked,joy,books,onZone,teleport,character,heldBook,layout,entranceOpen,gateReady,gateOpening,onKey,onInteraction,onToggleEntrance,onOpenNotes,onGenre,onTravel,onRead,canPlace,onPlaceNearby,onSeatStatus}) {
-  const {gl,scene,camera}=useThree()
+  const {gl,scene,camera,invalidate,size}=useThree()
+  const clearArea=useScenePanels(gl.domElement,invalidate)
+  const framingPoint=useMemo(()=>new THREE.Vector3(),[])
   const ray=useMemo(()=>new THREE.Raycaster(),[])
   const rayDirection=useMemo(()=>new THREE.Vector3(),[])
   const eye=useMemo(()=>new THREE.Vector3(),[])
   const cameraDistance=useRef(6)
+  const cameraElevation=useRef(Math.tan(THIRD_PERSON_ELEVATION))
   const occlusion=useRef({elapsed:1,safe:6,objects:[],hits:[],eye:new THREE.Vector3(),direction:new THREE.Vector3(),zone:null})
   const cameraYaw=useRef(0)
   const avatar=useRef()
@@ -107,6 +112,13 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
   const lastHint=useRef('')
   const hintScheduler=useMemo(()=>createHintScheduler(),[])
   const state=useRef({x:0,z:23,level:0,yaw:0,bodyYaw:0,pitch:0,keys:new Set(),pointer:null,lx:0,ly:0,seated:null})
+  useEffect(()=>{
+    const s=state.current
+    // Preserve the actual view when switching while seated; the first-person
+    // seat convention has a half-turn offset that third-person orbit does not.
+    s.yaw=cameraYaw.current-(mode==='first'&&s.seated&&!s.seated.seat.id.startsWith('veranda-')?Math.PI:0)
+    if(mode==='third')s.manualOrbit=false
+  },[mode])
   const autoWalk=useRef(null),tap=useRef(null),destination=useRef()
   const touch=useRef(new Map())
   const zoom=useRef(1)
@@ -135,7 +147,7 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
       const [x,z,level,yaw]=spot
       const s=state.current
       s.ride=null;publishTransport({riding:false,message:''})
-      Object.assign(s,{x,z,level,yaw,bodyYaw:-yaw,pitch:0})
+      Object.assign(s,{x,z,level,yaw,bodyYaw:-yaw,pitch:0,manualOrbit:false})
       cameraYaw.current=yaw
       autoWalk.current=null;s.keys.clear();s.seated=null;s.verandaPending=null;s.ritual=null;if(s.ladder)s.ladder.item.occupied=false;s.ladder=null;pose.current={amount:0}
     }
@@ -214,7 +226,7 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
     const alignCamera=()=>{
       if(status.current.blocked||status.current.mode==='overview'||tour.current?.running)return
       const facing=status.current.mode==='first'&&!s.seated?-s.yaw:s.bodyYaw
-      s.bodyYaw=facing;s.yaw=behindViewYaw(facing);s.pitch=0;s.skyGaze=false;s.cinema=false
+      s.bodyYaw=facing;s.yaw=behindViewYaw(facing);s.pitch=0;s.skyGaze=false;s.cinema=false;s.manualOrbit=false
       s.pointer=null;tap.current=null;touch.current.clear();zoom.current=1
       window.dispatchEvent(new Event('library-third-person'))
     }
@@ -236,7 +248,7 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
       if(command==='front'&&!tour.current?.running){
         e.preventDefault()
         const facing=ui.mode==='first'&&!s.seated?-s.yaw:s.bodyYaw
-        s.bodyYaw=facing;s.yaw=frontViewYaw(facing);s.pitch=-.05
+        s.bodyYaw=facing;s.yaw=frontViewYaw(facing);s.pitch=-.05;s.manualOrbit=true
         s.keys.clear();s.pointer=null
         window.dispatchEvent(new Event('library-third-person'))
       }
@@ -272,7 +284,8 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
       }
       if(s.pointer!==e.pointerId||status.current.blocked)return
       if(tap.current&&!tap.current.moved)return
-      s.yaw-=(e.clientX-s.lx)*.004
+      if(status.current.mode==='third'&&!s.manualOrbit)s.yaw=cameraYaw.current
+      s.manualOrbit=true;s.yaw-=(e.clientX-s.lx)*.004
       s.pitch=THREE.MathUtils.clamp(s.pitch-(e.clientY-s.ly)*.004,-.83,.83)
       s.lx=e.clientX;s.ly=e.clientY
     }
@@ -369,7 +382,7 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
     if(blocked){autoWalk.current=null;state.current.keys.clear();state.current.pointer=null;touch.current.clear()}
   },[blocked])
   useFrame(({camera},dt)=>{
-    const s=state.current
+    const s=state.current,portalBefore={x:s.x,z:s.z,level:s.level}
     const keys=s.keys
     const active=mode!=='overview'
     const direction=(positive,negative)=>Number(positive.some(key=>keys.has(key)))-Number(negative.some(key=>keys.has(key)))
@@ -400,6 +413,7 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
     }
     if(front||side||blocked||s.ride||s.seated||s.ladder||!active)autoWalk.current=null
     if(autoWalk.current?.length){const goal=autoWalk.current[0],d=Math.hypot(goal.x-s.x,goal.z-s.z);if(d<.08)autoWalk.current.shift();else{const step=Math.min(d,3.6*Math.min(dt,.05)),before={x:s.x,z:s.z,level:s.level};Object.assign(s,movePlayer(s,(goal.x-s.x)/d*step,(goal.z-s.z)/d*step,world));if(Math.hypot(s.x-before.x,s.z-before.z)<step*.5){if(!((cafeDoor.open&&cafeDoor.amount<1&&cafeEntranceBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,cafeDoor))||(gardenDoor.open&&gardenDoor.amount<1&&studyGardenDoorBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,gardenDoor)))){autoWalk.current=null;setWalkFeedback('blocked')}}else{moving.current=true;s.bodyYaw=facingForMovement(s.bodyYaw,s.x-before.x,s.z-before.z,dt)}}}
+    if(!s.ride&&!blocked){const transfer=alleyPortalTransition(portalBefore,s);if(transfer){Object.assign(s,transfer);autoWalk.current=null;s.lastCafePoint=null;cameraDistance.current=3;setWalkFeedback('idle')}}
     if(s.lastCafePoint&&enteringCafe(s.lastCafePoint,s))window.dispatchEvent(new Event('cafe-door-bell'))
     s.lastCafePoint={x:s.x,z:s.z,level:s.level}
     const route=autoWalk.current
@@ -432,6 +446,7 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
       if(result.seating){result.seating.snack=result.seating.phase==='seated'?advanceCinemaSnack(oldSeat.snack,dt):null}
       completedSeatActivities(oldSeat,result.seating,!!drinkSnapshot()).forEach(id=>stampPassport(id))
       pose.current={...result.pose,seatId:oldSeat.seat.id,bookbar:result.seating?.bookbar,cinema:Boolean(oldSeat.seat.recliner),snack:result.seating?.snack,ritual:s.ritual}
+      if(oldSeat.seat.recliner)pose.current.recline=cinemaBodyRecline(result.pose.recline||0,result.seating?.snack)
       moving.current=moving.current||Boolean(result.pose.walking)
       s.x=result.pose.x;s.z=result.pose.z;visualY=result.pose.y
       avatar.current.rotation.y=result.pose.rotation
@@ -460,11 +475,11 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
     const drying=springDryProgress()
     if(drying!==null&&!s.seated&&!s.ladder&&!quietMotion.kind&&s.level<0)pose.current.quiet={kind:'quiet-spring-dry',stage:'drying',progress:drying}
     if(quietMotion.kind&&['quiet-herb','quiet-rain','quiet-spring-tea'].includes(quietMotion.kind))pose.current.ritual={kind:'tea',stage:quietMotion.stage,elapsed:Math.min(2.4,(Date.now()-quietMotion.started)/1000),color:quietMotion.color}
-    cinemaSeatMotion.clear();if(s.seated?.seat.recliner)cinemaSeatMotion.set(s.seated.seat.id,pose.current.recline||0)
+    cinemaSeatMotion.clear();if(s.seated?.seat.recliner)cinemaSeatMotion.set(s.seated.seat.id,s.seated.recline||0)
     avatar.current.rotation.order='YXZ'
     avatar.current.rotation.x=pose.current.recline||0
     if(s.ride){const r=s.ride,a=rideHeight(s.x-Math.sin(r.yaw)*.55,s.z-Math.cos(r.yaw)*.55,world,s.level),b=rideHeight(s.x+Math.sin(r.yaw)*.55,s.z+Math.cos(r.yaw)*.55,world,s.level);avatar.current.rotation.x=a!==null&&b!==null?Math.atan2(b-a,1.1):0}
-    visualY+=bookBarFloorLift(s.x,s.z,s.level,pose.current.amount||0)
+    visualY+=bookBarFloorLift(s.x,s.z,s.level,pose.current.amount||0)+alleyFloorLift(s.x,s.z)
     avatar.current.position.set(s.x,visualY*WORLD_HEIGHT_SCALE,s.z)
     Object.assign(playerPosition.current,{x:s.x,z:s.z,level:s.level});setInteractionWorld(playerPosition.current,scene)
     const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'?(pose.current.bathStage==='edge'?'가장자리에 앉는 중':pose.current.bathStage==='feet'?'발부터 천천히 담그는 중':pose.current.bathStage==='lower'?'몸을 천천히 낮추는 중':'앉는 중'):s.seated.phase==='leaving'?(s.seated.seat.bathing?'가장자리에 앉아 발을 빼는 중':'일어나는 중'):s.seated.bookbar?bookBarRestLabel(s.seated.bookbar):s.seated.seat.bathing?'따뜻한 물에서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='lying'?'누워 읽기':heldBook?'독서 중':'휴식 중'}`:''
@@ -473,43 +488,68 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
     if(zone!==currentZone.current){currentZone.current=zone;onZone(zone)}
     if(!active){avatar.current.visible=false;return}
     let follow=0
+    const thirdPerson=mode==='third'||Boolean(s.ride)
     const verandaSeated=s.seated?.seat.id.startsWith('veranda-'),seaView=verandaSeated?verandaRestView(character,pose.current.amount):null
-    const desiredYaw=s.yaw+(s.seated&&mode==='first'&&!verandaSeated?Math.PI:0)
+    if(moving.current||s.ride&&Math.abs(s.ride.speed)>.05)s.manualOrbit=false
+    const desiredYaw=thirdPerson?followViewYaw(s.ride?s.ride.yaw:s.bodyYaw,s.yaw,s.manualOrbit):s.yaw+(s.seated&&mode==='first'&&!verandaSeated?Math.PI:0)
+    // Keep held directional input stable while the camera follows a turn.
+    // Once released, the next movement starts along the new forward view.
+    if(thirdPerson&&!s.manualOrbit&&!front&&!side&&!s.seated)s.yaw=desiredYaw
     cameraYaw.current+=Math.atan2(Math.sin(desiredYaw-cameraYaw.current),Math.cos(desiredYaw-cameraYaw.current))*(1-Math.exp(-7*Math.min(dt,.1)))
     const cameraSin=Math.sin(cameraYaw.current),cameraCos=Math.cos(cameraYaw.current)
     eye.set(s.x,visualY*WORLD_HEIGHT_SCALE+(seaView?seaView.eye:1.65-.65*pose.current.amount-.65*(pose.current.recline||0)/(Math.PI/2)),s.z)
-    if(mode==='third'){
-      rayDirection.set(-cameraSin,pose.current.recline>.1?1:seaView?seaView.elevation:Math.tan(THIRD_PERSON_ELEVATION),cameraCos).normalize()
-      ray.set(eye,rayDirection);ray.far=6.15;ray.near=.12
+    if(thirdPerson){
+      const view=drivingView(Boolean(s.ride))
+      const elevation=s.ride?Math.tan(view.elevation):pose.current.recline>.1?1:seaView?seaView.elevation:Math.tan(THIRD_PERSON_ELEVATION)
+      cameraElevation.current=THREE.MathUtils.damp(cameraElevation.current,elevation,5,Math.min(dt,.1))
+      rayDirection.set(-cameraSin,cameraElevation.current,cameraCos).normalize()
+      ray.set(eye,rayDirection);ray.far=view.distance+.15;ray.near=.12
       const check=occlusion.current
       check.elapsed+=dt
       const changed=check.eye.distanceToSquared(eye)>.0001||check.direction.distanceToSquared(rayDirection)>.00001
       // Check promptly while moving; stationary views still check animated doors.
-      if(check.zone!==zone||check.elapsed>=(changed?1/30:1/8)){
+      if(check.distance!==view.distance||check.zone!==zone||check.elapsed>=(changed?1/30:1/8)){
         check.elapsed=0
+        check.distance=view.distance
         check.zone=zone
         check.eye.copy(eye);check.direction.copy(rayDirection)
         check.hits.length=0
         ray.intersectObjects(collectCameraObstacles(scene,check.objects),false,check.hits)
         const hit=check.hits[0]
-        check.safe=hit?Math.max(0,hit.distance-.35):6
+        check.safe=hit?Math.min(view.distance,Math.max(0,hit.distance-.35)):view.distance
       }
       const safe=check.safe
       cameraDistance.current=safe<cameraDistance.current?safe:THREE.MathUtils.damp(cameraDistance.current,safe,8,dt)
       follow=cameraDistance.current
     }
-    avatar.current.visible=mode==='third'&&follow>1.05
+    avatar.current.visible=thirdPerson&&follow>1.05
     camera.position.copy(eye).addScaledVector(rayDirection,follow)
 
     look.set(s.x+cameraSin*5,eye.y+s.pitch*5,s.z-cameraCos*5)
-    if(mode==='third')look.set(s.x,eye.y+s.pitch*3,s.z)
-    if(mode==='third'&&pose.current.recline>.1)look.copy(eye)
+    if(thirdPerson)look.set(s.x,eye.y+s.pitch*3,s.z)
+    if(thirdPerson&&pose.current.recline>.1)look.copy(eye)
     if(s.skyGaze&&['meadow-rest','terrace-sofa'].includes(s.seated?.seat.id)&&s.seated.phase==='seated'){camera.position.set(s.x,visualY+.35,s.z);if(s.seated.seat.id==='terrace-sofa')look.set(s.x,visualY+8,s.z+4);else look.set(s.x+Math.sin(s.yaw)*4,visualY+8,s.z-Math.cos(s.yaw)*4);avatar.current.visible=false}
     if(s.cinema&&s.seated?.posture==='lying'){camera.position.copy(eye);look.set(ATTIC_SCREEN_TARGET[0],ATTIC_SCREEN_TARGET[1]*WORLD_HEIGHT_SCALE,ATTIC_SCREEN_TARGET[2])}
-    const baseFov=mode==='third'?73:69
+    const baseFov=thirdPerson?73:69
     const desiredFov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov/2))/zoom.current))
     if(Math.abs(camera.fov-desiredFov)>.05){camera.fov=THREE.MathUtils.damp(camera.fov,desiredFov,7,dt);camera.updateProjectionMatrix()}
     camera.lookAt(look)
+    // Reframe the avatar into the largest unobscured part of the canvas. This
+    // also works after dragging a panel, opening the keyboard or resizing it.
+    if(camera.view?.enabled)camera.clearViewOffset()
+    if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
+    if(thirdPerson&&avatar.current.visible&&clearArea.current){
+      camera.updateMatrixWorld(true);avatar.current.updateWorldMatrix(true,false)
+      const bounds={left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity},radius=s.ride?1.65:.82
+      for(const x of [-radius,radius])for(const y of [-.25,2.05])for(const z of [-radius,radius]){
+        framingPoint.set(x,y,z).applyMatrix4(avatar.current.matrixWorld).project(camera)
+        const px=(framingPoint.x+1)*size.width/2,py=(1-framingPoint.y)*size.height/2
+        bounds.left=Math.min(bounds.left,px);bounds.right=Math.max(bounds.right,px);bounds.top=Math.min(bounds.top,py);bounds.bottom=Math.max(bounds.bottom,py)
+      }
+      const frame=frameInRect(bounds,clearArea.current,size.width,size.height)
+      camera.zoom=frame.zoom
+      camera.setViewOffset(size.width,size.height,frame.offsetX,frame.offsetY,size.width,size.height)
+    }
   },-3)
   return <><mesh ref={destination} visible={false} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><ringGeometry args={[.26,.35,40]}/><meshBasicMaterial color="#f4dfad" transparent opacity={.85} depthWrite={false}/></mesh><group ref={avatar} userData={{player:true}} visible={mode==='third'}>
     <LoungeBlanket lap pose={pose} enabled={blanket}/><LoungeBlanket lap privateOnly pose={pose}/>
@@ -565,7 +605,7 @@ function ArchiveScene({cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[
     <ambientLight color={light.ambientColor} intensity={light.ambient}/>
     <hemisphereLight args={[light.bounceColor,'#665b48',light.hemisphere]}/>
     <VegetationSun light={light}/>
-    <SeasonContext.Provider value={resolvedSeason(season)}><group scale={[1,WORLD_HEIGHT_SCALE,1]}><TransportStation time={time}/><VillageAlley time={time} weather={weather} onOpen={onExperience}/><BookCafe door={cafeDoor} playerPosition={playerPosition} config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><RainCorridor weather={weather}/><HerbTeaCorner/><SeasonalOutdoors weather={weather} time={time}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow gardenDoor={gardenDoor} playerPosition={playerPosition} studyOpen={gateReady} end={layout.end} weather={weather}/><Basement time={time} weather={weather} visible={outside||map||['중앙 홀','서가','동쪽 잔디 들판','지붕 있는 회랑','지하 계단','지하 숲 라운지','숲 온천'].includes(localZone)}/>
+    <SeasonContext.Provider value={resolvedSeason(season)}><group scale={[1,WORLD_HEIGHT_SCALE,1]}><TransportStation time={time}/><VillageAlley time={time} weather={weather} onOpen={onExperience} activeZone={localZone}/><BookCafe door={cafeDoor} playerPosition={playerPosition} config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><RainCorridor weather={weather}/><HerbTeaCorner/><SeasonalOutdoors weather={weather} time={time}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow gardenDoor={gardenDoor} playerPosition={playerPosition} studyOpen={gateReady} end={layout.end} weather={weather}/><Basement time={time} weather={weather} visible={outside||map||['중앙 홀','서가','동쪽 잔디 들판','지붕 있는 회랑','지하 계단','지하 숲 라운지','숲 온천'].includes(localZone)}/>
     {!map&&<><WorldAdditions entranceDoor={entranceDoor} playerPosition={playerPosition} weather={weather} time={decorTime} entranceOpen={entranceOpen} onEntranceToggle={setEntranceOpen} season={season}/><Suspense fallback={null}><FacadeModel visible={outside} time={time} weather={weather}/></Suspense></>}
     {(showInterior||interiorLoaded)&&<group visible={showInterior}>
     <SeaVeranda playerPosition={playerPosition} door={verandaDoor} time={time} weather={weather} onExperience={onExperience}/><GroundFloor event={event} sceneTime={time} heldBook={heldBook} map={map} layout={layout} weather={weather} time={decorTime} open={open} onKey={unlock} onReady={()=>setGateReady(true)} onGenre={onGenre} onPick={onPick} onNote={onOpenNotes}/>

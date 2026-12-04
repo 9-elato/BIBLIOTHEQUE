@@ -1,0 +1,41 @@
+✔ cinema actions require settled seating, selected snacks and prevent overlapping gestures (1.0088ms)
+✔ popcorn completes three separate mouth visits before returning to rest (1.0847ms)
+✔ standing interruption lowers the cup before releasing its grip (0.227ms)
+✔ upright cola straw meets the mouth while its glass stays in front of the body (0.204ms)
+✔ book bar offers six distinct literary drinks with retained color and alcohol-free options (0.2394ms)
+✔ all recliners tilt smoothly, toggle upright and allow safe standing (7.8336ms)
+✔ labrador: snack gestures keep shoulder geometry attached and restore the arm (39.2387ms)
+✔ fox: snack gestures keep shoulder geometry attached and restore the arm (19.685ms)
+✔ rabbit: snack gestures keep shoulder geometry attached and restore the arm (18.4479ms)
+✔ labrador: fitted blanket clears seated body, has thickness and a bounded mesh cost (1068.6802ms)
+✔ fox: fitted blanket clears seated body, has thickness and a bounded mesh cost (920.8065ms)
+✔ rabbit: fitted blanket clears seated body, has thickness and a bounded mesh cost (839.4717ms)
+✔ ghost: fitted blanket clears seated body, has thickness and a bounded mesh cost (1041.441ms)
+✔ popcorn sits up before reaching, takes three bites and returns without moving the recliner (1.8168ms)
+✔ fox: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (46.1636ms)
+✔ saha: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (19.9515ms)
+✔ labrador: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (22.3446ms)
+✔ jindo: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (13.8318ms)
+✔ rabbit: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (10.2859ms)
+✔ oat: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (8.8685ms)
+✔ labrador: shoulder stays sewn to the body while sleeves and cuffs follow a raised paw (38ms)
+✔ labrador: cloth returns to its rest shape, skips unchanged poses and preserves cached geometry (472.9952ms)
+✔ labrador: every textured garment has valid UVs and shallow nonmetallic relief (4.0238ms)
+✔ jindo: shoulder stays sewn to the body while sleeves and cuffs follow a raised paw (15.2165ms)
+✔ jindo: cloth returns to its rest shape, skips unchanged poses and preserves cached geometry (623.573ms)
+✔ jindo: every textured garment has valid UVs and shallow nonmetallic relief (3.4052ms)
+✔ driving view is higher and further away than walking (0.7853ms)
+✔ 1440×900: moved/multiple panels and keyboard leave a clear avatar projection (2.0852ms)
+✔ 390×844: moved/multiple panels and keyboard leave a clear avatar projection (0.4053ms)
+✔ 844×390: moved/multiple panels and keyboard leave a clear avatar projection (0.3957ms)
+✔ 1024×768: moved/multiple panels and keyboard leave a clear avatar projection (0.4136ms)
+✔ 390×844: moved/multiple panels and keyboard leave a clear avatar projection (0.3212ms)
+✔ empty areas and fully covered viewports are handled without invalid projections (0.1355ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4051.8636

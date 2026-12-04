@@ -24,7 +24,14 @@ export const SPRING_CURBS=[
  {id:'spring-garden-west-curb',rect:[9.9,10.1,20,27]},
  {id:'spring-east-curb',rect:[27.85,28.05,6.2,27]},
 ]
+export const BASEMENT_WALLS=[
+ {id:'basement-north-wall',rect:[7.3,26.1,-6.81,-6.63],color:'#75624c'},
+ {id:'basement-west-south-wall',rect:[7.21,7.39,-3.95,6.7],color:'#86765e'},
+ {id:'basement-west-north-wall',rect:[7.21,7.39,-6.725,-5.675],color:'#86765e'},
+ {id:'basement-east-wall',rect:[26.01,26.19,-6.7,6.7],color:'#6e6a5c'},
+]
 export const BASEMENT_SOLIDS=[
+ ...BASEMENT_WALLS,
  ...SPRING_CURBS,
  {id:'basement-forest-glass',rect:[7.4,17.8,6.45,6.65]},
  ...[7.1,16.8].map(z=>({id:'spring-canopy-post-'+z,rect:[25.78,25.92,z-.07,z+.07]})),

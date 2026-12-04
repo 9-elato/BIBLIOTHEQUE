@@ -14,9 +14,10 @@ export function advanceGuardedDoor(door,dt,player,blocks,floor=0,duration=.6){
  }
  door.amount=next;return next
 }
+export const VERANDA_DOOR_Z=-6.3
 export function verandaDoorBlocks(x,z,door){
  const center=-10.2-(door.amount||0)*1.9
- return Math.abs(z+6.7)<.34&&Math.abs(x-center)<1.18
+ return Math.abs(z-VERANDA_DOOR_Z)<.34&&Math.abs(x-center)<1.18
 }
 export function toggleVerandaDoor(door,player){
  if(doorSweepBlocked(door,player,door.amount||0,door.open?0:1,verandaDoorBlocks))return false

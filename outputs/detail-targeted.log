@@ -1,0 +1,54 @@
+✔ Jindo has a shorter muzzle, a full curled plume and a roomy hood with attached cords (2.6942ms)
+✔ sleeve roots overlap the actual torso surface without detached shoulder caps (94.9347ms)
+✔ both dog eyes share the rounded fox contour, rather than only matching its dimensions (8.0465ms)
+✔ ear roots share surface positions and smooth normals with the head (19.9593ms)
+✔ hoodie pocket and UFC patch follow the chest surface with a small sewn-on thickness (93.7367ms)
+✔ reference breeds have creamy beige floppy ears and ivory white triangular ears (1.0699ms)
+✔ head, body, arms and tails retain balanced companion proportions in all views (0.8936ms)
+✔ tailored sleeves and Jindo wristband follow the arms through walking and reading (14.5342ms)
+✔ coastal ribbon closes every inlet side with one continuous, submerged mesh (20.6441ms)
+✔ Blender wing seats fit their collision footprints and support the sitting height (17.4327ms)
+✖ basement exterior wall blocks the overlapping spring walk region without closing the garden route (2.6016ms)
+✔ sliding veranda door clears wall panelling throughout its travel (0.0948ms)
+✔ study closing reverses for a late visitor without crossing their body (0.6673ms)
+✔ sliding veranda door cannot close through a visitor even over a long frame (0.1423ms)
+✔ entrance uses its current leaf position, not just an open flag (4.2831ms)
+✔ entrance reopens when someone enters its closing arc (0.1387ms)
+✔ doors ignore a visitor on another floor and complete without drift (0.112ms)
+Labrador budget: 60733 triangles / 52 material draws / 1546896 bytes
+✔ Labrador eyes retain the fox shape at a smaller, shallower size without changing body scale (13.445ms)
+✔ Labrador keeps fox blink timing with the requested matte untextured eyes (3.7372ms)
+✔ relaxed Labrador keeps an animatable bare arm without boxing materials (0.3654ms)
+✔ labrador export contains animated parts within a real-time mesh budget (4.009ms)
+✔ labrador walking, reading, sitting and returning to idle do not accumulate transforms (13.7445ms)
+✔ plush surface normal texture is embedded in the GLB for browser delivery (0.3244ms)
+✔ fur, knit and jersey retain distinct normal maps and UV scales in the web asset (0.6253ms)
+✔ repeated Labrador switches dispose owned eyes and palette without releasing cached assets (70.1076ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 24
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 367.3714
+
+✖ failing tests:
+
+test at scripts\coast-stacks-detail.test.mjs:41:1
+✖ basement exterior wall blocks the overlapping spring walk region without closing the garden route (2.6016ms)
+  AssertionError [ERR_ASSERTION]: open path beyond wall remains usable
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/coast-stacks-detail.test.mjs:45:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

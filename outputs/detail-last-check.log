@@ -1,0 +1,32 @@
+✔ camera obstacles exclude hidden rooms, avatar and transparent glass (2.1379ms)
+✔ camera bounds reject empty box corners before triangle tests and refresh changed positions (1.4188ms)
+✔ camera bounds leave skinned, instanced and morph targets to their own raycasters (0.5005ms)
+✔ bounds preserve every production bookcase camera hit across a grid of viewing rays (1008.4009ms)
+✔ orbit does not change stationary facing; movement follows the camera and turns toward travel (0.6319ms)
+✔ third-person view faces forward with the body and leaves deliberate stationary orbit available (0.2212ms)
+✔ attic expands west while its stair landing remains fixed (0.0785ms)
+✔ daybed reclines smoothly and standing returns to a safe floor position (2.8362ms)
+✔ coastal ribbon closes every inlet side with one continuous, submerged mesh (21.7863ms)
+✔ Blender wing seats fit their collision footprints and support the sitting height (16.0407ms)
+✔ basement exterior wall blocks the overlapping spring walk region without closing the garden route (2.9121ms)
+✔ sliding veranda door clears wall panelling throughout its travel (0.0905ms)
+✔ ocean time advances, pauses while hidden and resumes without freezing (14.7856ms)
+(node:57380) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual terrace gable geometry closes above the opening and keeps doorway clear (9.5631ms)
+✔ shore joins grass to submerged wet rock continuously on both coastal sides (0.435ms)
+✔ expanded greenhouse rear and east meadow doorway remain walkable (16.7095ms)
+✔ veranda ocean mix is quieter while keeping independent water bands (0.23ms)
+✔ shared sky cloud shader receives advancing time through side windows and skylights (4.9776ms)
+✔ world sea waves use shared world coordinates and update surface normals (2.2378ms)
+✔ coastal sea covers both window inlets and open water with one continuous indexed surface (7.3885ms)
+✔ attic far wall closes former horizontal gaps outside the glazed aperture (5.4491ms)
+✔ attic rear wallpaper is attached below the clear window aperture (5.7262ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1206.488

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {advanceGuardedDoor,entranceDoorBlocks,verandaDoorBlocks,toggleVerandaDoor} from '../src/doorMotion.js'
+import {advanceGuardedDoor,entranceDoorBlocks,verandaDoorBlocks,toggleVerandaDoor,VERANDA_DOOR_Z} from '../src/doorMotion.js'
 import {advanceStudyDoor,studyDoorBlocks} from '../src/studyLayout.js'
 import {movePlayer} from '../src/navigation.js'
 
@@ -11,7 +11,7 @@ test('study closing reverses for a late visitor without crossing their body',()=
  assert.equal(door.open,true);assert.equal(door.amount,1)
 })
 test('sliding veranda door cannot close through a visitor even over a long frame',()=>{
- const door={open:true,amount:1},player={x:-10.2,z:-6.7,level:0}
+ const door={open:true,amount:1},player={x:-10.2,z:VERANDA_DOOR_Z,level:0}
  assert.equal(toggleVerandaDoor(door,player),false)
  door.open=false;advanceGuardedDoor(door,1,player,verandaDoorBlocks)
  assert.equal(door.open,true);assert.equal(door.amount,1)

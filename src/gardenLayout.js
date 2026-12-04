@@ -1,4 +1,6 @@
+import {onStationGround} from './transportLayout.js'
 // Shared by the garden meshes and walking collision bounds.
+export const GARDEN_ROCKS=[-1,1].flatMap(side=>Array.from({length:7},(_,i)=>({x:side*(3.4+(i%3)*.55),z:17.7+i*1.55,color:['#a48862','#809469','#9da873'][i%3]}))).filter(p=>!onStationGround(p.x,p.z,.6))
 export const GARDEN_BENCHES=[[-5.6,19],[5.6,25]]
 export const GARDEN_BEDS=[[-6,25],[6,19]]
 // The western tree leaves clearance above the transport shelter in summer too.

@@ -1,8 +1,9 @@
 """Small character-scale vehicles. Metres; forward is -Z in the exported GLB."""
-import bpy, math
+import bpy, math, json
 from pathlib import Path
 from mathutils import Vector
 ROOT=Path(__file__).resolve().parents[1]
+PLAN=json.loads((ROOT/'src/transportStation.json').read_text(encoding='utf-8'))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def mat(name,color,rough=.6,metal=0):
  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
@@ -66,24 +67,29 @@ for z in [-.38,.38]:
  for x in [-.34,.34]:
   rod('Board wheel',(x-.045,.065,z),(x+.045,.065,z),.065,cream)
 root('station')
-box('Flush paving base',(0,-.06,.05),(6.8,.12,3.2),cream,.015)
-for x in [-3.15,3.15]:box('Canopy post',(x,1.4,1.25),(.16,2.8,.16),green)
-box('Shelter roof',(0,2.86,.05),(6.8,.15,3.2),green,.05)
-box('Fascia',(0,2.65,-1.45),(6.5,.29,.08),cream,.015)
+park=PLAN['parkingZ']
+box('Flush paving base',(0,-.06,0),(PLAN['width'],.12,PLAN['depth']),cream,.015)
+for x in [-3.15,3.15]:box('Canopy post',(x,1.4,park+1.25),(.16,2.8,.16),green)
+box('Shelter roof',(0,2.86,park+.05),(6.8,.15,3.2),green,.05)
+box('Fascia',(0,2.65,park-1.45),(6.5,.29,.08),cream,.015)
 light=mat('Warm shelter lamp',(.95,.83,.57),.45)
 light.node_tree.nodes.get('Principled BSDF').inputs['Emission Color'].default_value=(1,.72,.34,1)
 light.node_tree.nodes.get('Principled BSDF').inputs['Emission Strength'].default_value=.7
-box('Lamp housing',(0,2.75,.3),(1.1,.10,.24),green)
-box('Lamp diffuser',(0,2.69,.3),(.94,.025,.18),light,.01)
-for x in [-2,0,2]:
- box('Parking marker',(x,.008,0),(1.3,.012,2.4),cream,.005)
- for z in [-1.05,1.05]:box('Bay edge',(x,.017,z),(1.22,.008,.025),green,.002)
-box('Shelf for helmets',(0,1.1,1.25),(2.3,.10,.32),wood)
+box('Lamp housing',(0,2.75,park+.3),(1.1,.10,.24),green)
+box('Lamp diffuser',(0,2.69,park+.3),(.94,.025,.18),light,.01)
+for x in PLAN['bayOffsets']:
+ box('Parking marker',(x,.008,park),(1.3,.012,2.4),cream,.005)
+ for z in [-1.05,1.05]:box('Bay edge',(x,.017,park+z),(1.22,.008,.025),green,.002)
+# Flat painted boundary, no curb across the turning apron.
+for side in [-1,1]:
+ box('Boarding side',(side*PLAN['boardingWidth']/2,.009,PLAN['boardingZ']),(.025,.012,PLAN['boardingDepth']),green,.002)
+ box('Boarding end',(0,.009,PLAN['boardingZ']+side*PLAN['boardingDepth']/2),(PLAN['boardingWidth'],.012,.025),green,.002)
+box('Shelf for helmets',(0,1.1,park+1.25),(2.3,.10,.32),wood)
 for x in [-.7,0,.7]:
- bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.15,location=pos((x,1.28,1.25)));finish(bpy.context.object,'Spare helmet',cream)
-box('Back rail',(0,.68,1.25),(6.3,.08,.08),green)
-rod('Ghost wind chime cord',(-2.75,2.76,-.6),(-2.75,2.24,-.6),.008,steel)
-bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=.17,location=pos((-2.75,2.13,-.6)));finish(bpy.context.object,'Ghost flight emblem',cream)
-for x in [-2.81,-2.69]:box('Ghost eyes',(x,2.14,-.76),(.025,.045,.02),rubber,.008)
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.15,location=pos((x,1.28,park+1.25)));finish(bpy.context.object,'Spare helmet',cream)
+box('Back rail',(0,.68,park+1.25),(6.3,.08,.08),green)
+rod('Ghost wind chime cord',(-2.75,2.76,park-.6),(-2.75,2.24,park-.6),.008,steel)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=.17,location=pos((-2.75,2.13,park-.6)));finish(bpy.context.object,'Ghost flight emblem',cream)
+for x in [-2.81,-2.69]:box('Ghost eyes',(x,2.14,park-.76),(.025,.045,.02),rubber,.008)
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'assets/blender/library_transport.blend'))
 bpy.ops.export_scene.gltf(filepath=str(ROOT/'public/models/library_transport.glb'),export_format='GLB',export_yup=True,export_extras=True)

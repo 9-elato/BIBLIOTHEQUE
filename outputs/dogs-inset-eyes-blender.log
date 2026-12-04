@@ -1,0 +1,317 @@
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+21:53:59 | INFO: Data are loaded, start creating Blender stuff
+21:53:59 | INFO: Blender create Mesh node Cream arm L
+21:53:59 | INFO: Blender create Mesh node Left soft hand finger crease -1
+21:53:59 | INFO: Blender create Mesh node Cream arm R.001
+21:53:59 | INFO: Blender create Mesh node Cube.012
+21:53:59 | INFO: Blender create Mesh node Cap panel seam -0.001
+21:53:59 | INFO: Blender create Mesh node Cap UFC lettering.001
+21:53:59 | INFO: Blender create Mesh node Cream plush short surface fibres
+21:53:59 | INFO: Blender create Mesh node Curved ivory jersey hem 0.57
+21:53:59 | INFO: Blender create Mesh node Hanging scarf raised yarn stitches
+21:54:00 | INFO: Blender create Mesh node Inset shoulder stripe L0.001
+21:54:00 | INFO: Blender create Mesh node Knitted white fringe curled 0
+21:54:00 | INFO: Blender create Mesh node Sphere.055
+21:54:00 | INFO: Blender create Mesh node Red snapback cap crown.001
+21:54:00 | INFO: Blender create Mesh node Sculpted floppy ear L
+21:54:00 | INFO: Blender create Mesh node Sculpted floppy ear R
+21:54:00 | INFO: Blender create Mesh node Sphere.022
+21:54:00 | INFO: Blender create Mesh node Sphere.041
+21:54:00 | INFO: Blender create Mesh node Sphere.016
+21:54:00 | INFO: Blender create Mesh node Sphere.020
+21:54:00 | INFO: Blender create Mesh node Classic 32-panel football
+21:54:00 | INFO: Blender create Mesh node Football cannon / cannon barrel
+21:54:00 | INFO: Blender create Mesh node Football panel seam 0
+21:54:00 | INFO: Blender create Mesh node Short hindleg L
+21:54:00 | INFO: Blender create Mesh node Tiny paw crease L-0.085
+21:54:00 | INFO: Blender create Mesh node Short hindleg R
+21:54:00 | INFO: Blender create Mesh node Tiny paw crease R-0.085
+21:54:00 | INFO: Blender create Mesh node One-piece curved Labrador tail
+21:54:00 | INFO: glTF import finished in 0.15s
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_character_cast.py:56: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+21:54:00 | INFO: Data are loaded, start creating Blender stuff
+21:54:00 | INFO: Blender create Mesh node Cube
+21:54:00 | INFO: Blender create Mesh node Boot L
+21:54:00 | INFO: Blender create Mesh node Boot R
+21:54:00 | INFO: Blender create Mesh node Bridge
+21:54:00 | INFO: Blender create Mesh node Sphere.002
+21:54:00 | INFO: Blender create Mesh node Sphere.003
+21:54:00 | INFO: Blender create Mesh node Head • cream cheek mask
+21:54:00 | INFO: Blender create Mesh node Sphere.001
+21:54:00 | INFO: Blender create Mesh node Mouth • small smile
+21:54:00 | INFO: Blender create Mesh node Sphere.004
+21:54:00 | INFO: Blender create Mesh node Sphere
+21:54:00 | INFO: Blender create Mesh node Plume • ivory dipped brush
+21:54:00 | INFO: Blender create Mesh node Relaxed forepaw L
+21:54:00 | INFO: Blender create Mesh node Relaxed forepaw R
+21:54:00 | INFO: Blender create Mesh node Sculpted ear L
+21:54:00 | INFO: Blender create Mesh node Sculpted ear R
+21:54:00 | INFO: Blender create Mesh node Sphere.005
+21:54:00 | INFO: Blender create Mesh node Sphere.006
+21:54:00 | INFO: Blender create Mesh node Spectacle rim L
+21:54:01 | INFO: Blender create Mesh node Spectacle rim R
+21:54:01 | INFO: Blender create Mesh node Temple L
+21:54:01 | INFO: Blender create Mesh node Temple R
+21:54:01 | INFO: glTF import finished in 0.11s
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+21:54:01 | INFO: Starting glTF 2.0 export
+21:54:01 | INFO: Extracting primitive: Cream arm R.002
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal red sleeve cuff L
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal white sleeve L
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog subtle paw fold ArmL
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog subtle paw fold ArmL.001
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Cream arm R.001
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal red sleeve cuff R
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal white sleeve R
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog subtle paw fold ArmR
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog subtle paw fold ArmR.001
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal embroidered cannon barrel
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal embroidered cannon wheel
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal jersey sponsor
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal jersey sponsor detail
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal original knitted scarf
+21:54:01 | INFO: Primitives created: 2
+21:54:01 | INFO: Extracting primitive: Scarf soft fringe 0
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Scarf soft fringe 1
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Scarf soft fringe 2
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Scarf soft fringe 3
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Scarf soft fringe 4
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal shield gold border
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal shield lettering
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Arsenal shield patch
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Body_material_3
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Inset shoulder stripe L0.001
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Body_material_8
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Sphere.008
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Cream plush short surface fibres
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog garment hem stitching
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog philtrum
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: LabradorEyeL
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: LabradorEyeR
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Sphere.009
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado crown sunglass bridge
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado crown sunglass lens L
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado crown sunglass lens R
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado crown sunglass rim L
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado crown sunglass rim R
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado crown sunglass temple L
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado crown sunglass temple R
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado floppy ear L.001
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado floppy ear R.001
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog subtle paw fold LegL
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog subtle paw fold LegL.001
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Short hindleg L
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Tiny paw crease L-0.085
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog subtle paw fold LegR
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Dog subtle paw fold LegR.001
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Short hindleg R
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Tiny paw crease R-0.085
+21:54:01 | INFO: Primitives created: 1
+21:54:01 | INFO: Extracting primitive: Rado tapered otter tail
+21:54:01 | INFO: Primitives created: 1
+21:54:02 | INFO: Finished glTF 2.0 export in 0.5325186252593994 s
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_character_cast.py:352: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+00:04.109  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_38428_dbe277d8d2835485ba6cd509609ad0c8.png.png"
+
+Info: Saved as "labrador.blend"
+CHARACTER_DONE labrador
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+21:54:02 | INFO: Data are loaded, start creating Blender stuff
+21:54:02 | INFO: Blender create Mesh node Cream arm L
+21:54:02 | INFO: Blender create Mesh node Left soft hand finger crease -1
+21:54:02 | INFO: Blender create Mesh node Cream arm R.001
+21:54:02 | INFO: Blender create Mesh node Cube.012
+21:54:02 | INFO: Blender create Mesh node Cap panel seam -0.001
+21:54:02 | INFO: Blender create Mesh node Cap UFC lettering.001
+21:54:02 | INFO: Blender create Mesh node Cream plush short surface fibres
+21:54:02 | INFO: Blender create Mesh node Curved ivory jersey hem 0.57
+21:54:02 | INFO: Blender create Mesh node Hanging scarf raised yarn stitches
+21:54:02 | INFO: Blender create Mesh node Inset shoulder stripe L0.001
+21:54:02 | INFO: Blender create Mesh node Knitted white fringe curled 0
+21:54:02 | INFO: Blender create Mesh node Sphere.055
+21:54:02 | INFO: Blender create Mesh node Red snapback cap crown.001
+21:54:02 | INFO: Blender create Mesh node Sculpted floppy ear L
+21:54:02 | INFO: Blender create Mesh node Sculpted floppy ear R
+21:54:02 | INFO: Blender create Mesh node Sphere.022
+21:54:02 | INFO: Blender create Mesh node Sphere.041
+21:54:02 | INFO: Blender create Mesh node Sphere.016
+21:54:02 | INFO: Blender create Mesh node Sphere.020
+21:54:02 | INFO: Blender create Mesh node Classic 32-panel football
+21:54:02 | INFO: Blender create Mesh node Football cannon / cannon barrel
+21:54:02 | INFO: Blender create Mesh node Football panel seam 0
+21:54:02 | INFO: Blender create Mesh node Short hindleg L
+21:54:02 | INFO: Blender create Mesh node Tiny paw crease L-0.085
+21:54:02 | INFO: Blender create Mesh node Short hindleg R
+21:54:02 | INFO: Blender create Mesh node Tiny paw crease R-0.085
+21:54:02 | INFO: Blender create Mesh node One-piece curved Labrador tail
+21:54:02 | INFO: glTF import finished in 0.15s
+21:54:03 | INFO: Starting glTF 2.0 export
+21:54:03 | INFO: Extracting primitive: Cream arm R.002
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog subtle paw fold ArmL
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog subtle paw fold ArmL.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo red wristband
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo ribbed cuff L
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo sweatshirt sleeve L
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Cream arm R.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog subtle paw fold ArmR
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog subtle paw fold ArmR.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo ribbed cuff R
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo sweatshirt sleeve R
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Body_material_3
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Inset shoulder stripe L0.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Body_material_8
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Sphere.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Cream plush short surface fibres
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog garment hem stitching
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog philtrum
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Hood drawstring
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Hood drawstring aglet
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Hood drawstring aglet.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Hood drawstring eyelet
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Hood drawstring eyelet.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Hood drawstring.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo hood center seam
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo hood rolled rim
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo kangaroo pocket
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo lowered hood pouch
+21:54:03 | INFO: Primitives created: 2
+21:54:03 | INFO: Extracting primitive: Jindo neckline facing
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo neckline seam
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo pocket bottom stitch
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo pocket opening
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo pocket opening.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Sphere.002
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo UFC lettering
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Cube
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo upright ear L.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo upright ear L inset
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo upright ear R.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo upright ear R inset
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: LabradorEyeL
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: LabradorEyeR
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: UFC patch stitch
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: UFC patch stitch.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: UFC patch stitch.002
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: UFC patch stitch.003
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog subtle paw fold LegL
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog subtle paw fold LegL.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Short hindleg L
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Tiny paw crease L-0.085
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog subtle paw fold LegR
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Dog subtle paw fold LegR.001
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Short hindleg R
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Tiny paw crease R-0.085
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Extracting primitive: Jindo curled tail
+21:54:03 | INFO: Primitives created: 1
+21:54:03 | INFO: Finished glTF 2.0 export in 0.36933255195617676 s
+00:05.922  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_38428_5c0dd8746bb97e512b77d95a505bd464.png.png"
+
+Info: Saved as "jindo.blend"
+CHARACTER_DONE jindo
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

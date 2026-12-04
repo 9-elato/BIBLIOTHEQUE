@@ -3,6 +3,7 @@ import {avatarEyeMaterial,eyeOpenness} from './avatarEyes.js'
 import {prepareDogGarments} from './dogGarments.js'
 // Measured from fox_librarian.glb at its 1.7m display height and 1.25 depth scale.
 export const FOX_MATCH={height:1.7,depth:2.2186747845*1.7/3.8635792658*1.25,eye:[.272*1.7/3.8635792658,.36*1.7/3.8635792658,.222*1.7/3.8635792658*1.25],eyeColor:[.006048833,.005605392,.005181517]}
+export const DOG_EYE_SIZE=FOX_MATCH.eye.map((size,i)=>size*(i===2?.45:.85))
 const palette={
  'Fur / warm cream':['#E7CFAD',.2995],
  'Fur / folded ear':['#DDC19E',.55126],
@@ -43,7 +44,7 @@ export function prepareLabrador(scene,character='labrador'){
   // axes even though Blender exports the mesh with a rotated coordinate frame.
   const g=eye.geometry.clone().applyMatrix4(eye.matrixWorld),box=new Box3().setFromBufferAttribute(g.attributes.position),center=box.getCenter(new Vector3()),size=box.getSize(new Vector3())
   g.translate(-center.x,-center.y,-center.z)
-  g.scale(FOX_MATCH.eye[0]/scale/size.x,FOX_MATCH.eye[1]/scale/size.y,FOX_MATCH.eye[2]/depthScale/size.z)
+  g.scale(DOG_EYE_SIZE[0]/scale/size.x,DOG_EYE_SIZE[1]/scale/size.y,DOG_EYE_SIZE[2]/depthScale/size.z)
   g.translate(center.x,center.y,center.z);g.applyMatrix4(eye.matrixWorld.clone().invert());g.computeBoundingBox();g.computeBoundingSphere()
   eye.geometry=g;ownedGeometries.add(g)
   eye.material=avatarEyeMaterial();eye.material.roughness=1;eye.material.specularIntensity=0;eye.material.envMapIntensity=0;eye.material.clearcoat=0

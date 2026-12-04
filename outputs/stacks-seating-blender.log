@@ -1,0 +1,49 @@
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_stacks_seating.py:6: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
+00:01.812  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_49756_5aee6caeea03edfcf2791a548836266c.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Warning: No mesh data to join
+Warning: No mesh data to join
+Warning: No mesh data to join
+Warning: No mesh data to join
+Info: Saved as "stacks_seating.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+21:50:16 | INFO: Starting glTF 2.0 export
+21:50:16 | INFO: Extracting primitive: Cube.034
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Cube.039
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Continuous stitched welt.017
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Sphere
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Beanbag panel seam
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Cube.017
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Continuous stitched welt.008
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Cube.016
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Cube
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Cube.005
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Continuous stitched welt
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Cube.013
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Cube.018
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Cube.023
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Continuous stitched welt.009
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Extracting primitive: Cube.031
+21:50:16 | INFO: Primitives created: 1
+21:50:16 | INFO: Finished glTF 2.0 export in 0.09574055671691895 s
+
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

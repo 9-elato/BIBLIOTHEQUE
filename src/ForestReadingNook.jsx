@@ -1,4 +1,5 @@
 import ForestVista from './ForestVista'
+import {miniatureModel} from './miniatureModel.js'
 import React,{Suspense,useMemo} from 'react'
 import {useLibraryModel} from './useLibraryModel'
 import {Box as B} from './GroundFloor'
@@ -24,6 +25,6 @@ export default function ForestReadingNook({time,weather}){return <group>
 
 function ReadingNookModel(){
  const {scene}=useLibraryModel(`${import.meta.env.BASE_URL}models/reading_nook.glb`)
- const model=useMemo(()=>{const copy=scene.clone(true);copy.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return copy},[scene])
- return <primitive object={model}/>
+ const model=useMemo(()=>miniatureModel(scene),[scene])
+ return <primitive object={model} dispose={null}/>
 }

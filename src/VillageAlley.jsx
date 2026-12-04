@@ -2,7 +2,7 @@ import React,{useContext,useMemo,useEffect,useLayoutEffect,useRef} from 'react'
 import * as THREE from 'three'
 import {SeasonContext} from './SeasonContext.js'
 import {seasonProfile,hasSnowCover,groundColor} from './seasonPalette.js'
-import {ALLEY_SHOPS,ALLEY_BOUNDS,ALLEY_APPROACH,ALLEY_LANE,ALLEY_STREET_PROPS} from './villageLayout.js'
+import {ALLEY_SHOPS,ALLEY_INTERIORS,ALLEY_BOUNDS,ALLEY_APPROACH,ALLEY_LANE,ALLEY_STREET_PROPS} from './villageLayout.js'
 import {canReachEvent} from './interactionReach.js'
 import StaticBatch from './StaticBatch.jsx'
 import {Box,Ball,AlleyMaterials} from './AlleyPrimitives.jsx'
@@ -11,7 +11,8 @@ import AlleyArchitecture from './AlleyArchitecture.jsx'
 import AlleyShopSigns,{Sign} from './AlleySigns.jsx'
 import {surfaceRelief} from './surfaceRelief.js'
 import AlleyFacadeDetails from './AlleyFacadeDetails.jsx'
-import {ShopWallDetails,ShopAtmosphere} from './AlleyShopDetails.jsx'
+import {SeasonalShopDisplay} from './AlleyShopDetails.jsx'
+import AlleyInterior from './AlleyInterior.jsx'
 
 function Gable({width,rise,position,color}){
  const shape=useMemo(()=>new THREE.Shape().moveTo(-width/2,0).lineTo(width/2,0).lineTo(0,rise).closePath(),[width,rise])
@@ -45,10 +46,12 @@ function Shop({shop:s,time,weather,season,onOpen}){
   <Box p={[0,h+rise+.03,0]} s={[.20,.17,s.d+.75]} c={snow?'#edf1ec':s.trim}/>
   <group position={[-s.w*.3,.9,front+.28]}><FlowerBox season={season} width={1.2}/></group>
   <Lantern position={[gap/2+.38,2.15,front+.32]} evening={night}/>
-  <AlleyArchitecture shop={s} snow={snow}/><AlleyFacadeDetails shop={s}/><AlleyFixtures shop={s}/><ShopWallDetails shop={s}/>
+  <AlleyArchitecture shop={s} snow={snow}/><AlleyFacadeDetails shop={s}/><AlleyFixtures shop={s} windowOnly/>
+  {pub&&<><Box p={[-3,.43,front-.7]} s={[1.2,.86,.7]} c={s.trim}/><group position={[-3,.86,front-.7]}><SeasonalShopDisplay kind="pub"/></group></>}
  </StaticBatch>
  <pointLight position={[0,h-.95,-.6]} intensity={night?24:30} color={s.kind==='pottery'?'#fff1d9':'#ffe0b3'} distance={15} decay={2}/>
- <AlleyShopSigns shop={s} onClick={open}/><ShopAtmosphere shop={s}/>
+ <AlleyShopSigns shop={s} onClick={open}/>
+ <Sign text="문 안쪽으로 걸어 들어오세요" sub="작은 문 너머, 더 넓은 공간" position={[0,2.75,front-.42]} width={gap-.12} height={.28} color={s.trim}/>
  {pub&&<><Sign text="작은 골목" sub="THROUGH THE BRICK ARCH" position={[0,3.55,-front+.18]} width={6.4} height={.66} color={s.trim}/><Sign text={s.name} sub="BACK TO THE LIBRARY" position={[0,3.55,-front-.18]} rotation={[0,Math.PI,0]} width={6.4} height={.66} color={s.trim}/></>}
  <mesh position={[0,1.25,front-.4]} onClick={open} userData={{noBatch:true,noCameraCollision:true}}><planeGeometry args={[gap,2.4]}/><meshBasicMaterial transparent opacity={0} side={THREE.DoubleSide} depthWrite={false}/></mesh>
  </group>
@@ -58,7 +61,7 @@ function Cobblestones({rect,wet,snow}){
  useLayoutEffect(()=>{const o=new THREE.Object3D(),c=new THREE.Color();for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){const i=row*cols+col;o.position.set(l+.3+col*.6+(row%2?.10:0),-.012,b+.24+row*.48);o.scale.set(.565,.036,.445);o.updateMatrix();ref.current.setMatrixAt(i,o.matrix);c.set(snow&&col%9===0?'#e4e9df':wet?'#8b9894':'#b4ab94').multiplyScalar(.9+(i%7)*.025);ref.current.setColorAt(i,c)}ref.current.instanceMatrix.needsUpdate=true;ref.current.instanceColor.needsUpdate=true;ref.current.computeBoundingSphere()},[l,r,b,f,cols,rows,wet,snow])
  return <instancedMesh name="alley-cobblestones" ref={ref} args={[null,null,count]} receiveShadow userData={{noBatch:true}}><boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={wet?.28:.93}/></instancedMesh>
 }
-export default function VillageAlley({time,weather,onOpen}){
+export default function VillageAlley({time,weather,onOpen,activeZone}){
  const materials=useMemo(()=>({wood:surfaceRelief('wood'),plaster:surfaceRelief('stone'),fabric:surfaceRelief('fabric')}),[])
  useEffect(()=>()=>Object.values(materials).forEach(m=>m.dispose()),[materials])
  const season=useContext(SeasonContext),night=time==='evening',snow=hasSnowCover(season,weather),[l,r,b,f]=ALLEY_BOUNDS
@@ -74,6 +77,7 @@ export default function VillageAlley({time,weather,onOpen}){
  <Sign text="작은 골목 ↓" sub="북카페 · 공방 · 작은 가게들" position={[-11.8,2.25,30.65]} rotation={[0,Math.PI,0]} width={2.6} height={.8}/>
  <Cobblestones rect={ALLEY_APPROACH} wet={weather==='rain'} snow={snow}/><Cobblestones rect={ALLEY_LANE} wet={weather==='rain'} snow={snow}/>
  {ALLEY_SHOPS.map(s=><Shop key={s.id} shop={s} time={time} weather={weather} season={season} onOpen={onOpen}/>)}
+ {ALLEY_INTERIORS.filter(s=>s.name===activeZone).map(s=><AlleyInterior key={s.id} shop={s} time={time} season={season}/>)}
  {night&&[-12.2,-3.8].map((x,i)=><pointLight key={x} position={[x,3,78+i*26]} intensity={5} color="#ffd49b" distance={11} decay={2}/>)}
  </group></AlleyMaterials.Provider>
 }

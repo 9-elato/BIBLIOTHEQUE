@@ -1,0 +1,36 @@
+✔ orbit does not change stationary facing; movement follows the camera and turns toward travel (0.89ms)
+✔ attic expands west while its stair landing remains fixed (0.1309ms)
+✔ daybed reclines smoothly and standing returns to a safe floor position (4.3214ms)
+✔ lounge production geometry: doorway stays open, ceilings are above all seats and trays support their cups (273.6553ms)
+✔ lounge blanket and stacks ladder clicks require proximity and an unobstructed view (15.2437ms)
+✔ sea Blender model: cushion contacts and table height agree with seating and tea support (4.0512ms)
+✔ stacks production meshes and book instances stay below the upstairs floor (121.247ms)
+✔ lounge / sea: walls and ocean sill preserve avatar clearance (4.0968ms)
+✔ lounge / sea / stacks / corridor: all seats have two-way routes and all characters can sit and leave (2284.7787ms)
+✔ corridor: umbrella and tea table offer actions where visitors actually stand (0.2649ms)
+✔ stacks reading wing: skirting and exterior arch leave body clearance as shelves grow (0.6989ms)
+✔ stacks under the bookbar use shorter shelves and leave headroom throughout ladder travel (0.3298ms)
+✔ ground floors: lounge, veranda, stacks and wing have one top surface per patch (0.2829ms)
+✔ ocean time advances, pauses while hidden and resumes without freezing (14.9491ms)
+(node:43856) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual terrace gable geometry closes above the opening and keeps doorway clear (10.2883ms)
+✔ shore joins grass to submerged wet rock continuously on both coastal sides (0.6309ms)
+✔ expanded greenhouse rear and east meadow doorway remain walkable (17.1853ms)
+✔ veranda ocean mix is quieter while keeping independent water bands (0.3296ms)
+✔ shared sky cloud shader receives advancing time through side windows and skylights (4.3894ms)
+✔ world sea waves use shared world coordinates and update surface normals (2.1337ms)
+✔ attic far wall closes former horizontal gaps outside the glazed aperture (5.3709ms)
+✔ attic rear wallpaper is attached below the clear window aperture (5.3916ms)
+✔ ground backing seals garden and meadow seams without sealing lower rooms or stairs (0.6316ms)
+✔ continuous distant sea extends beyond camera range on all sides (0.1347ms)
+✔ both old gables and terrace window trim are replaced and front walls are replaced continuously (0.1871ms)
+✔ veranda inlet has no ground backing in its sea sightline (0.1137ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2442.5586

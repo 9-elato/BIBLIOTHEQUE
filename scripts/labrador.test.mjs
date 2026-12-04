@@ -3,14 +3,14 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Box3,Vector3,Texture} from 'three'
-import {prepareLabrador,animateLabrador,disposeLabrador,FOX_MATCH} from '../src/labradorMotion.js'
+import {prepareLabrador,animateLabrador,disposeLabrador,FOX_MATCH,DOG_EYE_SIZE} from '../src/labradorMotion.js'
 import {avatarEyeMaterial,eyeOpenness} from '../src/avatarEyes.js'
 const data=readFileSync(new URL('../public/models/labrador_arsenal.glb',import.meta.url))
 // Node validates geometry/animation; embedded image headers are checked separately below.
 const loader=new GLTFLoader().register(()=>({name:'node-test-texture',loadTexture:()=>Promise.resolve(new Texture())}))
 const gltf=await loader.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
 
-test('Labrador eyes match the fox and its body keeps its scale after removing the cap and football',()=>{
+test('Labrador eyes retain the fox shape at a smaller, shallower size without changing body scale',()=>{
  const model=prepareLabrador(gltf.scene)
  const size=new Box3().setFromObject(model.copy).getSize(new Vector3())
  assert.ok(size.z<FOX_MATCH.depth*1.08&&size.z>FOX_MATCH.depth*.80,'sculpted muzzle and tapered tail retain the companion scale')
@@ -18,7 +18,7 @@ test('Labrador eyes match the fox and its body keeps its scale after removing th
  for(const name of ['LabradorEyeL','LabradorEyeR']){
   const eye=model.copy.getObjectByName(name);assert.ok(eye?.isMesh,name)
   const s=new Box3().setFromObject(eye,true).getSize(new Vector3()).toArray()
-  s.forEach((v,i)=>assert.ok(Math.abs(v-FOX_MATCH.eye[i])<.001,`${name}: ${s}`))
+  s.forEach((v,i)=>assert.ok(Math.abs(v-DOG_EYE_SIZE[i])<.001,`${name}: ${s}`))
   eye.material.color.toArray().forEach((v,i)=>assert.ok(Math.abs(v-FOX_MATCH.eyeColor[i])<1e-8))
  }
 })

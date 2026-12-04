@@ -18,7 +18,7 @@ export function floors(){return [
   room('meadow','잔디 동산',[22,86,98,109],[55,104],'outdoor'),
   room('alley','작은 골목으로',[3,20,88,106],[11.5,94],'outdoor'),
   room('estate','정원 산책로',[22,86,75,98],[53,83.4],'outdoor'),
-  room('station','작은 정거장',[24,38,90,97],[31,94],'outdoor'),
+  room('station','작은 정거장',[24,39,87,98],[31.5,92.5],'outdoor'),
   room('lounge','벽난로 라운지',[8,28,47,67],[18,51.2]),
   room('veranda','바다 마루',[8,28,34,47],[18,37.5],'deck'),
   room('main','중앙 홀',[28,48,47,67],[38,51.2]),

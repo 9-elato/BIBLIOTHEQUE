@@ -20,7 +20,7 @@ export function createCinemaArm(node,character){
  const count=Math.max(1,Math.ceil(sorted.length*.12));for(let i=0;i<count;i++)palm.add(sorted[i]);palm.divideScalar(count)
  const axis=palm.clone().sub(shoulder),length=axis.length();axis.normalize()
  for(const p of parts)p.weights=p.points.map(q=>{const t=Math.max(0,Math.min(1,(q.clone().sub(shoulder).dot(axis)/length-.18)/.65));return t*t*(3-2*t)})
- const rig={node,parts,shoulder,palm,axis,length,inverse,delta:new Vector3(),point:new Vector3(),active:false,amount:0,roundBend:isDogFamily(character),radial:new Vector3(),tangent:new Vector3(),bend:new Quaternion()}
+ const rig={node,parts,shoulder,palm,axis,length,inverse,delta:new Vector3(),point:new Vector3(),active:false,amount:0,roundBend:isDogFamily(character),radial:new Vector3(),tangent:new Vector3(),bend:new Quaternion(),articulated:false,start:new Vector3(),elbow:new Vector3(),end:new Vector3(),upper:new Vector3(),lower:new Vector3(),normal:new Vector3(),reached:new Vector3()}
  deformationStates.set(node,rig)
  return rig
 }
@@ -28,6 +28,15 @@ export function createCinemaArm(node,character){
 // short, broad sleeves into flat scoops when the hand crosses the chest.
 export function deformCinemaPoint(rig,rest,out){
  const u=rig.radial.copy(rest).sub(rig.shoulder).dot(rig.axis)/rig.length
+ if(rig.articulated){
+  if(u<=.18)return out.copy(rest)
+  const t=(u-.18)/.82,first=t<.5
+  rig.radial.copy(rest).sub(rig.shoulder).addScaledVector(rig.axis,-u*rig.length)
+  rig.tangent.copy(first?rig.upper:rig.lower).normalize()
+  rig.bend.setFromUnitVectors(rig.axis,rig.tangent)
+  out.copy(first?rig.start:rig.elbow).addScaledVector(first?rig.upper:rig.lower,first?t*2:(t-.5)*2).add(rig.radial.applyQuaternion(rig.bend))
+  return out.lerp(rest,1-rig.amount)
+ }
  const t=Math.max(0,Math.min(1,(u-.18)/.82))
  // Keep a nonzero end tangent so a raised wrist points toward the hand;
  // a flat ease-out tangent curled the sleeve back down into an open hook.
@@ -46,15 +55,30 @@ export function deformCinemaPoint(rig,rest,out){
  }
  return out
 }
-export function poseCinemaArm(rig,targetWorld,amount){
+export function poseCinemaArm(rig,targetWorld,amount,preserveLength=false){
  if(!rig)return
  if(!amount&&!rig.active)return
  rig.node.updateWorldMatrix(true,true);rig.inverse.copy(rig.node.matrixWorld).invert()
  rig.delta.copy(targetWorld).applyMatrix4(rig.inverse).sub(rig.palm).multiplyScalar(amount)
  rig.amount=amount
+ rig.articulated=preserveLength&&amount>0
+ if(rig.articulated){
+  rig.start.copy(rig.shoulder).addScaledVector(rig.axis,rig.length*.18)
+  rig.end.copy(targetWorld).applyMatrix4(rig.inverse).sub(rig.start)
+  const reach=rig.length*.82,d=Math.min(reach*.999,Math.max(reach*.08,rig.end.length()))
+  if(rig.end.lengthSq()<1e-10)rig.end.copy(rig.axis)
+  rig.end.normalize().multiplyScalar(d).add(rig.start)
+  rig.tangent.copy(rig.end).sub(rig.start).normalize()
+  rig.normal.set(0,0,1).addScaledVector(rig.tangent,-rig.tangent.z)
+  if(rig.normal.lengthSq()<1e-6)rig.normal.set(0,1,0).addScaledVector(rig.tangent,-rig.tangent.y)
+  rig.normal.normalize()
+  rig.elbow.copy(rig.start).lerp(rig.end,.5).addScaledVector(rig.normal,Math.sqrt(Math.max(0,(reach*.5)**2-(d*.5)**2)))
+  rig.upper.copy(rig.elbow).sub(rig.start);rig.lower.copy(rig.end).sub(rig.elbow)
+ }
+ deformCinemaPoint(rig,rig.palm,rig.reached);rig.reached.applyMatrix4(rig.node.matrixWorld)
  for(const p of rig.parts){const attr=p.geometry.attributes.position
   for(let i=0;i<attr.count;i++){
-   if(rig.roundBend)deformCinemaPoint(rig,p.points[i],rig.point)
+   if(rig.roundBend||rig.articulated)deformCinemaPoint(rig,p.points[i],rig.point)
    else{
     const w=p.weights[i];rig.point.copy(p.points[i]).addScaledVector(rig.delta,w)
     // A slight forward elbow arc keeps the middle of the arm off the torso.

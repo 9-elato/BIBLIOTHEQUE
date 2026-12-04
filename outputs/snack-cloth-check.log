@@ -1,0 +1,15 @@
+✔ popcorn sits up before reaching, takes three bites and returns without moving the recliner (1.2552ms)
+✔ fox: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (324.3346ms)
+✔ saha: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (302.8317ms)
+✔ labrador: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (347.6703ms)
+✔ jindo: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (319.853ms)
+✔ rabbit: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (295.9097ms)
+✔ oat: popcorn arm has fixed segments, attached shoulder, mouth contact and complete reset (335.3392ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2060.9231

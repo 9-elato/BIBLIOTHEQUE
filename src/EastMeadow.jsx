@@ -3,7 +3,8 @@ import {SeasonContext} from './SeasonContext.js'
 import {onRainPaving} from './quietLayout.js'
 import {inRainGarden} from './outdoorTransitions.js'
 import StudyGardenDoor from './StudyGardenDoor.jsx'
-import {northBankHeight} from './coastTerrainMath.js'
+import {STUDY_INLET} from './coastTerrainMath.js'
+import {cutFloor} from './basementLayout.js'
 import React,{useContext,useMemo} from 'react'
 import ForestTrees from './ForestTrees'
 import GrassField from './GrassField'
@@ -15,13 +16,11 @@ import {slab} from './floorSurfaces.js'
 export function EastMeadow({studyOpen,end=43.1,weather,gardenDoor,playerPosition}){
  const season=useContext(SeasonContext)
  const [left,baseRight,north,south]=EAST_MEADOW,right=Math.max(120,end+45)
- const trees=useMemo(()=>Array.from({length:20},(_,i)=>{const x=10+i*1.58,z=-34.6+Math.sin(i*1.7)*1.4;return [x,northBankHeight(x,z),z]}),[])
+ const trees=useMemo(()=>Array.from({length:20},(_,i)=>[10+i*1.58,-.01,-32+Math.sin(i*1.7)*1.4]),[])
  const exclude=useMemo(()=>((x,z)=>onRainPaving(x,z)||inRainGarden(x,z)||(x>end-1&&x<end+12&&z>-16)),[end])
  const halfDoor=STUDY_EXIT.width/2
  return <group><ForestTrees positions={trees} weather={weather}/><GrassField bounds={[8,right,-34,-6.1]} exclude={exclude} weather={weather}/><GrassField bounds={[end+12.4,right,-6.1,24]} weather={weather}/><StaticBatch revision={`${studyOpen}:${end}:${weather}:${season}`}>
-  <B p={[(left+right)/2,-.18,(north+south)/2]} s={[right-left,.34,south-north]} c={groundColor(season,weather)}/>
-  <B p={[25,-.3,-34]} s={[49,.5,9]} c={groundColor(season,weather)}/>
-  <B p={[44,-.3,-21]} s={[9,.5,31]} c={groundColor(season,weather)}/>
+  {cutFloor([left,right,north,south],STUDY_INLET).map(([l,r,b,f],i)=><B key={'meadow-bank-'+i} p={[(l+r)/2,-.18,(b+f)/2]} s={[r-l,.34,f-b]} c={groundColor(season,weather)}/>)}
   <B p={[(end+12+right)/2,-.18,-5]} s={[right-end-12,.34,58]} c={groundColor(season,weather)}/><B p={[end+13,-.075,0]} s={[2,.15,5]} c="#c2b99b"/>
   <B {...slab(STUDY_EXIT_PAVING,0,.15)} c="#c2b99b"/>
   <B p={[7.23,5.3,STUDY_EXIT.z]} s={[.23,4.6,STUDY_EXIT.width]} c="#ccc2a9"/>

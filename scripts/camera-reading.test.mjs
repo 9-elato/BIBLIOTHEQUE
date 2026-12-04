@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {movementVector,facingForMovement} from '../src/cameraMovement.js'
+import {movementVector,facingForMovement,followViewYaw} from '../src/cameraMovement.js'
 import {atticX} from '../src/atticLayout.js'
 import {SEATS,startSitting,advanceSeating,startStanding} from '../src/seating.js'
 import {walkHeight} from '../src/navigation.js'
@@ -11,6 +11,20 @@ test('orbit does not change stationary facing; movement follows the camera and t
  let facing=0;for(let i=0;i<120;i++)facing=facingForMovement(facing,d.x,d.z,1/60)
  assert.ok(Math.abs(facing+Math.PI/2)<.001)
  assert.ok(Math.abs(Math.hypot(...Object.values(movementVector(0,1,1)))-1)<1e-9)
+})
+
+test('third-person view faces forward with the body and leaves deliberate stationary orbit available',()=>{
+ for(const body of [-Math.PI,-1,0,1,Math.PI]){
+  const yaw=followViewYaw(body,.8),direction=movementVector(yaw,1,0)
+  assert.ok(Math.abs(direction.x+Math.sin(body))<1e-9)
+  assert.ok(Math.abs(direction.z+Math.cos(body))<1e-9)
+  assert.equal(followViewYaw(body,.8,true),.8)
+ }
+ // Holding sideways travel keeps its input basis while the view follows;
+ // it must not turn a straight sidestep into a continuously rotating circle.
+ const inputYaw=0,d=movementVector(inputYaw,0,1);let facing=0
+ for(let i=0;i<120;i++){facing=facingForMovement(facing,d.x,d.z,1/60);assert.equal(movementVector(inputYaw,0,1).x,1)}
+ assert.ok(Math.abs(followViewYaw(facing,0)-Math.PI/2)<.001)
 })
 test('attic expands west while its stair landing remains fixed',()=>{
  assert.equal(atticX(-11.45),-11.45)

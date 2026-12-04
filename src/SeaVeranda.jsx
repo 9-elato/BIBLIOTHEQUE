@@ -8,7 +8,7 @@ import {useFrame} from '@react-three/fiber'
 import StaticBatch from './StaticBatch'
 import {Text} from '@react-three/drei'
 import {CarvedBox as B} from './StorybookDecor'
-import {advanceGuardedDoor,verandaDoorBlocks,toggleVerandaDoor} from './doorMotion'
+import {advanceGuardedDoor,verandaDoorBlocks,toggleVerandaDoor,VERANDA_DOOR_Z} from './doorMotion'
 export default function SeaVeranda({door,time,weather,onExperience,playerPosition}){
  const slider=useRef(),[message,setMessage]=useState('차 마시기')
  useEffect(()=>{const receive=e=>setMessage(e.detail);window.addEventListener('veranda-message',receive);return()=>window.removeEventListener('veranda-message',receive)},[])
@@ -28,12 +28,12 @@ export default function SeaVeranda({door,time,weather,onExperience,playerPositio
   </group>)}
   {[-11.17,-9.23].map(x=><B key={x} p={[x,2.65,-6.65]} s={[.13,5.3,.3]} c="#50372b"/>)}
   <B p={[-10.2,5.3,-6.65]} s={[2.1,.16,.3]} c="#50372b"/>
-  <group ref={slider} position={[-10.2,0,-6.7]} onClick={toggle} userData={{noBatch:true}}>
+  <group ref={slider} position={[-10.2,0,VERANDA_DOOR_Z]} onClick={toggle} userData={{noBatch:true}}>
    <B p={[0,2.6,0]} s={[1.8,5.2,.12]} c="#654d3b"/>
    <B p={[0,2.7,.075]} s={[1.55,4.75,.025]} c="#b3bba8"/>
    <B p={[.65,1.15,.12]} s={[.05,.3,.07]} c="#bba16c"/>
   </group>
-  <Text position={[-10.2,3.45,-6.48]} fontSize={.16} color="#f0dfbb">바다 마루</Text>
+  <Text position={[-10.2,5.6,-6.48]} fontSize={.16} color="#f0dfbb">바다 마루</Text>
   <group userData={{noBatch:true}} onClick={e=>{e.stopPropagation();if(!canReachEvent(e))return;window.dispatchEvent(new CustomEvent('veranda-start',{detail:'tea'}))}} position={[-15,.5,-11]}>
    <VerandaTeaSet/>
    <Text position={[0,.65,0]} fontSize={.12} color="#f5e5c4">{message}</Text>

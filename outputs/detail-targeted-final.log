@@ -1,0 +1,40 @@
+✔ activity priorities release carried props and restore open eyes after meditation (0.986ms)
+✔ ghost: real model has valid eyes, limbs and removable bath accessories (8.1037ms)
+✔ noa: real model has valid eyes, limbs and removable bath accessories (2.0715ms)
+✔ fox: real model has valid eyes, limbs and removable bath accessories (7.0069ms)
+✔ saha: real model has valid eyes, limbs and removable bath accessories (5.6204ms)
+✔ labrador: real model has valid eyes, limbs and removable bath accessories (10.8593ms)
+✔ jindo: real model has valid eyes, limbs and removable bath accessories (12.3353ms)
+✔ rabbit: real model has valid eyes, limbs and removable bath accessories (5.6205ms)
+✔ oat: real model has valid eyes, limbs and removable bath accessories (6.3555ms)
+✔ orbit does not change stationary facing; movement follows the camera and turns toward travel (0.6647ms)
+✔ third-person view faces forward with the body and leaves deliberate stationary orbit available (0.2366ms)
+✔ attic expands west while its stair landing remains fixed (0.0848ms)
+✔ daybed reclines smoothly and standing returns to a safe floor position (3.742ms)
+✔ smaller matte dog eyes are inset into the face and Rado crown glasses stay removable (30.9937ms)
+✔ Jindo has a shorter muzzle, a full curled plume and a roomy hood with attached cords (0.8651ms)
+✔ sleeve roots overlap the actual torso surface without detached shoulder caps (90.178ms)
+✔ both dog eyes share the rounded fox contour, rather than only matching its dimensions (10.3876ms)
+✔ ear roots share surface positions and smooth normals with the head (29.3394ms)
+✔ hoodie pocket and UFC patch follow the chest surface with a small sewn-on thickness (122.4692ms)
+✔ reference breeds have creamy beige floppy ears and ivory white triangular ears (1.0451ms)
+✔ head, body, arms and tails retain balanced companion proportions in all views (0.8308ms)
+✔ tailored sleeves and Jindo wristband follow the arms through walking and reading (5.679ms)
+✔ coastal ribbon closes every inlet side with one continuous, submerged mesh (21.0602ms)
+✔ Blender wing seats fit their collision footprints and support the sitting height (14.9731ms)
+✔ basement exterior wall blocks the overlapping spring walk region without closing the garden route (2.2013ms)
+✔ sliding veranda door clears wall panelling throughout its travel (0.0828ms)
+✔ lounge production geometry: doorway stays open, ceilings are above all seats and trays support their cups (272.3388ms)
+✔ lounge blanket and stacks ladder clicks require proximity and an unobstructed view (16.7247ms)
+✔ sea Blender model: cushion contacts and table height agree with seating and tea support (4.8477ms)
+✔ stacks production meshes and book instances stay below the upstairs floor (121.1298ms)
+✔ production hall and study: completed jambs, clear secret passage, supported light and non-overlapping exit finish (553.6113ms)
+✔ placed books of every thickness sit on the table and can only be retrieved within reach (26.1921ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1097.2331

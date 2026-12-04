@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {Matrix4,Vector3} from 'three'
 import {avatarHarness} from './avatar-motion-harness.mjs'
 import {avatarHandNodes,avatarMouthPoint,createMouthProbe} from '../src/avatarHandPose.js'
-import {cinemaStrawTip,CINEMA_SNACK_DURATION,cinemaSnackMotion,returnCinemaSnack} from '../src/cinemaActions.js'
+import {cinemaStrawTip,CINEMA_SNACK_DURATION,cinemaSnackMotion,returnCinemaSnack,cinemaBodyRecline} from '../src/cinemaActions.js'
 
 const characters=CHARACTER_PROFILES.map(({id})=>id)
 const up=new Vector3(0,1,0),probe=createMouthProbe(),inverse=new Matrix4()
@@ -38,11 +38,13 @@ test('production avatars use the requested hand, meet the mouth, and return smoo
     }
    }
    for(const recline of [0,.42])for(const yaw of [0,.73,2.1])for(const kind of ['popcorn','cola']){
-    actor.step({amount:1,cinema:true,recline,yaw,snack:{kind,elapsed:kind==='cola'?1.8:.9}})
+    const snack={kind,elapsed:kind==='cola'?1.8:1.3}
+    actor.step({amount:1,cinema:true,recline:cinemaBodyRecline(recline,snack),yaw,snack})
     const active=kind==='popcorn'?'left':'right',inactive=active==='left'?'right':'left'
     const cup=actor.scene.getObjectByName('Cinema cola'),bucket=actor.scene.getObjectByName('Cinema popcorn bucket'),kernel=actor.scene.getObjectByName('Cinema popcorn kernel')
     assertUpright(cup,`${kind}: glass upright at recline ${recline}`)
-    assertUpright(bucket,'popcorn bucket stays in the armrest')
+    const bucketUp=new Vector3(0,1,0).transformDirection(bucket.matrixWorld).dot(up)
+    assert.ok(bucketUp>.9&&bucketUp<.99,'bucket has a shallow supported tilt toward the paw, independent of body recline')
     const contact=kind==='cola'?new Vector3(...cinemaStrawTip(character)).applyMatrix4(cup.matrixWorld):kernel.getWorldPosition(new Vector3())
     assert.ok(contact.distanceTo(mouth(actor,character))<(kind==='cola'?1e-6:.06),'food/straw reaches the mouth')
     if(isGhostFamily(character)&&kind==='cola'){
@@ -53,7 +55,7 @@ test('production avatars use the requested hand, meet the mouth, and return smoo
       assert.equal(point.y>.02&&point.y<.38&&Math.hypot(point.x,point.z)<.095,false,'upright glass clears the reclining ghost sheet')
      }
     }
-    const grip=kind==='cola'?new Vector3(-.12,.24,0).applyMatrix4(cup.matrixWorld):kernel.position.clone().add(new Vector3(.04,-.025,0)).applyMatrix4(root.matrixWorld)
+    const grip=kind==='cola'?new Vector3(-.12,.24,0).applyMatrix4(cup.matrixWorld):kernel.getWorldPosition(new Vector3())
     if(isGhostFamily(character)){
      const hand=actor.scene.getObjectByName('Ghost hand '+active)
      assert.equal(hand.visible,true);assert.equal(actor.scene.getObjectByName('Ghost hand '+inactive).visible,false)
@@ -69,7 +71,8 @@ test('production avatars use the requested hand, meet the mouth, and return smoo
    for(const kind of ['popcorn','cola']){
     let previous=null
     for(let elapsed=0;elapsed<CINEMA_SNACK_DURATION[kind];elapsed+=1/60){
-     actor.step({amount:1,cinema:true,recline:.42,snack:{kind,elapsed}},1)
+     const snack={kind,elapsed}
+     actor.step({amount:1,cinema:true,recline:cinemaBodyRecline(.42,snack),snack},1)
      const cup=actor.scene.getObjectByName('Cinema cola'),p=cup.getWorldPosition(new Vector3())
      if(previous)assert.ok(p.distanceTo(previous)<.07,'cup path has no frame jumps')
      previous=p;assertUpright(cup,'glass stays upright during its path')

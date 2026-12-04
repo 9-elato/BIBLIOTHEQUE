@@ -1,4 +1,4 @@
-import {Box3,Matrix4,Quaternion,Vector3} from 'three'
+import {Box3,Matrix4,Quaternion,Vector3,Euler} from 'three'
 import {isFoxFamily,isDogFamily} from './avatarCharacters.js'
 import {CINEMA_STRAW_TIP} from './cinemaActions.js'
 
@@ -31,10 +31,14 @@ export function poseCinemaCup(cup,rootMatrix,mouth,lift,state,strawTip=CINEMA_ST
 }
 
 export function poseCinemaBucket(bucket,state){
- bucket.quaternion.copy(state.rotation).multiply(state.worldRotation)
- state.world.set(.60,.575,.48).applyQuaternion(state.worldRotation).add(state.origin)
+ bucket.quaternion.copy(state.rotation).multiply(state.worldRotation).multiply(BUCKET_TILT)
+ // A shallow inward-facing holder keeps the near rim within a short paw's
+ // reach. Tilt around the bottom, leaving the bucket supported in its holder.
+ state.world.set(0,.175,0).applyQuaternion(BUCKET_TILT).add(BUCKET_BASE).applyQuaternion(state.worldRotation).add(state.origin)
  bucket.position.copy(state.world).applyMatrix4(state.inverse)
 }
+const BUCKET_TILT=new Quaternion().setFromEuler(new Euler(-.3,0,.22))
+const BUCKET_BASE=new Vector3(.57,.345,.34)
 
 export function createMouthProbe(){return {box:new Box3(),part:new Box3(),matrix:new Matrix4()}}
 // Transform the authored bounds directly into the accessory frame. Applying

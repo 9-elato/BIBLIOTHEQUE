@@ -2,7 +2,6 @@ import SeasonalGlass from './SeasonalGlass.jsx'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {GREENHOUSE_FLOORS,slab} from './floorSurfaces.js'
 import {ambientUpdateDue} from './ambientUpdates.js'
-import {northBankHeight} from './coastTerrainMath.js'
 import StaticBatch from './StaticBatch'
 import {SoftPad} from './CafeSoftSeat.jsx'
 import GreenhouseAtmosphere from './GreenhouseAtmosphere'
@@ -16,7 +15,8 @@ import * as THREE from 'three'
 import {Box as B} from './GroundFloor'
 import ForestTrees from './ForestTrees'
 import {GREENHOUSE_HEIGHT_SCALE,GREENHOUSE_DOOR_HEIGHT,GREENHOUSE_ALCOVE_PANELS,GREENHOUSE_EAST_ALCOVE_PANELS,GREENHOUSE_MEADOW_PORTAL,GREENHOUSE_ALCOVE_BACK,GREENHOUSE_ALCOVE_FRONT,GREENHOUSE_SIDE_PANELS,GREENHOUSE_GABLE,GARDEN_LEVEL,GARDEN_POT_RADII,HERBS,TROPICALS,FLOWERS,GARDEN_SEATING,FOUNTAIN,POND} from './greenhouseLayout'
-const OUTSIDE_TREES=[[-14,0,-22],[-17,0,-30],[-9,0,-35],[0,0,-37],[10,0,-35],[16,0,-25]].map(([x,,z])=>[x,northBankHeight(x,z)/2,z])
+// Root trees on the eastern meadow, not inside the open sea inlet.
+const OUTSIDE_TREES=[[11,-.005,-32],[14,-.005,-30],[18,-.005,-32],[22,-.005,-29],[25,-.005,-32],[16,-.005,-25]]
 const iron='#254b3c',stone='#ded9c4',brass='#b79b58',rattan='#b7a07b'
 function Ball({p,s,c}){return <mesh position={p} scale={s}><BlenderPropGeometry kind="sphere" args={[1,12,8]}/><meshStandardMaterial color={c} roughness={.83}/></mesh>}
 function Tube({p,r,h,c=stone,top=r}){return <mesh position={p} receiveShadow><BlenderPropGeometry kind="cylinder" args={[top,r,h,24]}/><meshStandardMaterial color={c} roughness={.7}/></mesh>}

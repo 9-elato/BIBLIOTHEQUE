@@ -198,7 +198,8 @@ canvas { touch-action:none; }
 .story-map .plan-room.void{fill:#ede8db;stroke:#b8ae96;stroke-width:.7;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
 .story-map .plan-room.is-current{fill:#f7efd8}.story-map .plan-room.outdoor.is-current,.story-map .plan-room.covered.is-current{fill:transparent}
 .story-map .plan-room[role=button]:hover{fill:#ece9d0;filter:none}.story-map .plan-room.outdoor[role=button]:hover{fill:#9bb3771c}
-.story-map .plan-room[role=button]:focus-visible{stroke:#657d50;stroke-width:2;vector-effect:non-scaling-stroke;outline:none}
+.story-map .plan-room[role=button]:focus{outline:none;stroke:none}
+.story-map .plan-room[role=button]:focus-visible{fill:#e0e8cf;filter:none}
 .story-map .plan-wall-outline,.story-map .plan-wall-core{fill:none;stroke-linejoin:miter;stroke-linecap:square}.story-map .plan-wall-outline{stroke:#79765c}.story-map .plan-wall-core{stroke:#e6ddc5}
 .story-map .plan-window rect{fill:#fbf7eb;stroke:#93896d;stroke-width:.65;vector-effect:non-scaling-stroke}.story-map .plan-window path{fill:none;stroke:#b4b9a3;stroke-width:.6;vector-effect:non-scaling-stroke}
 .story-map .plan-opening-gap{stroke:#fcf4e4;stroke-linecap:butt}.story-map .plan-jamb,.story-map .plan-door-leaf,.story-map .plan-door-arc{fill:none;stroke:#8b8062;stroke-width:.8;vector-effect:non-scaling-stroke}.story-map .plan-door-arc{stroke:#a69a7e;stroke-width:.7}
@@ -220,7 +221,8 @@ canvas { touch-action:none; }
 .detailed-map .plan-destinations button{border-radius:12px;background:#fff7e7}
 .map-canvas{overflow-x:auto;overscroll-behavior:contain;border-radius:18px}
 .map-canvas .floor-drawing{min-width:540px}
-.map-canvas:focus-visible{outline:2px solid #6d884c;outline-offset:2px}
+.map-canvas:focus{outline:none}
+.map-canvas:focus-visible{outline:1px solid #9baa81;outline-offset:2px}
 
 /* Fit the entire floor initially; enlarged maps scroll on both axes. */
 .detailed-map{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 110px)}
@@ -250,3 +252,7 @@ canvas { touch-action:none; }
 
 .season-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.season-description{font-size:.9rem;line-height:1.6;color:#715d44;margin:10px 0}.season-help{font-size:.85rem;line-height:1.6;color:#786c5c}.map-snow-cover .map-roof-surface{fill:#e3ece6}.map-season-spring .map-herb{fill:#edc0cf}.map-season-summer .map-herb{fill:#9caed7}.map-season-autumn .map-herb{fill:#c2a06e}
 .map-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.alley-shop-panel{width:min(620px,94vw);text-align:left}.alley-shop-panel h2{color:var(--shop-ink)}.alley-shop-intro{padding:15px;border-left:3px solid var(--shop-ink);background:#ece6d9;line-height:1.8}.alley-catalog{display:grid;gap:14px;margin:24px 0}.alley-catalog article{display:grid;grid-template-columns:90px 1fr;gap:18px;padding-bottom:17px;border-bottom:1px solid #d7cbb7}.alley-catalog h3{margin:0 0 7px}.alley-catalog p{font-size:.9rem;line-height:1.7;margin:0 0 9px}.alley-catalog button{font-size:.85rem;padding:7px 12px}.alley-catalog button[aria-pressed=true]{background:var(--shop-ink);color:#fff6e7}.alley-product-art{height:100px;display:grid;place-items:center;position:relative;border-radius:42px 42px 8px 8px;background:#e5dcc8;color:var(--shop-ink);font-size:2.3rem}.alley-product-art small{position:absolute;bottom:8px;right:10px;font-size:.7rem}.alley-product-art.candy{background:#ead5de}.alley-product-art.pottery{background:#d7dfd6}.alley-product-art.bakery{background:#efdfbf}@media(max-width:480px){.alley-catalog article{grid-template-columns:65px 1fr;gap:12px}.alley-product-art{height:86px}.map-tabs button{padding-inline:4px}}
+.alley-product-art.illustrated{display:block;aspect-ratio:1;height:auto;overflow:hidden;border-radius:12px;background:#f3e8d6}
+.alley-product-art.illustrated img{position:absolute;top:0;width:300%;max-width:none;height:100%;object-fit:fill}
+.alley-catalog{grid-template-columns:1fr}.alley-catalog article{grid-template-columns:145px minmax(0,1fr);align-items:start}
+@media(max-width:480px){.alley-catalog article{grid-template-columns:100px minmax(0,1fr);gap:14px}}

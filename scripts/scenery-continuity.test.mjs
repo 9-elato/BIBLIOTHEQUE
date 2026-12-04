@@ -47,6 +47,19 @@ test('world sea waves use shared world coordinates and update surface normals',a
  }finally{await m.dispose()}
 })
 
+test('coastal sea covers both window inlets and open water with one continuous indexed surface',async()=>{
+ const m=await mountBookcase(Sea,{coastal:true,position:[-12,-7,-52.25],size:[232,176.5],time:'evening',weather:'rain'})
+ try{
+  const waters=[];m.scene.traverse(o=>{if(o.isMesh&&o.userData.noBatch)waters.push(o)})
+  assert.equal(waters.length,1)
+  const water=waters[0],g=water.geometry;g.computeBoundingBox();m.scene.updateMatrixWorld(true)
+  const box=new THREE.Box3().setFromObject(water,true)
+  for(const [x,z] of [[-15,-16],[0,-31],[-37,-35.5],[-80,-12],[0,-88]])assert.ok(box.containsPoint(new THREE.Vector3(x,-7,z)))
+  assert.ok(g.index&&g.attributes.position.count<20000,'nearshore resolution stays within a modest mobile geometry budget')
+  assert.ok([...g.attributes.position.array].every(Number.isFinite))
+ }finally{await m.dispose()}
+})
+
 
 test('attic far wall closes former horizontal gaps outside the glazed aperture',async()=>{
  const m=await mountBookcase(Portal,{})

@@ -5,6 +5,7 @@ import {Box,Ball,Tube,Ring,Mug} from './AlleyPrimitives.jsx'
 import {Sign} from './AlleySigns.jsx'
 import {SeasonContext} from './SeasonContext.js'
 import {seasonProfile} from './seasonPalette.js'
+import {shopFixtures} from './villageLayout.js'
 import {ambientUpdateDue} from './ambientUpdates.js'
 
 export function PriceCard({text='HANDMADE',position=[0,0,0],width=.42}){return <group position={position}><Box p={[0,.025,0]} s={[width,.05,.13]} c="#a18b66"/><Sign text={text} position={[0,.13,.025]} width={width} height={.19} color="#eee4d1" ink="#47443d" handwritten/></group>}
@@ -42,9 +43,9 @@ export function FixtureDetails({shop:s,fixture:f,height=.98}){
 }
 export function ShopWallDetails({shop:s}){
  return <group name={'shop-lived-in-details-'+s.kind}>
-  {s.kind==='pottery'&&<group position={[-3.86,1.6,-1.5]} rotation={[0,Math.PI/2,0]}><Box p={[0,.62,0]} s={[1.3,.10,.07]} c="#b29e7d"/>{[-.4,0,.4].map(x=><Tube key={x} p={[x,.6,.07]} r={.018} h={.16} rot={[Math.PI/2,0,0]} c="#817252"/>)}<Ring p={[0,.39,.08]} r={.14} t={.02} c="#bcb29c"/><Cloth position={[0,0,.08]} size={[.63,.65,.035]} color="#d8d0be"/><Cloth position={[0,-.5,.08]} size={[.82,.52,.035]} color="#d8d0be"/><Box p={[0,-.33,.11]} s={[.28,.20,.02]} c="#c3b9a4" finish="fabric"/></group>}
-  {s.kind==='bakery'&&<group position={[-3.85,2.05,-2]} rotation={[0,Math.PI/2,0]}><Box s={[1.18,1.0,.08]} c="#9e855e"/><Sign text="오늘의 빵" sub="바게트 · 크루아상" width={1.02} height={.85} position={[0,0,.05]} color="#39473e" ink="#eee5ce"/></group>}
-  {s.kind==='pub'&&<group position={[-5.85,2.15,-2.8]} rotation={[0,Math.PI/2,0]}><Sign text="차와 수프" sub="따뜻한 차 · 오늘의 수프" width={1.65} height={.9} color="#30463b"/></group>}
+  {s.kind==='pottery'&&<group position={[-s.w/2+.14,1.6,-1.5]} rotation={[0,Math.PI/2,0]}><Box p={[0,.62,0]} s={[1.3,.10,.07]} c="#b29e7d"/>{[-.4,0,.4].map(x=><Tube key={x} p={[x,.6,.07]} r={.018} h={.16} rot={[Math.PI/2,0,0]} c="#817252"/>)}<Ring p={[0,.39,.08]} r={.14} t={.02} c="#bcb29c"/><Cloth position={[0,0,.08]} size={[.63,.65,.035]} color="#d8d0be"/><Cloth position={[0,-.5,.08]} size={[.82,.52,.035]} color="#d8d0be"/><Box p={[0,-.33,.11]} s={[.28,.20,.02]} c="#c3b9a4" finish="fabric"/></group>}
+  {s.kind==='bakery'&&<group position={[-s.w/2+.15,2.05,-2]} rotation={[0,Math.PI/2,0]}><Box s={[1.18,1.0,.08]} c="#9e855e"/><Sign text="오늘의 빵" sub="바게트 · 크루아상" width={1.02} height={.85} position={[0,0,.05]} color="#39473e" ink="#eee5ce"/></group>}
+  {s.kind==='pub'&&<group position={[-s.w/2+.15,2.15,-2.8]} rotation={[0,Math.PI/2,0]}><Sign text="차와 수프" sub="따뜻한 차 · 오늘의 수프" width={1.65} height={.9} color="#30463b"/></group>}
  </group>
 }
 export function LogBasket(){return <group name="tavern-log-basket"><Box p={[0,.18,0]} s={[.7,.36,.8]} c="#715e42"/>{[-.22,0,.22].map(x=><Tube key={x} p={[x,.4,0]} r={.09} h={.65} rot={[Math.PI/2,0,0]} c="#a08964"/>)}</group>}
@@ -54,8 +55,9 @@ export function ShopAtmosphere({shop:s}){
  useEffect(()=>{const media=window.matchMedia?.('(prefers-reduced-motion: reduce)');if(!media)return;const sync=()=>{reduced.current=media.matches};sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync)},[])
  useFrame(({clock,camera})=>{const node=root.current;if(!node||s.kind!=='pub')return;node.getWorldPosition(world.current);const near=world.current.distanceToSquared(camera.position)<225;node.visible=near;if(!near||reduced.current||!ambientUpdateDue(node,clock.elapsedTime,last.current))return;last.current=clock.elapsedTime;const t=clock.elapsedTime;if(steam.current)steam.current.children.forEach((p,i)=>{const phase=(t*.23+i*.31)%1;p.position.set(Math.sin(phase*8+i)*.03,.06+phase*.42,0);p.scale.setScalar(.025+phase*.025);p.material.opacity=(1-phase)*.2});if(flame.current)flame.current.intensity=2.2+.35*Math.sin(t*3.1)+.15*Math.sin(t*5.7)})
  if(s.kind!=='pub')return null
+ const fixtures=shopFixtures(s),bar=fixtures.find(f=>f.id==='bar'),hearth=fixtures.find(f=>f.id==='hearth')
  return <group ref={root} name="tavern-steam-and-firelight" userData={{noBatch:true,noCameraCollision:true}}>
-  <group ref={steam} position={[-4,1.58,-1.5]}>{[0,1,2].map(i=><mesh key={i} scale={.025} position={[0,i*.12,0]}><sphereGeometry args={[1,7,5]}/><meshBasicMaterial color="#f0ece0" transparent opacity={.12} depthWrite={false}/></mesh>)}</group>
-  <pointLight ref={flame} position={[4.55,.8,0]} color="#ffb66e" intensity={.7} distance={4} decay={2}/>
+  <group ref={steam} position={[bar.x,1.58,bar.z-1.5]}>{[0,1,2].map(i=><mesh key={i} scale={.025} position={[0,i*.12,0]}><sphereGeometry args={[1,7,5]}/><meshBasicMaterial color="#f0ece0" transparent opacity={.12} depthWrite={false}/></mesh>)}</group>
+  <pointLight ref={flame} position={[hearth.x-hearth.w/2-.25,.8,hearth.z]} color="#ffb66e" intensity={.7} distance={4} decay={2}/>
  </group>
 }

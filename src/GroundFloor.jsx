@@ -1,4 +1,5 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
+import StacksSeatModel from './StacksSeatModel.jsx'
 import {groundRoomFloors,VESTIBULE_FLOORS,slab} from './floorSurfaces.js'
 import {SCENT_FRONT_SEGMENTS,SCENT_ROOM} from './scentRoomLayout.js'
 import {canReachEvent} from './interactionReach.js'
@@ -104,9 +105,7 @@ function Desk({x,z,wide=false,onNote}) {
     <group {...click(onNote)}><Box p={[-.25,.95,.06]} s={[.53,.05,.36]} c="#ead6ab"/><Box p={[-.25,.981,.06]} s={[.012,.012,.34]} c="#95704d"/></group>
     <Round p={[.55,1.14,-.16]} r={.17} c="#d9ae59"/>
     <Box p={[.55,1,-.16]} s={[.07,.19,.08]} c={gold}/>
-    <Box p={[0,.46,.78]} s={[.65,.16,.62]} c="#526754"/>
-    <Box p={[0,.76,1.04]} s={[.66,.57,.12]} c="#526754"/>
-    <Box p={[0,.21,.78]} s={[.38,.42,.37]} c="#4c3020"/>
+    <group position={[0,0,.78]}><StacksSeatModel id="desk-chair"/></group>
   </group>
 }
 function ArtFrame({x,y,z,kind='map'}) {
@@ -207,10 +206,7 @@ function Stacks({layout,onGenre,onPick,heldBook}) {
     <Box p={[layout.end+5.5,10.4,0]} s={[13,.16,32]} c={cream}/>
     <StaticBatch revision={layout.end}><group>
      {WING_FURNITURE.map(f=><group key={f.id} position={[layout.end+f.x,0,f.z]} rotation={[0,f.turn,0]}>
-      <mesh position={[0,f.height/2,0]} scale={[f.w/2,f.height/2,f.d/2]}><BlenderPropGeometry kind="sphere" args={[1,20,12]}/><meshStandardMaterial color={f.kind==='floor'?'#c9b78c':'#567159'} roughness={.96}/></mesh>
-      {['sofa','window'].includes(f.kind)&&<Box p={[0,f.height+.3,-f.d/2+.1]} s={[f.w,.6,.2]} c="#58705b"/>}
-      {f.kind==='sofa'&&[-1,0,1].map(x=><Round key={x} p={[x,f.height+.23,-.3]} r={.29} c="#c6b283" scale={[1,1,.55]}/>)}
-      {f.kind==='beanbag'&&<Round p={[0,.58,-.35]} r={.52} c="#65795c" scale={[1,.9,.7]}/>}
+      <StacksSeatModel id={f.id}/>
      </group>)}
      <Rug x={layout.end+4.5} z={-10} w={6} d={4} c="#939576"/>
     </group></StaticBatch>

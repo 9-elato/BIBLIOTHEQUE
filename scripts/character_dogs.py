@@ -26,7 +26,7 @@ def build_dog(root,jindo,helpers):
         return obj
     source=helpers['SOURCE']
     body=bpy.data.objects['LabradorBody']
-    root['designRevision']='reference-dogs-v5'
+    root['designRevision']='reference-dogs-v6-inset-eyes'
     root['eyeShape']='same rounded mesh as fox Eye L'
     root['coatColor']='#FFFDF7' if jindo else '#F3DDBB'
 
@@ -46,7 +46,7 @@ def build_dog(root,jindo,helpers):
     white=fabric('Uniform / white details','Clothing / soft white fabric','FFF6E7',.96)
     knit=fabric('Scarf / red knit','Jindo / red terry wristband' if jindo else 'Rado / red scarf knit','C42330' if jindo else 'C92538',.99)
     knit_white=fabric('Scarf / cream knit','Rado / cream scarf knit','FFF3DD',.99)
-    ink=material('Eyes / shared round onyx','12110F',.90,.06)
+    ink=material('Eyes / shared round onyx','12110F',1,0)
     nose_mat=material('Nose / espresso','211E18',1,0)
     smile=material('Smile / soft dark line','554235',.97,.03)
     grey_dark=material('Jindo / ribbed cuffs','747570',.99,.03)
@@ -267,10 +267,23 @@ def build_dog(root,jindo,helpers):
             if other not in old_scenes:bpy.data.scenes.remove(other)
     for side,label in [(-1,'L'),(1,'R')]:
         eye=mesh('LabradorEye'+label,*_fox_eye,[ink])
-        eye.location=(side*.39,front(side*.39,2.66)-.012,2.66)
+        eye.location=(side*.39,front(side*.39,2.66)+.015,2.66)
         normal=head_surface.ray_cast(Vector((side*.39,-4,2.66)),Vector((0,1,0)),8)[1]
         eye.rotation_mode='QUATERNION';eye.rotation_quaternion=Vector((0,-1,0)).rotation_difference(normal)
-        eye.scale=(.136,.111,.180);eye['sharedEyeSource']='fox_librarian.glb / Eye L'
+        eye.scale=(.1156,.050,.153);eye['sharedEyeSource']='fox_librarian.glb / Eye L'
+    if not jindo:
+        frame=material('Rado / charcoal sunglasses frame','282922',.84,.02)
+        lens=material('Rado / smoked sunglasses lens','38403B',.62,.04)
+        def crown(x,y):
+            hit=head_surface.ray_cast(Vector((x,y,5)),Vector((0,0,-1)),8)[0]
+            return (x,y,(hit.z if hit else 3.50)+.035)
+        for side,label in [(-1,'L'),(1,'R')]:
+            points=[crown(side*.31+.235*math.cos(i*math.tau/48),-.13+.165*math.sin(i*math.tau/48)) for i in range(49)]
+            rim=curve('Rado crown sunglass rim '+label,points,.022,frame,body);rim['avatarRemovable']=True
+            vertices=[crown(side*.31,-.13)]+[crown(side*.31+.214*math.cos(i*math.tau/48),-.13+.144*math.sin(i*math.tau/48)) for i in range(48)]
+            pane=mesh('Rado crown sunglass lens '+label,vertices,[(0,i+1,(i+1)%48+1) for i in range(48)],[lens]);pane['avatarRemovable']=True
+            arm=curve('Rado crown sunglass temple '+label,[crown(side*.54,y) for y in [-.13,-.02,.12,.25,.36]],.019,frame,body);arm['avatarRemovable']=True
+        bridge=curve('Rado crown sunglass bridge',[crown(x,-.13) for x in [-.08,-.04,0,.04,.08]],.02,frame,body);bridge['avatarRemovable']=True
     nose=sphere('Body_material_14',(0,front(0,2.42)-.025,2.42),(.165,.080 if jindo else .090,.12),nose_mat,body)
     for v in nose.data.vertices:v.co.x*=.87+.13*v.co.z
     mouth_points=[(-.23,2.26),(-.15,2.225),(0,2.29),(.15,2.225),(.23,2.26)]
