@@ -1,11 +1,16 @@
 """Assemble unretouched Blender review renders into numbered inspection sheets."""
 from pathlib import Path
+import argparse
 import json
 import zipfile
 from PIL import Image,ImageDraw,ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'outputs/character-review/2026-12-04'
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output',default='outputs/character-review/2026-12-04')
+parser.add_argument('--updated',action='store_true')
+args=parser.parse_args()
+OUT=ROOT/args.output
 SHEETS=OUT/'sheets';SHEETS.mkdir(exist_ok=True)
 FONT=Path('C:/Windows/Fonts/malgun.ttf')
 BOLD=Path('C:/Windows/Fonts/malgunbd.ttf')
@@ -21,7 +26,7 @@ for number,(id,name,species) in enumerate(CAST,1):
     draw.text((62,38),f'{number:02d}  {name}',font=face(56,True),fill='#302e2b')
     draw.text((62,113),species+'  /  캐릭터 디테일 검토',font=face(26),fill='#6e685f')
     draw.text((2336,60),'BLENDER CYCLES',font=face(23),fill='#746c62',anchor='ra')
-    draw.text((2336,101),'2026.12.04 · 현재 모델',font=face(22),fill='#80796f',anchor='ra')
+    draw.text((2336,101),'2026.12.04 · '+('디테일 수정본' if args.updated else '현재 모델'),font=face(22),fill='#80796f',anchor='ra')
     for index,shot in enumerate(entry['shots']):
         col=index%3;row=index//3;x=52+col*774;y=178+row*810
         draw.rounded_rectangle((x,y,x+748,y+784),radius=23,fill='#f5f3ee',outline='#d8d1c6',width=2)
@@ -29,7 +34,7 @@ for number,(id,name,species) in enumerate(CAST,1):
         frame=Image.open(OUT/shot['file']).convert('RGBA')
         frame.thumbnail((712,672),Image.Resampling.LANCZOS)
         sheet.paste(frame,(x+(748-frame.width)//2,y+85+(672-frame.height)//2),frame)
-    draw.text((62,1838),'전신 높이를 맞춘 검토용 배치 · 같은 중성 조명 · 원본 모델 변경 없음',font=face(23),fill='#7b7266')
+    draw.text((62,1838),'전신 높이를 맞춘 검토용 배치 · 같은 중성 조명 · '+('수정한 실제 Blender 모델' if args.updated else '원본 모델 변경 없음'),font=face(23),fill='#7b7266')
     path=SHEETS/f'{number:02d}-{id}-review.png';sheet.save(path,dpi=(180,180));completed.append(path)
     print(path)
 
@@ -59,4 +64,38 @@ if len(completed)==8:
             '예: 05-02는 라도의 측면입니다.\n\n'
             'Blender Cycles 렌더입니다. 모델·재질은 수정하지 않았습니다.\n'
             '전신 높이를 맞춰 촬영했으므로 캐릭터 간 실제 게임 크기 비교용은 아닙니다.\n').encode('utf-8'))
+    print(archive)
+
+if args.updated:
+    selected=[(i+1,id,name) for i,(id,name,_) in enumerate(CAST) if id in manifest and len(manifest[id]['shots'])==6]
+    overview=Image.new('RGB',(500*len(selected),1500),'#ebe8e1');draw=ImageDraw.Draw(overview)
+    draw.text((42,30),'캐릭터 디테일 수정 · 정면 / 측면',font=face(42,True),fill='#302e2b')
+    for col,(number,id,name) in enumerate(selected):
+        x=col*500
+        draw.text((x+250,122),f'{number:02d}  {name}',font=face(33,True),fill='#554d43',anchor='ma')
+        for row,shot in enumerate(['01-front','02-side']):
+            y=182+row*640
+            frame=Image.open(OUT/f'{number:02d}-{id}-{shot}.png').convert('RGBA');frame.thumbnail((470,605),Image.Resampling.LANCZOS)
+            overview.paste(frame,(x+(500-frame.width)//2,y+(605-frame.height)//2),frame)
+    draw.text((42,1445),'BLENDER CYCLES · 귀 / 코 / 안경 연결 / 몸통 배색 수정',font=face(24),fill='#756c60')
+    overview.save(OUT/'00-detail-fit-overview.png',dpi=(180,180))
+    archive=OUT/'character-detail-fit-review.zip'
+    with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_STORED) as z:
+        z.write(OUT/'00-detail-fit-overview.png','00-detail-fit-overview.png')
+        for entry in manifest.values():
+            for shot in entry['shots']:z.write(OUT/shot['file'],shot['file'])
+        for file in completed:z.write(file,'sheets/'+file.name)
+        z.write(OUT/'render-manifest.json','render-manifest.json')
+        clothing=ROOT/'outputs/character-cast'
+        for dog in ['labrador','jindo']:
+            for view in ['cloth-front','cloth-back']:
+                file=clothing/f'{dog}-{view}.png'
+                if file.exists():z.write(file,'clothing/'+file.name)
+        if (clothing/'dogs-clothing-details.png').exists():z.write(clothing/'dogs-clothing-details.png','clothing/dogs-clothing-details.png')
+        z.writestr('README.txt',('2026.12.04 캐릭터 디테일 수정본\n'
+            '03 우여 / 05 라도 / 06 진도 / 07 오레 / 08 오트\n'
+            '01 정면 / 02 측면 / 03 후면 / 04 얼굴 / 05 수정부 확대 / 06 측면 연결부\n'
+            'clothing: 라도 목도리와 진도 후드·소매의 앞뒤 확대 4컷과 비교 시트\n'
+            '사이트에 사용하는 모델과 동일한 Blender 형상으로 렌더링했습니다.\n'
+            '전신 높이를 맞춘 검토용 배치로, 게임 내 키 비교용은 아닙니다.\n').encode('utf-8'))
     print(archive)

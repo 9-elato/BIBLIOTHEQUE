@@ -12,15 +12,17 @@ import bpy
 from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'outputs/character-review/2026-12-04'
-OUT.mkdir(parents=True,exist_ok=True)
 parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output',default='outputs/character-review/2026-12-04')
+parser.add_argument('--fit-details',action='store_true',help='Close-ups of glasses supports, ears and continuous belly surfaces')
 parser.add_argument('--only',nargs='+')
 parser.add_argument('--shot',nargs='+')
 parser.add_argument('--inspect',action='store_true')
 parser.add_argument('--preview',action='store_true')
 parser.add_argument('--resume',action='store_true')
 args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+OUT=ROOT/args.output
+OUT.mkdir(parents=True,exist_ok=True)
 CAST=[('ghost','여백'),('noa','누아'),('fox','우여'),('saha','사하'),('labrador','라도'),('jindo','진도'),('rabbit','오레'),('oat','오트')]
 cycles_preferences=bpy.context.preferences.addons['cycles'].preferences
 cycles_preferences.compute_device_type='OPTIX'
@@ -116,6 +118,23 @@ for number,(id,name) in enumerate(CAST,1):
             shots.append(('06-rear-detail','귀 두께·연결 확대',target,(4,-10,.4),max(ehi[0]-elo[0],(ehi[2]-elo[2])*1.2)*1.27))
         else:
             shots.append(('06-rear-detail','꼬리·뒷면 확대',(0,.20,height*.37),(4,10,.5),height*.74))
+
+    if args.fit_details and id not in ['ghost','noa','saha']:
+        if id=='fox':
+            target=(0,-.25,2.53*factor)
+            shots[4]=('05-feature','안경 · 코받침',target,(5,-10,.2),1.9*factor)
+            shots[5]=('06-rear-detail','안경 다리 · 귀 연결',(.65*factor,-.20*factor,2.64*factor),(10,-3,.6),1.65*factor)
+        elif id in ['labrador','jindo']:
+            ears=[o for o in objects if o.name.startswith(('Jindo upright ear','Rado floppy ear'))]
+            elo,ehi=bounds(ears)
+            target=tuple((elo[i]+ehi[i])*.5 for i in range(3))
+            shots[4]=('05-feature','귀 · 머리 연결',target,(3,-10,.5),max(ehi[0]-elo[0],ehi[2]-elo[2])*1.15)
+            shots[5]=('06-rear-detail','귀 측면 · 뒷면',target,(10,4,.3),max(ehi[0]-elo[0],ehi[2]-elo[2])*1.0)
+        else:
+            blo,bhi=bounds([bpy.data.objects['Pear body']])
+            target=(0,blo[1]*.65,(blo[2]+bhi[2])*.5)
+            shots[4]=('05-feature','몸통 · 배색 밀착',target,(4,-10,.3),(bhi[2]-blo[2])*1.45)
+            shots[5]=('06-rear-detail','배 측면 · 연결',target,(10,-2,.1),(bhi[2]-blo[2])*1.45)
 
     record['shots']=[]
     for shot,label,target,direction,scale in shots:

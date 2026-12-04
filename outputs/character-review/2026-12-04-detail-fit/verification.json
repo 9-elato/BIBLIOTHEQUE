@@ -1,0 +1,44 @@
+{
+  "characters": [
+    {
+      "id": "fox",
+      "renders": 6,
+      "blendMatchesRender": true,
+      "glbMatchesManifest": true,
+      "fullViewsUncropped": true
+    },
+    {
+      "id": "labrador",
+      "renders": 6,
+      "blendMatchesRender": true,
+      "glbMatchesManifest": true,
+      "fullViewsUncropped": true
+    },
+    {
+      "id": "jindo",
+      "renders": 6,
+      "blendMatchesRender": true,
+      "glbMatchesManifest": true,
+      "fullViewsUncropped": true
+    },
+    {
+      "id": "rabbit",
+      "renders": 6,
+      "blendMatchesRender": true,
+      "glbMatchesManifest": true,
+      "fullViewsUncropped": true
+    },
+    {
+      "id": "oat",
+      "renders": 6,
+      "blendMatchesRender": true,
+      "glbMatchesManifest": true,
+      "fullViewsUncropped": true
+    }
+  ],
+  "renders": 30,
+  "clothingRenders": 4,
+  "sheets": 5,
+  "clothingSheets": 1,
+  "zipEntries": 43
+}

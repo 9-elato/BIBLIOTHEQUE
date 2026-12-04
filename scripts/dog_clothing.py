@@ -6,7 +6,7 @@ from mathutils import Vector
 import heapq
 
 
-def soft_ear_shading(obj, fur, side):
+def soft_ear_shading(obj, fur, side, profile):
     """Very soft beige occlusion on the folded lobe, faded at the head seam."""
     mat=fur.copy();mat.name='Rado / softly shaded ear'
     shader=mat.node_tree.nodes.get('Principled BSDF')
@@ -32,13 +32,12 @@ def soft_ear_shading(obj, fur, side):
     colors=obj.data.color_attributes.new(name='EarSoftness',type='FLOAT_COLOR',domain='POINT')
     base=fur.diffuse_color
     for i,vertex in enumerate(obj.data.vertices):
-        p=obj.matrix_world@vertex.co;t=max(0,min(1,(3.23-p.z)/1.30))
-        cx=side*(.60+.42*math.sin(t*math.pi/2)**.80)
-        width=.24*max(.00001,math.sin(math.pi*t))**.38*(.55+.80*t)
-        u=side*(p.x-cx)/max(.02,width)
-        front=max(0,min(1,(.12-.18*t-p.y)/.30))
+        p=obj.matrix_world@vertex.co;t=max(0,min(1,(3.31-p.z)/1.24))
+        center,width,depth=profile(t)
+        u=side*(p.x-center.x)/max(.02,width)
+        front=max(0,min(1,(center.y+1.10*width*u-p.y)/.20))
         fade=min(1,distance[i]/.12);fade=fade*fade*(3-2*fade)
-        shade=1-.18*math.exp(-((u+.25)/.55)**2)*math.sin(math.pi*t)**.8*front*fade
+        shade=1-.34*math.exp(-((u-.10)/.68)**2)*math.sin(math.pi*t)**.7*front*fade
         colors.data[i].color=(base[0]*shade,base[1]*shade,base[2]*shade,1)
 
 
@@ -47,10 +46,12 @@ def continuous_scarf(mesh,curve,red,cream,body,shirt_front,parent_world):
     for i in range(73):
         t=i/72;a=-1.05-6.27*t
         overlap=max(0,min(1,(t-.84)/.16));overlap=overlap*overlap*(3-2*overlap)
-        centers.append(Vector(((.585+.085*overlap)*math.cos(a),(.485+.085*overlap)*math.sin(a),1.84+.080*math.sin(a)+.012*math.cos(2*a))))
-        axes.append(Vector((0,0,1)))
+        drape=max(0,-math.sin(a))**1.6
+        centers.append(Vector(((.80+.07*overlap)*math.cos(a),(.70+.07*overlap)*math.sin(a),
+            1.84-.28*drape+.010*math.cos(2*a)+.012*math.sin(3*a))))
+        axes.append(Vector((.12*math.cos(a),.12*math.sin(a),1)))
     start=centers[-1]
-    control1=Vector((.20,-.72,1.66))
+    control1=Vector((.22,-.86,1.40))
     control2=Vector((.41,shirt_front(.41,1.08)-.065,1.08))
     end=Vector((.38,shirt_front(.38,.74)-.065,.74))
     for i in range(1,37):
@@ -60,7 +61,7 @@ def continuous_scarf(mesh,curve,red,cream,body,shirt_front,parent_world):
         axes.append(Vector((-blend,0,1-blend)))
     # Rounded rectangular cross-section: identical padded thickness around
     # the neck, over the fold and through the hanging end.
-    section=[];half_width=.155;half_depth=.046;corner=.034
+    section=[];half_width=.155;half_depth=.065;corner=.048
     for x,y,a in [(half_width-corner,half_depth-corner,0),(-half_width+corner,half_depth-corner,math.pi/2),(-half_width+corner,-half_depth+corner,math.pi),(half_width-corner,-half_depth+corner,3*math.pi/2)]:
         for i in range(4):
             angle=a+math.pi*.5*i/3
@@ -90,11 +91,11 @@ def continuous_scarf(mesh,curve,red,cream,body,shirt_front,parent_world):
             if len(polygon.vertices)>4:
                 w,d=section[index%len(section)];uv.data[loop].uv=(.5+w/(2*half_width),.5+d/(2*half_depth))
             else:uv.data[loop].uv=(1 if seam and u==0 else u,distances[index//len(section)]*.65)
-    scarf['continuousThickness']=.092
+    scarf['continuousThickness']=.130
     fringe=bpy.data.objects.new('Arsenal original scarf fringe',None);bpy.context.collection.objects.link(fringe);parent_world(fringe,body)
     for i in range(5):
         p=end+width_axes[-1]*((i-2)*.058)
-        curve('Scarf soft fringe '+str(i),[tuple(p),tuple(p+Vector((0,-.005,-.065))),tuple(p+Vector((.008,-.008,-.13)))],.012,cream,fringe)
+        curve('Scarf soft fringe '+str(i),[tuple(p),tuple(p+Vector((0,-.005,-.065))),tuple(p+Vector((.008,-.008,-.13)))],.015,cream,fringe)
 
 
 def textile_finish(mat, kind):
@@ -132,6 +133,9 @@ def tailor_torso(shirt, jindo):
         p.y*=1-(.018 if jindo else .035)*waist
         # Soft fabric gathering above the hem; the thin jersey lies flatter.
         angle=math.atan2(p.y/.65,p.x/.80)
+        if jindo:
+            padding=.028*math.sin(math.pi*max(0,min(1,(p.z-.58)/1.14)))
+            p.x+=padding*math.cos(angle);p.y+=padding*math.sin(angle)
         fold=(.006 if jindo else .003)*math.sin(angle*10+.4)*math.exp(-((p.z-.70)/.14)**2)
         p.x+=fold*math.cos(angle);p.y+=fold*math.sin(angle)
         vertex.co=inverse@p

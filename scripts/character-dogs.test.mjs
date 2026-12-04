@@ -39,7 +39,7 @@ test('Jindo has a shorter muzzle, a full curled plume and a roomy hood with atta
  const tail=new Box3().setFromObject(jindo.getObjectByName('LabradorTail')).getSize(new Vector3())
  assert.ok(tail.x>1.15&&tail.z>.70,'the curl has a broad fluffy body')
  const hood=jindo.getObjectByName('Jindo_lowered_hood_pouch'),size=new Box3().setFromObject(hood).getSize(new Vector3())
- assert.ok(size.x>1.40&&size.y>.60,'hood has usable width and depth')
+ assert.ok(size.x>1.80&&size.y>.80,'enlarged hood has a roomy, deep padded pouch')
  const rim=jindo.getObjectByName('Jindo_hood_rolled_rim'),rimPoints=[]
  rim.traverse(n=>{if(n.isMesh){const p=n.geometry.attributes.position;for(let i=0;i<p.count;i++)rimPoints.push(new Vector3().fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld))}})
  jindo.traverse(n=>{if(!n.isMesh||!n.name.startsWith('Hood_drawstring_eyelet'))return
@@ -131,9 +131,9 @@ test('reference breeds have creamy beige floppy ears and ivory white triangular 
   assert.ok(color,'folded ear has a soft baked color gradient')
   let lightest=0,darkest=1
   for(let i=0;i<color.count;i++){const value=color.getX(i)*floppy.material.color.r/coat.r;lightest=Math.max(lightest,value);darkest=Math.min(darkest,value)}
-  assert.ok(lightest>.99&&lightest<1.01&&darkest>.80&&darkest<.98,'ear gradient preserves the cream coat and avoids a dark painted seam')
+  assert.ok(lightest>.99&&lightest<1.01&&darkest>.70&&darkest<.90,'ear folds have visible warm shading while keeping a seamless cream border')
   assert.equal(upright.material.color.getHexString(),'fffdf7')
-  assert.ok(f.min.y<2&&f.max.y<3.25,'Labrador ears hang along the cheeks')
+  assert.ok(f.min.y<2.12&&f.max.y<3.40,'Labrador ears fold from the upper head and hang along the cheeks')
   assert.ok(f.getSize(new Vector3()).z>.80,'Labrador ear has a broad side silhouette')
   assert.ok(u.getSize(new Vector3()).z>.50,'Jindo ear has thickness from the side')
   assert.ok(u.max.y>face.max.y+.30&&u.min.y<face.max.y-.35,'Jindo ears stand up with roots inside the head')
@@ -147,10 +147,10 @@ test('reference breeds have creamy beige floppy ears and ivory white triangular 
   const fp=floppy.geometry.attributes.position,upper=[],lower=[]
   for(let i=0;i<fp.count;i++){
    const v=new Vector3().fromBufferAttribute(fp,i).applyMatrix4(floppy.matrixWorld)
-   if(v.y>3.02&&v.y<3.16)upper.push(v)
+   if(v.y>3.12&&v.y<3.26)upper.push(v)
    if(v.y>2.13&&v.y<2.36)lower.push(v)
   }
-  assert.ok(new Box3().setFromPoints(lower).getSize(new Vector3()).z>new Box3().setFromPoints(upper).getSize(new Vector3()).z*1.5,'Labrador lobe broadens toward the bottom')
+  assert.ok(new Box3().setFromPoints(lower).getSize(new Vector3()).x>new Box3().setFromPoints(upper).getSize(new Vector3()).x*1.5,'Labrador flap broadens toward the bottom in the reference front view')
  }
  for(const scene of [rado,jindo]){
   assert.ok(scene.getObjectByName('Body_material_3').material.roughness>=.96)

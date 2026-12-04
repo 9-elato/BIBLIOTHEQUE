@@ -49,9 +49,10 @@ if all((FOLDER/(id+'-back.png')).exists() for id in ['labrador','jindo']):
 if all((FOLDER/(id+'-cloth-back.png')).exists() for id in ['labrador','jindo']):
  cloth=Image.new('RGB',(1520,1420),'#f4f0e7');draw=ImageDraw.Draw(cloth)
  draw.text((48,30),'라도 · 진도 | 의상 마감',font=face(38),fill='#332e29')
- draw.text((50,91),'BLENDER CYCLES / 얇은 유니폼 · 부드러운 후드 · 니트 목도리',font=face(21),fill='#756b60')
+ draw.text((50,91),'BLENDER CYCLES / 도톰한 목도리 · 넉넉한 후드 · 소매 마감',font=face(21),fill='#756b60')
  for row,(id,name) in enumerate([('labrador','라도'),('jindo','진도')]):
-  for col,(suffix,label) in enumerate([('cloth-front','앞면 · 소매와 몸통'),('cloth-back','뒷면 · 목도리와 후드')]):
+  labels=('앞면 · 목도리 두께와 소매','뒷면 · 목도리와 유니폼') if id=='labrador' else ('앞면 · 후드와 소매 마감','뒷면 · 후드의 두께와 볼륨')
+  for col,(suffix,label) in enumerate(zip(['cloth-front','cloth-back'],labels)):
    x=32+col*744;y=140+row*632
    draw.rounded_rectangle((x,y,x+712,y+612),radius=22,fill='#faf8f3',outline='#ded7ca',width=2)
    frame=Image.open(FOLDER/(id+'-'+suffix+'.png')).convert('RGBA');frame.thumbnail((560,550),Image.Resampling.LANCZOS)

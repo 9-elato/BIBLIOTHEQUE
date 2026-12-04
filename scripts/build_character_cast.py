@@ -24,6 +24,7 @@ PORTRAITS = ROOT / 'public/characters'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--preview', action='store_true')
 parser.add_argument('--no-render', action='store_true')
+parser.add_argument('--gpu', action='store_true', help='Use an available OptiX device for studio renders')
 parser.add_argument('--only', nargs='+')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 for folder in [SOURCE, BLENDS, OUTPUT, PORTRAITS]:
@@ -213,11 +214,8 @@ def make_fox(root, fennec=False):
     inner = material('Saha / warm ear inset' if fennec else 'Uyeo / ear inset', 'D1A990' if fennec else 'F2D5B6', .98)
     replace_materials({'Apricot coat':fur, 'Warm ivory':ivory, 'Chestnut tips':tips, 'Pearl inner ear':inner})
     if not fennec:
-        # The authored rims already differ in height; retain that crooked fit.
-        for obj in root.children_recursive:
-            if obj.name.startswith(('Bridge', 'Spectacle rim', 'Temple')):
-                obj['avatarRemovable'] = True
-        root['eyewear'] = 'crooked round walnut glasses'
+        from character_surface_details import fitted_fox_glasses
+        fitted_fox_glasses(root, globals())
         return
     for obj in list(root.children_recursive):
         if obj.name.startswith(('Bridge', 'Spectacle rim', 'Temple')):
@@ -299,8 +297,9 @@ def make_rabbit(root, beige=False):
             obj['rabbitWhiteCoat']=not beige and any(mat in {fur,cream} for mat in obj.data.materials)
         if obj.get('rabbitEyewear'):
             obj['avatarRemovable']=True
+    from character_surface_details import continuous_rabbit_belly
+    continuous_rabbit_belly(root, beige, fur, cream, globals())
     if beige:
-        sphere('Oat cream tummy',(0,-.645,1.04),(.56,.13,.69),cream,root)
         ear=bpy.data.objects['Sculpted ear R']
         # Bend the upper third forward, including the conforming pink inset.
         def bend(p):
@@ -339,6 +338,12 @@ def aim(obj,target):
 def studio(root,label):
     scene=bpy.context.scene
     scene.render.engine='CYCLES'
+    if args.gpu:
+        preferences=bpy.context.preferences.addons['cycles'].preferences
+        preferences.compute_device_type='OPTIX';preferences.refresh_devices()
+        available=any(d.type=='OPTIX' for d in preferences.devices)
+        for device in preferences.devices:device.use=available and device.type=='OPTIX'
+        scene.cycles.device='GPU' if available else 'CPU'
     scene.cycles.samples=24 if args.preview else 64
     scene.cycles.use_denoising=True
     scene.cycles.seed=11
@@ -395,6 +400,8 @@ for char,label,source,output in CAST:
     scene=studio(root,label)
     scene.render.filepath=str(OUTPUT/(char+'.png'))
     text=bpy.data.texts.new('build_character_cast.py');text.write(Path(__file__).read_text(encoding='utf-8'))
+    if char in ['fox','rabbit','oat']:
+        text=bpy.data.texts.new('character_surface_details.py');text.write((ROOT/'scripts/character_surface_details.py').read_text(encoding='utf-8'))
     if char in ['labrador','jindo']:
         text=bpy.data.texts.new('character_dogs.py');text.write((ROOT/'scripts/character_dogs.py').read_text(encoding='utf-8'))
         text=bpy.data.texts.new('dog_sculpt.py');text.write((ROOT/'scripts/dog_sculpt.py').read_text(encoding='utf-8'))
