@@ -2,7 +2,8 @@
 .character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .character-grid .character-option{display:flex;align-items:center;gap:5px;padding:5px 8px 5px 2px;min-width:0;text-align:left;background:#f5f1e9;border:1px solid #d9d1c2;border-radius:12px;color:#443b31;cursor:pointer}
 .character-grid .character-option:hover{background:#eee7da;border-color:#a39278}
-.character-grid .character-option.chosen{background:#e7ecdf;border:2px solid #596949;padding:4px 7px 4px 1px}
+.character-grid .character-option.chosen{background:#e7ecdf;border:2px solid #596949;padding:4px 7px 4px 1px;color:#34412d}
+.character-grid .character-option.chosen strong{color:#34412d}
 .character-grid .character-option:focus-visible{outline:3px solid #946d3b;outline-offset:3px}
 .character-option img{object-fit:contain;flex:0 0 64px;width:64px;height:74px}
 .character-option span{min-width:0}.character-option strong{display:block;font-size:15px}.character-option small{display:block;font-size:11px;margin-top:5px;line-height:1.35;white-space:normal;color:#6a6052}
