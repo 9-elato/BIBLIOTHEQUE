@@ -1,5 +1,7 @@
 import {isDogFamily} from './avatarCharacters.js'
-import {Box3,Matrix4,Vector3} from 'three'
+import {Box3,Matrix4,Vector3,Quaternion} from 'three'
+const deformationStates=new WeakMap()
+export const getCinemaArmDeformation=node=>deformationStates.get(node)
 
 // Deform only the free end of the existing arm. Its attachment vertices never
 // move, and the loader's shared geometry is never edited.
@@ -7,7 +9,7 @@ export function createCinemaArm(node,character){
  if(!node)return null
  node.updateWorldMatrix(true,true)
  const inverse=new Matrix4().copy(node.matrixWorld).invert(),box=new Box3(),v=new Vector3(),parts=[]
- node.traverse(mesh=>{if(!mesh.isMesh)return
+ node.traverse(mesh=>{if(!mesh.isMesh||mesh.userData.dogGarmentRole)return
   const original=mesh.geometry,geometry=original.clone(),toArm=new Matrix4().multiplyMatrices(inverse,mesh.matrixWorld),fromArm=toArm.clone().invert(),points=[]
   for(let i=0;i<geometry.attributes.position.count;i++){v.fromBufferAttribute(geometry.attributes.position,i).applyMatrix4(toArm);points.push(v.clone());box.expandByPoint(v)}
   const culled=mesh.frustumCulled;mesh.geometry=geometry;mesh.frustumCulled=false
@@ -18,18 +20,46 @@ export function createCinemaArm(node,character){
  const count=Math.max(1,Math.ceil(sorted.length*.12));for(let i=0;i<count;i++)palm.add(sorted[i]);palm.divideScalar(count)
  const axis=palm.clone().sub(shoulder),length=axis.length();axis.normalize()
  for(const p of parts)p.weights=p.points.map(q=>{const t=Math.max(0,Math.min(1,(q.clone().sub(shoulder).dot(axis)/length-.18)/.65));return t*t*(3-2*t)})
- return {node,parts,shoulder,palm,inverse,delta:new Vector3(),point:new Vector3(),active:false}
+ const rig={node,parts,shoulder,palm,axis,length,inverse,delta:new Vector3(),point:new Vector3(),active:false,amount:0,roundBend:isDogFamily(character),radial:new Vector3(),tangent:new Vector3(),bend:new Quaternion()}
+ deformationStates.set(node,rig)
+ return rig
+}
+// Bend the arm's cross sections with its centerline. Translation alone shears
+// short, broad sleeves into flat scoops when the hand crosses the chest.
+export function deformCinemaPoint(rig,rest,out){
+ const u=rig.radial.copy(rest).sub(rig.shoulder).dot(rig.axis)/rig.length
+ const t=Math.max(0,Math.min(1,(u-.18)/.82))
+ // Keep a nonzero end tangent so a raised wrist points toward the hand;
+ // a flat ease-out tangent curled the sleeve back down into an open hook.
+ const w=t*t*(2-t),derivative=(4*t-3*t*t)/.82
+ out.copy(rest).addScaledVector(rig.delta,w)
+ out.z+=Math.sin(Math.PI*w)*.10*rig.amount
+ if(rig.roundBend&&derivative>0){
+  rig.radial.copy(rest).sub(rig.shoulder).addScaledVector(rig.axis,-u*rig.length)
+  out.sub(rig.radial)
+  rig.tangent.copy(rig.axis).multiplyScalar(rig.length).addScaledVector(rig.delta,derivative)
+  rig.tangent.z+=Math.cos(Math.PI*w)*Math.PI*derivative*.10*rig.amount
+  if(rig.tangent.lengthSq()>1e-10)rig.bend.setFromUnitVectors(rig.axis,rig.tangent.normalize())
+  else rig.bend.identity()
+  if(u>1)out.addScaledVector(rig.tangent,(u-1)*rig.length).addScaledVector(rig.axis,-(u-1)*rig.length)
+  out.add(rig.radial.applyQuaternion(rig.bend))
+ }
+ return out
 }
 export function poseCinemaArm(rig,targetWorld,amount){
  if(!rig)return
  if(!amount&&!rig.active)return
  rig.node.updateWorldMatrix(true,true);rig.inverse.copy(rig.node.matrixWorld).invert()
  rig.delta.copy(targetWorld).applyMatrix4(rig.inverse).sub(rig.palm).multiplyScalar(amount)
+ rig.amount=amount
  for(const p of rig.parts){const attr=p.geometry.attributes.position
   for(let i=0;i<attr.count;i++){
-   const w=p.weights[i];rig.point.copy(p.points[i]).addScaledVector(rig.delta,w)
-   // A slight forward elbow arc keeps the middle of the arm off the torso.
-   rig.point.z+=Math.sin(Math.PI*w)*.10*amount
+   if(rig.roundBend)deformCinemaPoint(rig,p.points[i],rig.point)
+   else{
+    const w=p.weights[i];rig.point.copy(p.points[i]).addScaledVector(rig.delta,w)
+    // A slight forward elbow arc keeps the middle of the arm off the torso.
+    rig.point.z+=Math.sin(Math.PI*w)*.10*amount
+   }
    rig.point.applyMatrix4(p.fromArm);attr.setXYZ(i,rig.point.x,rig.point.y,rig.point.z)
   }
   // Tiny fur blades carry the skin's authored normals. Recomputing their face
@@ -38,4 +68,4 @@ export function poseCinemaArm(rig,targetWorld,amount){
  }
  rig.active=amount>0
 }
-export function disposeCinemaArm(rig){for(const p of rig?.parts||[]){p.mesh.geometry=p.original;p.mesh.frustumCulled=p.culled;p.geometry.dispose()}}
+export function disposeCinemaArm(rig){if(rig&&deformationStates.get(rig.node)===rig)deformationStates.delete(rig.node);for(const p of rig?.parts||[]){p.mesh.geometry=p.original;p.mesh.frustumCulled=p.culled;p.geometry.dispose()}}

@@ -7,6 +7,7 @@ import bpy
 import bmesh
 from mathutils import Vector
 from dog_sculpt import surface,join_head_regions,front_hit
+from dog_clothing import textile_finish,tube_uv,tailor_torso,garment_roles
 
 _fox_eye=None
 
@@ -25,7 +26,7 @@ def build_dog(root,jindo,helpers):
         return obj
     source=helpers['SOURCE']
     body=bpy.data.objects['LabradorBody']
-    root['designRevision']='reference-dogs-v3'
+    root['designRevision']='reference-dogs-v4'
     root['eyeShape']='same rounded mesh as fox Eye L'
     root['coatColor']='#FFFDF7' if jindo else '#F3DDBB'
 
@@ -50,6 +51,7 @@ def build_dog(root,jindo,helpers):
     smile=material('Smile / soft dark line','554235',.97,.03)
     grey_dark=material('Jindo / ribbed cuffs','747570',.99,.03)
     gold=material('Arsenal / warm gold embroidery','D8B56B',.88,.08)
+    for mat,kind in [(jersey,'fleece' if jindo else 'jersey'),(white,'jersey'),(knit,'knit'),(knit_white,'knit')]:textile_finish(mat,kind)
     mapping={'Fur / warm cream':fur,'Fur / folded ear':ear_fur,'Uniform / red fabric':jersey,
         'Scarf / red knit':knit,'Scarf / cream knit':knit_white}
     for obj in root.children_recursive:
@@ -67,6 +69,21 @@ def build_dog(root,jindo,helpers):
 
     def tube(name,levels,mat,parent=body,sides=40):
         vertices,faces=[],[]
+        if len(levels)==2:
+            # A sewn band has a thin inner wall and turned edges, rather
+            # than a filled polygon lid running through the paw.
+            thickness=.018 if jindo else .012
+            rings=levels+[(x,y,z,max(.01,rx-thickness),max(.01,ry-thickness)) for x,y,z,rx,ry in reversed(levels)]
+            for x,y,z,rx,ry in rings:
+                for i in range(sides):
+                    a=math.tau*i/sides;vertices.append((x+rx*math.cos(a),y+ry*math.sin(a),z))
+            for j in range(4):
+                for i in range(sides):
+                    n=(i+1)%sides;k=(j+1)%4
+                    faces.append((j*sides+i,k*sides+i,k*sides+n,j*sides+n))
+            obj=mesh(name,vertices,faces,[mat],parent)
+            tube_uv(obj,4,sides)
+            return obj
         for j,(x,y,z,rx,ry) in enumerate(levels):
             for i in range(sides):
                 a=math.tau*i/sides;vertices.append((x+rx*math.cos(a),y+ry*math.sin(a),z))
@@ -76,6 +93,7 @@ def build_dog(root,jindo,helpers):
         faces.append(tuple(range(sides)))
         faces.append(tuple(reversed([(len(levels)-1)*sides+i for i in range(sides)])))
         obj=mesh(name,vertices,faces,[mat],parent)
+        tube_uv(obj,len(levels),sides)
         if len(levels)>3:
             soft=obj.modifiers.new('Soft cloth curvature','SUBSURF');soft.levels=1
         return obj
@@ -251,6 +269,7 @@ def build_dog(root,jindo,helpers):
     curve('Body_material_8',[(x,front(x,z)-.013,z) for x,z in mouth_points],.014,smile,body)
     curve('Dog philtrum',[(0,front(0,z)-.013,z) for z in [2.32,2.29]],.011,smile,body)
 
+    tailor_torso(shirt,jindo)
     shirt_surface=surface(shirt)
     def shirt_front(x,z):return front_hit(shirt_surface,x,z,-.54)
     def on_shirt(x,z,gap=.015):return (x,shirt_front(x,z)-gap,z)
@@ -320,6 +339,7 @@ def build_dog(root,jindo,helpers):
         # A hollow, lowered fabric hood with an inner surface and folded rim.
         # Its center hangs down the upper back instead of forming a neck roll.
         hood_inner=fabric('Uniform / red fabric','Jindo / inner hood cotton','828580',.99)
+        textile_finish(hood_inner,'fleece')
         vertices=[];faces=[];rings,sides=16,56
         def hood_point(r,a,inside=False):
             return (.60*r*math.cos(a),.55*(1-r*r)+(.28+.42*math.sin(a))*r*r,1.57+.40*r*r+.10*math.sin(a)*r+(.026 if inside else 0))
@@ -375,4 +395,10 @@ def build_dog(root,jindo,helpers):
                     x=center+offset;hit=coat_surface.ray_cast(Vector((x,-3,z)),Vector((0,1,0)),6)[0]
                     if hit is not None:points.append((x,hit.y+.002,z))
                 if len(points)>1:curve('Dog subtle paw fold '+part+label,points,.0045,crease,node)
-    root['clothingRevision']='surface-fitted scarf, hollow folded hood and sewn curved details v3'
+    # A subdued hem stitch follows the tailored torso, with no floating trim.
+    hem=[]
+    for i in range(49):
+        x=-.64+1.28*i/48
+        hem.append(on_shirt(x,.625+.026*(abs(x)/.64)**2,.006))
+    curve('Dog garment hem stitching',hem,.004,jersey,body)
+    garment_roles(root,jindo)

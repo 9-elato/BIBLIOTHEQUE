@@ -88,8 +88,9 @@ test('fur, knit and jersey retain distinct normal maps and UV scales in the web 
  // Remove the old baked golden tint: the reference colors are now in the GLB
  // itself and agree in Blender and the browser, without a runtime color fix.
  for(const material of materials)assert.equal(material.pbrMetallicRoughness.baseColorTexture,undefined)
- assert.deepEqual(materials[1].normalTexture.extensions.KHR_texture_transform.scale,[3,3])
- assert.deepEqual(materials[2].normalTexture.extensions.KHR_texture_transform.scale,[7,7])
+ assert.deepEqual(materials[1].normalTexture.extensions.KHR_texture_transform.scale,[4,4])
+ assert.deepEqual(materials[2].normalTexture.extensions.KHR_texture_transform.scale,[10,10])
+ assert.ok(materials[1].normalTexture.scale<=.31&&materials[2].normalTexture.scale<=.17,'near-view textile relief stays subtle')
  assert.ok(materials[1].pbrMetallicRoughness.roughnessFactor>materials[2].pbrMetallicRoughness.roughnessFactor)
 })
 
@@ -111,7 +112,7 @@ test('repeated Labrador switches dispose owned eyes and palette without releasin
  try{
   for(let i=0;i<20;i++){
    const model=prepareLabrador(gltf.scene)
-   assert.equal(model.ownedGeometries.size,2)
+   assert.equal(model.ownedGeometries.size,2+model.garments.pieces.length)
    assert.equal(model.ownedMaterials.size,model.materials.size+2)
    const owned=[...model.ownedGeometries,...model.ownedMaterials]
    let ownDisposals=0

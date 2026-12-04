@@ -6,11 +6,11 @@ from mathutils import Vector,Matrix
 args=sys.argv[sys.argv.index('--')+1:]
 folder=Path(args[0]);output=Path(args[1]).resolve()
 manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
-characters=['ghost','fox','labrador','rabbit']
+characters=list(dict.fromkeys(row['character'] for row in manifest['results']))
 actions=list(dict.fromkeys(row['action'] for row in manifest['results']))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=True
-scene.render.resolution_x=360*len(actions);scene.render.resolution_y=1600;scene.render.resolution_percentage=100
+scene.render.resolution_x=360*len(actions);scene.render.resolution_y=400*len(characters);scene.render.resolution_percentage=100
 scene.view_settings.view_transform='Standard'
 scene.world=bpy.data.worlds.new('Audit world');scene.world.use_nodes=True
 scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.75,.78,.8,1)
@@ -39,7 +39,7 @@ def label(text,x,z,size=.15):
     if font:curve.font=font
     obj=bpy.data.objects.new(text,curve);scene.collection.objects.link(obj);obj.location=(x,-1.6,z);obj.rotation_euler=(math.pi/2,0,0);obj.data.materials.append(ink)
 action_labels={'standing':'서기','sitting':'앉기','lying':'눕기','leaning':'기대기','popcorn':'왼손 팝콘','cola':'오른손 콜라','leaning-cola':'기대어 콜라','carry':'양손 책 들기'}
-char_labels={'ghost':'유령','fox':'여우','labrador':'래브라도','rabbit':'토끼'}
+char_labels={'ghost':'유령','fox':'여우','labrador':'래브라도','rabbit':'토끼','jindo':'진도'}
 view=Matrix.Rotation(math.radians(10),4,'X')@Matrix.Rotation(math.radians(-24),4,'Z')
 for row in manifest['results']:
     data=json.loads((folder/row['file']).read_text(encoding='utf-8'))
@@ -59,11 +59,11 @@ for row in manifest['results']:
                 n=(nm@Vector(item['normal'][k:k+3])).normalized();n=view.to_3x3()@Vector((n.x,-n.z,n.y));normals.append(tuple(n.normalized()))
             mesh.normals_split_custom_set_from_vertices(normals)
     lo=Vector(tuple(min(p[k] for p in allpoints) for k in range(3)));hi=Vector(tuple(max(p[k] for p in allpoints) for k in range(3)))
-    col=actions.index(row['action']);r=characters.index(row['character']);x=(col-(len(actions)-1)/2)*2.55;z=(1.5-r)*2.65
+    col=actions.index(row['action']);r=characters.index(row['character']);x=(col-(len(actions)-1)/2)*2.55;z=((len(characters)-1)/2-r)*2.65
     for obj in actor:obj.location=(x-(lo.x+hi.x)/2,0,z-lo.z-.95)
     if col==0:label(char_labels[row['character']],x-1.2,z,.18)
-for i,action in enumerate(actions):label(action_labels.get(action,action),(i-(len(actions)-1)/2)*2.55,5.05,.20)
-label('실제 사이트 모델과 동작 코드 · '+('보정 후' if manifest['version']=='after' else '보정 전')+' · 가구·재질 맵 제외',0,-5.45,.16)
+for i,action in enumerate(actions):label(action_labels.get(action,action),(i-(len(actions)-1)/2)*2.55,len(characters)*1.325-.25,.20)
+label('실제 사이트 모델과 동작 코드 · 의상 변형 점검 · 가구·재질 맵 제외',0,-len(characters)*1.325-.15,.16)
 bpy.ops.object.light_add(type='AREA',location=(-8,-10,13));bpy.context.object.data.energy=1800;bpy.context.object.data.size=12
 bpy.ops.object.light_add(type='AREA',location=(8,-8,6));bpy.context.object.data.energy=1000;bpy.context.object.data.size=12
 bpy.ops.object.camera_add(location=(0,-40,0));camera=bpy.context.object;camera.rotation_euler=(Vector((0,0,0))-camera.location).to_track_quat('-Z','Y').to_euler();camera.data.type='ORTHO';camera.data.ortho_scale=2.55*len(actions)+1.95;scene.camera=camera

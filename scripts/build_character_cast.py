@@ -379,6 +379,9 @@ for char,label,source,output in CAST:
         if obj.type in ['CURVE','FONT']:
             bpy.ops.object.select_all(action='DESELECT');obj.select_set(True)
             bpy.context.view_layer.objects.active=obj;bpy.ops.object.convert(target='MESH')
+        if char in ['labrador','jindo']:
+            from dog_clothing import ensure_cloth_uv
+            ensure_cloth_uv(obj)
     bpy.ops.object.select_all(action='DESELECT')
     for obj in [root,*root.children_recursive]:obj.select_set(True)
     bpy.context.view_layer.objects.active=root
@@ -395,6 +398,7 @@ for char,label,source,output in CAST:
     if char in ['labrador','jindo']:
         text=bpy.data.texts.new('character_dogs.py');text.write((ROOT/'scripts/character_dogs.py').read_text(encoding='utf-8'))
         text=bpy.data.texts.new('dog_sculpt.py');text.write((ROOT/'scripts/dog_sculpt.py').read_text(encoding='utf-8'))
+        text=bpy.data.texts.new('dog_clothing.py');text.write((ROOT/'scripts/dog_clothing.py').read_text(encoding='utf-8'))
     bpy.ops.wm.save_as_mainfile(filepath=str(BLENDS/(char+'.blend')))
     lo,hi=bounds(root.children_recursive)
     manifest.append({'id':char,'label':label,'source':str((SOURCE/(source+'.glb')).relative_to(ROOT)),

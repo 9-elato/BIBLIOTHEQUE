@@ -45,3 +45,17 @@ if all((FOLDER/(id+'-back.png')).exists() for id in ['labrador','jindo']):
   draw.text((430,y+485),detail,font=face(20),fill='#766954')
  dogs.save(FOLDER/'dogs-reference-blender.png')
  print(FOLDER/'dogs-reference-blender.png')
+
+if all((FOLDER/(id+'-cloth-back.png')).exists() for id in ['labrador','jindo']):
+ cloth=Image.new('RGB',(1520,1420),'#f4f0e7');draw=ImageDraw.Draw(cloth)
+ draw.text((48,30),'라도 · 진도 | 의상 마감',font=face(38),fill='#332e29')
+ draw.text((50,91),'BLENDER CYCLES / 얇은 유니폼 · 부드러운 후드 · 니트 목도리',font=face(21),fill='#756b60')
+ for row,(id,name) in enumerate([('labrador','라도'),('jindo','진도')]):
+  for col,(suffix,label) in enumerate([('cloth-front','앞면 · 소매와 몸통'),('cloth-back','뒷면 · 목도리와 후드')]):
+   x=32+col*744;y=140+row*632
+   draw.rounded_rectangle((x,y,x+712,y+612),radius=22,fill='#faf8f3',outline='#ded7ca',width=2)
+   frame=Image.open(FOLDER/(id+'-'+suffix+'.png')).convert('RGBA');frame.thumbnail((560,550),Image.Resampling.LANCZOS)
+   cloth.paste(frame,(x+(712-frame.width)//2,y+12),frame)
+   draw.text((x+28,y+566),name+' · '+label,font=face(21),fill='#766954')
+ cloth.save(FOLDER/'dogs-clothing-details.png')
+ print(FOLDER/'dogs-clothing-details.png')

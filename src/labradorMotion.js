@@ -1,5 +1,6 @@
 import {Box3,MathUtils,Vector3,MeshPhysicalMaterial} from 'three'
 import {avatarEyeMaterial,eyeOpenness} from './avatarEyes.js'
+import {prepareDogGarments} from './dogGarments.js'
 // Measured from fox_librarian.glb at its 1.7m display height and 1.25 depth scale.
 export const FOX_MATCH={height:1.7,depth:2.2186747845*1.7/3.8635792658*1.25,eye:[.272*1.7/3.8635792658,.36*1.7/3.8635792658,.222*1.7/3.8635792658*1.25],eyeColor:[.006048833,.005605392,.005181517]}
 const palette={
@@ -67,7 +68,9 @@ export function prepareLabrador(scene,character='labrador'){
   if(!materials.has(o.material))materials.set(o.material,recolorMaterial(o.material,swatch))
   o.material=materials.get(o.material);ownedMaterials.add(o.material)
  })
- return {copy,scale,parts,eyes,read:0,materials,ownedGeometries,ownedMaterials}
+ const model={copy,scale,parts,eyes,read:0,materials,ownedGeometries,ownedMaterials}
+ model.garments=prepareDogGarments(model)
+ return model
 }
 // Geometry and textures from the loader cache are shared across avatar switches.
 // Dispose only resources created by prepareLabrador, never traverse the clone.

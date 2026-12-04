@@ -8,6 +8,7 @@ import {useLibraryModel} from './useLibraryModel'
 import {FloatingBook} from './GhostGLB'
 import {prepareLabrador,animateLabrador,disposeLabrador} from './labradorMotion'
 import {characterProfile} from './avatarCharacters.js'
+import {updateDogGarments} from './dogGarments.js'
 export default function LabradorAvatar({moving,book,pose,player,character='labrador'}){
  const drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
  const {scene}=useLibraryModel(import.meta.env.BASE_URL+characterProfile(character).model),root=useRef()
@@ -22,5 +23,7 @@ export default function LabradorAvatar({moving,book,pose,player,character='labra
   if((pose?.current?.bathing||pose?.current?.ritual||pose?.current?.bookbar)&&model.parts.Football)model.parts.Football.node.visible=false
   root.current.position.y=.02+Math.sin(t*9)*.018*(moving.current?1:0)*(1-sit)
  },-2)
+ // Hand IK runs at -1; cloth uses its final reach before the frame is drawn.
+ useFrame(({clock},dt)=>updateDogGarments(model,clock.elapsedTime,dt,pose?.current,moving.current),-.5)
  return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character={character} player={player} pose={pose} book={book}/>{book&&<FloatingBook key={book.id} book={book} pose={pose} drink={drink} model={model.copy} character={character}/>}</group>
 }
