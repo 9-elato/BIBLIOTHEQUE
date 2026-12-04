@@ -17,14 +17,12 @@ export function prepareFoxAvatar(scene,character='fox'){
    const kind=/frames/i.test(source.name)?'metal':/black|Espresso|smile|nose/i.test(source.name)?'leather':'fur'
    const key=o.name.startsWith('Eye')?'shared-eye':source
    if(!materials.has(key)){
-    // Rabbit fibres retain their exported unlit material. PBR back-face
-    // lighting and the fox grain shader would turn white fluff into stubble.
+    // Keep the rabbit's smooth matte coat free of grain and sharp sheen.
     const material=o.name.startsWith('Eye')?avatarEyeMaterial():character==='rabbit'?source.clone():detailedAvatarMaterial(source,'fox',kind)
-    if(character==='rabbit'&&o.userData.rabbitFur){
-     material.toneMapped=false
-    }else if(character==='rabbit'&&kind==='fur'){
-     material.roughness=.92
-     if(material.isMeshPhysicalMaterial){material.sheen=.6;material.sheenRoughness=.9;material.specularIntensity=.25}
+    if(character==='rabbit'&&kind==='fur'){
+     material.roughness=.98
+     material.metalness=0
+     if(material.isMeshPhysicalMaterial){material.sheen=.08;material.sheenRoughness=1;material.specularIntensity=.1}
     }
     materials.set(key,material)
    }

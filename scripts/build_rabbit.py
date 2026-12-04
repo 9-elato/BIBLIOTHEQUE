@@ -6,17 +6,15 @@ Run from any directory with Blender 4.3+:
   ... -- --no-render                       # rebuild only the BLEND and GLB
 
 The fox's animation node names and interaction scale are retained.
-The reference revision has full cheeks, padded ears and short plush fibres.
-White fibres use unlit materials to avoid dark stubble; the face has a mild pout.
+The reference revision has full cheeks, padded ears and a matte white coat.
+Individual fibre blades are omitted to avoid glitter and dark stubble.
 Slim opaque black sunglasses sit low enough to reveal the narrowed upper eyes.
 All outputs stay inside this repository; the source fox is read-only.
 """
 import argparse
-import bisect
 import hashlib
 import json
 import math
-import random
 import sys
 from pathlib import Path
 
@@ -52,31 +50,17 @@ def material(name, color, roughness=.72, metal=0, nap=False):
     shader.inputs['Roughness'].default_value = roughness
     shader.inputs['Metallic'].default_value = metal
     if nap:
-        shader.inputs['Sheen Weight'].default_value = .48
-        shader.inputs['Sheen Roughness'].default_value = .85
-        shader.inputs['Specular IOR Level'].default_value = .22
+        shader.inputs['Sheen Weight'].default_value = .08
+        shader.inputs['Sheen Roughness'].default_value = 1
+        shader.inputs['Specular IOR Level'].default_value = .05
         noise = mat.node_tree.nodes.new('ShaderNodeTexNoise')
         noise.inputs['Scale'].default_value = 115
         noise.inputs['Detail'].default_value = 3
         bump = mat.node_tree.nodes.new('ShaderNodeBump')
-        bump.inputs['Strength'].default_value = .10
-        bump.inputs['Distance'].default_value = .009
+        bump.inputs['Strength'].default_value = .025
+        bump.inputs['Distance'].default_value = .0015
         mat.node_tree.links.new(noise.outputs['Fac'], bump.inputs['Height'])
         mat.node_tree.links.new(bump.outputs['Normal'], shader.inputs['Normal'])
-    return mat
-
-
-def unlit_fibres(name, color):
-    """RGB-to-surface is Blender's glTF KHR_materials_unlit node pattern."""
-    mat = bpy.data.materials.new(name)
-    mat.diffuse_color = rgba(color)
-    mat.use_nodes = True
-    mat.node_tree.nodes.clear()
-    rgb = mat.node_tree.nodes.new('ShaderNodeRGB')
-    rgb.name = 'Fibre color'
-    rgb.outputs[0].default_value = mat.diffuse_color
-    output = mat.node_tree.nodes.new('ShaderNodeOutputMaterial')
-    mat.node_tree.links.new(rgb.outputs[0], output.inputs['Surface'])
     return mat
 
 
@@ -157,22 +141,21 @@ rabbit = bpy.data.objects.new('RABBIT_ROOT', None)
 source_scene.collection.objects.link(rabbit)
 rabbit['avatarReferenceHeight'] = reference_height
 rabbit['sourceModel'] = 'fox_librarian.glb'
-rabbit['description'] = 'White plush rabbit with full cheeks, padded ears, a small tail and narrowed eyes peeking above slim black sunglasses.'
-rabbit['designRevision'] = 'white-plush-sunglasses-v4'
+rabbit['description'] = 'Matte white rabbit with full cheeks, padded ears, a small tail and narrowed eyes peeking above slim black sunglasses.'
+rabbit['designRevision'] = 'matte-white-sunglasses-v5'
 rabbit['expression'] = 'mild pout'
+rabbit['coatFinish'] = 'matte white surface without individual hair fibres'
 rabbit['eyewear'] = 'slim opaque black sunglasses worn low to reveal the upper eyes'
 for obj in source_objects:
     world = obj.matrix_world.copy()
     obj.parent = rabbit
     obj.matrix_world = world
 
-fur = material('Rabbit / white fur', 'FFFFFF', .91, nap=True)
-ivory = material('Rabbit / white tail', 'FFFFFF', .92, nap=True)
-inner = material('Rabbit / rose inner ear', 'DDB4B1', .91, nap=True)
+fur = material('Rabbit / matte white coat', 'FFFFFF', .98, nap=True)
+ivory = material('Rabbit / matte white tail', 'FFFFFF', .98, nap=True)
+inner = material('Rabbit / matte rose inner ear', 'DDB4B1', .98, nap=True)
 pink = material('Rabbit / rose nose', 'AE7975', .51)
 mouth_mat = material('Rabbit / cocoa smile', '644C46', .7)
-fibre_mat = unlit_fibres('Rabbit / white plush fibres', 'FFFFFF')
-inner_fibre_mat = unlit_fibres('Rabbit / rose velvet fibres', 'E7C6C4')
 for obj in source_objects:
     if obj.type != 'MESH':
         continue
@@ -337,96 +320,12 @@ for vert in tail.data.vertices:
     p *= 1 + .018 * math.sin(9 * p.x + 2 * p.z) * math.sin(8 * p.y - p.z)
 
 
-def add_plush(obj, count, length, seed, strand_material=None):
-    """Two tapered mesh blades per fibre; exported to GLB and bound to its limb.
-
-    No particle-only render trick: the same short coat is present in the site.
-    Area sampling avoids pole clumps, and normals match the supporting skin.
-    """
-    rng = random.Random(seed)
-    bpy.context.view_layer.update()
-    transform = obj.matrix_world.copy()
-    inverse = transform.inverted()
-    normal_matrix = transform.to_3x3().inverted().transposed()
-    obj.data.update()
-    obj.data.calc_loop_triangles()
-    triangles, cumulative = [], []
-    area_sum = 0
-    for triangle in obj.data.loop_triangles:
-        indices = triangle.vertices
-        points = [transform @ obj.data.vertices[i].co for i in indices]
-        area = (points[1] - points[0]).cross(points[2] - points[0]).length * .5
-        if area < 1e-10:
-            continue
-        normals = [(normal_matrix @ obj.data.vertices[i].normal).normalized() for i in indices]
-        triangles.append((points, normals))
-        area_sum += area
-        cumulative.append(area_sum)
-    vertices, faces, custom_normals = [], [], []
-    for _ in range(count):
-        points, normals = triangles[bisect.bisect_left(cumulative, rng.random() * area_sum)]
-        u, v = math.sqrt(rng.random()), rng.random()
-        weights = (1 - u, u * (1 - v), u * v)
-        point = sum((p * w for p, w in zip(points, weights)), Vector())
-        normal = sum((n * w for n, w in zip(normals, weights)), Vector()).normalized()
-        if point.z < .095:
-            continue
-        if obj == head and point.y < -.65:
-            if any(((point.x - x) / .222) ** 2 + ((point.z - 2.50) / .232) ** 2 < 1 for x in [-.45, .45]):
-                continue
-            if (point.x / .23) ** 2 + ((point.z - 2.20) / .18) ** 2 < 1:
-                continue
-        # Avoid growing ivory fibres across the pink inlay.
-        if obj.name.startswith('Sculpted ear'):
-            local = inverse @ point
-            t = local.z / (1.64 if seed == 21 else 1.56)
-            center, width, depth = ear_shape(max(.00001, min(.99999, t)), -1 if seed == 21 else 1)
-            if .16 < t < .87 and local.y < center.y and abs(local.x - center.x) < .215 * math.sin(math.pi * (t - .15) / .73) ** .5:
-                continue
-        tangent = normal.cross(Vector((0, 0, 1)))
-        if tangent.length < .01:
-            tangent = normal.cross(Vector((0, 1, 0)))
-        tangent.normalize()
-        bitangent = normal.cross(tangent).normalized()
-        angle = rng.random() * math.tau
-        across = tangent * math.cos(angle) + bitangent * math.sin(angle)
-        other = normal.cross(across).normalized()
-        size = length * (.60 + .80 * rng.random())
-        root_point = point - normal * .001
-        # Lay short fibres along the coat instead of projecting like whiskers.
-        groom = Vector((point.x * .7, 0, point.z - 2.25)) if obj == head else Vector((0, 0, -1))
-        if obj.name.startswith('Sculpted ear'):
-            groom = Vector((0, 0, 1))
-        groom -= normal * groom.dot(normal)
-        groom = groom.normalized() if groom.length > .01 else bitangent
-        tip = point + normal * (size * .48) + groom * (size * .72)
-        half_width = .0011 + rng.random() * .0008
-        start = len(vertices)
-        for p in [root_point - across * half_width, root_point + across * half_width,
-                  root_point - other * half_width, root_point + other * half_width, tip]:
-            vertices.append(tuple(inverse @ p))
-            custom_normals.append(tuple((transform.to_3x3().transposed() @ normal).normalized()))
-        faces.extend([(start, start + 1, start + 4), (start + 2, start + 3, start + 4)])
-    coat = mesh('Plush fibres / ' + obj.name, vertices, faces, strand_material or fibre_mat, parent=obj)
-    coat.data.normals_split_custom_set_from_vertices(custom_normals)
-    # Tiny blade shadows read as dark stubble; the skin supplies the soft shadow.
-    coat.visible_shadow = False
-    coat.visible_diffuse = False
-    coat.visible_glossy = False
-    coat['rabbitFur'] = True
-    coat['rabbitWhiteFur'] = strand_material is None
-    coat['strandCount'] = len(faces) // 2
-    return coat
-
-
-add_plush(head, 30000, .027, 11)
-add_plush(body, 12000, .028, 12)
-for side, label, seed in [(-1, 'L', 21), (1, 'R', 22)]:
-    add_plush(bpy.data.objects['Sculpted ear ' + label], 4800, .025, seed)
-    add_plush(bpy.data.objects['Rabbit inner ear ' + label], 900, .010, seed + 40, inner_fibre_mat)
-    add_plush(bpy.data.objects['Relaxed forepaw ' + label], 2000, .024, seed + 10)
-    add_plush(bpy.data.objects['Boot ' + label], 1700, .021, seed + 20)
-add_plush(tail, 1800, .031, 51)
+# A continuous matte surface avoids bright flecks and dark fibre strokes.
+# Mark the coat explicitly so runtime checks can distinguish it from eyewear.
+for obj in rabbit.children_recursive:
+    if obj.type == 'MESH' and any(mat in {fur, ivory, inner} for mat in obj.data.materials):
+        obj['rabbitCoat'] = True
+        obj['rabbitWhiteCoat'] = any(mat in {fur, ivory} for mat in obj.data.materials)
 
 # Mesh export follows scripts/export_fox.py: only character geometry, no stage.
 # Convert smile curves so the same animation/accessory node exists in the GLB.
@@ -442,12 +341,6 @@ for obj in [rabbit, *rabbit.children_recursive]:
 bpy.context.view_layer.objects.active = rabbit
 bpy.ops.export_scene.gltf(filepath=str(GLB), export_format='GLB', use_selection=True,
                           export_apply=True, export_animations=False, export_extras=True)
-
-# The web renderer shows unlit white directly. AgX compresses scene-linear 1.0
-# to gray, so compensate only the studio shader after exporting pure white.
-# Fibres are excluded from diffuse/glossy rays; this adds no scene illumination.
-fibre_mat.node_tree.nodes['Fibre color'].outputs[0].default_value = (3.2, 3.2, 3.2, 1)
-inner_fibre_mat.node_tree.nodes['Fibre color'].outputs[0].default_value = tuple(v * 1.7 for v in rgba('E7C6C4')[:3]) + (1,)
 
 # A simple studio makes the actual modeled silhouette and materials readable.
 scene = bpy.context.scene
@@ -498,9 +391,9 @@ camera.data.type = 'ORTHO'
 camera.data.ortho_scale = 5.65
 scene.camera = camera
 target = (0, 0, 2.36)
-view_config = {'portrait': ('rabbit_black_sunglasses', (5.4, -12, 5.4)),
-               'front': ('rabbit_black_sunglasses_front', (0, -14, 4.6)),
-               'back': ('rabbit_black_sunglasses_back', (7.8, 10, 5.8))}
+view_config = {'portrait': ('rabbit_matte_sunglasses', (5.4, -12, 5.4)),
+               'front': ('rabbit_matte_sunglasses_front', (0, -14, 4.6)),
+               'back': ('rabbit_matte_sunglasses_back', (7.8, 10, 5.8))}
 views = [view_config[name] for name in options.views]
 camera.location = views[0][1]
 aim(camera, target)
@@ -520,10 +413,10 @@ lo, hi = bounds(rabbit.children_recursive)
 manifest = {
     'source': str(SOURCE.relative_to(ROOT)).replace('\\', '/'),
     'source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
-    'revision': 'white-plush-sunglasses-v4',
+    'revision': 'matte-white-sunglasses-v5',
     'expression': 'mild pout',
     'eyewear': 'opaque black sunglasses with slim lenses; upper eyes visible above the frame',
-    'white_fibre_shading': 'unlit white; no dark procedural grain',
+    'coat_finish': 'matte white surface; no individual fibre geometry or emission',
     'blend': str(BLEND.relative_to(ROOT)).replace('\\', '/'),
     'glb': str(GLB.relative_to(ROOT)).replace('\\', '/'),
     'reference_height': reference_height,

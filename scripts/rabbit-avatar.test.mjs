@@ -39,14 +39,13 @@ test('rabbit has padded ears, fuller cheeks and torso, a smaller tail and no inh
   assert.equal(rabbit.copy.getObjectByName('Cube'),undefined)
   assert.equal(rabbit.copy.getObjectByName('Plume_•_ivory_dipped_brush'),undefined)
   rabbit.copy.traverse(node=>assert.ok(!/^(Bridge|Spectacle_rim_|Temple_)/.test(node.name),'no spectacle geometry'))
-  let strands=0,triangles=0
+  let triangles=0
   rabbit.copy.traverse(node=>{
    if(!node.isMesh)return
    triangles+=(node.geometry.index?.count||node.geometry.attributes.position.count)/3
-   if(node.userData.rabbitFur){strands+=node.userData.strandCount;assert.match(node.parent.name,/^(Head_|Pear_body|Boot_|Relaxed_forepaw_|Sculpted_ear_|Rabbit_tail|Rabbit_inner_ear_)/,'fur stays attached to the animated body part');assert.equal(node.castShadow,false)}
+   assert.equal(Boolean(node.userData.rabbitFur),false,'individual bright fibre blades are removed')
   })
-  assert.ok(strands>25000,'short fibres are present in the actual web model')
-  assert.ok(triangles<180000,'bounded character mesh cost')
+  assert.ok(triangles<50000,'removing fibre geometry keeps the character lightweight')
  }finally{disposeFoxAvatar(fox);disposeFoxAvatar(rabbit)}
 })
 
@@ -91,16 +90,19 @@ test('rabbit animation and clone disposal leave the cached model reusable',async
  const again=prepareFoxAvatar(source,'rabbit');assert.equal(again.copy.getObjectByName('Eye_L').scale.y,restEye);disposeFoxAvatar(again)
 })
 
-test('white rabbit fibres remain unlit white and the face keeps its mild pout',async()=>{
+test('the white rabbit coat stays matte without emission and keeps its mild pout',async()=>{
  const model=prepareFoxAvatar(await load('rabbit'),'rabbit')
  try{
   let whiteParts=0
   model.copy.traverse(node=>{
-   if(!node.isMesh||!node.userData.rabbitWhiteFur)return
+   if(!node.isMesh||!(node.userData.rabbitWhiteCoat??node.parent?.userData.rabbitWhiteCoat))return
    whiteParts++
-   assert.ok(node.material.isMeshBasicMaterial,'fibre color must not darken with PBR lighting')
+   assert.ok(node.material.isMeshPhysicalMaterial,'soft diffuse shading preserves the rounded body')
    assert.deepEqual(node.material.color.toArray(),[1,1,1])
-   assert.equal(node.material.toneMapped,false)
+   assert.deepEqual(node.material.emissive.toArray(),[0,0,0],'the coat must not glow')
+   assert.ok(node.material.roughness>=.96,'matte coat')
+   assert.equal(node.material.metalness,0)
+   assert.ok(node.material.sheen<=.1&&node.material.specularIntensity<=.1,'no sharp fabric sparkle')
    assert.equal(node.material.vertexColors,false)
    assert.equal(node.material.map,null)
   })
