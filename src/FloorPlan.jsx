@@ -42,7 +42,7 @@ function StairTreads({stair}){
 }
 
 function labelSize(room,floor){
- if(floor===4)return room.name==='수제 사탕 가게'?.8:room.name==='리키 콜드런'?1.05:.95
+ if(floor===4)return room.id==='gift-shop'?.65:room.id==='pottery'?.72:room.id==='candy-shop'?.84:room.id==='leaky-cauldron'?1.05:.95
  if(floor===0)return room.name==='향과 차의 방'?1.8:['북쪽 복도','현관'].includes(room.name)?2.15:2.7
  if(floor===1)return room.id==='mezzanine'?.85:1.3
  if(floor===2)return room.name==='작은 지붕 쉼터'?.53:room.kind==='covered'?.7:.86

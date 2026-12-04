@@ -5,19 +5,48 @@ export const ALLEY_BOUNDS=[-37,8,58,117]
 export const ALLEY_LANE=[-13,-3,70,115]
 export const ALLEY_APPROACH=[-12.6,-10,32,58.5]
 export const ALLEY_SHOPS=[
- {id:'leaky-cauldron',name:'리키 콜드런',subtitle:'골목으로 통하는 오래된 선술집',kind:'pub',x:-9,z:65,w:12,d:10,turn:Math.PI,wall:'#958271',trim:'#364b43',roof:'#4b504a',awning:'#5c6c55',mark:'CAULDRON',height:4.5},
- {id:'gift-shop',name:'소품샵',subtitle:'작은 물건에 담긴 이야기',kind:'gifts',x:1,z:77,w:8,d:8,turn:-Math.PI/2,wall:'#d8cab1',trim:'#526f65',roof:'#6e7970',awning:'#93a58d',mark:'LITTLE THINGS',height:3.7},
- {id:'pottery',name:'도자기 공방',subtitle:'손으로 빚은 컵과 그릇',kind:'pottery',x:1,z:88,w:8,d:8,turn:-Math.PI/2,wall:'#ddcdb7',trim:'#8d5d46',roof:'#9b6f59',awning:'#bb9271',mark:'CLAY & CUP',height:4},
- {id:'candy-shop',name:'수제 사탕 가게',subtitle:'유리병마다 다른 달콤함',kind:'candy',x:1,z:99,w:8,d:8,turn:-Math.PI/2,wall:'#e5d3ca',trim:'#985d69',roof:'#806d76',awning:'#bf8b9e',mark:'SUGAR WINDOW',height:3.7},
- {id:'bakery',name:'동네 빵집',subtitle:'매일 아침 구워 내는 빵',kind:'bakery',x:1,z:110,w:8,d:8,turn:-Math.PI/2,wall:'#e0c7a2',trim:'#826048',roof:'#987451',awning:'#c6a26d',mark:'DAILY BREAD',height:4.2},
+ {id:'leaky-cauldron',name:'등불 아래',subtitle:'등불과 벽돌 아치를 지나 작은 골목으로',kind:'pub',x:-9,z:65,w:12,d:10,turn:Math.PI,wall:'#b49b80',trim:'#30463b',roof:'#444b48',awning:'#5c6c55',mark:'THE LANTERN',height:4.5,floor:'#74533c',top:'#9d7953',accent:'#b58b49'},
+ {id:'gift-shop',name:'La Jolie Boutique',subtitle:'기록하는 도구와 오래 곁에 둘 작은 물건',kind:'gifts',x:1,z:77,w:8,d:8,turn:-Math.PI/2,wall:'#d8cbb4',trim:'#303132',roof:'#414242',awning:'#c9b99c',mark:'문구와 작은 소품',height:3.7,floor:'#a08b70',top:'#d4c3a3',accent:'#b49a69'},
+ {id:'pottery',name:'Maison de Terre',subtitle:'미색 도자기와 손으로 빚는 시간',kind:'pottery',x:1,z:88,w:8,d:8,turn:-Math.PI/2,wall:'#eee8da',trim:'#292c2c',roof:'#343839',awning:'#e4ddce',mark:'도자기 공방',height:4,floor:'#d5cdbb',top:'#eee7d8',accent:'#b6a385'},
+ {id:'candy-shop',name:'Bonbon & Co.',subtitle:'황금 티켓 너머, 달콤한 상상이 만들어지는 곳',kind:'candy',x:1,z:99,w:8,d:8,turn:-Math.PI/2,wall:'#b774a2',trim:'#211e26',roof:'#242128',awning:'#ca8ab3',mark:'수제 사탕',height:4.4,floor:'#8b748b',top:'#eee0df',accent:'#725086',pink:'#dc9cbd',gold:'#d5b257'},
+ {id:'bakery',name:'동네 빵집',subtitle:'오븐의 온기와 아침에 구운 빵',kind:'bakery',x:1,z:110,w:8,d:8,turn:-Math.PI/2,wall:'#e6d7bf',trim:'#293e50',roof:'#816c55',awning:'#e6dcc4',mark:'BOULANGERIE',height:4.2,floor:'#af9275',top:'#bd9b70',accent:'#c5a15e'},
 ]
 export const shopPoint=(s,x,z)=>[s.x+Math.cos(s.turn)*x+Math.sin(s.turn)*z,s.z-Math.sin(s.turn)*x+Math.cos(s.turn)*z]
 export function shopRect(s,x,z,w,d){const p=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>shopPoint(s,x+a*w/2,z+b*d/2));return [Math.min(...p.map(v=>v[0])),Math.max(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[1]))]}
 export const shopBounds=s=>shopRect(s,0,0,s.w,s.d)
-export function shopFixtures(s){return s.kind==='pub'?[
+const SHOP_FIXTURES={pub:[
  {id:'bar',type:'counter',x:-4,z:0,w:1.2,d:6},{id:'bottles',type:'shelf',x:-5.5,z:0,w:.5,d:7},
  {id:'table-a',type:'table',x:3.7,z:-2,w:1.5,d:1.3},{id:'table-b',type:'table',x:3.7,z:2,w:1.5,d:1.3},
- ]:[{id:'display',type:'display',x:0,z:-2.6,w:4.8,d:.8},{id:'shelves',type:'shelf',x:-3.4,z:-.6,w:.55,d:4.8},{id:'workbench',type:'counter',x:2.7,z:-1.3,w:1.2,d:2.4}]}
+ {id:'hearth',type:'fireplace',x:5.3,z:0,w:1,d:2},
+ ...[-2,2].flatMap(z=>[2.5,4.9].map(x=>({id:'chair-'+x+'-'+z,type:'chair',x,z,w:.6,d:.65}))),
+ ],gifts:[
+ {id:'island',type:'display',x:-.55,z:-.6,w:1.8,d:1.65},
+ {id:'drawers',type:'drawers',x:.2,z:-3.5,w:5.9,d:.6},
+ {id:'shelves',type:'shelf',x:-3.45,z:-.6,w:.6,d:4.2},
+ {id:'wrapping',type:'counter',x:2.8,z:-.7,w:1.1,d:2.7},
+ {id:'window',type:'display',x:-2.45,z:3.25,w:2.2,d:.6},
+ ],pottery:[
+ {id:'worktable',type:'table',x:.2,z:-.8,w:2.4,d:1.2},
+ {id:'wheel',type:'wheel',x:-2.6,z:1.45,w:1.1,d:1.1},
+ {id:'drying',type:'shelf',x:-1.5,z:-3.45,w:3.5,d:.65},
+ {id:'kiln',type:'kiln',x:2.6,z:-2.9,w:1.6,d:1.5},
+ {id:'ceramics',type:'shelf',x:3.45,z:.6,w:.6,d:2.8},
+ {id:'window',type:'display',x:-2.45,z:3.25,w:2.2,d:.6},
+ ],candy:[
+ {id:'jars',type:'shelf',x:-3.45,z:-.6,w:.6,d:5},
+ {id:'candy-table',type:'counter',x:2.45,z:0,w:1.8,d:3.2},
+ {id:'machine',type:'machine',x:.9,z:-3.2,w:4.4,d:1.1},
+ {id:'window',type:'display',x:-2.45,z:3.25,w:2.2,d:.6},
+ ],bakery:[
+ {id:'bread-shelves',type:'shelf',x:3.45,z:.2,w:.6,d:3.8},
+ {id:'bread-counter',type:'counter',x:1.9,z:.1,w:1.5,d:3.5},
+ {id:'oven',type:'oven',x:2.2,z:-3,w:2.5,d:1.3},
+ {id:'kneading',type:'table',x:-1.6,z:-3.2,w:2.7,d:1},
+ {id:'window-ledge',type:'table',x:-3.45,z:.4,w:.55,d:3.4},
+ ...[-.6,1.1].map(z=>({id:'stool-'+z,type:'stool',x:-2.45,z,w:.5,d:.5})),
+ {id:'window',type:'display',x:-2.45,z:3.25,w:2.2,d:.6},
+ ]}
+export const shopFixtures=s=>SHOP_FIXTURES[s.kind]||[]
 export function shopWalls(s){const gap=s.kind==='pub'?3:1.9,side=(s.w-gap)/2;return [
  {x:-s.w/2,z:0,w:.22,d:s.d},{x:s.w/2,z:0,w:.22,d:s.d},
  ...[-1,1].map(a=>({x:a*(s.w+gap)/4,z:s.d/2,w:side,d:.22})),

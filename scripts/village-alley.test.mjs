@@ -6,7 +6,7 @@ import {mkdtemp,rm} from 'node:fs/promises'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {mountBookcase,THREE} from './bookcase-harness.mjs'
-import {ALLEY_SHOPS,ALLEY_ROOM_SPOTS,ALLEY_BOUNDS,shopBounds,shopPoint,nearbyAlleyShop,onAlleyGround} from '../src/villageLayout.js'
+import {ALLEY_SHOPS,ALLEY_ROOM_SPOTS,ALLEY_BOUNDS,shopBounds,shopPoint,shopFixtures,nearbyAlleyShop,onAlleyGround} from '../src/villageLayout.js'
 import {cafeX,cafeZ,cafeLocal,CAFE_STAIR} from '../src/cafeExpansion.js'
 import {CAFE_BOUNDS,inCafe} from '../src/cafeLayout.js'
 import {ROOM_SPOTS,zoneAt} from '../src/layout.js'
@@ -41,9 +41,35 @@ test('shops do not overlap the cafe, and their floors stay clear of meadow grass
 
 const dir=await mkdtemp(path.resolve('outputs/alley-test-')),file=path.join(dir,'scene.mjs')
 after(()=>rm(dir,{recursive:true,force:true}))
-await build({stdin:{contents:"import React from 'react';import VillageAlley from './src/VillageAlley.jsx';import {SeasonContext} from './src/SeasonContext.js';export const Scene=({season,...props})=>React.createElement(SeasonContext.Provider,{value:season},React.createElement(VillageAlley,props));",loader:'jsx',resolveDir:process.cwd()},outfile:file,bundle:true,platform:'node',format:'esm',packages:'external',logLevel:'silent'})
-const {Scene}=await import(pathToFileURL(file).href)
+await build({stdin:{contents:"import React from 'react';import VillageAlley from './src/VillageAlley.jsx';import {SeasonContext} from './src/SeasonContext.js';export const Scene=({season,...props})=>React.createElement(SeasonContext.Provider,{value:season},React.createElement(VillageAlley,props));export {default as Fixtures} from './src/AlleyFixtures.jsx';export {ticketShape} from './src/AlleySigns.jsx';",loader:'jsx',resolveDir:process.cwd()},outfile:file,bundle:true,platform:'node',format:'esm',packages:'external',logLevel:'silent'})
+const {Scene,Fixtures,ticketShape}=await import(pathToFileURL(file).href)
+
+test('shop fixtures fit their collision footprint and remain reachable from the entrance',async()=>{
+ for(const s of ALLEY_SHOPS){
+  const mounted=await mountBookcase(Fixtures,{shop:s})
+  try{for(const f of shopFixtures(s)){
+   const rendered=mounted.scene.getObjectByName('shop-fixture-'+s.id+'-'+f.id),box=new THREE.Box3().setFromObject(rendered),overhang=.24
+   assert.ok(!box.isEmpty(),s.id+'/'+f.id+' renders')
+   assert.ok(box.min.x>=f.x-f.w/2-overhang&&box.max.x<=f.x+f.w/2+overhang&&box.min.z>=f.z-f.d/2-overhang&&box.max.z<=f.z+f.d/2+overhang,s.id+'/'+f.id+' matches its collision footprint')
+   const [x,z]=ALLEY_ROOM_SPOTS[s.id],entry={x,z,level:0}
+   const sides=[[f.x-f.w/2-.55,f.z],[f.x+f.w/2+.55,f.z],[f.x,f.z-f.d/2-.55],[f.x,f.z+f.d/2+.55]]
+   assert.ok(sides.some(([lx,lz])=>{const [tx,tz]=shopPoint(s,lx,lz);return findClickPath(entry,{x:tx,z:tz,level:0},world)}),s.id+'/'+f.id+' is reachable')
+  }}finally{await mounted.dispose()}
+ }
+})
+
+test('golden ticket has real side notches without obscuring its central lettering area',()=>{
+ const geometry=new THREE.ShapeGeometry(ticketShape(5.7,1.05),16),material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),mesh=new THREE.Mesh(geometry,material)
+ const hits=(x,y)=>new THREE.Raycaster(new THREE.Vector3(x,y,1),new THREE.Vector3(0,0,-1)).intersectObject(mesh).length>0
+ try{assert.ok(hits(0,0));assert.ok(hits(2.82,.3));assert.ok(hits(-2.82,.3));assert.equal(hits(2.82,0),false);assert.equal(hits(-2.82,0),false)}finally{geometry.dispose();material.dispose()}
+})
 test('all five shop shells render finite geometry and survive season-weather changes',async()=>{
  const mounted=await mountBookcase(Scene,{season:'summer',weather:'rain',time:'noon',onOpen(){}},{browser:true})
- try{for(const season of ['summer','winter']){await mounted.render({season,weather:'sunny',time:'evening',onOpen(){}});for(const s of ALLEY_SHOPS){const shop=mounted.scene.getObjectByName('alley-shop-'+s.id);assert.ok(shop);const box=new THREE.Box3().setFromObject(shop);assert.ok([...box.min,...box.max].every(Number.isFinite));assert.ok(box.min.x>=ALLEY_BOUNDS[0]&&box.max.x<=ALLEY_BOUNDS[1])}}}finally{await mounted.dispose()}
+ try{for(const season of ['summer','winter']){await mounted.render({season,weather:'sunny',time:'evening',onOpen(){}});for(const s of ALLEY_SHOPS){
+  const shop=mounted.scene.getObjectByName('alley-shop-'+s.id);assert.ok(shop);const box=new THREE.Box3().setFromObject(shop);assert.ok([...box.min,...box.max].every(Number.isFinite));assert.ok(box.min.x>=ALLEY_BOUNDS[0]&&box.max.x<=ALLEY_BOUNDS[1])
+  const sign=shop.getObjectByName('alley-sign-'+(s.kind==='bakery'?'BOULANGERIE':s.name)),origin=shop.localToWorld(new THREE.Vector3(0,1.2,s.d/2+4)),target=sign.getWorldPosition(new THREE.Vector3()),meshes=[]
+  shop.traverseVisible(n=>{if(n.isMesh)meshes.push(n)})
+  const hits=new THREE.Raycaster(origin,target.sub(origin).normalize()).intersectObjects(meshes,false)
+  assert.equal(hits[0]?.object,sign,s.id+' sign stays visible from the street')
+ }}}finally{await mounted.dispose()}
 })

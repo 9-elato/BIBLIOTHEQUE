@@ -1,0 +1,45 @@
+{
+  "generationTool": "built-in image_gen",
+  "status": "Approved design concept references, adapted into the real-time scene; not game screenshots.",
+  "composition": "Left: exterior and signage. Right: interior.",
+  "files": [
+    {
+      "title": "등불 아래",
+      "file": "01-the-lantern.png"
+    },
+    {
+      "title": "La Jolie Boutique",
+      "file": "02-la-jolie-boutique.png"
+    },
+    {
+      "title": "Maison de Terre",
+      "file": "03-maison-de-terre.png"
+    },
+    {
+      "title": "Bonbon & Co.",
+      "file": "04-bonbon-and-co.png"
+    },
+    {
+      "title": "동네 빵집",
+      "file": "05-boulangerie.png"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Maison Notre Terre",
+      "url": "https://www.maison-notreterre.com/mnt2/showroom.html"
+    },
+    {
+      "title": "Classic Moongusa",
+      "url": "https://www.classicmoongusa.com/about"
+    }
+  ],
+  "prompts": "prompts.json",
+  "implementation": [
+    "src/VillageAlley.jsx",
+    "src/AlleyArchitecture.jsx",
+    "src/AlleyFixtures.jsx",
+    "src/AlleySigns.jsx",
+    "src/villageLayout.js"
+  ]
+}
