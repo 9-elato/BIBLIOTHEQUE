@@ -2,6 +2,7 @@ import {cutFloor,BASEMENT_OPENING} from './basementLayout.js'
 import {ATTIC_SILL} from './spaceFinishes.js'
 import renovation from './atticRenovation.json' with {type:'json'}
 import {BOOKBAR_ROOM} from './readingLoungeLayout.js'
+import {SCENT_ROOM} from './scentRoomLayout.js'
 
 // One owner per horizontal patch. Keep the union, remove overlapping top faces.
 export function partitionFloors(surfaces){
@@ -52,6 +53,7 @@ export function groundRoomFloors(end){
   {id:'corridor',rect:[-2.275,2.275,-13.15,-6.79]},
   {id:'cross-corridor',rect:[-4.75,4.75,-14.965,-13.095]},
   {id:'study',rect:[-7.25,7.25,-29.625,-18.975]},
+  {id:'scent-room',rect:SCENT_ROOM.rect},
   {id:'study-passage',rect:[-1.475,1.475,-19.04,-14.96]},
  ]
  return partitionFloors(surfaces).flatMap(surface=>cutFloor(surface.rect,BASEMENT_OPENING).map((rect,i)=>({...surface,id:`${surface.id}-${i}`,rect})))

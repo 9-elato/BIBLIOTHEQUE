@@ -1,0 +1,9 @@
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\render_avatar_motion_audit.py:14: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world=bpy.data.worlds.new('Audit world');scene.world.use_nodes=True
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\render_avatar_motion_audit.py:21: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat=bpy.data.materials.new('Audit material');mat.diffuse_color=(*values['color'],1);mat.use_nodes=True
+00:29.250  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\avatar-motion-audit\before.png'
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

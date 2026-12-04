@@ -3,6 +3,7 @@ export const STAR_RATINGS=Array.from({length:9},(_,i)=>1+i*.5)
 export function validRating(value){return value===0||STAR_RATINGS.includes(value)}
 export function spineSource(value=''){if(value==='bundled:walser-spine.png')return new URL(`${import.meta.env?.BASE_URL||'/'}book-assets/walser-spine.png`,globalThis.location?.href||'http://localhost/').href;return /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)?value:''}
 export function shelfImage(book){return spineSource(book?.spine)||normalizeCoverUrl(book?.cover)}
+export function bookImages(book={}){return {cover:normalizeCoverUrl(book.cover),spine:spineSource(book.spine||'')?book.spine:''}}
 export function validateBook(book){
  if(!book.title?.trim())return '책 제목을 입력하세요.'
  if(!validRating(Number(book.rating)))return '별점은 1~5점 사이 0.5점 단위로 선택하세요.'

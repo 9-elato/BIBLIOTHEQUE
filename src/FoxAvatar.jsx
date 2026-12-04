@@ -15,5 +15,5 @@ export default function FoxAvatar({moving,book,pose,player,character='fox'}){
  useFrame(({clock},dt)=>{
   root.current.position.y=animateFoxAvatar(model,clock.elapsedTime,dt,moving.current,pose?.current)
  },-2)
- return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character={character} player={player} pose={pose} book={book}/>{book&&<FloatingBook book={book} pose={pose} drink={drink}/>}</group>
+ return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character={character} player={player} pose={pose} book={book}/>{book&&<FloatingBook book={book} pose={pose} drink={drink} model={model.copy} character={character}/>}</group>
 }

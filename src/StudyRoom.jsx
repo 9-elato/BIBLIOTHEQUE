@@ -2,6 +2,8 @@ import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {canReachEvent} from './interactionReach.js'
 import {recordStorage} from './recordStorage'
 import CoastalStudy from './CoastalStudy'
+import ScentRoom from './ScentRoom.jsx'
+import {SCENT_FRONT_SEGMENTS} from './scentRoomLayout.js'
 import StaticBatch from './StaticBatch'
 import {makeStudyFinish,disposeStudyFinishes} from './studyFinishes'
 import React,{useMemo,useEffect,useRef,useState} from 'react'
@@ -22,7 +24,7 @@ export default function StudyRoom(props){
  if(!open&&!prepare&&!prepared)return null
  return <StudyInterior {...props} prepare={prepare}/>
 }
-function StudyInterior({open,prepare,door,time,weather,event,onNotes,onMusic}){
+function StudyInterior({open,prepare,door,time,weather,event,onNotes,onMusic,onExperience}){
  const refs=useRef([]),clock=useRef(),disc=useRef(),season=studySeason(undefined,weather)
  const [lamp,setLamp]=useState(()=>recordStorage.getItem('mll-study-lamp')!=='off')
  useEffect(()=>{const refresh=()=>setLamp(recordStorage.getItem('mll-study-lamp')!=='off');window.addEventListener('library-records-updated',refresh);return()=>window.removeEventListener('library-records-updated',refresh)},[])
@@ -58,7 +60,7 @@ function StudyInterior({open,prepare,door,time,weather,event,onNotes,onMusic}){
    {[-28.9,-19.6].map(z=><B key={z} p={[side*6.95,3.7,z]} s={[.18,7.3,.18]} c="#684731"/>)}
   </group>)}
 
-  {[-1,1].map(side=><group key={'front'+side}><B p={[side*4.3,.6,-19.16]} s={[5.5,1.2,.08]} c="#493025"/><mesh position={[side*4.3,4.45,-19.16]} rotation={[0,Math.PI,0]}><BlenderPropGeometry kind="plane" args={[5.5,6.1]}/><meshStandardMaterial map={textures.wall} roughness={1}/></mesh></group>)}
+  {[...SCENT_FRONT_SEGMENTS,[1.55,7.05]].map(([l,r])=><group key={'front'+l}><B p={[(l+r)/2,.6,-19.16]} s={[r-l,1.2,.08]} c="#493025"/><mesh position={[(l+r)/2,4.45,-19.16]} rotation={[0,Math.PI,0]}><BlenderPropGeometry kind="plane" args={[r-l,6.1]}/><meshStandardMaterial map={textures.wall} roughness={1}/></mesh></group>)}
 
   <B p={[0,.6,-29.44]} s={[14.1,1.2,.10]} c="#4b3225"/>
   <WovenRug p={[0,.05,-26.45]} size={[4.9,3.7]} color="#763d4c"/>
@@ -91,6 +93,6 @@ function StudyInterior({open,prepare,door,time,weather,event,onNotes,onMusic}){
   {season==='spring'&&<group position={[6.25,.72,-22.5]}><mesh position={[0,.12,0]}><BlenderPropGeometry kind="cylinder" args={[.13,.09,.24,12]}/><meshStandardMaterial color="#99745c"/></mesh>{[-1,1].map(a=><mesh key={a} position={[a*.08,.37,0]} rotation={[0,0,a*.4]}><BlenderPropGeometry kind="sphere" args={[.12,12,8]}/><meshStandardMaterial color="#718960"/></mesh>)}</group>}
   {event==='christmas' &&<group position={[5.55,2,-28.8]}><mesh position={[0,.6,0]}><BlenderPropGeometry kind="cone" args={[.38,1.1,10]}/><meshStandardMaterial color="#375a40"/></mesh>{[0,1,2,3,4].map(i=><mesh key={i} position={[Math.cos(i*2)*.22,.25+i*.13,Math.sin(i*2)*.22]}><BlenderPropGeometry kind="sphere" args={[.055,8,6]}/><meshStandardMaterial color="#c2a36b"/></mesh>)}</group>}
   {event==='halloween'&&<mesh position={[-5.55,2.05,-28.8]}><BlenderPropGeometry kind="sphere" args={[.24,12,10]}/><meshStandardMaterial color="#9e673d" roughness={1}/></mesh>}
- </StaticBatch></group>
+ </StaticBatch><ScentRoom time={time} onOpen={onExperience}/></group>
 }
 import {STUDY_EXIT} from './eastMeadowLayout'

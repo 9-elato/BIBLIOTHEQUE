@@ -145,7 +145,8 @@ function WalkControl({entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,
       hintScheduler.invalidate()
       if(!action)return
       s.keys.clear()
-      if(action.type==='quiet')ui.onExperience(action.kind)
+      if(action.type==='scentRoom')ui.onExperience('scent-'+action.kind)
+      else if(action.type==='quiet')ui.onExperience(action.kind)
       else if(action.type==='place')ui.onPlaceNearby?.(action.target)
       else if(action.type==='stand'){s.verandaPending=null;if(requestBookBarStand(s.seated)){}else if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
       else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;s.yaw=action.seat.id.startsWith('veranda-')?0:-action.seat.turn-.4;s.pitch=0}}
@@ -526,7 +527,7 @@ function ArchiveScene({cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[
       {!blanket&&<LoungeBlanket onClick={e=>{e.stopPropagation();onBlanket()}}/>}
       <StaticBatch><InteriorDetails/></StaticBatch><AtmosphereDetails time={time} weather={weather} event={season} secretOpen={open}/>
       <StaticBatch><LibraryDetails/></StaticBatch><MainRoomDetails layout={layout} time={decorTime} zone={localZone}/><StaticBatch revision={decorTime}><HallDetails time={decorTime}/></StaticBatch>
-      <SecretDetails open={open} prepare={localZone==='북쪽 복도'} time={decorTime}/><StudyRoom playerPosition={playerPosition} open={open} prepare={localZone==='북쪽 복도'} door={studyDoor} time={time} weather={weather} event={season} onNotes={onOpenNotes} onMusic={onMusic}/><PlacedBooks books={books} placements={placements} heldBook={heldBook} onPick={onPick}/>
+      <SecretDetails open={open} prepare={localZone==='북쪽 복도'} time={decorTime}/><StudyRoom onExperience={onExperience} playerPosition={playerPosition} open={open} prepare={localZone==='북쪽 복도'} door={studyDoor} time={time} weather={weather} event={season} onNotes={onOpenNotes} onMusic={onMusic}/><PlacedBooks books={books} placements={placements} heldBook={heldBook} onPick={onPick}/>
       {(nearAttic||atticLoaded)&&<group visible={nearAttic} position={[-11.45,0,0]} scale={[ATTIC_EXPANSION,1,1]}><group position={[11.45,0,0]}><Suspense fallback={null}><AtticGLB time={time} weather={weather} event={season}/></Suspense></group></group>}<PaperSpirits playerPosition={playerPosition}/>
     </>}
     </group>}</group></SeasonContext.Provider><Weather weather={weather}/>

@@ -50,7 +50,7 @@ export function bookBarRestLabel(s){return s?.leaving?'잔을 정리하고 일�
 
 export function seatDrinkHand(id){
  const i=CAFE_SEAT_TABLES.findIndex(s=>s.seatId===id)
- if(i<0)return 'left'
+ if(i<0)return 'right'
  const p=seatDrinkCoaster(id),[x,z]=CAFE_SEATS[i],a=CAFE_SEAT_TURNS[i]
- return (p.x-x)*Math.cos(a)-(p.z-z)*Math.sin(a)>.1?'right':'left'
+ return (p.x-x)*Math.cos(a)-(p.z-z)*Math.sin(a)>.1?'left':'right'
 }

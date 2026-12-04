@@ -1,4 +1,5 @@
 import {LOBBY_FIXTURES} from './cinemaLobbyLayout.js'
+import {scentRoomAction} from './scentRoomLayout.js'
 import {quietActionAt} from './quietLayout.js'
 import {BOOK_BAR} from './readingLoungeLayout.js'
 import {cafeBrowseAction} from './cafeInteractionPoints.js'
@@ -21,6 +22,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
     if(s.seated.transitionBlocked)return {type:'wait',label:'이동 공간이 막혀 잠시 멈췄습니다 · 공간이 비면 이어집니다'}
     return s.seated.phase&&s.seated.phase!=='seated'?null:{type:'stand',label:s.seated.exitBlocked?'하차 공간이 막혀 있습니다 · 공간을 비운 뒤 다시 시도':s.seated.seat?.bathing?'온천에서 천천히 나오기':heldBook?'책을 들고 일어나기':'일어나기'}
   }
+  const scent=scentRoomAction(s);if(scent)return scent
   const quiet=quietActionAt(s);if(quiet)return quiet
   if(Math.abs(s.level-BOOK_BAR.level)<.1&&near(BOOK_BAR.point.x,BOOK_BAR.point.z,1.1))return {type:'bookbar',label:'북바 음료 고르기'}
   if(s.level===0&&near(cafeX(-17.8),cafeZ(23.6),1))return {type:'cafeMail',label:'1년 뒤의 나에게 편지 보내기'}

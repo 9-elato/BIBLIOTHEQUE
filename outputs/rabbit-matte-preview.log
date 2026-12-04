@@ -1,0 +1,88 @@
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\pc1\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+11:32:57 | INFO: Data are loaded, start creating Blender stuff
+11:32:57 | INFO: Blender create Mesh node Cube
+11:32:57 | INFO: Blender create Mesh node Boot L
+11:32:57 | INFO: Blender create Mesh node Boot R
+11:32:57 | INFO: Blender create Mesh node Bridge
+11:32:57 | INFO: Blender create Mesh node Sphere.002
+11:32:57 | INFO: Blender create Mesh node Sphere.003
+11:32:57 | INFO: Blender create Mesh node Head • cream cheek mask
+11:32:57 | INFO: Blender create Mesh node Sphere.001
+11:32:57 | INFO: Blender create Mesh node Mouth • small smile
+11:32:57 | INFO: Blender create Mesh node Sphere.004
+11:32:57 | INFO: Blender create Mesh node Sphere
+11:32:57 | INFO: Blender create Mesh node Plume • ivory dipped brush
+11:32:57 | INFO: Blender create Mesh node Relaxed forepaw L
+11:32:57 | INFO: Blender create Mesh node Relaxed forepaw R
+11:32:57 | INFO: Blender create Mesh node Sculpted ear L
+11:32:57 | INFO: Blender create Mesh node Sculpted ear R
+11:32:57 | INFO: Blender create Mesh node Sphere.005
+11:32:57 | INFO: Blender create Mesh node Sphere.006
+11:32:57 | INFO: Blender create Mesh node Spectacle rim L
+11:32:57 | INFO: Blender create Mesh node Spectacle rim R
+11:32:57 | INFO: Blender create Mesh node Temple L
+11:32:57 | INFO: Blender create Mesh node Temple R
+11:32:57 | INFO: glTF import finished in 0.11s
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_rabbit.py:47: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+11:32:57 | INFO: Starting glTF 2.0 export
+11:32:57 | INFO: Extracting primitive: Boot L
+11:32:57 | INFO: Primitives created: 2
+11:32:57 | INFO: Extracting primitive: Boot R
+11:32:57 | INFO: Primitives created: 2
+11:32:57 | INFO: Extracting primitive: Sphere.002
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Sphere.003
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Sphere.007
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Mouth • small smile.001
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Sphere.008
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Sphere
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit philtrum
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit sunglasses bridge
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit sunglasses frame L
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit sunglasses frame R
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit sunglasses lens L
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit sunglasses lens R
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit sunglasses temple L
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit sunglasses temple R
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Sphere.009
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Relaxed forepaw L
+11:32:57 | INFO: Primitives created: 2
+11:32:57 | INFO: Extracting primitive: Relaxed forepaw R
+11:32:57 | INFO: Primitives created: 2
+11:32:57 | INFO: Extracting primitive: Sculpted ear L.001
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit inner ear L
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Sculpted ear R.001
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Extracting primitive: Rabbit inner ear R
+11:32:57 | INFO: Primitives created: 1
+11:32:57 | INFO: Finished glTF 2.0 export in 0.13079428672790527 s
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\build_rabbit.py:358: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes = True
+00:02.687  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\pc1\.thumbnails\large\blender_17424_fb8e40fdf7c0dbce57ce7a5de98332b4.png.png"
+00:08.531  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\rabbit-librarian\rabbit_matte_sunglasses.png'
+00:13.797  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\rabbit-librarian\rabbit_matte_sunglasses_front.png'
+
+Info: Saved as "rabbit_librarian.blend"
+RABBIT_OUTPUT {"source": "public/models/fox_librarian.glb", "source_sha256": "43367670aa130d99c46608f22cbf32ad017ff66546aa10bbd362f3ee33f78d95", "revision": "matte-white-sunglasses-v5", "expression": "mild pout", "eyewear": "opaque black sunglasses with slim lenses; upper eyes visible above the frame", "coat_finish": "matte white surface; no individual fibre geometry or emission", "blend": "assets/blender/rabbit_librarian.blend", "glb": "public/models/rabbit_librarian.glb", "reference_height": 3.8635792657732964, "rabbit_height": 4.619931690394878, "meshes": 23, "fur_strands": 0, "triangles": 43664, "renderer": "Blender Cycles", "samples": 24, "resolution": [640, 800], "renders": ["rabbit_matte_sunglasses.png", "rabbit_matte_sunglasses_front.png"]}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

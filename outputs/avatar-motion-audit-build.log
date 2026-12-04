@@ -1,0 +1,36 @@
+
+> my-virtual-library@2.5.0 check:assets
+> node scripts/check-assets.mjs
+
+OK models/attic_furnishings.glb
+OK models/starlight_attic.glb
+OK models/cafe_reference_goods.glb
+OK models/terrace_furniture.glb
+OK models/manor_estate.glb
+OK models/reading_nook.glb
+OK models/fox_librarian.glb
+OK models/rabbit_librarian.glb
+OK models/ghost_avatar.glb
+OK models/labrador_arsenal.glb
+OK models/bookbar_furniture.glb
+OK models/veranda_furniture.glb
+Verified 12 referenced GLB assets.
+vite v6.4.6 building for production...
+transforming...
+✓ 2511 modules transformed.
+rendering chunks...
+computing gzip size...
+outputs/avatar-motion-audit/site-build/build-info.json                        0.05 kB │ gzip:   0.07 kB
+outputs/avatar-motion-audit/site-build/index.html                             0.64 kB │ gzip:   0.33 kB
+outputs/avatar-motion-audit/site-build/assets/index-BYPhkqQS.css             62.86 kB │ gzip:  14.77 kB
+outputs/avatar-motion-audit/site-build/assets/avatarEyes-BQedCbbj.js          0.35 kB │ gzip:   0.28 kB
+outputs/avatar-motion-audit/site-build/assets/FoxAvatar-B5MwgfA7.js           2.66 kB │ gzip:   1.41 kB
+outputs/avatar-motion-audit/site-build/assets/LabradorAvatar-C78k3-BI.js      5.07 kB │ gzip:   2.30 kB
+outputs/avatar-motion-audit/site-build/assets/AtticGLB-CBOcv74m.js           22.10 kB │ gzip:   8.21 kB
+outputs/avatar-motion-audit/site-build/assets/index-C19tThnf.js           3,442.21 kB │ gzip: 864.90 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 17.66s

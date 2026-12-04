@@ -1,3 +1,4 @@
+export const TIME_CHOICES=[['morning','아침 · 부드러운 빛'],['noon','낮 · 밝은 자연광'],['evening','저녁 · 따뜻한 실내등']]
 // All outdoor renderers use this world-space direction toward the sun.
 export function solarProfile(time='afternoon'){
  const profiles={morning:{direction:[.85,.38,.3],color:'#ffe5c9',strength:.72,sky:'#72b6de',horizon:'#f1dfce'},noon:{direction:[.12,.96,.24],color:'#fff4dc',strength:1.25,sky:'#238cdd',horizon:'#b8dfea'},afternoon:{direction:[-.45,.65,.35],color:'#ffe4b4',strength:1,sky:'#4b9dd5',horizon:'#d8dfd0'},evening:{direction:[-.88,.23,.25],color:'#f6bf86',strength:.36,sky:'#354e77',horizon:'#c59c8c'}}

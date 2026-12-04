@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>캐릭터 동작 점검 · 2026.12.04</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#242b32;font:16px/1.7 system-ui,"Malgun Gothic",sans-serif}main{max-width:1400px;margin:auto;padding:44px 28px}h1{font-size:34px;line-height:1.3;margin:0 0 12px}h2{font-size:22px;margin-top:40px}p{max-width:980px}.eyebrow{font-size:13px;letter-spacing:.12em;color:#5b6c77}.muted,figcaption{color:#65717b;font-size:14px}.facts{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0}.facts span{background:#fff;border:1px solid #deded7;border-radius:10px;padding:10px 17px}figure{margin:28px 0}img{display:block;width:100%;border-radius:12px}figcaption{margin-top:10px}.table{overflow:auto}table{width:100%;border-collapse:collapse;background:white}th,td{padding:14px 16px;border-bottom:1px solid #e2e5e6;text-align:left;white-space:nowrap}thead{background:#e7ebec}tbody th{font-weight:600}.ok{color:#24694d}.partial{color:#8a5416}.missing{color:#775469}.note{padding:18px 22px;background:#f7e9d8;border-left:4px solid #bb7e35}.note p{margin:0}a{color:#255b80}li{margin:8px 0}footer{margin-top:38px;padding-top:20px;border-top:1px solid #d9dedf;font-size:14px;color:#65717b}
+</style>
+<main>
+<p class="eyebrow">BIBLIOTHEQUE · 2026.12.04</p>
+<h1>네 캐릭터의 자연스러운 동작 점검</h1>
+<p>유령·여우·래브라도·토끼의 요청하신 10개 동작을 확인했습니다. 좌우 손 배정, 컵과 입의 접점, 유령의 양손, 책의 높이와 손 위치를 보정했습니다. 눕기의 침구 겹침과 미구현 동작은 남아 있습니다.</p>
+<div class="facts"><span>4종 × 요청 10동작</span><span>Blender 포즈 32개</span><span>전체 테스트 521 / 521 통과</span><span>배포용 빌드 통과</span></div>
+<div class="note"><p><strong>현재 반영 위치: 로컬 작업 폴더.</strong> 이번 점검 수정본은 공개 사이트에 배포하지 않았습니다.</p></div>
+
+<h2>동작별 결과</h2>
+<div class="table"><table>
+<thead><tr><th>요청 동작</th><th>유령</th><th>여우</th><th>래브라도</th><th>토끼</th></tr></thead>
+<tbody>
+<tr><th>서기</th><td class="ok">기본 포즈 확인 · 부유</td><td class="ok">기본 포즈 확인</td><td class="ok">기본 포즈 확인</td><td class="ok">기본 포즈 확인</td></tr>
+<tr><th>앉기</th><td class="ok">기본 포즈 확인</td><td class="ok">기본 포즈 확인</td><td class="ok">기본 포즈 확인</td><td class="ok">기본 포즈 확인</td></tr>
+<tr><th>눕기</th><td class="ok">침구 접점 확인</td><td class="partial">머리·꼬리 겹침</td><td class="partial">머리·모자·꼬리 겹침</td><td class="partial">머리·꼬리 겹침</td></tr>
+<tr><th>기대기</th><td class="ok">기본 포즈·소품 확인</td><td class="ok">기본 포즈·소품 확인</td><td class="ok">기본 포즈·소품 확인</td><td class="ok">기본 포즈·소품 확인</td></tr>
+<tr><th>쪼그려 앉기</th><td class="missing">미구현</td><td class="missing">미구현</td><td class="missing">미구현</td><td class="missing">미구현</td></tr>
+<tr><th>왼손으로 팝콘 먹기</th><td class="ok">손 방향·접점 보정</td><td class="ok">손 방향·접점 보정</td><td class="ok">손 방향·접점 보정</td><td class="ok">손 방향·접점 보정</td></tr>
+<tr><th>오른손으로 콜라 마시기</th><td class="ok">손·빨대·몸 겹침 보정</td><td class="ok">손·빨대·컵 수직 보정</td><td class="ok">손·빨대·컵 수직 보정</td><td class="ok">손·빨대·컵 수직 보정</td></tr>
+<tr><th>양손으로 물건 옮기기</th><td class="partial">책만 지원 · 양손 보정</td><td class="partial">책만 지원 · 손 위치 보정</td><td class="partial">책만 지원 · 손 위치 보정</td><td class="partial">책만 지원 · 손 위치 보정</td></tr>
+<tr><th>오른손으로 우산 들기</th><td class="missing">미구현</td><td class="missing">미구현</td><td class="missing">미구현</td><td class="missing">미구현</td></tr>
+<tr><th>양손 펼치기</th><td class="missing">미구현</td><td class="missing">미구현</td><td class="missing">미구현</td><td class="missing">미구현</td></tr>
+</tbody></table></div>
+<p class="muted">좌우는 화면을 보는 사람 기준이 아닌 캐릭터 본인 기준입니다. 회랑의 우산 접기는 고정된 우산 소품의 연출이며, 캐릭터가 오른손으로 우산을 드는 동작은 없습니다.</p>
+
+<h2>보정한 내용</h2>
+<ul>
+<li>왼손은 팝콘, 오른손은 콜라에 연결했습니다. 다른 손은 기본 위치를 유지합니다.</li>
+<li>기대어도 콜라 컵과 팝콘 통이 수직을 유지합니다. 빨대 끝은 캐릭터의 실제 입 위치를 따라갑니다.</li>
+<li>유령은 좌우 손을 별도로 표시합니다. 긴 굽은 빨대를 적용해 기대어 마실 때 컵이 몸 안으로 들어가지 않게 했습니다.</li>
+<li>책을 얼굴 아래로 낮추고 양손이 책의 위치·기울기·움직임을 함께 따라가게 했습니다. 서기·앉기·기대기·눕기와 걷는 중 책 운반을 검사했습니다.</li>
+<li>팝콘의 세 번 왕복, 콜라 전체 동작, 마시는 도중 일어서기 요청 시 컵을 내리고 손을 놓는 순서, 원래 팔 형태로 복귀를 검사했습니다.</li>
+</ul>
+
+<h2>남은 보완 사항</h2>
+<p><strong>눕기:</strong> 데이베드 높이가 몸통의 지지점만 기준으로 계산됩니다. 여우·래브라도·토끼는 더 돌출된 머리·모자·꼬리가 침구 안으로 들어갑니다. 몸통·머리·꼬리와 침구 접점을 함께 조절하는 자세 보정이 필요합니다. 이 문제는 이번 수정본에서 해결하지 않았습니다.</p>
+<p><strong>동작 범위:</strong> 쪼그려 앉기, 오른손 우산 들기, 양팔 펼치기는 네 캐릭터 모두 미구현입니다. 양손 운반은 책만 지원하며, 일반 물건을 집고 옮기는 기능은 없습니다. 앉기는 기존의 간략화된 몸통·발 자세를 유지했습니다.</p>
+
+<h2>Blender 비교 이미지</h2>
+<figure><a href="after.png"><img src="after.png" alt="유령 여우 래브라도 토끼의 서기 앉기 눕기 기대기 왼손 팝콘 오른손 콜라 기대어 콜라 양손 책 들기 포즈 32개"></a><figcaption>실제 사이트 GLB와 동작 코드를 실행해 얻은 기하를 Blender에서 렌더링했습니다. 가구와 원본 재질 맵은 제외한 동작 확인용 이미지이며, 브라우저 화면 캡처는 아닙니다. 눕기의 침구 겹침은 위 표와 측정 자료를 함께 확인하세요.</figcaption></figure>
+
+<h2>검증 자료</h2>
+<ul>
+<li><a href="contact-report.json">침구 접점·컵 겹침 측정 JSON</a> — 4종의 7개 눕기 각도와 기대기 전후 콜라 경로를 검사했습니다.</li>
+<li><a href="../avatar-motion-audit-all-tests.log">전체 테스트 결과</a> — 521개 통과, 실패 0개.</li>
+<li><a href="../avatar-motion-audit-build.log">모델 파일 검사·빌드 결과</a> — 참조 GLB 12개와 배포용 컴파일을 확인했습니다.</li>
+<li><a href="../../scripts/avatar-motion.test.mjs">동작 회귀 검사 코드</a> — 실제 컴포넌트를 실행해 손·입·책 접점과 동작 복귀를 검사합니다.</li>
+</ul>
+<footer>검증 범위: 모델·동작 코드, 소품 접점, Blender 정지 포즈 및 회귀 테스트. 공개 사이트의 브라우저 화면과 모든 가구에서의 접촉을 직접 확인한 결과는 아닙니다.</footer>
+</main>
+</html>

@@ -1,0 +1,22 @@
+(node:39604) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ production avatars use the requested hand, meet the mouth, and return smoothly
+  ✔ ghost (83.4433ms)
+  ✔ fox (1063.615ms)
+  ✔ labrador (400.1773ms)
+  ✔ rabbit (1281.2167ms)
+✔ production avatars use the requested hand, meet the mouth, and return smoothly (3109.8713ms)
+▶ books leave faces visible and both hands follow the book through posture changes
+  ✔ ghost (56.6737ms)
+  ✔ fox (833.6295ms)
+  ✔ labrador (354.8796ms)
+  ✔ rabbit (773.4946ms)
+✔ books leave faces visible and both hands follow the book through posture changes (2288.5897ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5576.498

@@ -3,8 +3,8 @@ import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import React,{useMemo,useEffect} from 'react'
 import {CatmullRomCurve3,Vector3,TubeGeometry} from 'three'
 import {CINEMA_STRAW_TIP} from './cinemaActions.js'
-function CinemaStraw(){
- const geometry=useMemo(()=>new TubeGeometry(new CatmullRomCurve3([new Vector3(0,.18,0),new Vector3(0,.43,0),new Vector3(0,.49,-.06),new Vector3(...CINEMA_STRAW_TIP)]),16,.009,6,false),[])
+function CinemaStraw({tip=CINEMA_STRAW_TIP}){
+ const geometry=useMemo(()=>new TubeGeometry(new CatmullRomCurve3([new Vector3(0,.18,0),new Vector3(0,.43,0),new Vector3(0,.49,-.06),new Vector3(...tip)]),16,.009,6,false),[tip])
  useEffect(()=>()=>geometry.dispose(),[geometry])
  return <mesh geometry={geometry}><meshStandardMaterial color="#e6d9c3" roughness={.65}/></mesh>
 }
@@ -15,6 +15,6 @@ export default function CafeDrinkModel({drink}){
  <mesh position={[0,.015,0]}><BlenderPropGeometry kind="cylinder" args={[r*.82,r*.82,.03,24]}/><meshStandardMaterial color={iced?'#c9dcd6':'#e2d6bf'} roughness={.3}/></mesh>
  </>:<CeramicCup height={h} radius={r}/>}
  <mesh name="drink-liquid" position={[0,h*.45,0]}><BlenderPropGeometry kind="cylinder" args={[r*.9,r*.76,h*.8,24]}/><meshStandardMaterial color={drink.color} roughness={.35}/></mesh>
- {iced&&<>{[0,1,2].map(i=><mesh key={i} position={[Math.cos(i*2.1)*.045,h*.86,Math.sin(i*2.1)*.045]} rotation={[.2,i,.3]}><BlenderPropGeometry kind="box" args={[.07,.06,.07]}/><meshStandardMaterial color="#e1f1e6" transparent opacity={.65} roughness={.12}/></mesh>)}{drink.straw==='cinema'?<CinemaStraw/>:drink.straw!==false&&<mesh position={[.055,h*.85,0]} rotation={[0,0,-.13]}><BlenderPropGeometry kind="cylinder" args={[.009,.009,h*.7,8]}/><meshStandardMaterial color="#393d35"/></mesh>}</>}
+ {iced&&<>{[0,1,2].map(i=><mesh key={i} position={[Math.cos(i*2.1)*.045,h*.86,Math.sin(i*2.1)*.045]} rotation={[.2,i,.3]}><BlenderPropGeometry kind="box" args={[.07,.06,.07]}/><meshStandardMaterial color="#e1f1e6" transparent opacity={.65} roughness={.12}/></mesh>)}{drink.straw==='cinema'?<CinemaStraw tip={drink.strawTip}/>:drink.straw!==false&&<mesh position={[.055,h*.85,0]} rotation={[0,0,-.13]}><BlenderPropGeometry kind="cylinder" args={[.009,.009,h*.7,8]}/><meshStandardMaterial color="#393d35"/></mesh>}</>}
  </group>
 }

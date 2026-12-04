@@ -1,4 +1,5 @@
 import {onRainPaving} from './quietLayout.js'
+import {SCENT_SOLIDS} from './scentRoomLayout.js'
 import {cafeWallBlocks} from './cafeWallCollision.js'
 import {ATTIC_ACCESS_STAIRS,ATTIC_DOOR_Z,ATTIC_MID_LANDING,ATTIC_GALLERY_LINK,ROOF_REST,ROOF_RAILS} from './atticAccess.js'
 import {QUIET_SOLIDS} from './quietLayout.js'
@@ -47,6 +48,7 @@ const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25
   [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,BOOKBAR_ROOM[1]-.14,BOOKBAR_ROOM[2]+.14,BOOKBAR_ROOM[3]-.14]]
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
+ ...SCENT_SOLIDS,
  ...ROOF_RAILS,
  ...loungeTraySolids(SOFAS),
  ...QUIET_SOLIDS,

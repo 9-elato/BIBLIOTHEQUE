@@ -189,18 +189,24 @@ canvas { touch-action:none; }
 .plan-floor-0 .plan-stairs .plan-symbol,.plan-floor-0 .plan-basementstairs .plan-symbol{font-size:14px}
 
 .spine-preview{display:flex;align-items:center;gap:1rem}.spine-preview img{max-width:110px;max-height:220px;object-fit:contain}.edit-grid button:disabled{opacity:.55;cursor:wait}
-/* Storybook directory: readable destinations, lightweight vector illustrations. */
-.detailed-map{background:#fff7e8;border:3px double #b89a6c;border-radius:24px;box-shadow:0 14px 44px #38271633}
-.floor-drawing.story-map{height:auto;max-height:none;background:#fff5e4;border:2px double #bda477;border-radius:18px}
-.story-map .plan-room{stroke-width:.28;filter:drop-shadow(0 .35px .15px #6b4d2928)}
-.story-map.floor-0 .plan-room{stroke-width:.42}
-.story-map .plan-room.is-current{stroke:#59753a;stroke-width:.6;fill:#f4deb0}
-.story-map .plan-room.outdoor.is-current{fill:#c9dc9a}
+/* Architectural directory: fine walls and contained room symbols at every zoom. */
+.detailed-map{background:#fff7e8;border:1px solid #c9b99c;border-radius:18px;box-shadow:0 14px 44px #38271624}
+.floor-drawing.story-map{height:auto;max-height:none;background:#fcfaf4;border:1px solid #ddd7c9;border-radius:4px}
+.story-map .plan-room{fill:#faf7ee;stroke:#918c7d;stroke-width:1;vector-effect:non-scaling-stroke;filter:none}
+.story-map .plan-room.outdoor{fill:#eef2e5;stroke:#99a38c}.story-map .plan-room.glass{fill:#edf3ed;stroke:#91a292}
+.story-map .plan-room.water,.story-map .plan-water{fill:#e7f0f1;stroke:#8ca5a7;stroke-width:1;vector-effect:non-scaling-stroke}
+.story-map .plan-room.void{fill:#f3f1eb;stroke:#aaa79b;stroke-dasharray:4 3}
+.story-map .plan-room.is-current{stroke:#637c57;stroke-width:1.25;fill:#edf0df}
+.story-map .plan-room.outdoor.is-current{fill:#e6edda}
+.story-map .plan-room[role=button]:hover,.story-map .plan-room[role=button]:focus-visible{stroke:#506946;stroke-width:1.75;filter:none}
 .story-map .map-art,.story-map .plan-label{pointer-events:none}
-.story-map .plan-label{stroke-width:.14;fill:#4a3422}
-.story-map.floor-0 .plan-door{stroke-width:.8;stroke:#be721f;stroke-linecap:round}
+.story-map .map-art{color:#8c8775}.story-map .map-art :is(path,circle){stroke-width:1;vector-effect:non-scaling-stroke}.story-map .map-symbol-fill{fill:#b3b79a;fill-opacity:.18}
+.story-map .plan-label{fill:#514d40;font-weight:400;stroke:#fcfaf4;stroke-width:2;vector-effect:non-scaling-stroke}.story-map .plan-label.current{fill:#47603c;font-weight:600}
+.story-map .plan-current-marker{fill:#637c57;stroke:#fcfaf4;stroke-width:1;vector-effect:non-scaling-stroke}
+.story-map .plan-door{stroke-width:2;stroke:#b58d54;stroke-linecap:butt;vector-effect:non-scaling-stroke}
+.story-map .plan-stair rect{fill:#f0eadb;stroke:#a79e89;stroke-width:.85;vector-effect:non-scaling-stroke}.story-map .plan-stair line{stroke:#aaa28f;stroke-width:.65;vector-effect:non-scaling-stroke}.story-map .plan-stair .plan-up{stroke:#948875;stroke-width:.75;vector-effect:non-scaling-stroke}
 .map-scale-note{text-align:center;font-size:11px;color:#8a7557;margin:7px 0}
-.detailed-map .map-legend{padding:12px 8px;border:1px solid #c5a77b;border-radius:14px;background:#fff0d9;color:#65492c}
+.detailed-map .map-legend{padding:12px 8px;border:1px solid #d7cebb;border-radius:8px;background:#faf6eb;color:#746b58}
 .detailed-map .plan-destinations button{border-radius:12px;background:#fff7e7}
 .map-canvas{overflow-x:auto;overscroll-behavior:contain;border-radius:18px}
 .map-canvas .floor-drawing{min-width:540px}
@@ -232,4 +238,4 @@ canvas { touch-action:none; }
 
 .shortcut-guide{display:grid;grid-template-columns:max-content 1fr;gap:10px 16px}.shortcut-guide dd{margin:0}.shortcut-guide kbd{font-family:inherit;font-size:.85em;background:#e8decb;padding:3px 6px;border-radius:5px}@media(max-width:500px){.shortcut-guide{grid-template-columns:1fr;gap:5px}.shortcut-guide dd{margin-bottom:10px}}
 
-.floor-drawing .plan-room.covered{fill:#e4dac3;stroke:#8f8063;stroke-dasharray:1 .4}
+.floor-drawing .plan-room.covered{fill:#f1eee3;stroke:#a09a88;stroke-dasharray:4 3}

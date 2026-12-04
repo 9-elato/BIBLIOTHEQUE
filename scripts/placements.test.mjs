@@ -4,6 +4,22 @@ import {normalizePlacements,placeBook,firstEmptySlot,loadPlacements,savePlacemen
 import {makeStacks} from '../src/layout.js'
 const books=[{id:'a',category:'소설'},{id:'b',category:'과학'},{id:'c',category:'소설'}]
 const memory=()=>{const data=new Map();return {getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)}}
+
+test('new catalog books fill genre shelves with their cover and spine and retain slots after reload',()=>{
+ const store=memory(),added={id:'uploaded',title:'새 책',category:'과학',cover:'https://example.com/cover.jpg',spine:'data:image/jpeg;base64,AAAA'}
+ const catalog=[...books,added],placements=normalizePlacements(catalog,normalizePlacements(books))
+ assert.equal(placements.uploaded.genre,'science')
+ assert.notEqual(placements.uploaded.slot,placements.b.slot)
+ assert.equal(savePlacements(store,'automatic',placements),'')
+ const restored=normalizePlacements([...catalog].reverse(),loadPlacements(store,'automatic').placements)
+ assert.deepEqual(restored.uploaded,placements.uploaded)
+ const rendered=makeStacks(catalog,restored).sections.flatMap(s=>s.cases.flatMap(c=>c.books)).filter(Boolean)
+ assert.equal(rendered.filter(b=>b.id===added.id).length,1)
+ assert.equal(rendered.find(b=>b.id===added.id).spine,added.spine)
+ assert.equal(rendered.find(b=>b.id===added.id).cover,added.cover)
+ const edited=catalog.map(b=>b.id===added.id?{...b,title:'고친 제목',cover:'https://example.com/new.jpg'}:b)
+ assert.deepEqual(normalizePlacements(edited,restored).uploaded,placements.uploaded)
+})
 test('placements survive serialization, title/category changes, and book ordering',()=>{
  const store=memory(),initial=normalizePlacements(books)
  const placed=placeBook(initial,'a',{kind:'table',tableId:'central',slot:3})

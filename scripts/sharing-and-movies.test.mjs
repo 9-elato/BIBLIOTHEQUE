@@ -19,6 +19,14 @@ test('Aladin links accept official HTTPS destinations and reject spoofed hosts',
  for(const link of ['javascript:alert(1)','https://aladin.kr.evil.example/x','https://aladin.kr@evil.example/','http://aladin.kr/','https://user:pass@aladin.kr/'])assert.equal(aladinLink(link),'')
  assert.equal(new URL(aladinSearch({title:'A & B',author:'Author'})).searchParams.get('SearchWord'),'A & B Author')
 })
+
+test('shared book image fields survive snapshot creation without exposing private records',()=>{
+ const book={id:'image-book',title:'Book',cover:'https://example.com/book.jpg',spine:'data:image/jpeg;base64,AAAA',notes:'private'}
+ const snapshot=catalogSnapshot([book],{})
+ assert.equal(snapshot.privateData.books[0].cover,book.cover)
+ assert.equal(snapshot.privateData.books[0].spine,book.spine)
+ assert.equal(snapshot.publicData.books[0].notes,undefined)
+})
 test('sharing codes retain leading zeros and reject non-digit/weak PINs',()=>{
  assert.ok(validShareCode('0042'));assert.ok(!validShareCode('12345'));assert.ok(!validShareCode('abcd'))
  assert.ok(validPrivatePin('028479'))

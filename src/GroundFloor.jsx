@@ -1,5 +1,6 @@
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {groundRoomFloors,VESTIBULE_FLOORS,slab} from './floorSurfaces.js'
+import {SCENT_FRONT_SEGMENTS,SCENT_ROOM} from './scentRoomLayout.js'
 import {canReachEvent} from './interactionReach.js'
 import {WING_FURNITURE} from './stacksLayout'
 import StaticBatch from './StaticBatch'
@@ -268,9 +269,10 @@ function North({open,onKey,onReady,onNote}) {
     {open&&<>
       <RoomFloor region="study-passage"/>
       <RoomFloor region="study" c="#79523b"/>
+      <RoomFloor region="scent-room" c="#79523b"/>
       {[-1,1].map(a=><group key={a}>
         <Wall x={a*1.47} z={-16.95} w={.21} d={4.08} h={5.9}/>
-        <Wall x={a*4.3} z={-19} w={5.6} d={.23} h={7.6}/>
+        {a>0?<Wall x={a*4.3} z={-19} w={5.6} d={.23} h={7.6}/>:<>{SCENT_FRONT_SEGMENTS.map(([l,r])=><Wall key={l} x={(l+r)/2} z={-19} w={r-l} d={.23} h={7.6}/>)}<Box p={[-3.1,5.9,-19]} s={[SCENT_ROOM.door[1]-SCENT_ROOM.door[0],3.4,.23]} c={cream}/></>}
         {a<0&&<><Box p={[a*7.23,.75,-24.3]} s={[.23,1.5,10.62]} c={cream}/><Box p={[a*7.23,7.125,-24.3]} s={[.23,.95,10.62]} c={cream}/><Box p={[a*7.23,4.1,-20.1]} s={[.23,5.2,2.2]} c={cream}/></>}
         <group position={[a*5.55,0,-29]}><Box p={[0,1.25,0]} s={[2,2.5,.55]} c="#593a2d"/>{[.46,1.15,1.84].map(y=><Box key={y} p={[0,y,.25]} s={[1.8,.11,.4]} c="#ac7e55"/>)}</group>
       </group>)}

@@ -37,8 +37,9 @@ test('each cafe coaster rests on its own table and clears the reading-lamp base'
   assert.deepEqual(seatDrinkCoaster(spot.seatId),{x:cafeX(x),y,z:cafeZ(z)})
  }
  assert.equal(CAFE_SOLIDS.filter(s=>s.id.startsWith('window-table')).length,2)
- assert.equal(seatDrinkHand('cafe-seat-2'),'right')
- assert.equal(seatDrinkHand('cafe-seat-0'),'left')
+ // Avatars face +Z: positive local X is their left, not the viewer's left.
+ assert.equal(seatDrinkHand('cafe-seat-2'),'left')
+ assert.equal(seatDrinkHand('cafe-seat-0'),'right')
 })
 
 test('pickup to every cafe seat remains navigable with the added window tables',()=>{

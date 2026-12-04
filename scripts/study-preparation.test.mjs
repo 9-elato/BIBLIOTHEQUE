@@ -37,6 +37,8 @@ test('study resources wait for approach, survive closing and reopening, and rele
     build.onLoad({filter:/[\\/]studyFinishes\.js$/},()=>({contents:`export function makeStudyFinish(kind){const value={kind};globalThis.__studyPreparationAudit.finishes.push(value);return value} export function disposeStudyFinishes(){globalThis.__studyPreparationAudit.finishDisposals++}`,loader:'js'}))
     build.onLoad({filter:/[\\/]studyTextures\.js$/},()=>({contents:`import {Texture} from 'three';export function studyTexture(kind){const t=new Texture();t.name=kind;globalThis.__studyPreparationAudit.textures.push(t);t.addEventListener('dispose',()=>globalThis.__studyPreparationAudit.textureDisposals++);return t}`,loader:'js'}))
     build.onLoad({filter:/[\\/]CoastalStudy\.jsx$/},()=>({contents:'export default function CoastalStudy(){return null}',loader:'jsx'}))
+    // This harness isolates the study's resource lifecycle; annex navigation has its own tests.
+    build.onLoad({filter:/[\\/]ScentRoom\.jsx$/},()=>({contents:'export default function ScentRoom(){return null}',loader:'jsx'}))
     build.onLoad({filter:/[\\/]StaticBatch\.jsx$/},()=>({contents:"import React from 'react';export default function StaticBatch({children}){return <group>{children}</group>}",loader:'jsx'}))
     build.onLoad({filter:/[\\/]StorybookDecor\.jsx$/},()=>({contents:`import React from 'react';const Empty=()=>null;export {Empty as CarvedBox,Empty as ReadingChair,Empty as WovenRug,Empty as Folios,Empty as Quill,Empty as WallSconce}`,loader:'jsx'}))
    }

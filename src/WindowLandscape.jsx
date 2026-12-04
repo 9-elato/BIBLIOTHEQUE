@@ -4,7 +4,7 @@ import React,{useEffect} from 'react'
 import ForestVista from './ForestVista'
 export function WindowLandscape({time='afternoon',weather='sunny',width=1.5,height=4,rectangular=false}){
  const shape=useMemoShape(width,height,rectangular)
- return <ForestVista geometry={shape} time={time} weather={weather}/>
+ return <ForestVista geometry={shape} width={width} height={height} time={time} weather={weather}/>
 }
 export default function StoryWindow({position,rotation=[0,0,0],width=1.5,height=5,time,weather,event,season,curtain='#294b3d',curtainFinish}){
  const r=width/2,base=height/2-r

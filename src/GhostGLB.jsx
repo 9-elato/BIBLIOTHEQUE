@@ -8,31 +8,36 @@ import {BookCoverMesh} from './BookCover'
 import React,{useMemo,useRef,useEffect,useState} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {useLibraryModel} from './useLibraryModel'
-import {Box3,Vector3,MathUtils,DoubleSide} from 'three'
+import {Box3,Matrix4,Vector3,MathUtils,DoubleSide} from 'three'
 import {detailedAvatarMaterial} from './avatarSurface'
+import {createMouthProbe,avatarMouthPoint} from './avatarHandPose.js'
 const url=`${import.meta.env.BASE_URL}models/ghost_avatar.glb`
 
-export function FloatingBook({book,pose,drink}){
+export function FloatingBook({book,pose,drink,model,character}){
  const root=useRef(),leaf=useRef(),left=useRef(),right=useRef()
  const [backColor,setBackColor]=useState(book.color||'#795440')
  useEffect(()=>setBackColor(book.color||'#795440'),[book.cover,book.color])
  const pageDepth=bookDimensions(book.pages).thickness*.24
  const opened=useRef(0)
+ const contact=useMemo(()=>({probe:createMouthProbe(),inverse:new Matrix4(),mouth:new Vector3()}),[])
  useFrame(({clock},dt)=>{
   if(!root.current)return
   root.current.visible=avatarActionState(pose?.current).carry&&(!drink||(pose?.current?.bookbar?.cafe&&pose.current.bookbar.stage==='parked'))
   const sit=pose?.current?.amount||0,t=clock.elapsedTime
   opened.current=MathUtils.damp(opened.current,1,6,dt)
   root.current.scale.setScalar(Math.max(.01,opened.current))
-  root.current.position.set(0, .83-.33*sit+Math.sin(t*1.2)*.012,.86-.06*sit)
+  root.current.parent.updateWorldMatrix(true,false)
+  contact.inverse.copy(root.current.parent.matrixWorld).invert()
+  avatarMouthPoint(model,character,contact.inverse,contact.mouth,contact.probe)
+  root.current.position.set(0,contact.mouth.y-.33+Math.sin(t*1.2)*.012,contact.mouth.z+.23)
   root.current.rotation.set(.15+.43*sit,Math.PI,.012*Math.sin(t*.7))
   const fold=(1-opened.current)*1.35+.12
   left.current.rotation.y=-fold;right.current.rotation.y=fold
   const phase=(t%9-7.5)/1.5
   leaf.current.visible=sit>.8&&!book.isKey&&phase>0
   leaf.current.rotation.y=-Math.PI*MathUtils.smoothstep(phase,0,1)
- })
- return <group ref={root} position={[0,1,.86]} rotation={[.15,Math.PI,0]}>
+ },-1.5)
+ return <group name="Carried book" ref={root} position={[0,1,.86]} rotation={[.15,Math.PI,0]}>
   {[-1,1].map(side=><group key={side} ref={side<0?left:right} position={[side*.18,0,0]}>
    {side===1&&<BookCoverMesh url={book.cover} position={[0,0,-.026]} rotation={[0,Math.PI,0]} size={[.345,.505]} onColor={setBackColor}/>}
    <mesh castShadow><BlenderPropGeometry kind="box" args={[.36,.52,.045]}/><meshStandardMaterial color={backColor} roughness={.8}/></mesh>
@@ -102,7 +107,6 @@ export default function GhostGLB({moving,book=null,pose,player}){
   model.eyes.forEach(({object,scale})=>{object.scale.y=scale*blink*(1-.85*avatarActionState(pose?.current).eyeRest)})
  },-2)
  return <group ref={root} rotation={[0,Math.PI,0]}>
-  <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="ghost" player={player} pose={pose} book={book}/></group>
-  {book&&<FloatingBook key={book.id||'key'} book={book} pose={pose} drink={drink}/>}
+  <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character="ghost" player={player} pose={pose} book={book}/>{book&&<FloatingBook key={book.id||'key'} book={book} pose={pose} drink={drink} model={model.copy} character="ghost"/>}</group>
  </group>
 }

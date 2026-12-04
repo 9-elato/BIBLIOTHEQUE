@@ -58,6 +58,37 @@ button svg.lucide,a svg.lucide{flex:none;width:1.25rem;height:1.25rem;aspect-rat
 .movie-journal article{border-top:1px solid #cdb795;margin-top:20px;padding-top:14px;overflow-wrap:anywhere}
 .movie-journal .journal-actions{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:390px){.site-header .top-tools{gap:3px}.site-header .top-tools .gear-button,.site-header .top-tools .archive-trigger{width:44px;height:44px}.app .welcome,.app.rooms-visible .welcome{max-width:calc(100vw - 215px);min-width:0;padding:10px 8px}.welcome-head{gap:2px}.welcome-head strong{font-size:11px}.welcome-head button{flex:none}}
+
+/* Five header buttons keep their touch targets; the welcome board gets its own row on narrow screens. */
+.app .welcome,.app.rooms-visible .welcome{padding:6px 10px;max-width:calc(100vw - 300px)}
+.app .welcome-head{gap:4px;min-height:32px}
+.app .welcome-head button{width:32px;height:32px;min-height:32px;padding:0;flex:none;box-shadow:none}
+.app .welcome-head button svg{width:14px;height:14px}
+.app .welcome-head strong{line-height:1.35}
+.app .welcome-collapsed{padding:4px 9px}
+@media(max-width:600px){
+ .app .welcome,.app.rooms-visible .welcome{top:max(66px,calc(env(safe-area-inset-top) + 58px));max-width:calc(100vw - 20px);width:min(260px,calc(100vw - 20px));padding:6px 10px}
+ .app .welcome-collapsed,.app.rooms-visible .welcome-collapsed{width:auto;padding:4px 9px}
+ .app .welcome-head strong{font-size:12px}
+ .site-header .top-tools{gap:4px}
+}
+.movie-journal .movie-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.movie-journal details{padding:12px;border:1px solid var(--mini-edge);border-radius:12px;background:#fff9ed}
+.movie-journal summary{cursor:pointer;margin-bottom:8px}
+.movie-journal details label+label{margin-top:10px}
+.movie-journal .movie-poster-fields{display:grid;gap:10px;min-width:0;border:1px solid var(--mini-edge);border-radius:14px;padding:14px}
+.journal-poster{display:block;width:min(100%,220px);height:auto;max-height:330px;object-fit:contain;margin:12px auto;border-radius:8px;background:#eee5d6}
+.movie-journal .movie-details h4{margin-bottom:4px}
+.movie-journal small{font-size:12px;line-height:1.6;color:#735e48}
+.experience-dialog .movie-journal input,.experience-dialog .movie-journal textarea,.experience-dialog .movie-journal select{width:100%;max-width:100%;min-width:0;margin:0;font:inherit;padding:10px;border:1px solid var(--mini-edge);border-radius:10px;background:#fffaf0}
+@media(max-width:420px){.movie-journal .movie-detail-grid{grid-template-columns:1fr}}
+.book-image-fields{display:grid;gap:12px;min-width:0;margin:8px 0;border:1px solid var(--mini-edge);border-radius:14px;padding:14px;background:#fff9ed}
+.book-image-fields label{display:grid;gap:6px}.book-image-fields input{width:100%;min-width:0}
+.book-image-fields small{line-height:1.6;color:#735e48;font-size:12px}
+.book-image-fields .cover-preview img{width:auto;max-width:100%;max-height:240px;object-fit:contain}
+.book-image-fields .spine-preview img{width:auto;max-width:100%;height:200px;object-fit:contain}
+.book-image-fields .spine-preview,.book-image-fields .cover-preview{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.book-image-view{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.book-image-view img{height:200px;width:auto;max-width:100%;object-fit:contain}
 .share-access{border-top:1px solid #cdb795;margin-top:24px;padding-top:16px}
 .share-access article{border-bottom:1px solid #decfb8;padding:12px 0;overflow-wrap:anywhere}
 .share-access details{margin:20px 0;padding:14px;border:1px solid #cdb795;border-radius:12px}

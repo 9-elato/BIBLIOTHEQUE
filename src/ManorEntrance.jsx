@@ -6,6 +6,7 @@ import {Text} from '@react-three/drei'
 import * as THREE from 'three'
 import GardenDetails from './GardenDetails'
 import {advanceGuardedDoor,entranceDoorBlocks} from './doorMotion'
+import {VESTIBULE_CEILING,VESTIBULE_LIGHT_Y,underside,suspension} from './fixtureMounts'
 
 // v2.3 architectural facade, functional two-leaf door, and a small vestibule.
 // The world uses +Z for the garden and -Z for the central library.
@@ -69,13 +70,19 @@ function CatFlap(){
  </group>
 }
 function Ivy({x,z}){return <group>{Array.from({length:15},(_,i)=>{const a=i*.67;return <group key={i}><Round p={[x+Math.sin(a)*.33,1.1+i*.36,z+.19]} r={.15+(i%3)*.03} c={i%4===0?'#829951':'#587a49'}/></group>})}</group>}
-function Vestibule({evening}){return <group>
+function Vestibule({evening}){const mount=suspension(VESTIBULE_LIGHT_Y,underside(VESTIBULE_CEILING));return <group>
   {/* A compact entrance hall, connecting the door at z=11.66 with the library at z=7.8 */}
   <MeshBox p={[0,-.045,9.65]} s={[5.6,.09,4.25]} c="#918273"/>
   {Array.from({length:6},(_,i)=><MeshBox key={i} p={[-2.5+i, .002,9.65]} s={[.018,.015,4.0]} c="#c1a99a"/>)}
   {[-2.8,2.8].map(x=><group key={x}><MeshBox p={[x,1.1,9.60]} s={[.17,2.2,4]} c="#795743"/><MeshBox p={[x,4.15,9.60]} s={[.15,3.9,4]} c="#e9decd"/></group>)}
-  <MeshBox p={[0,6.17,9.65]} s={[5.9,.19,4.35]} c="#d2bda4"/>
-  <mesh position={[0,6.05,9.65]}><BlenderPropGeometry kind="sphere" args={[.36,16,12]}/><meshStandardMaterial color="#ffe6ae" emissive="#ffc477" emissiveIntensity={1.1}/></mesh><pointLight position={[0,5.8,9.65]} intensity={evening?3:1.1} distance={6} color="#ffe1b4"/>
+  <MeshBox p={[0,VESTIBULE_CEILING.y,9.65]} s={[5.9,VESTIBULE_CEILING.thickness,4.35]} c="#d2bda4"/>
+  <group position={[0,VESTIBULE_LIGHT_Y,9.65]}>
+   <MeshBox p={[0,mount.cap,0]} s={[.42,.10,.42]} c={P.brass} metalness={.55}/>
+   <Column p={[0,mount.center,0]} h={mount.length} r={.035} c={P.brass}/>
+   <mesh><BlenderPropGeometry kind="sphere" args={[.30,16,12]}/><meshStandardMaterial color="#ffe6ae" emissive="#ffc477" emissiveIntensity={1.1}/></mesh>
+   <MeshBox p={[0,.27,0]} s={[.22,.10,.22]} c={P.brass} metalness={.55}/>
+   <pointLight position={[0,-.25,0]} intensity={evening?3:1.1} distance={6} color="#ffe1b4"/>
+  </group>
   <MeshBox p={[-2.33,.85,9.55]} s={[.60,1.65,1.65]} c="#755440"/><MeshBox p={[-2.29,1.7,9.55]} s={[.64,.12,1.7]} c="#a8825e"/>
   <MeshBox p={[-2.23,2.53,9.55]} s={[.08,1.25,.98]} c={P.brass}/><MeshBox p={[-2.16,2.53,9.55]} s={[.045,1.05,.83]} c="#b3c0b6" metalness={.3}/>
   <mesh position={[-1.55,.003,9.3]} rotation={[-Math.PI/2,0,0]}><BlenderPropGeometry kind="plane" args={[1.1,1.4]}/><meshStandardMaterial color="#7f6958"/></mesh>

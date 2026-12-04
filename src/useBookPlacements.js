@@ -9,6 +9,14 @@ export default function useBookPlacements(books,{scope,ready,owner}){
   const [error,setError]=useState(initial.error)
  useEffect(()=>{const refresh=()=>{const loaded=loadPlacements(recordStorage,key);setError(loaded.error);if(!loaded.error)setSaved(loaded.placements)};window.addEventListener('library-records-updated',refresh);return()=>window.removeEventListener('library-records-updated',refresh)},[])
   const placements=useMemo(()=>normalizePlacements(books,saved),[books,saved])
+  // Persist automatically allocated slots as well as manually moved books.
+  // Do not replace unreadable storage or an empty catalog that is still loading.
+  useEffect(()=>{
+    if(!ready||!owner||error||JSON.stringify(saved)===JSON.stringify(placements))return
+    const message=savePlacements(recordStorage,key,placements)
+    if(message)setError(message)
+    else setSaved(placements)
+  },[ready,owner,error,key,saved,placements])
   function move(bookId,target){
     if(!ready||!owner)return {error:'배치는 소유자만 변경할 수 있습니다.'}
     if(error)return {error}

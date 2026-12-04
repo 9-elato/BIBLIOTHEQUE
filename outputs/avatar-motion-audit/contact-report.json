@@ -1,0 +1,1168 @@
+{
+  "quiltTop": 1.2,
+  "units": "scene metres",
+  "results": [
+    {
+      "character": "ghost",
+      "daybed": [
+        {
+          "angle": 0,
+          "height": 1.2,
+          "parts": [
+            {
+              "name": "GHOST_OnePiece_Sheet",
+              "material": "GHOST_Warm_Cotton",
+              "minimumY": 1.191581460399265,
+              "penetration": 0.00841853960073502
+            }
+          ]
+        },
+        {
+          "angle": 15,
+          "height": 1.3462199484800994,
+          "parts": [
+            {
+              "name": "GHOST_OnePiece_Sheet",
+              "material": "GHOST_Warm_Cotton",
+              "minimumY": 1.2344661254750133,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 30,
+          "height": 1.4883194174423005,
+          "parts": [
+            {
+              "name": "GHOST_OnePiece_Sheet",
+              "material": "GHOST_Warm_Cotton",
+              "minimumY": 1.2434846376927733,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 45,
+          "height": 1.6167749637625106,
+          "parts": [
+            {
+              "name": "GHOST_OnePiece_Sheet",
+              "material": "GHOST_Warm_Cotton",
+              "minimumY": 1.247128999559402,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 60,
+          "height": 1.7216038319521765,
+          "parts": [
+            {
+              "name": "GHOST_OnePiece_Sheet",
+              "material": "GHOST_Warm_Cotton",
+              "minimumY": 1.2434913398655878,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 75,
+          "height": 1.7922371246596058,
+          "parts": [
+            {
+              "name": "GHOST_OnePiece_Sheet",
+              "material": "GHOST_Warm_Cotton",
+              "minimumY": 1.2374026097247721,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 90,
+          "height": 1.8267465999750643,
+          "parts": [
+            {
+              "name": "GHOST_OnePiece_Sheet",
+              "material": "GHOST_Warm_Cotton",
+              "minimumY": 1.2325533387536398,
+              "penetration": 0
+            }
+          ]
+        }
+      ],
+      "cupInsideVertices": 0,
+      "maximumInside": 0
+    },
+    {
+      "character": "fox",
+      "daybed": [
+        {
+          "angle": 0,
+          "height": 1.1643336295679452,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Apricot coat",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_1",
+              "material": "Warm ivory",
+              "minimumY": 1.7421700621136966,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_2",
+              "material": "Apricot coat",
+              "minimumY": 1.960820611753841,
+              "penetration": 0
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_1",
+              "material": "Apricot coat",
+              "minimumY": 1.2397833641257026,
+              "penetration": 0
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_2",
+              "material": "Warm ivory",
+              "minimumY": 1.627992010528462,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 15,
+          "height": 1.179240565579438,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Apricot coat",
+              "minimumY": 1.2149999999999999,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_1",
+              "material": "Warm ivory",
+              "minimumY": 1.7038899819300355,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_2",
+              "material": "Apricot coat",
+              "minimumY": 1.8314242548212598,
+              "penetration": 0
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_1",
+              "material": "Apricot coat",
+              "minimumY": 1.1922298560971474,
+              "penetration": 0.007770143902852578
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_2",
+              "material": "Warm ivory",
+              "minimumY": 1.5417664389061179,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 30,
+          "height": 1.2174199992366108,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Apricot coat",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_1",
+              "material": "Warm ivory",
+              "minimumY": 1.6034782906800933,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_2",
+              "material": "Apricot coat",
+              "minimumY": 1.6701872224708,
+              "penetration": 0
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_1",
+              "material": "Apricot coat",
+              "minimumY": 1.1597905572881757,
+              "penetration": 0.04020944271182425
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_2",
+              "material": "Warm ivory",
+              "minimumY": 1.4578093261361373,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 45,
+          "height": 1.2777068885354115,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Apricot coat",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_1",
+              "material": "Warm ivory",
+              "minimumY": 1.4696776264986564,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_2",
+              "material": "Apricot coat",
+              "minimumY": 1.5002023077317723,
+              "penetration": 0
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_1",
+              "material": "Apricot coat",
+              "minimumY": 1.1266133431628387,
+              "penetration": 0.07338665683716128
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_2",
+              "material": "Warm ivory",
+              "minimumY": 1.3790326149788892,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 60,
+          "height": 1.3554459533058232,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Apricot coat",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_1",
+              "material": "Warm ivory",
+              "minimumY": 1.3234984124707962,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_2",
+              "material": "Apricot coat",
+              "minimumY": 1.3325068733371888,
+              "penetration": 0
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_1",
+              "material": "Apricot coat",
+              "minimumY": 1.107204141407089,
+              "penetration": 0.09279585859291095
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_2",
+              "material": "Warm ivory",
+              "minimumY": 1.306318898654334,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 75,
+          "height": 1.4461259447738477,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Apricot coat",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_1",
+              "material": "Warm ivory",
+              "minimumY": 1.1793156260314586,
+              "penetration": 0.020684373968541392
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_2",
+              "material": "Apricot coat",
+              "minimumY": 1.1793156260314586,
+              "penetration": 0.020684373968541392
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_1",
+              "material": "Apricot coat",
+              "minimumY": 1.1024758127075696,
+              "penetration": 0.0975241872924304
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_2",
+              "material": "Warm ivory",
+              "minimumY": 1.2413744222768037,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 90,
+          "height": 1.5450052857877608,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Apricot coat",
+              "minimumY": 1.2149999999999999,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_1",
+              "material": "Warm ivory",
+              "minimumY": 1.0525064105690114,
+              "penetration": 0.14749358943098856
+            },
+            {
+              "name": "Head_•_cream_cheek_mask_2",
+              "material": "Apricot coat",
+              "minimumY": 1.0470220376083395,
+              "penetration": 0.1529779623916605
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_1",
+              "material": "Apricot coat",
+              "minimumY": 1.1058579395317316,
+              "penetration": 0.09414206046826834
+            },
+            {
+              "name": "Plume_•_ivory_dipped_brush_2",
+              "material": "Warm ivory",
+              "minimumY": 1.1835030031932143,
+              "penetration": 0.016496996806785624
+            }
+          ]
+        }
+      ],
+      "cupInsideVertices": 0,
+      "maximumInside": 0
+    },
+    {
+      "character": "labrador",
+      "daybed": [
+        {
+          "angle": 0,
+          "height": 1.0114884437516587,
+          "parts": [
+            {
+              "name": "Body_material_0",
+              "material": "Cap / adjustable strap",
+              "minimumY": 2.1319093736586656,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_1",
+              "material": "Cap / red fabric",
+              "minimumY": 1.962781063883456,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_2",
+              "material": "Lettering / ivory",
+              "minimumY": 1.3562727098196818,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_3",
+              "material": "Fur / warm cream",
+              "minimumY": 1.1199031793361203,
+              "penetration": 0.08009682066387969
+            },
+            {
+              "name": "Body_material_4",
+              "material": "Uniform / white details",
+              "minimumY": 1.2273072273022398,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches",
+              "material": "Scarf / red knit",
+              "minimumY": 1.3298524891133512,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches_1",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.2608968800809013,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_6",
+              "material": "Uniform / red fabric",
+              "minimumY": 1.2149999999999994,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_7",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.2153703056911005,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_8",
+              "material": "Smile / soft dark line",
+              "minimumY": 1.8097220729898083,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_9",
+              "material": "Cap / red fabric",
+              "minimumY": 2.066272561625823,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_10",
+              "material": "Fur / warm cream",
+              "minimumY": 1.7544401395240736,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_11",
+              "material": "Fur / warm cream",
+              "minimumY": 1.7544401395240736,
+              "penetration": 0
+            },
+            {
+              "name": "Tail_material_0",
+              "material": "Fur / warm cream",
+              "minimumY": 1.2299521984237016,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 15,
+          "height": 1.0870439106092842,
+          "parts": [
+            {
+              "name": "Body_material_0",
+              "material": "Cap / adjustable strap",
+              "minimumY": 2.2589797514332166,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_1",
+              "material": "Cap / red fabric",
+              "minimumY": 1.8465421145784293,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_2",
+              "material": "Lettering / ivory",
+              "minimumY": 1.5094516643144265,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_3",
+              "material": "Fur / warm cream",
+              "minimumY": 1.1579338581140508,
+              "penetration": 0.04206614188594915
+            },
+            {
+              "name": "Body_material_4",
+              "material": "Uniform / white details",
+              "minimumY": 1.2155294695580965,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches",
+              "material": "Scarf / red knit",
+              "minimumY": 1.4802962275867586,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches_1",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.4177538714542421,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_6",
+              "material": "Uniform / red fabric",
+              "minimumY": 1.2149999999999992,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_7",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.378521952233294,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_8",
+              "material": "Smile / soft dark line",
+              "minimumY": 1.97821688055999,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_9",
+              "material": "Cap / red fabric",
+              "minimumY": 2.020926293534915,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_10",
+              "material": "Fur / warm cream",
+              "minimumY": 1.8623220735039938,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_11",
+              "material": "Fur / warm cream",
+              "minimumY": 1.8623220735039938,
+              "penetration": 0
+            },
+            {
+              "name": "Tail_material_0",
+              "material": "Fur / warm cream",
+              "minimumY": 1.1867058357279971,
+              "penetration": 0.013294164272002806
+            }
+          ]
+        },
+        {
+          "angle": 30,
+          "height": 1.1723037573202961,
+          "parts": [
+            {
+              "name": "Body_material_0",
+              "material": "Cap / adjustable strap",
+              "minimumY": 2.315051315772479,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_1",
+              "material": "Cap / red fabric",
+              "minimumY": 1.6876858765240597,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_2",
+              "material": "Lettering / ivory",
+              "minimumY": 1.6435486083093709,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_3",
+              "material": "Fur / warm cream",
+              "minimumY": 1.185742369982787,
+              "penetration": 0.01425763001721303
+            },
+            {
+              "name": "Body_material_4",
+              "material": "Uniform / white details",
+              "minimumY": 1.2047000131574037,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches",
+              "material": "Scarf / red knit",
+              "minimumY": 1.6107666637275475,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches_1",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.5590266292347756,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_6",
+              "material": "Uniform / red fabric",
+              "minimumY": 1.2149999999999994,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_7",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.5315142317824368,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_8",
+              "material": "Smile / soft dark line",
+              "minimumY": 2.0951329306922775,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_9",
+              "material": "Cap / red fabric",
+              "minimumY": 1.912218118162672,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_10",
+              "material": "Fur / warm cream",
+              "minimumY": 1.9117424422363014,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_11",
+              "material": "Fur / warm cream",
+              "minimumY": 1.9117424422363014,
+              "penetration": 0
+            },
+            {
+              "name": "Tail_material_0",
+              "material": "Fur / warm cream",
+              "minimumY": 1.1281553373451934,
+              "penetration": 0.0718446626548066
+            }
+          ]
+        },
+        {
+          "angle": 45,
+          "height": 1.2656932084201429,
+          "parts": [
+            {
+              "name": "Body_material_0",
+              "material": "Cap / adjustable strap",
+              "minimumY": 2.2992936641585073,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_1",
+              "material": "Cap / red fabric",
+              "minimumY": 1.4997681545779458,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_2",
+              "material": "Lettering / ivory",
+              "minimumY": 1.753660598867182,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_3",
+              "material": "Fur / warm cream",
+              "minimumY": 1.216817967950104,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_4",
+              "material": "Uniform / white details",
+              "minimumY": 1.198702746097177,
+              "penetration": 0.0012972539028228702
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches",
+              "material": "Scarf / red knit",
+              "minimumY": 1.5925677023584601,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches_1",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.5850853741054038,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_6",
+              "material": "Uniform / red fabric",
+              "minimumY": 1.2149999999999994,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_7",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.6677778608170233,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_8",
+              "material": "Smile / soft dark line",
+              "minimumY": 2.1570165472355196,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_9",
+              "material": "Cap / red fabric",
+              "minimumY": 1.760974985251362,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_10",
+              "material": "Fur / warm cream",
+              "minimumY": 1.9089068229250827,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_11",
+              "material": "Fur / warm cream",
+              "minimumY": 1.9089068229250827,
+              "penetration": 0
+            },
+            {
+              "name": "Tail_material_0",
+              "material": "Fur / warm cream",
+              "minimumY": 1.06487099263625,
+              "penetration": 0.1351290073637499
+            }
+          ]
+        },
+        {
+          "angle": 60,
+          "height": 1.3583807089552509,
+          "parts": [
+            {
+              "name": "Body_material_0",
+              "material": "Cap / adjustable strap",
+              "minimumY": 2.21237869546606,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_1",
+              "material": "Cap / red fabric",
+              "minimumY": 1.2926892967785324,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_2",
+              "material": "Lettering / ivory",
+              "minimumY": 1.82981646760553,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_3",
+              "material": "Fur / warm cream",
+              "minimumY": 1.2449925865130966,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_4",
+              "material": "Uniform / white details",
+              "minimumY": 1.1948053976838573,
+              "penetration": 0.00519460231614266
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches",
+              "material": "Scarf / red knit",
+              "minimumY": 1.526470273513357,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches_1",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.5224842104109664,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_6",
+              "material": "Uniform / red fabric",
+              "minimumY": 1.2149999999999994,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_7",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.7753876378079179,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_8",
+              "material": "Smile / soft dark line",
+              "minimumY": 2.156511265595931,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_9",
+              "material": "Cap / red fabric",
+              "minimumY": 1.5740088880951466,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_10",
+              "material": "Fur / warm cream",
+              "minimumY": 1.8525231321940656,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_11",
+              "material": "Fur / warm cream",
+              "minimumY": 1.8525231321940658,
+              "penetration": 0
+            },
+            {
+              "name": "Tail_material_0",
+              "material": "Fur / warm cream",
+              "minimumY": 1.0054483815379955,
+              "penetration": 0.19455161846200442
+            }
+          ]
+        },
+        {
+          "angle": 75,
+          "height": 1.4440674444246382,
+          "parts": [
+            {
+              "name": "Body_material_0",
+              "material": "Cap / adjustable strap",
+              "minimumY": 2.058893903292287,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_1",
+              "material": "Cap / red fabric",
+              "minimumY": 1.0830864350930496,
+              "penetration": 0.11691356490695037
+            },
+            {
+              "name": "Body_material_2",
+              "material": "Lettering / ivory",
+              "minimumY": 1.8668440034105678,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_3",
+              "material": "Fur / warm cream",
+              "minimumY": 1.2624064747974066,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_4",
+              "material": "Uniform / white details",
+              "minimumY": 1.195054671346979,
+              "penetration": 0.004945328653020997
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches",
+              "material": "Scarf / red knit",
+              "minimumY": 1.4389249909071735,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches_1",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.4371485439641036,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_6",
+              "material": "Uniform / red fabric",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_7",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.8470504249016604,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_8",
+              "material": "Smile / soft dark line",
+              "minimumY": 2.088709900053589,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_9",
+              "material": "Cap / red fabric",
+              "minimumY": 1.3617412294723754,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_10",
+              "material": "Fur / warm cream",
+              "minimumY": 1.7171154331533887,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_11",
+              "material": "Fur / warm cream",
+              "minimumY": 1.7171154331533889,
+              "penetration": 0
+            },
+            {
+              "name": "Tail_material_0",
+              "material": "Fur / warm cream",
+              "minimumY": 0.9549657787321302,
+              "penetration": 0.24503422126786978
+            }
+          ]
+        },
+        {
+          "angle": 90,
+          "height": 1.5230826732020768,
+          "parts": [
+            {
+              "name": "Body_material_0",
+              "material": "Cap / adjustable strap",
+              "minimumY": 1.8527122553133004,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_1",
+              "material": "Cap / red fabric",
+              "minimumY": 0.8914123259522428,
+              "penetration": 0.3085876740477571
+            },
+            {
+              "name": "Body_material_2",
+              "material": "Lettering / ivory",
+              "minimumY": 1.680742177297717,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_3",
+              "material": "Fur / warm cream",
+              "minimumY": 1.1254486782598627,
+              "penetration": 0.07455132174013723
+            },
+            {
+              "name": "Body_material_4",
+              "material": "Uniform / white details",
+              "minimumY": 1.20560224729033,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches",
+              "material": "Scarf / red knit",
+              "minimumY": 1.3418762774518784,
+              "penetration": 0
+            },
+            {
+              "name": "Hanging_scarf_raised_yarn_stitches_1",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.3414449767914576,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_6",
+              "material": "Uniform / red fabric",
+              "minimumY": 1.215,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_7",
+              "material": "Scarf / cream knit",
+              "minimumY": 1.8820200408543877,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_8",
+              "material": "Smile / soft dark line",
+              "minimumY": 1.965866128833545,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_9",
+              "material": "Cap / red fabric",
+              "minimumY": 1.146536767346544,
+              "penetration": 0.05346323265345587
+            },
+            {
+              "name": "Body_material_10",
+              "material": "Fur / warm cream",
+              "minimumY": 1.5205615183938197,
+              "penetration": 0
+            },
+            {
+              "name": "Body_material_11",
+              "material": "Fur / warm cream",
+              "minimumY": 1.5205615183938197,
+              "penetration": 0
+            },
+            {
+              "name": "Tail_material_0",
+              "material": "Fur / warm cream",
+              "minimumY": 0.9167480974274559,
+              "penetration": 0.28325190257254407
+            }
+          ]
+        }
+      ],
+      "cupInsideVertices": 0,
+      "maximumInside": 0
+    },
+    {
+      "character": "rabbit",
+      "daybed": [
+        {
+          "angle": 0,
+          "height": 1.1643336295679452,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.7383409635288722,
+              "penetration": 0
+            },
+            {
+              "name": "Rabbit_tail",
+              "material": "Rabbit / matte white tail",
+              "minimumY": 1.3295217553894196,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 15,
+          "height": 1.1863645025322187,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.7081545774187277,
+              "penetration": 0
+            },
+            {
+              "name": "Rabbit_tail",
+              "material": "Rabbit / matte white tail",
+              "minimumY": 1.217373422344679,
+              "penetration": 0
+            }
+          ]
+        },
+        {
+          "angle": 30,
+          "height": 1.2431874868090254,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.623338119772351,
+              "penetration": 0
+            },
+            {
+              "name": "Rabbit_tail",
+              "material": "Rabbit / matte white tail",
+              "minimumY": 1.1263949253777317,
+              "penetration": 0.07360507462226829
+            }
+          ]
+        },
+        {
+          "angle": 45,
+          "height": 1.3278438908667427,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.2149999999999994,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.507203330016857,
+              "penetration": 0
+            },
+            {
+              "name": "Rabbit_tail",
+              "material": "Rabbit / matte white tail",
+              "minimumY": 1.060915772640983,
+              "penetration": 0.13908422735901693
+            }
+          ]
+        },
+        {
+          "angle": 60,
+          "height": 1.428814038505445,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.2149999999999996,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.3758924253755367,
+              "penetration": 0
+            },
+            {
+              "name": "Rabbit_tail",
+              "material": "Rabbit / matte white tail",
+              "minimumY": 1.0204079015505483,
+              "penetration": 0.17959209844945168
+            }
+          ]
+        },
+        {
+          "angle": 75,
+          "height": 1.5362487179861652,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.2149999999999999,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.2354751562831174,
+              "penetration": 0
+            },
+            {
+              "name": "Rabbit_tail",
+              "material": "Rabbit / matte white tail",
+              "minimumY": 1.006517727435511,
+              "penetration": 0.1934822725644889
+            }
+          ]
+        },
+        {
+          "angle": 90,
+          "height": 1.6407068064372967,
+          "parts": [
+            {
+              "name": "Pear_body",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.215,
+              "penetration": 0
+            },
+            {
+              "name": "Head_•_cream_cheek_mask",
+              "material": "Rabbit / matte white coat",
+              "minimumY": 1.0961989814912996,
+              "penetration": 0.10380101850870038
+            },
+            {
+              "name": "Rabbit_tail",
+              "material": "Rabbit / matte white tail",
+              "minimumY": 1.0208076726003512,
+              "penetration": 0.17919232739964874
+            }
+          ]
+        }
+      ],
+      "cupInsideVertices": 0,
+      "maximumInside": 0
+    }
+  ]
+}

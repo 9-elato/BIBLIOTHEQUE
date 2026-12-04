@@ -4,6 +4,7 @@ import {archBlocks} from './groundArchitecture.js'
 import {inMeadow,meadowHeight} from './meadowLayout.js'
 import {eastMeadowWalk,inEastMeadow} from './eastMeadowLayout.js'
 import {atticX} from './atticLayout.js'
+import {scentRoomWalk,inScentRoom} from './scentRoomLayout.js'
 export const GENRES = [
   { id:'literature', name:'문학', categories:['소설','희곡','시·에세이','시','에세이','기타'], wood:'#4c2c20', trim:'#865437', plate:'#b99150' },
   { id:'humanities', name:'인문학·철학', categories:['인문·사회','인문학','철학'], wood:'#4f2428', trim:'#794537', plate:'#d1ae75' },
@@ -77,6 +78,7 @@ const SOLIDS = [
 ]
 
 export function canWalk(x,z,{end,gateReady,entranceOpen,verandaDoor}) {
+  const scent=scentRoomWalk(x,z,gateReady);if(scent!==null)return scent
   const cafe=cafeWalk(x,z);if(cafe!==null)return cafe
   const wing=wingWalk(x,z,end)
   if(wing!==null)return wing
@@ -113,6 +115,7 @@ export function canWalk(x,z,{end,gateReady,entranceOpen,verandaDoor}) {
 }
 
 export function zoneAt(x,z,end) {
+  if(inScentRoom(x,z))return '향과 차의 방'
   if(inCafe(x,z))return '북카페'
   if(inEastMeadow(x,z,end)||(end&&x>end+12&&x<Math.max(120,end+45)&&z>-34&&z<4))return '동쪽 잔디 들판'
   if (z > 32) return '잔디 동산'

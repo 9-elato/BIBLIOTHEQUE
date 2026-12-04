@@ -21,7 +21,7 @@ export default function BookPlacementEditor({book,placements,onPlace}){
    {Array.from({length:max},(_,i)=>{const taken=occupied.has(placementKey({...target,slot:i}));return <option key={i} value={i} disabled={taken}>{kind==='table'?`${i+1}번 자리`:`${Math.floor(i/24)+1}번 책장 · ${Math.floor(i%24/6)+1}단 ${i%6+1}칸`}{taken?' · 사용 중':''}</option>})}
   </select></label>
   <button className="accent" disabled={occupied.has(placementKey(target))} onClick={()=>{const result=onPlace(book.id,target);setMessage(result.error||'배치를 적용했습니다.')}}>이 자리에 놓기</button>
-  <p className="help-text">책 배치는 현재 브라우저에 저장됩니다.</p>
+  <p className="help-text">새 책은 분류에 맞는 서가의 빈자리에 자동으로 꽂힙니다. 배치는 이 브라우저에 저장되며, 계정 동기화를 사용하면 다른 기기에도 반영됩니다.</p>
   {message&&<p role="status">{message}</p>}
  </section>
 }
