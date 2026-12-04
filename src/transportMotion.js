@@ -3,7 +3,7 @@ import {inCafe} from './cafeLayout.js'
 import {cinemaInside,privateInside} from './cafeExpansion.js'
 import {inMeadow,meadowHeight} from './meadowLayout.js'
 import {inEastMeadow} from './eastMeadowLayout.js'
-import {VEHICLES,transportFor,STATION_SOLIDS} from './transportLayout.js'
+import {VEHICLES,transportFor,STATION_SOLIDS,nearStation} from './transportLayout.js'
 import {ALLEY_SHOPS,shopBounds,onAlleyGround} from './villageLayout.js'
 import {SPRING_OUTDOOR_REGION,BASEMENT_HEIGHT} from './basementLayout.js'
 const inside=(x,z,r)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]
@@ -34,7 +34,7 @@ export function rideSupport(x,z,yaw,kind,world,level=0){
  return centre
 }
 export function boardTransport(player,world){
- if(player.seated||player.ladder||player.ride)return false
+ if(!nearStation(player)||player.seated||player.ladder||player.ride)return false
  const kind=transportFor(player.character),yaw=player.bodyYaw||0,h=rideSupport(player.x,player.z,yaw,kind,world,player.level)
  if(h===null||Math.abs(h-player.level)>.15)return false
  player.ride={kind,character:player.character,yaw,speed:0,distance:0,blocked:false};player.level=h;return true

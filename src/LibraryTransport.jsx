@@ -6,6 +6,7 @@ import {STATION,PARKED,VEHICLES} from './transportLayout.js'
 import {transportSnapshot,subscribeTransport} from './transportState.js'
 import {rideHeight} from './transportMotion.js'
 import {WORLD_HEIGHT_SCALE} from './worldScale.js'
+import PanelMover from './PanelMover.jsx'
 
 function Model({kind,player,...props}){
  const {scene}=useLibraryModel(import.meta.env.BASE_URL+'models/library_transport.glb')
@@ -40,13 +41,13 @@ export function RidingTransport({player,world}){
 }
 export function TransportControls({hidden=false}){
  const s=useSyncExternalStore(subscribeTransport,transportSnapshot,transportSnapshot)
- if(hidden||!s.available&&!s.riding&&!s.message)return null
- return <aside className="transport-controls" aria-label="야외 교통수단">
-  <strong>{s.riding?VEHICLES[s.kind].label+' · '+s.speed+' km/h':'작은 정거장'}</strong>
+ if(hidden||!s.available&&!s.riding)return null
+ return <aside className="transport-controls" data-movable-panel aria-label="야외 교통수단">
+  <PanelMover name="교통수단 창" compact label={s.riding?VEHICLES[s.kind].label+' · '+s.speed+' km/h':'작은 정거장'}/>
   {s.riding&&<span>WASD · 방향패드로 이동 / 놓으면 감속<br/>바닥을 누르면 내려서 자동 이동</span>}
   {s.blocked&&<span role="status">앞쪽 공간이 좁습니다. 방향을 바꾸거나 내려 걸어주세요.</span>}
   {s.message&&<span role="status">{s.message}</span>}
-  <div>{s.riding&&<button onClick={()=>window.dispatchEvent(new Event('library-transport-brake'))}>멈추기</button>}
+  <div className="transport-actions">{s.riding&&<button onClick={()=>window.dispatchEvent(new Event('library-transport-brake'))}>멈추기</button>}
   <button onClick={()=>window.dispatchEvent(new Event('library-transport-toggle'))}>{s.riding?'내리기 · 정거장에 돌려보내기':VEHICLES[s.kind].label+' 타기'}</button></div>
  </aside>
 }

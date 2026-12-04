@@ -10,6 +10,8 @@ import AlleyFixtures from './AlleyFixtures.jsx'
 import AlleyArchitecture from './AlleyArchitecture.jsx'
 import AlleyShopSigns,{Sign} from './AlleySigns.jsx'
 import {surfaceRelief} from './surfaceRelief.js'
+import AlleyFacadeDetails from './AlleyFacadeDetails.jsx'
+import {ShopWallDetails,ShopAtmosphere} from './AlleyShopDetails.jsx'
 
 function Gable({width,rise,position,color}){
  const shape=useMemo(()=>new THREE.Shape().moveTo(-width/2,0).lineTo(width/2,0).lineTo(0,rise).closePath(),[width,rise])
@@ -41,13 +43,12 @@ function Shop({shop:s,time,weather,season,onOpen}){
   {[-1,1].map(a=><Gable key={'gable'+a} width={s.w} rise={rise} position={[0,h,a*front]} color={s.wall}/>)}
   {[-1,1].map(a=><group key={'roof'+a}><Box p={[a*s.w/4,h+rise/2,0]} s={[Math.hypot(s.w/2,rise)+.4,.15,s.d+.7]} rot={[0,0,-a*roofAngle]} c={s.roof}/>{snow&&<Box p={[a*s.w/4,h+rise/2+.09,0]} s={[Math.hypot(s.w/2,rise)+.4,.04,s.d+.7]} rot={[0,0,-a*roofAngle]} c="#e6eeea"/>}</group>)}
   <Box p={[0,h+rise+.03,0]} s={[.20,.17,s.d+.75]} c={snow?'#edf1ec':s.trim}/>
-  {!pub&&s.kind!=='pottery'&&<group position={[0,2.5,front+.45]} rotation={[-.12,0,0]}><Box s={[s.w-.35,.09,1.05]} c={s.awning}/>{Array.from({length:9},(_,i)=><Box key={i} p={[-s.w/2+.5+i*(s.w-.9)/8,.052,0]} s={[.25,.016,1.05]} c={s.kind==='candy'?s.trim:s.kind==='gifts'?s.awning:'#eee2c7'}/>)}</group>}
   <group position={[-s.w*.3,.9,front+.28]}><FlowerBox season={season} width={1.2}/></group>
   <Lantern position={[gap/2+.38,2.15,front+.32]} evening={night}/>
-  <AlleyArchitecture shop={s} snow={snow}/><AlleyFixtures shop={s}/>
+  <AlleyArchitecture shop={s} snow={snow}/><AlleyFacadeDetails shop={s}/><AlleyFixtures shop={s}/><ShopWallDetails shop={s}/>
  </StaticBatch>
  <pointLight position={[0,h-.95,-.6]} intensity={night?24:30} color={s.kind==='pottery'?'#fff1d9':'#ffe0b3'} distance={15} decay={2}/>
- <AlleyShopSigns shop={s} onClick={open}/>
+ <AlleyShopSigns shop={s} onClick={open}/><ShopAtmosphere shop={s}/>
  {pub&&<><Sign text="작은 골목" sub="THROUGH THE BRICK ARCH" position={[0,3.55,-front+.18]} width={6.4} height={.66} color={s.trim}/><Sign text={s.name} sub="BACK TO THE LIBRARY" position={[0,3.55,-front-.18]} rotation={[0,Math.PI,0]} width={6.4} height={.66} color={s.trim}/></>}
  <mesh position={[0,1.25,front-.4]} onClick={open} userData={{noBatch:true,noCameraCollision:true}}><planeGeometry args={[gap,2.4]}/><meshBasicMaterial transparent opacity={0} side={THREE.DoubleSide} depthWrite={false}/></mesh>
  </group>
@@ -58,7 +59,7 @@ function Cobblestones({rect,wet,snow}){
  return <instancedMesh name="alley-cobblestones" ref={ref} args={[null,null,count]} receiveShadow userData={{noBatch:true}}><boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={wet?.28:.93}/></instancedMesh>
 }
 export default function VillageAlley({time,weather,onOpen}){
- const materials=useMemo(()=>({wood:surfaceRelief('wood'),plaster:surfaceRelief('stone')}),[])
+ const materials=useMemo(()=>({wood:surfaceRelief('wood'),plaster:surfaceRelief('stone'),fabric:surfaceRelief('fabric')}),[])
  useEffect(()=>()=>Object.values(materials).forEach(m=>m.dispose()),[materials])
  const season=useContext(SeasonContext),night=time==='evening',snow=hasSnowCover(season,weather),[l,r,b,f]=ALLEY_BOUNDS
  return <AlleyMaterials.Provider value={materials}><group name="village-alley">

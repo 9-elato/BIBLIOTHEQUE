@@ -65,11 +65,11 @@ test('golden ticket has real side notches without obscuring its central letterin
 })
 test('all five shop shells render finite geometry and survive season-weather changes',async()=>{
  const mounted=await mountBookcase(Scene,{season:'summer',weather:'rain',time:'noon',onOpen(){}},{browser:true})
- try{for(const season of ['summer','winter']){await mounted.render({season,weather:'sunny',time:'evening',onOpen(){}});for(const s of ALLEY_SHOPS){
-  const shop=mounted.scene.getObjectByName('alley-shop-'+s.id);assert.ok(shop);const box=new THREE.Box3().setFromObject(shop);assert.ok([...box.min,...box.max].every(Number.isFinite));assert.ok(box.min.x>=ALLEY_BOUNDS[0]&&box.max.x<=ALLEY_BOUNDS[1])
+ try{for(const season of ['spring','summer','autumn','winter']){await mounted.render({season,weather:'sunny',time:'evening',onOpen(){}});for(const s of ALLEY_SHOPS){
+  const shop=mounted.scene.getObjectByName('alley-shop-'+s.id);assert.ok(shop);assert.ok(shop.getObjectByName('shop-seasonal-display-'+s.kind+'-'+season),s.id+' updates its seasonal display');const box=new THREE.Box3().setFromObject(shop);assert.ok([...box.min,...box.max].every(Number.isFinite));assert.ok(box.min.x>=ALLEY_BOUNDS[0]&&box.max.x<=ALLEY_BOUNDS[1])
   const sign=shop.getObjectByName('alley-sign-'+(s.kind==='bakery'?'BOULANGERIE':s.name)),origin=shop.localToWorld(new THREE.Vector3(0,1.2,s.d/2+4)),target=sign.getWorldPosition(new THREE.Vector3()),meshes=[]
   shop.traverseVisible(n=>{if(n.isMesh)meshes.push(n)})
   const hits=new THREE.Raycaster(origin,target.sub(origin).normalize()).intersectObjects(meshes,false)
-  assert.equal(hits[0]?.object,sign,s.id+' sign stays visible from the street')
+  assert.ok(hits[0]?.object===sign,s.id+' sign stays visible from the street; first hit: '+hits[0]?.object?.name)
  }}}finally{await mounted.dispose()}
 })

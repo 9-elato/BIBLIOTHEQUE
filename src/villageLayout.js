@@ -18,6 +18,7 @@ const SHOP_FIXTURES={pub:[
  {id:'bar',type:'counter',x:-4,z:0,w:1.2,d:6},{id:'bottles',type:'shelf',x:-5.5,z:0,w:.5,d:7},
  {id:'table-a',type:'table',x:3.7,z:-2,w:1.5,d:1.3},{id:'table-b',type:'table',x:3.7,z:2,w:1.5,d:1.3},
  {id:'hearth',type:'fireplace',x:5.3,z:0,w:1,d:2},
+ {id:'logs',type:'display',x:5.25,z:-3.8,w:.7,d:.8},
  ...[-2,2].flatMap(z=>[2.5,4.9].map(x=>({id:'chair-'+x+'-'+z,type:'chair',x,z,w:.6,d:.65}))),
  ],gifts:[
  {id:'island',type:'display',x:-.55,z:-.6,w:1.8,d:1.65},
@@ -47,7 +48,9 @@ const SHOP_FIXTURES={pub:[
  {id:'window',type:'display',x:-2.45,z:3.25,w:2.2,d:.6},
  ]}
 export const shopFixtures=s=>SHOP_FIXTURES[s.kind]||[]
+export const shopDoor=s=>s.kind==='pub'?null:{x:1.03,z:s.d/2+.85,w:.14,d:1.7}
 export function shopWalls(s){const gap=s.kind==='pub'?3:1.9,side=(s.w-gap)/2;return [
+ ...(shopDoor(s)?[shopDoor(s)]:[]),
  {x:-s.w/2,z:0,w:.22,d:s.d},{x:s.w/2,z:0,w:.22,d:s.d},
  ...[-1,1].map(a=>({x:a*(s.w+gap)/4,z:s.d/2,w:side,d:.22})),
  ...(s.kind==='pub'?[-1,1].map(a=>({x:a*(s.w+gap)/4,z:-s.d/2,w:side,d:.22})):[{x:0,z:-s.d/2,w:s.w,d:.22}]),

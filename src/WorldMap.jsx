@@ -2,6 +2,7 @@ import React,{useState,useRef,useEffect} from 'react'
 import FloorPlan,{MiniGameSymbol} from './FloorPlan.jsx'
 import {floors} from './worldMapLayout.js'
 import {ALLEY_SHOPS} from './villageLayout.js'
+import PanelMover from './PanelMover.jsx'
 export {floors} from './worldMapLayout.js'
 
 const floorNames=['1층','2층','3층','지하','골목']
@@ -14,7 +15,8 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
  useEffect(()=>{fit()},[floor])
  const plan=floors(stackLayout.end)[floor]
  const stops=[...plan.rooms.filter(r=>r.label&&r.id).reduce((map,{id,name})=>map.has(id)?map:map.set(id,name),new Map(plan.links))]
- return <section className="world-map floating detailed-map" aria-label="층별 공간 안내도">
+ return <section className="world-map floating detailed-map" data-movable-panel aria-label="층별 공간 안내도">
+  <PanelMover name="지도 창" compact foldable={false}/>
   <div className="world-map-head"><strong>공간 안내도</strong><button onClick={onClose} aria-label="지도 닫기">×</button></div>
   <p className="map-location" role="status">● 현재 공간 {zone}</p>
   <div className="map-tabs" role="tablist" aria-label="층 선택">{floorNames.map((name,i)=><button key={name} id={'floor-tab-'+i} aria-controls="floor-map-panel" role="tab" aria-selected={floor===i} onClick={()=>onFloor(i)}>{name}</button>)}</div>

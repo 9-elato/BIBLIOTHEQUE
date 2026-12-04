@@ -1,6 +1,6 @@
 import {stampPassport} from './passport.js'
 import {TransportStation,RidingTransport} from './LibraryTransport.jsx'
-import {VEHICLES,transportFor} from './transportLayout.js'
+import {VEHICLES,transportFor,nearStation} from './transportLayout.js'
 import {boardTransport,dismountTransport,advanceTransport,rideHeight} from './transportMotion.js'
 import {publishTransport} from './transportState.js'
 import {completedSeatActivities} from './passportProgress.js'
@@ -149,10 +149,10 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
     const canvas=gl.domElement
     const brakeTransport=()=>{if(s.ride){s.ride.speed=0;s.ride.braking=true}s.keys.clear();autoWalk.current=null}
     const toggleTransport=()=>{
-      if(status.current.blocked||status.current.mode==='overview'||tour.current?.running)return
+      if(status.current.blocked||status.current.mode==='overview'||tour.current?.running||!s.ride&&!nearStation(s))return
       const wasRiding=!!s.ride,ok=wasRiding?dismountTransport(s,status.current.world):boardTransport(s,status.current.world)
       autoWalk.current=null;s.keys.clear();hintScheduler.invalidate()
-      publishTransport({riding:!!s.ride,kind:s.ride?.kind||transportFor(s.character),message:ok?'':wasRiding?'내릴 빈자리가 없습니다. 주변 공간을 비워주세요.':'넓고 평평한 야외 바닥에서 탑승해주세요.'})
+      publishTransport({riding:!!s.ride,kind:s.ride?.kind||transportFor(s.character),message:ok?'':wasRiding?'내릴 빈자리가 없습니다. 주변 공간을 비워주세요.':'작은 정거장 앞의 빈 공간에서 탑승해주세요.'})
       if(ok&&!wasRiding){s.skyGaze=false;s.ritual=null;window.dispatchEvent(new Event('library-third-person'))}
     }
     const cinemaAction=e=>{if(status.current.blocked||tour.current?.running)return;let kit;try{kit=readCinemaKit(recordStorage.getItem('mll-cinema-kit'))}catch{kit={}};applyCinemaAction(s.seated,e.detail,kit)}
@@ -379,7 +379,7 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
     if(s.ride&&s.ride.character!==character)dismountTransport(s,world)
     if(s.ride){advanceTransport(s,movementVector(s.yaw,front,side),dt,world,blocked||!active);if(blocked||!active){s.ride.speed=0;s.ride.braking=true};if(s.ride.distance>=8&&!s.ride.stamped){s.ride.stamped=true;stampPassport('transport:'+s.ride.kind)}}
     transportTick.current+=dt
-    if(transportTick.current>.2){transportTick.current=0;const ground=rideHeight(s.x,s.z,world,s.level);publishTransport({riding:!!s.ride,available:active&&!blocked&&!s.seated&&!s.ladder&&ground!==null&&Math.abs(ground-s.level)<.15,kind:s.ride?.kind||transportFor(character),speed:Math.round((s.ride?.speed||0)*3.6),blocked:!!s.ride?.blocked})}
+    if(transportTick.current>.2){transportTick.current=0;const nearby=nearStation(s),ground=nearby?rideHeight(s.x,s.z,world,s.level):null;publishTransport({riding:!!s.ride,available:nearby&&active&&!blocked&&!s.seated&&!s.ladder&&ground!==null&&Math.abs(ground-s.level)<.15,kind:s.ride?.kind||transportFor(character),speed:Math.round((s.ride?.speed||0)*3.6),blocked:!!s.ride?.blocked,...(!nearby&&!s.ride?{message:''}:{})})}
     if(tour.current?.running&&!blocked){
       advanceFurnitureTour(tour.current,s,world,dt)
       if(!tour.current.running&&!tour.current.preservePosition)Object.assign(s,tour.current.saved,{seated:null})

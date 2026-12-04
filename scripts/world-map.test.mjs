@@ -23,7 +23,8 @@ test('storybook directory preserves accessible destinations on all floors',async
   if(floor===0){
    for(const name of ['작은 골목으로','서가','동쪽 잔디 들판','바다 마루','정원 산책로'])assert.ok(html.includes(name))
    assert.ok(html.includes('outdoor is-current'))
-   const svg=html.match(/<svg[\s\S]*?<\/svg>/)[0]
+   const svg=html.match(/<svg\b[^>]*class="floor-drawing[^>]*>[\s\S]*?<\/svg>/)?.[0]
+   assert.ok(svg?.includes('data-map-fixture='),'map export selects the floor drawing, not a toolbar icon')
    const css=await readFile('src/style.css','utf8')
    await writeFile('outputs/story-map-preview.html',`<!doctype html><meta charset="utf-8"><style>${css}</style><main style="width:600px;background:#fff7e8;padding:20px">${html}</main>`)
    await writeFile('outputs/story-map-preview.svg',svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace(/(<svg[^>]*>)/,`$1<style>${css.replaceAll('&','&amp;')}</style>`))

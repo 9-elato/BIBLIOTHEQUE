@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {stampPassport} from './passport.js'
+import PanelMover from './PanelMover.jsx'
 import {youtubeAPI,playlistRequest,PLAYLIST_URL} from './youtubeRecords'
 export function RecordShelf({selection,onSelect,tracks}){
  return <><p className="eyebrow">DAWNTABLE RECORD COLLECTION</p><h2>오늘의 LP를 골라보세요</h2><p className="help-text">기존 재생목록의 영상 10개를 한 장씩 골라 듣습니다. 방을 나가도 음악은 계속 이어집니다.</p>
@@ -31,7 +32,8 @@ export default function RecordPlayer({selection,onSelect,onStop,onTracks,onOpenS
  },[active,retry])
  useEffect(()=>{if(ready&&selection&&applied.current!==selection.seq){applied.current=selection.seq;setMessage('불러오는 중…');player.current.loadPlaylist(playlistRequest(selection.index))}},[selection,ready])
  if(!active)return null
- return <aside className="music-dock" aria-label="저택 음악">
+ return <aside className="music-dock" data-movable-panel aria-label="저택 음악">
+  <PanelMover name="음악 창" compact foldable={false}/>
   <div className="music-controls"><button onClick={onOpenShelf} title="LP 고르기">♫ LP {String(selection.index+1).padStart(2,'0')}</button><button disabled={!ready} onClick={()=>playing?player.current.pauseVideo():player.current.playVideo()} aria-label={playing?'음악 일시정지':'음악 재생'}>{playing?'Ⅱ':'▶'}</button><button onClick={onStop} aria-label="음악 종료">■</button><button onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} aria-label="영상 플레이어 펼치기">{expanded?'▴':'▾'}</button></div>
   <div className={'music-video '+(expanded?'expanded':'collapsed')}><div ref={mount}/>{message&&<p role="status">{message}</p>}<a href={PLAYLIST_URL} target="_blank" rel="noreferrer">YouTube에서 듣기 ↗</a>{!ready&&<button onClick={()=>setRetry(v=>v+1)}>다시 연결</button>}</div>
  </aside>

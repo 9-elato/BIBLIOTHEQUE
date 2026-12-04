@@ -17,6 +17,7 @@ import {BASEMENT_HEIGHT} from '../src/basementLayout.js'
 import {cafeX,cafeZ} from '../src/cafeExpansion.js'
 const world={end:43.1,entranceOpen:true,gateReady:true}
 const player=(character='rabbit',x=0,z=30,yaw=Math.PI)=>({character,x,z,level:rideHeight(x,z,world),bodyYaw:yaw})
+const rider=(character='rabbit',x=0,z=30,yaw=Math.PI)=>{const p={...STATION.boarding,bodyYaw:Math.PI,character};assert.ok(boardTransport(p,world));Object.assign(p,player(character,x,z,yaw));p.ride.yaw=yaw;return p}
 afterEach(()=>publishTransport({riding:false,available:false,message:''}))
 
 test('all eight characters have a matching vehicle and can board at the mapped station',()=>{
@@ -31,6 +32,10 @@ test('all eight characters have a matching vehicle and can board at the mapped s
  assert.deepEqual(ROOM_SPOTS.station.slice(0,3),[-6,27.7,0])
  assert.ok(floors()[0].rooms.some(r=>r.id==='station'))
 })
+test('boarding is restricted to the station, including a matching ground level',()=>{
+ for(const character of ['fox','rabbit','labrador','ghost']){for(const [x,z] of [[0,30],[-8,85],[30,-24]])assert.equal(boardTransport(player(character,x,z),world),false);assert.equal(boardTransport({...STATION.boarding,level:7.2,character},world),false)}
+})
+
 test('the station foot approach reaches the entry axis without a furniture collision',()=>{
  // Largest summer canopy envelope: side lobes extend 0.65 + 1.6m in X,
  // and 0.35 + 1.5m in Z. Keep the roof clear in every season.
@@ -44,7 +49,7 @@ test('the station foot approach reaches the entry axis without a furniture colli
 })
 test('keyboard and touch direction vectors move every vehicle across garden and meadow slopes',()=>{
  for(const character of ['fox','rabbit','labrador','ghost']){
-  const p=player(character);assert.ok(boardTransport(p,world))
+  const p=rider(character)
   for(let i=0;i<600;i++)advanceTransport(p,{x:0,z:1},1/60,world)
   assert.ok(p.z>50,`${character}: ${p.z}`)
   assert.ok(p.level>0)
@@ -54,7 +59,7 @@ test('keyboard and touch direction vectors move every vehicle across garden and 
  }
 })
 test('release decelerates and the brake latch holds until a held touch direction is released',()=>{
- const p=player();boardTransport(p,world)
+ const p=rider()
  for(let i=0;i<90;i++)advanceTransport(p,{x:0,z:1},1/60,world)
  const z=p.z;for(let i=0;i<100;i++)advanceTransport(p,{x:0,z:0},1/60,world)
  assert.equal(p.ride.speed,0);assert.ok(p.z-z<2)
@@ -66,7 +71,7 @@ test('release decelerates and the brake latch holds until a held touch direction
 })
 test('a complete vehicle stops before the entrance, parked vehicles and narrow obstacles',()=>{
  for(const character of ['fox','rabbit','labrador','ghost']){
-  const p=player(character,0,19,0);assert.ok(boardTransport(p,world))
+  const p=rider(character,0,19,0)
   for(let i=0;i<600;i++)advanceTransport(p,{x:0,z:-1},1/60,world)
   assert.ok(p.z>13,character);assert.equal(p.ride.speed,0)
   assert.equal(rideSupport(-6,30.5,0,p.ride.kind,world),null)
@@ -75,7 +80,7 @@ test('a complete vehicle stops before the entrance, parked vehicles and narrow o
  try{assert.equal(rideSupport(0,28,0,'motorcycle',world),null)}finally{FURNITURE.splice(FURNITURE.indexOf(blocker),1)}
 })
 test('long frames cannot tunnel through a barrier',()=>{
- const p=player('rabbit',0,14,0);assert.ok(boardTransport(p,world));p.ride.speed=100
+ const p=rider('rabbit',0,14,0);p.ride.speed=100
  advanceTransport(p,{x:0,z:-1},20,world)
  assert.ok(p.z>13);assert.equal(p.ride.speed,0)
 })
@@ -101,7 +106,7 @@ test('no riding inside buildings, on stairs, in water, or on a higher floor',()=
 })
 test('east meadow, alley and lower outdoor garden are supported, but shops and pool are not',()=>{
  for(const [x,z,level] of [[30,-24,0],[-8,85,0],[16,23,BASEMENT_HEIGHT]]){
-  const p={...player('ghost',x,z),level};assert.ok(boardTransport(p,world),`${x}/${z}`);assert.ok(dismountTransport(p,world))
+  const p=rider('ghost',x,z);p.level=level;assert.notEqual(rideSupport(x,z,0,'hover',world,level),null,`${x}/${z}`);assert.ok(dismountTransport(p,world))
  }
  assert.equal(rideHeight(22.1,8.6,world,BASEMENT_HEIGHT),null)
 })

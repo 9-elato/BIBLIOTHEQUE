@@ -8,6 +8,7 @@
 .movable-panel .panel-mover button{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:40px;padding:6px 8px;background:transparent;color:inherit;border:0;border-radius:8px;box-shadow:none;font:inherit;line-height:1.2;transition:none}
 .movable-panel .panel-mover .panel-drag-handle{flex:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .movable-panel .panel-mover .panel-drag-handle:active{cursor:grabbing;background:#e5d5ba}
+.movable-panel .panel-mover .panel-drag-handle span{margin:0;color:inherit;overflow-wrap:anywhere}
 .movable-panel .panel-mover .panel-reset{flex:none;width:40px;cursor:pointer}
 .movable-panel .panel-mover .panel-fold{flex:none;width:40px;cursor:pointer}
 .movable-panel .panel-mover button:focus-visible{outline:3px solid #77856a;outline-offset:1px}
@@ -24,3 +25,25 @@
 .seat-status.panel-folded>.panel-mover{margin:0}
 .drawer-backdrop.has-folded-panel,.experience-backdrop.has-folded-panel,.quiet-backdrop.has-folded-panel{background:transparent;backdrop-filter:none}
 @media(max-width:600px){.quiet-dialog.movable-panel{max-height:min(62dvh,var(--panel-available-height,62dvh))}.movable-panel .panel-mover button{min-height:44px}.drawer.movable-panel{padding-inline:16px}.seat-status .panel-mover{gap:0}.seat-status .panel-mover button{padding:4px}.seat-status .panel-drag-handle span{font-size:10px}}
+.app .panel-mover.panel-mover-compact{margin:0;padding:0;gap:0;color:inherit;pointer-events:auto;flex-shrink:0}
+.app .panel-mover-compact button{min-height:32px;min-width:32px;width:auto;padding:5px;flex:none}
+.app .panel-mover-compact .panel-drag-handle{flex:1;justify-content:flex-start;text-align:left}
+.app .panel-mover-compact span{font-size:12px;line-height:1.4}
+.app .world-map>.panel-mover{position:absolute;right:52px;top:12px}
+.app .world-map.movable-panel{max-height:var(--panel-available-height,85dvh);z-index:8}
+.app .welcome-head>.panel-mover{margin-left:auto}
+.app .welcome.movable-panel{max-width:min(calc(100vw - 16px),var(--panel-available-width,100vw));z-index:8}
+.app .music-dock>.panel-mover{background:#493629ed;border-radius:12px;padding:0 5px}
+.app .navigation-controls>.panel-mover{background:#f7eddb;color:#594630;border-radius:10px}
+.app .holding-hud>.panel-mover{flex-basis:auto}
+.app .passport-notice:not(:empty){display:flex;align-items:center;gap:8px}
+.app .passport-notice .panel-mover button:hover,.app .passport-notice .panel-mover button:active{background:#ffffff1a;color:inherit}
+.app .movable-hud{display:flex;align-items:center;gap:6px;padding:5px 8px}
+.app .movable-hud-content>button{position:static;border:0;border-radius:12px;background:transparent;color:inherit;box-shadow:none;font:inherit;padding:5px;min-height:32px;cursor:pointer;text-align:left}
+.app .transport-controls.movable-panel{max-height:var(--panel-available-height,80dvh);overflow:auto}
+.app .transport-controls.panel-folded{font-size:13px;width:230px!important}
+.app .transport-controls.panel-folded>.panel-mover{margin:0}
+.app .transport-controls .panel-mover button:hover,.app .transport-controls .panel-mover button:active{background:#ffffff1a;color:inherit}
+.app .transport-controls .panel-drag-handle span{word-break:keep-all}
+@media(max-width:700px){.app .transport-controls{width:min(224px,calc(100vw - 32px))}}
+@media(pointer:coarse){.app .panel-mover-compact button,.app .movable-hud-content>button{min-height:44px;min-width:36px}}
