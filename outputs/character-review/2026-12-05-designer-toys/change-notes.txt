@@ -1,0 +1,39 @@
+라도 · 진도 디자이너 토이 수정본 | 2026.12.05
+
+디자인
+- 큰 머리의 상단은 둥글게 유지하고 아래턱은 부드럽게 좁혔습니다. 라도는 볼을 더 풍성하게, 진도는 더 단정하게 만들었습니다.
+- 머리·귀·짧은 목의 접합부를 하나의 표면으로 조형하고 경계의 위치와 법선을 공유합니다.
+- 둥근 어깨, 가슴에서 하단으로 변하는 몸통 폭, 아래로 기운 장갑 손, 앞쪽으로 나온 발과 평평한 접지면으로 통일했습니다.
+- 라도: 크림색의 넓은 처진 귀, 짧고 도톰하게 올라가는 꼬리, 머리에 밀어 올린 선글라스, 얇은 빨간 소매단, 글씨 없는 줄무늬 니트 목도리를 유지했습니다. 목도리는 납작한 띠로 감기며 앞쪽이 자연스럽게 내려옵니다.
+- 진도: 아이보리 귀와 옅은 회백색 안쪽, 둥근 삼각 귀끝, 등 뒤로 올라가는 비대칭 꼬리, 낮은 후드 입구와 뒤로 내려오는 후드, 작은 봉제 주머니, 정돈된 소매와 손목 밴드를 적용했습니다.
+- 피부는 매끄러운 반무광 비닐, 눈은 약한 광택, 코는 그보다 낮은 광택입니다. 유니폼·니트·면 후드의 미세한 질감을 구분하고 과장된 털 질감을 없앴습니다.
+
+수정 코드와 모델
+- scripts/character_dogs.py: 머리·목·귀·몸통·손발·꼬리 생성, 의상과 장식의 표면 밀착, 재질.
+- scripts/dog_clothing.py: 납작한 목도리 구조, 귀 음영, 미세 원단 질감.
+- src/labradorMotion.js: 실제 웹의 눈·코 광택. 기존 관절과 동작 구조는 유지.
+- src/generated/daybedSupport.json: 새 모델 형상에 맞춰 눕기 지지점 재계산.
+- assets/blender/characters/labrador.blend, jindo.blend: 편집 가능한 Blender 장면.
+- public/models/labrador_arsenal.glb, jindo_ufc.glb: 실제 사이트 모델.
+- public/characters/labrador.png, jindo.png: 선택 화면 미리보기.
+- scripts/character-dogs.test.mjs, character-surface-fit.test.mjs, labrador.test.mjs, attic-renovation.test.mjs: 새 디자인 기준, 소매 관통 방지, 접지와 기존 캐시 보호 확인.
+- scripts/make_character_review.py, make_character_sheet.py: 실제 검토 날짜와 대상에 맞는 이미지 구성.
+- scripts/render_avatar_motion_audit.py: 기존 동작 검토 렌더에 선택적 GPU 사용 추가.
+- outputs/dog-designer-toy-review.html: 실제 GLB와 사이트의 재질·보행 코드를 사용하는 로컬 웹 검토 화면.
+
+실행 확인
+- 실제 사이트에서 라도·진도 전환과 이동을 확인했습니다. 콘솔 오류 없음.
+- 웹 검토 화면에서 두 캐릭터의 정면·측면·후면, 기본 대기와 걷기, 대기로 복귀를 확인했습니다.
+- 실제 아바타 코드에서 서기·앉기·눕기·기대기·왼손 팝콘·오른손 콜라·기대어 콜라·양손 책 들기를 추출해 16개 자세를 렌더했습니다.
+- npm test 및 npm run build를 실행했습니다. 최종 통과 개수와 공개 배포 결과는 대화의 완료 메시지에 기재합니다.
+- 이름, 성격·취향, 색상 정체성, 기존 배치와 상호작용 체계를 보존했습니다. 새 라이브러리는 추가하지 않았습니다.
+
+검토 이미지
+- sheets/05-labrador-review.png, sheets/06-jindo-review.png: 각각 정면·측면·후면·얼굴·앞쪽 의상·뒤쪽 연결부 6컷.
+- production-motion-audit.png: 실제 동작 형상 검토. 가구와 원단 맵은 제외했으므로 떠 있는 소품은 좌석의 컵홀더 등 지지대를 생략한 모습입니다.
+- render-manifest.json: 렌더에 사용한 Blender 원본의 SHA-256과 각 뷰 목록.
+- character-detail-fit-review.zip: 개별 원본 렌더와 검토 시트, 의상 확대 이미지.
+
+남은 개선 여지
+- 의상은 기존 관절을 따라 변형됩니다. 완전한 천 시뮬레이션과 모든 자세에 대한 자동 충돌 해석은 적용하지 않았습니다. 극단적인 자세의 접힘을 더 세밀하게 만들려면 전용 보정 형상을 추가할 수 있습니다.
+- Blender의 중성 스튜디오와 사이트의 시간·계절별 조명에서 색의 밝기와 광택은 조금 다르게 보입니다. 같은 모델과 원단 맵을 사용했습니다.

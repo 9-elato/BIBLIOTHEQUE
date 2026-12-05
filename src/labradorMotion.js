@@ -47,7 +47,7 @@ export function prepareLabrador(scene,character='labrador'){
   g.scale(DOG_EYE_SIZE[0]/scale/size.x,DOG_EYE_SIZE[1]/scale/size.y,DOG_EYE_SIZE[2]/depthScale/size.z)
   g.translate(center.x,center.y,center.z);g.applyMatrix4(eye.matrixWorld.clone().invert());g.computeBoundingBox();g.computeBoundingSphere()
   eye.geometry=g;ownedGeometries.add(g)
-  eye.material=avatarEyeMaterial();eye.material.roughness=1;eye.material.specularIntensity=0;eye.material.envMapIntensity=0;eye.material.clearcoat=0
+  eye.material=avatarEyeMaterial();eye.material.roughness=.28;eye.material.specularIntensity=.76;eye.material.envMapIntensity=.45;eye.material.clearcoat=0
   ownedMaterials.add(eye.material);eyes.push({node:eye,scale:eye.scale.clone()})
  }
  copy.scale.set(scale,scale,depthScale);copy.position.y=-bounds.min.y*scale
@@ -61,7 +61,7 @@ export function prepareLabrador(scene,character='labrador'){
   if(!o.isMesh)return
   o.castShadow=true
   if(/^(Nose \/|Eyes \/)/.test(o.material?.name||'')){
-   if(!materials.has(o.material))materials.set(o.material,new MeshPhysicalMaterial({name:'Labrador matte '+o.material.name,color:o.material.color.clone(),roughness:1,metalness:0,clearcoat:0,specularIntensity:0,envMapIntensity:0}))
+   if(!materials.has(o.material))materials.set(o.material,new MeshPhysicalMaterial({name:'Dog satin '+o.material.name,color:o.material.color.clone(),roughness:.43,metalness:0,clearcoat:0,specularIntensity:.54,envMapIntensity:.35}))
    o.material=materials.get(o.material);ownedMaterials.add(o.material);return
   }
   const swatch=character==='jindo'?null:palette[o.material?.name]

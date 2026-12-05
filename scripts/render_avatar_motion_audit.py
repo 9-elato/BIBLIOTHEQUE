@@ -10,6 +10,12 @@ characters=list(dict.fromkeys(row['character'] for row in manifest['results']))
 actions=list(dict.fromkeys(row['action'] for row in manifest['results']))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=True
+if '--gpu' in args:
+    preferences=bpy.context.preferences.addons['cycles'].preferences
+    preferences.compute_device_type='OPTIX';preferences.refresh_devices()
+    gpu=any(device.type=='OPTIX' for device in preferences.devices)
+    for device in preferences.devices:device.use=gpu and device.type=='OPTIX'
+    scene.cycles.device='GPU' if gpu else 'CPU'
 scene.render.resolution_x=360*len(actions);scene.render.resolution_y=400*len(characters);scene.render.resolution_percentage=100
 scene.view_settings.view_transform='Standard'
 scene.world=bpy.data.worlds.new('Audit world');scene.world.use_nodes=True

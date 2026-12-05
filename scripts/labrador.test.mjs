@@ -22,9 +22,9 @@ test('Labrador eyes retain the fox shape at a smaller, shallower size without ch
   eye.material.color.toArray().forEach((v,i)=>assert.ok(Math.abs(v-FOX_MATCH.eyeColor[i])<1e-8))
  }
 })
-test('Labrador keeps fox blink timing with the requested matte untextured eyes',()=>{
+test('Labrador keeps fox blink timing with restrained glossy untextured eyes',()=>{
  const model=prepareLabrador(gltf.scene),fox=avatarEyeMaterial()
- for(const {node} of model.eyes){assert.equal(node.material.roughness,1);assert.equal(node.material.specularIntensity,0);assert.equal(node.material.sheen,0);assert.equal(node.material.map,null);assert.equal(node.material.normalMap,null)}
+ for(const {node} of model.eyes){assert.ok(node.material.roughness>=.24&&node.material.roughness<=.35);assert.ok(node.material.specularIntensity>.5&&node.material.specularIntensity<1);assert.equal(node.material.sheen,0);assert.equal(node.material.map,null);assert.equal(node.material.normalMap,null)}
  for(const time of [0,4.72,4.9,9.62]){animateLabrador(model,time,1/60,false,false,0,.6);for(const e of model.eyes)assert.ok(Math.abs(e.node.scale.y/e.scale.y-eyeOpenness(time,.6))<1e-10)}
  animateLabrador(model,0,1/60,false,false,0);for(const e of model.eyes)assert.equal(e.node.scale.y,e.scale.y)
  disposeLabrador(model);fox.dispose()
@@ -69,7 +69,7 @@ test('labrador walking, reading, sitting and returning to idle do not accumulate
  assert.equal(again.parts.LegL.node.rotation.x,leg.rotation.x)
 })
 
-test('plush surface normal texture is embedded in the GLB for browser delivery',()=>{
+test('cloth normal texture is embedded in the GLB for browser delivery',()=>{
  const jsonLength=data.readUInt32LE(12),json=JSON.parse(data.toString('utf8',20,20+jsonLength))
  assert.ok(json.materials.some(m=>m.normalTexture))
  const image=json.images[0],view=json.bufferViews[image.bufferView]
@@ -81,10 +81,11 @@ test('plush surface normal texture is embedded in the GLB for browser delivery',
  assert.ok(view.byteLength>100)
 })
 
-test('fur, knit and jersey retain distinct normal maps and UV scales in the web asset',()=>{
+test('smooth vinyl, fine knit and jersey retain distinct finishes in the web asset',()=>{
  const json=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
  const materials=['Rado / cream beige coat','Rado / red scarf knit','Rado / red jersey'].map(name=>json.materials.find(m=>m.name===name))
- assert.equal(new Set(materials.map(m=>m.normalTexture.index)).size,3)
+ assert.equal(materials[0].normalTexture,undefined,'vinyl skin has no fur normal map')
+ assert.equal(new Set(materials.slice(1).map(m=>m.normalTexture.index)).size,2)
  // Remove the old baked golden tint: the reference colors are now in the GLB
  // itself and agree in Blender and the browser, without a runtime color fix.
  for(const material of materials)assert.equal(material.pbrMetallicRoughness.baseColorTexture,undefined)
