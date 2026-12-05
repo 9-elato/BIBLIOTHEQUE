@@ -1,0 +1,50 @@
+CONSOLE_ERROR Failed to load resource: the server responded with a status of 404 (Not Found)
+TITLE_READY
+CONTINUE_DISABLED true
+PREVIEW_READY 8
+FAILED locator.waitFor: Timeout 120000ms exceeded.
+Call log:
+[2m  - waiting for locator('.journey-world-live') to be visible[22m
+
+✧ 어서 오세요!
+
+현관에 다가가 E를 눌러 문을 열어 보세요.
+문 너머에는 훨씬 큰 도서관이 펼쳐집니다.
+PC: WASD 이동 · 마우스 드래그로 시점 전환 · F 정면 보기
+상호작용: 가까이 이동한 뒤 E (문 · 앉기 · 서가 · 책 놓기)
+계단은 방향키로 걸어서 오르내립니다.
+모바일: 방향키 · 화면 드래그 · E 버튼
+
+안내 닫기 ×
+▲
+◀
+▶
+▼
+✣
+이동
+1인칭으로
+⌂ 저택 정원
+v3.1 · labrador edition
+EST. BETWEEN THE PAGES
+THE MANOR · LIBRARY & GARDENS
+❧
+
+MY LITTLE LIBRARY
+
+MA PETITE
+BIBLIOTHÈQUE
+A WORLD BETWEEN THE PAGES
+
+당신을 위한 문이 열립니다.
+
+선택한 캐릭터와 함께 저택 정문에서 시작합니다.
+
+여정을 준비하지 못했습니다
+
+3D 화면 연결이 중단되었습니다. 다시 시도해 주세요.
+
+저장된 기록은 삭제되지 않습니다.
+
+다시 시도
+A QUIET PLACE FOR YOUR STORIES
+책 속의 세계로 들어가는 작은 여정

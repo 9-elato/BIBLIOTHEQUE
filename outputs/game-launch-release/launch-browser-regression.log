@@ -1,0 +1,5 @@
+PASS: all eight 3D previews, reduced-motion, settings
+PASS: world entry, saved avatar, records preserved, continue and nonrepeating guide
+PASS: mobile touch selection and world entry, no horizontal overflow, touch target sizes
+PASS: failed background reports error and retry recovers
+ALL LAUNCH CHECKS PASSED

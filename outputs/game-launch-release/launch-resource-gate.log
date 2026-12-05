@@ -1,0 +1,3 @@
+PASS: saved avatar genuinely blocks title and progress remains at 80% while its resource is held
+PASS: releasing the saved avatar resource unlocks the title
+PASS: failed avatar shows retry and recovers without losing selection

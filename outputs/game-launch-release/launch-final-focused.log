@@ -1,0 +1,16 @@
+(node:50700) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ startup retries failed auth and uses only the signed-in account cache when sync fails (136.2394ms)
+✔ fresh visitors cannot continue an invented default character (0.5342ms)
+✔ new journey preserves all records and persists every approved avatar (0.5428ms)
+✔ progress counts completed real tasks once; unknown tasks never advance it (0.1153ms)
+✔ selection reuses eight deployed models, portraits and shared transport assignments (3.7931ms)
+✔ entry keeps shared-link routing and waits for rendered world before exposing controls (2.1639ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280.1867

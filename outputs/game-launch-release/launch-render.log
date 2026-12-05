@@ -1,0 +1,9 @@
+00:01.563  blend            | Read blend: "C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\assets\blender\manor_estate.blend"
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\render_launch_manor.py:15: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\scripts\render_launch_manor.py:20: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes=True
+00:28.969  render           | Saved: 'C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\outputs\launch-manor.png'
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

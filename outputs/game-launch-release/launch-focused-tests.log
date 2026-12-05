@@ -1,0 +1,23 @@
+✔ fresh visitors cannot continue an invented default character (0.5502ms)
+✔ new journey preserves all records and persists every approved avatar (0.6204ms)
+✔ progress counts completed real tasks once; unknown tasks never advance it (0.1507ms)
+✔ selection reuses eight deployed models, portraits and shared transport assignments (4.7431ms)
+✔ entry keeps shared-link routing and waits for rendered world before exposing controls (3.1654ms)
+(node:39412) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ six viewport tiers preserve exact breakpoint boundaries (1.1437ms)
+✔ keyboard uses visible viewport with offset, not layout height (0.5322ms)
+✔ corrupt preferences cannot yield invisible panels or unusable input (0.208ms)
+✔ drafts remain account scoped and malformed data is never overwritten on read (2.0285ms)
+✔ master effect volume updates existing audio without waking a muted channel (0.4246ms)
+✔ storage failure leaves persisted and live accessibility settings unchanged (0.2646ms)
+✔ draft hook flushes latest text on closing and restores it when reopened (58.4328ms)
+✔ responsive integration keeps one world and places common CSS after legacy styles (1.4765ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 218.8367
