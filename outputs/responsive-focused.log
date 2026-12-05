@@ -1,0 +1,26 @@
+(node:46628) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ audio waits for activation and fades once before suspending idle DSP (2.4086ms)
+✔ returning before fade completes cancels suspension (0.3089ms)
+✔ hide/show race with delayed suspend resumes only when sound is wanted (0.4557ms)
+✔ pending resume followed by hide suspends when the resume completes (0.5089ms)
+✔ cleanup cancels timers and prevents a queued resume after close (0.2493ms)
+✔ suspend rejection stays muted without an unhandled rejection or retry loop (0.3191ms)
+(node:11816) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ six viewport tiers preserve exact breakpoint boundaries (0.6431ms)
+✔ keyboard uses visible viewport with offset, not layout height (1.0082ms)
+✔ corrupt preferences cannot yield invisible panels or unusable input (0.2743ms)
+✔ drafts remain account scoped and malformed data is never overwritten on read (2.0366ms)
+✔ master effect volume updates existing audio without waking a muted channel (0.4546ms)
+✔ storage failure leaves persisted and live accessibility settings unchanged (0.2546ms)
+✔ draft hook flushes latest text on closing and restores it when reopened (78.4398ms)
+✔ responsive integration keeps one world and places common CSS after legacy styles (2.4248ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.9733

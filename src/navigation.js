@@ -1,6 +1,6 @@
 import {onRainPaving} from './quietLayout.js'
 import {STATION_SOLIDS} from './transportLayout.js'
-import {transportSnapshot} from './transportState.js'
+import {transportSnapshot,parkedTransportBlocks} from './transportState.js'
 import {ALLEY_SOLIDS,onAlleyGround} from './villageLayout.js'
 import {GROUND_SHELL_SOLIDS} from './groundShellLayout.js'
 import {OUTDOOR_TRANSITION_SOLIDS} from './outdoorTransitions.js'
@@ -103,10 +103,10 @@ FURNITURE.forEach(item=>{if(item.floor===ATTIC_HEIGHT){item.rect[0]=atticX(item.
 // Scalar checks avoid creating an expanded rectangle for every obstacle, every step.
 // Read the live list so temporary blockers and furniture relocation remain supported.
 function occupied(x,z,y){
-  const parked=transportSnapshot().riding?'parked-'+transportSnapshot().kind:null
+  if(parkedTransportBlocks(x,z,y))return true
   for(let i=0;i<FURNITURE.length;i++){
     const item=FURNITURE[i],r=item.rect
-    if(item.id===parked)continue
+    if(item.id?.startsWith('parked-'))continue
     if(Math.abs(y-item.floor)<.2&&x>=r[0]-PLAYER_RADIUS&&x<=r[1]+PLAYER_RADIUS&&z>=r[2]-PLAYER_RADIUS&&z<=r[3]+PLAYER_RADIUS)return true
   }
   return false
@@ -120,7 +120,8 @@ function supported(regions,x,z){
     .every(([dx,dz])=>regions.some(rect=>inRect(x+dx,z+dz,rect)))
 }
 
-export function walkHeight(x,z,previousY,world){
+export function walkHeight(x,z,previousY,world,flight=false){
+ if(!flight){
  if(Math.abs(previousY)<.18&&studyGardenDoorBlocks(x,z,world.gardenDoor))return null
  if(cafeWallBlocks(x,z,previousY))return null
  if(privateCurtainBlocks(x,z,previousY))return null
@@ -133,6 +134,7 @@ export function walkHeight(x,z,previousY,world){
   // Clearance for both inward-open door leaves, including the ghost's radius.
   if(!world.entranceDoor&&previousY<.18&&world.entranceOpen&&z>10.15&&z<11.95&&Math.abs(x)>.65&&Math.abs(x)<1.75)return null
   if(previousY<.18&&world.ladders?.some(s=>ladderBlocks(s,x,z)))return null
+ }
   const candidates=[]
   // The gallery connector crosses above the low main-stair treads.
   if(inRect(x,z,ATTIC_GALLERY_LINK.rect)&&!ATTIC_ACCESS_STAIRS.some(stair=>{const p=stairCoordinates(stair,x,z);return p.t>=0&&p.t<=1&&Math.abs(p.side)<=stair.width/2}))candidates.push(ATTIC_GALLERY_LINK.level)
@@ -165,7 +167,7 @@ export function walkHeight(x,z,previousY,world){
     const distance=Math.abs(y-previousY)
     if(distance<=.18&&distance<bestDistance){height=y;bestDistance=distance}
   }
-  return height===undefined||occupied(x,z,height)||(height<6&&estateTrunkBlocks(x,z,height,world.end))?null:height
+  return height===undefined||(!flight&&(occupied(x,z,height)||(height<6&&estateTrunkBlocks(x,z,height,world.end))))?null:height
 }
 function crossesRail(a,b){
   return STAIRS.some(stair=>{

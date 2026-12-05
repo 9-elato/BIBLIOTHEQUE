@@ -1,0 +1,20 @@
+(node:37044) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ analog movement has a stable center, gradual speed and normalized diagonals (1.4526ms)
+✔ moving finger release cannot cancel the independent look finger (1.1809ms)
+✔ left touch movement stays out of walking camera rotation; observers use the whole canvas (0.2926ms)
+✔ pinching expands the view without rotating, walking or tapping on release (0.2698ms)
+✔ drag, cancellation, lost capture, blocked UI and blur never become floor taps (0.3458ms)
+✔ ordinary wheel and trackpad zoom both work without taking over browser scrolling when blocked (0.2593ms)
+✔ right button drag and pointer lock rotate without accidentally triggering object clicks (0.2011ms)
+✔ mouse and touch sensitivity, inversion, and corrupt settings remain independent and bounded (0.7233ms)
+✔ camera shortcuts do not collide with drinks or typing, and narrow rooms use shorter distances (0.3278ms)
+✔ inspection resolves complete books and transformed instances, excluding architecture and hidden avatars (2.8627ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 784.1277

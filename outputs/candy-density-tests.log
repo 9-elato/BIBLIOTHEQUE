@@ -1,0 +1,22 @@
+✔ every small facade leads into a larger room, and both tavern doors return to the correct street (3.3133ms)
+✔ interior shell panels meet at faces without intersecting walls, floor or ceiling (0.5742ms)
+✔ sideways approaches still enter the expanded room and edge exits clear the open exterior door (1.5637ms)
+✔ actual furniture meshes clear walls, ceilings and each other, with routes from every shop entrance (1513.1701ms)
+✔ chocolate river blocks walking except on the bridge; garden paths and exits remain accessible (395.9626ms)
+✔ candy interior contains actual river, bridge, lollipops and three fruit-candy species (291.7114ms)
+✔ hanging fruit clears every canopy and remains visible from visitor eye height (44.1327ms)
+✔ all fifteen catalogue items have packaged illustrated artwork (1.9853ms)
+✔ cafe render coordinates, doors, upstairs and travel share the detached site (68.8645ms)
+✔ garden path, through-pub arch and shop doors form a continuous two-way walk (69.2018ms)
+✔ shops do not overlap the cafe, and their floors stay clear of meadow grass (1.1426ms)
+✔ shop fixtures fit their collision footprint and remain reachable from the entrance (252.9375ms)
+✔ golden ticket has real side notches without obscuring its central lettering area (2.4585ms)
+✔ all five shop shells render finite geometry and survive season-weather changes (377.0769ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3126.9714

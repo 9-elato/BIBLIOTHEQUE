@@ -1,0 +1,33 @@
+✔ every small facade leads into a larger room, and both tavern doors return to the correct street (4.6484ms)
+✔ interior shell panels meet at faces without intersecting walls, floor or ceiling (0.7321ms)
+✔ sideways approaches still enter the expanded room and edge exits clear the open exterior door (3.9798ms)
+(node:56048) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual furniture meshes clear walls, ceilings and each other, with routes from every shop entrance (1980.0015ms)
+✔ chocolate river blocks walking except on the bridge; garden paths and exits remain accessible (742.4152ms)
+✔ candy interior contains actual river, bridge, lollipops and three fruit-candy species (1540.2505ms)
+✔ hanging fruit clears every canopy and remains visible from visitor eye height (38.6342ms)
+✔ all fifteen catalogue items have packaged illustrated artwork (4.3328ms)
+(node:32040) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the tiny unchanged facade opens into a factory over fifty times its footprint (1.3482ms)
+✔ all factory stations have walkable routes; the ticket door blocks both directions until unlocked (1030.3653ms)
+✔ the packing-room return doorway connects to the existing shop without a transfer loop (0.723ms)
+✔ box packing is persistent and idempotent, and every visitor eventually discovers a ticket (4.2262ms)
+✔ magic collection requires a ticket, respects time, and remembers seasonal variations separately (0.4526ms)
+✔ factory renders all six spaces and time-limited exhibits without invalid geometry (2374.9319ms)
+✔ pipe cargo and conveyor animate inside their equipment and stop buffer updates when hidden (155.5288ms)
+✔ cafe render coordinates, doors, upstairs and travel share the detached site (92.7552ms)
+✔ garden path, through-pub arch and shop doors form a continuous two-way walk (94.353ms)
+✔ shops do not overlap the cafe, and their floors stay clear of meadow grass (0.8802ms)
+✔ shop fixtures fit their collision footprint and remain reachable from the entrance (390.4329ms)
+✔ golden ticket has real side notches without obscuring its central lettering area (4.0652ms)
+✔ all five shop shells render finite geometry and survive season-weather changes (698.2714ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5397.2384

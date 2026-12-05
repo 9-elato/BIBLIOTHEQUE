@@ -1,3 +1,4 @@
+import {poseTransportFeet,transportAnchor,anchorWorld} from './transportPose.js'
 import {isFoxFamily,isGhostFamily,isDogFamily,characterProfile} from './avatarCharacters.js'
 import {HAND_SIGN,avatarHandNodes,createCupPose,poseCinemaCup,poseCinemaBucket,createMouthProbe,avatarMouthPoint} from './avatarHandPose.js'
 import {drinkGripPoint,createSeatDrinkPose,poseSeatDrinkCup} from './seatDrinkPose.js'
@@ -108,13 +109,13 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    carriedBook?.updateWorldMatrix(true,true)
    for(const side of ['left','right']){
     const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(handlebar||drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
-    if(handlebar)hand.target.set(HAND_SIGN[side]*.35,.96-(pose.current.transport==='bicycle'?.22:.26)-.025,.45)
+    if(handlebar){hand.target.fromArray(anchorWorld(player.current.ride,transportAnchor(player.current.ride,'grip',-HAND_SIGN[side]))).applyMatrix4(rig.inverse)}
     else if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.fromArray(drinkGripPoint(drink));if(drink.cocktailId&&side==='right')hand.target.x*=-1;hand.target.applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
     else if(drying)hand.target.copy(dryTowel.current.position).add(rig.delta.set(HAND_SIGN[side]*.24,0,.015))
     else if(carriedBook)hand.target.set(-HAND_SIGN[side]*.32,-.05,.03).applyMatrix4(carriedBook.matrixWorld).applyMatrix4(rig.inverse)
     else if(climbing)hand.target.set(HAND_SIGN[side]*.28,1.18+.10*Math.sin(Date.now()*.003+(side==='left'?0:Math.PI)),.55)
     else if(active)hand.target.copy(teaCup.current.visible?teaCup.current.position:pen.current.position).add(rig.delta.set(teaCup.current.visible?.14:0,teaCup.current.visible?.14:0,0))
-    hand.reach=MathUtils.damp(hand.reach,active?1:0,12,Math.min(dt,.1))
+    hand.reach=MathUtils.damp(hand.reach,active?(handlebar?player.current.ride.mount??1:1):0,12,Math.min(dt,.1))
     if(hand.reach<.001)hand.reach=0
     ghostHand(side,hand.target,hand.reach)
     rig.target.copy(hand.target).applyMatrix4(root.current.matrixWorld);poseCinemaArm(arms.current[side],rig.target,hand.reach)
@@ -126,6 +127,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    if(rig.hand){rig.hand.updateWorldMatrix(true,true);rig.box.setFromObject(rig.hand).applyMatrix4(rig.inverse);rig.box.getSize(rig.size);rig.box.getCenter(rig.center);if(drink.cocktailId){rig.delta.fromArray(drinkGripPoint(drink));cup.current.position.copy(rig.center).sub(rig.delta)}else cup.current.position.set(rig.center.x+.06,rig.box.min.y+rig.size.y*.3,rig.box.max.z+.06)}
    else cup.current.position.set(.27,.75-(pose?.current?.amount||0)*.25,.52)
   }
+  poseTransportFeet(rig.feet,player?.current?.ride)
  },-1)
  return <group name="Avatar accessories" ref={root} userData={{noCameraCollision:true}}>
   <SpringExitDrops player={player}/>

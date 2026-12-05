@@ -1,0 +1,110 @@
+{
+  "bicycle": {
+    "width": 1.16,
+    "length": 2.35,
+    "wheel": 0.36,
+    "front": -0.82,
+    "rear": 0.78,
+    "saddle": [
+      0,
+      0.82,
+      0.16
+    ],
+    "grips": [
+      0.38,
+      1.02,
+      -0.4
+    ],
+    "crank": [
+      0,
+      0.37,
+      0.02
+    ],
+    "pedalRadius": 0.12,
+    "footX": 0.29,
+    "lift": 0.24,
+    "seat": 0.72,
+    "speed": 4.5,
+    "acceleration": 1.7,
+    "brake": 4.5,
+    "turn": 1.8,
+    "camera": 8.8,
+    "elevation": 0.68
+  },
+  "motorcycle": {
+    "width": 1.35,
+    "length": 2.7,
+    "wheel": 0.39,
+    "front": -0.94,
+    "rear": 0.9,
+    "saddle": [
+      0,
+      0.91,
+      0.2
+    ],
+    "grips": [
+      0.41,
+      1.08,
+      -0.4
+    ],
+    "crank": [
+      0,
+      0.32,
+      0.06
+    ],
+    "pedalRadius": 0,
+    "footX": 0.32,
+    "lift": 0.32,
+    "seat": 0.72,
+    "speed": 6.8,
+    "acceleration": 2.9,
+    "brake": 5.5,
+    "turn": 1.55,
+    "camera": 10.8,
+    "elevation": 0.72
+  },
+  "skateboard": {
+    "width": 0.96,
+    "length": 1.35,
+    "wheel": 0.075,
+    "front": -0.44,
+    "rear": 0.44,
+    "saddle": [
+      0,
+      0.185,
+      0
+    ],
+    "grips": [
+      0.5,
+      0.9,
+      0
+    ],
+    "crank": [
+      0,
+      0.19,
+      0
+    ],
+    "pedalRadius": 0,
+    "footX": 0.23,
+    "lift": 0.17,
+    "seat": 0.12,
+    "speed": 4.2,
+    "acceleration": 2.4,
+    "brake": 5,
+    "turn": 2.7,
+    "camera": 7.5,
+    "elevation": 0.58
+  },
+  "hover": {
+    "width": 1.1,
+    "length": 1.1,
+    "lift": 0,
+    "seat": 0,
+    "speed": 4.5,
+    "acceleration": 2.4,
+    "brake": 4,
+    "turn": 2.3,
+    "camera": 8.5,
+    "elevation": 0.55
+  }
+}

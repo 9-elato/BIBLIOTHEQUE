@@ -1,0 +1,304 @@
+✖ boarding controls appear only at the station, including after a stale warning (22.2722ms)
+✖ braking and returning a ride remain usable outside the station (8.3871ms)
+✖ all eight characters have a matching vehicle and can board at the mapped station (28.8905ms)
+✖ boarding is restricted to the station, including a matching ground level (15.5755ms)
+✖ every character can board and turn throughout the marked apron in every direction (1119.1073ms)
+✖ all characters leave the actual station through its open apron and can dismount outside (1301.6579ms)
+✔ expanded platform is level, clear of meadow grass and aligned with its Blender base (7.047ms)
+✔ the station foot approach reaches the entry axis without a furniture collision (10.881ms)
+✖ keyboard and touch direction vectors move every vehicle across garden and meadow slopes (562.0355ms)
+✖ release decelerates and the brake latch holds until a held touch direction is released (77.3817ms)
+✖ a complete vehicle stops before the entrance, parked vehicles and narrow obstacles (106.0992ms)
+✖ long frames cannot tunnel through a barrier (92.7764ms)
+✖ mounted parking visibility and collision agree; returning restores the parked vehicle (0.4301ms)
+✖ dismount in an empty parking bay clears the returning vehicle without crossing its neighbours (0.8556ms)
+✖ no riding inside buildings, on stairs, in water, or on a higher floor (0.9512ms)
+✔ east meadow, alley and lower outdoor garden are supported, but shops and pool are not (3.5773ms)
+✔ carried books and drinks yield hands to the handlebar and recover after dismount (0.2717ms)
+✔ actual Blender vehicles fit their collision envelopes and rest on the ground (2.2773ms)
+✖ wheel pivots preserve the axle centre and tire radius while rotating (3.4949ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 5
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4849.2233
+
+✖ failing tests:
+
+test at scripts\transport-controls.test.mjs:13:1
+✖ boarding controls appear only at the station, including after a stale warning (22.2722ms)
+  AssertionError [ERR_ASSERTION]: motorcycle offers boarding
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport-controls.test.mjs:18:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\transport-controls.test.mjs:23:1
+✖ braking and returning a ride remain usable outside the station (8.3871ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(html.includes('멈추기'))
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport-controls.test.mjs:25:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:24:1
+✖ all eight characters have a matching vehicle and can board at the mapped station (28.8905ms)
+  TypeError [Error]: Cannot read properties of null (reading 'type')
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:29:40)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at scripts\transport.test.mjs:36:1
+✖ boarding is restricted to the station, including a matching ground level (15.5755ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:37:114)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:39:1
+✖ every character can board and turn throughout the marked apron in every direction (1119.1073ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:45:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:48:1
+✖ all characters leave the actual station through its open apron and can dismount outside (1301.6579ms)
+  AssertionError [ERR_ASSERTION]: fox: station exit
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:53:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:82:1
+✖ keyboard and touch direction vectors move every vehicle across garden and meadow slopes (562.0355ms)
+  AssertionError [ERR_ASSERTION]: fox: 32.29466666666667
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:86:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:93:1
+✖ release decelerates and the brake latch holds until a held touch direction is released (77.3817ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(p.ride.speed>0)
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:102:50)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:104:1
+✖ a complete vehicle stops before the entrance, parked vehicles and narrow obstacles (106.0992ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 0.1983333333333333
+  - 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:108:38)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0.1983333333333333,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:114:1
+✖ long frames cannot tunnel through a barrier (92.7764ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  100 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:117:27)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 100,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:119:1
+✖ mounted parking visibility and collision agree; returning restores the parked vehicle (0.4301ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:122:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:125:1
+✖ dismount in an empty parking bay clears the returning vehicle without crossing its neighbours (0.8556ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:130:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:133:1
+✖ no riding inside buildings, on stairs, in water, or on a higher floor (0.9512ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:135:50)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\transport.test.mjs:162:1
+✖ wheel pivots preserve the axle centre and tire radius while rotating (3.4949ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  8 !== 4
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/transport.test.mjs:171:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

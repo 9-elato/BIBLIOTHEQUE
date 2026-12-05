@@ -13,7 +13,7 @@ export default function PlacedBooks({books,placements,heldBook,onPick}){
   const table=TABLES.find(t=>t.id===place.tableId)
   if(!table)return null
   return <group key={book.id} position={tableBookPosition(table,place.slot,table.stackColumns?books.filter(b=>{const p=placements[b.id];return b.id!==heldBook&&p?.kind==='table'&&p.tableId===table.id&&p.slot<place.slot&&p.slot%table.stackColumns===place.slot%table.stackColumns}).reduce((h,b)=>h+bookDimensions(b.pages).thickness*.45+.018,0)+thickness/2+.009:thickness/2+.009)} rotation={[0,(place.slot%3-1)*.08,0]}
-   onClick={e=>{e.stopPropagation();if(canReachEvent(e))onPick(book.id)}}
+   userData={{noBatch:true,inspect:{label:book.title,bookId:book.id}}} onClick={e=>{e.stopPropagation();if(canReachEvent(e))onPick(book.id)}}
    onPointerOver={()=>document.body.style.cursor='pointer'} onPointerOut={()=>document.body.style.cursor='auto'}>
     {[-thickness/2,thickness/2].map(y=><mesh key={y} position={[0,y,0]} castShadow><BlenderPropGeometry kind="box" args={[.35,.018,.53]}/><meshStandardMaterial color={book.color||'#72503a'} roughness={.75}/></mesh>)}
     <mesh><BlenderPropGeometry kind="box" args={[.32,thickness-.015,.50]}/><meshStandardMaterial color="#ede0c7" roughness={.95}/></mesh>

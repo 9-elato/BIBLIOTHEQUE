@@ -1,0 +1,14 @@
+✔ four brick sequence resets mistakes, opens once, and keeps the rear route locked throughout motion (2.7509ms)
+✔ individual bricks retain volume, never intersect during their staged trajectories, and form a clear arch (88.0774ms)
+✔ front door stops its swing at a visitor and both directions of the secret portal require unlocking (0.6406ms)
+✔ every tavern seat has a clear approach and can be used and left by all characters (183.5664ms)
+✔ production wall keeps every brick as an independent mesh with shared resources at all animation stages (21.7218ms)
+✔ tavern exterior and lingerable interior have finite bounded geometry and modest batched draw counts (185.792ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 857.9458

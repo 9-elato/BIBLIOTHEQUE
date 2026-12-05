@@ -11,10 +11,10 @@ export function useScenePanels(canvas,invalidate){
   const resize=new ResizeObserver(schedule)
   function measure(){
    frame=0
-   const c=canvas.getBoundingClientRect(),els=[...app.querySelectorAll('.movable-panel,[role="dialog"],.record-popover:not([hidden])')]
+   const c=canvas.getBoundingClientRect(),els=[...app.querySelectorAll('.movable-panel,[role="dialog"],.record-popover:not([hidden]),.camera-menu')]
    const visible=els.filter(el=>!el.hidden&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&!els.some(parent=>parent!==el&&parent.contains(el)))
    const hasPanel=visible.some(el=>!el.matches('.welcome-collapsed,.navigation-controls,.room-badge,.interaction-button,.invite'))
-   const obstacles=hasPanel?[...new Set([...visible,...app.querySelectorAll('.site-header,.joystick,.room-badge,.interaction-button,.navigation-controls')])]:[]
+   const obstacles=hasPanel?[...new Set([...visible,...app.querySelectorAll('.site-header,.movement-pad,.camera-toolbar,.room-badge,.interaction-button,.navigation-controls')])]:[]
    const current=new Set(obstacles)
    for(const el of observed)if(!current.has(el))resize.unobserve(el)
    for(const el of current)if(!observed.has(el))resize.observe(el)

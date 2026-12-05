@@ -1,0 +1,80 @@
+
+> my-virtual-library@2.5.0 prebuild
+> npm run check:assets
+
+
+> my-virtual-library@2.5.0 check:assets
+> node scripts/check-assets.mjs
+
+OK models/attic_furnishings.glb
+OK models/starlight_attic.glb
+OK models/ghost_avatar.glb
+OK models/noa_ghost.glb
+OK models/fox_librarian.glb
+OK models/saha_fennec.glb
+OK models/labrador_arsenal.glb
+OK models/jindo_ufc.glb
+OK models/rabbit_librarian.glb
+OK models/oat_rabbit.glb
+OK models/cafe_reference_goods.glb
+OK models/terrace_furniture.glb
+OK models/manor_estate.glb
+OK models/reading_nook.glb
+OK models/library_transport.glb
+OK models/bookbar_furniture.glb
+OK models/veranda_furniture.glb
+OK models/stacks_seating.glb
+Verified 18 referenced GLB assets.
+
+> my-virtual-library@2.5.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 2616 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/build-info.json                        0.05 kB │ gzip:   0.07 kB
+dist/index.html                             0.64 kB │ gzip:   0.33 kB
+dist/assets/index-CDwVN_oX.css            101.67 kB │ gzip:  22.69 kB
+dist/assets/avatarEyes-Dw-GJj6X.js          0.35 kB │ gzip:   0.28 kB
+dist/assets/FoxAvatar-DYcKnpsS.js           2.85 kB │ gzip:   1.49 kB
+dist/assets/LabradorAvatar-BwqgbEwU.js      8.84 kB │ gzip:   3.80 kB
+dist/assets/AtticGLB-Cf9qmipF.js           22.80 kB │ gzip:   8.52 kB
+dist/assets/index-DXyHtHLr.js           3,746.67 kB │ gzip: 969.20 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 10.19s
+
+> my-virtual-library@2.5.0 postbuild
+> node scripts/compress-models.mjs
+
+attic_furnishings.glb: 2841360 -> 796352 bytes (3.57x smaller)
+bookbar_furniture.glb: 4740044 -> 1518534 bytes (3.12x smaller)
+bookbar_lap_quilt.glb: 67592 -> 15447 bytes (4.38x smaller)
+cafe_reference_goods.glb: 452948 -> 53374 bytes (8.49x smaller)
+fox_librarian.glb: 1781352 -> 1143010 bytes (1.56x smaller)
+ghost_avatar.glb: 294996 -> 207859 bytes (1.42x smaller)
+jindo_ufc.glb: 1735960 -> 1152909 bytes (1.51x smaller)
+labrador_arsenal.glb: 1611724 -> 1076600 bytes (1.50x smaller)
+library_transport.glb: 778608 -> 100336 bytes (7.76x smaller)
+manor_estate.glb: 1975248 -> 314638 bytes (6.28x smaller)
+manor_facade.glb: 893028 -> 37475 bytes (23.83x smaller)
+noa_ghost.glb: 295048 -> 207919 bytes (1.42x smaller)
+oat_rabbit.glb: 918328 -> 608576 bytes (1.51x smaller)
+rabbit_librarian.glb: 864120 -> 562353 bytes (1.54x smaller)
+reading_nook.glb: 298516 -> 77959 bytes (3.83x smaller)
+saha_fennec.glb: 1242768 -> 813144 bytes (1.53x smaller)
+stacks_seating.glb: 868408 -> 241789 bytes (3.59x smaller)
+starlight_attic.glb: 1455024 -> 491854 bytes (2.96x smaller)
+terrace_furniture.glb: 203280 -> 59611 bytes (3.41x smaller)
+veranda_furniture.glb: 235096 -> 58092 bytes (4.05x smaller)
+cocktails\alice.glb: 118076 -> 29660 bytes (3.98x smaller)
+cocktails\gatsby.glb: 91092 -> 48193 bytes (1.89x smaller)
+cocktails\little-prince.glb: 170536 -> 39673 bytes (4.30x smaller)
+cocktails\midsummer.glb: 137056 -> 37791 bytes (3.63x smaller)
+cocktails\old-man-sea.glb: 172940 -> 31114 bytes (5.56x smaller)
+cocktails\secret-garden.glb: 107684 -> 37522 bytes (2.87x smaller)

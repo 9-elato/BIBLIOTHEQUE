@@ -6,8 +6,8 @@ export default function BookBarRestControls({status,cafe=false}){
  const act=detail=>window.dispatchEvent(new CustomEvent('bookbar-rest',{detail}))
  return <div className="cinema-actions" role="group" aria-label={cafe?"북카페 음료와 휴식":"북바 코타츠 휴식"}>
   {!cafe&&<button disabled={!ready} onClick={()=>act('rest')}><kbd>R</kbd> {status.includes('기대어')?'몸 일으키기':'편안하게 기대기'}</button>}
-  <button disabled={!ready||!drink||parked} onClick={()=>act('sip')}><kbd>C</kbd> 한 모금 마시기</button>
-  <button disabled={!ready||!drink} onClick={()=>act('glass')}><kbd>V</kbd> {parked?'잔 다시 들기':'받침에 잔 내려놓기'}</button>
+  <button disabled={!ready||!drink||parked} onClick={()=>act('sip')}><kbd>G</kbd> 한 모금 마시기</button>
+  <button disabled={!ready||!drink} onClick={()=>act('glass')}><kbd>H</kbd> {parked?'잔 다시 들기':'받침에 잔 내려놓기'}</button>
   {!cafe&&<button disabled={!ready} onClick={()=>window.dispatchEvent(new Event('bookbar-open'))}>{drink?'다른 칵테일 고르기':'칵테일 고르기'}</button>}
   <small>{cafe?"잔을 내려놓고 편히 쉬세요. 일어날 때는 잔을 챙깁니다.":"담요는 자동으로 덮습니다. 일어날 때는 잔을 챙긴 뒤 움직여요."}</small>
  </div>

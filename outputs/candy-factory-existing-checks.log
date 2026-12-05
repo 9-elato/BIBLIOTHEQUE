@@ -1,0 +1,53 @@
+(node:33392) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ production avatars use the requested hand, meet the mouth, and return smoothly
+  ✔ ghost (94.7739ms)
+  ✔ noa (44.2087ms)
+  ✔ fox (1369.0851ms)
+  ✔ saha (1704.732ms)
+  ✔ labrador (2652.8133ms)
+  ✔ jindo (3745.7319ms)
+  ✔ rabbit (1343.1099ms)
+  ✔ oat (1096.3017ms)
+✔ production avatars use the requested hand, meet the mouth, and return smoothly (12324.7081ms)
+▶ books leave faces visible and both hands follow the book through posture changes
+  ✔ ghost (48.7472ms)
+  ✔ noa (36.3242ms)
+  ✔ fox (964.6751ms)
+  ✔ saha (966.5755ms)
+  ✔ labrador (6192.653ms)
+  ✔ jindo (6509.8811ms)
+  ✔ rabbit (870.1996ms)
+  ✔ oat (886.0897ms)
+✔ books leave faces visible and both hands follow the book through posture changes (16668.6728ms)
+✔ actual rendered cafe floor click produces a collision-safe walking route (74.7439ms)
+✔ furniture tops and clickable signs do not send the player to the floor behind them (1.998ms)
+✔ instanced floor normals include the instance rotation (1.0925ms)
+✔ secret passage connects to study seating and back without crossing desk or lamp (32.1075ms)
+✔ both garden benches are reachable from the path and allow walking after standing (6.1008ms)
+✔ all seat and bath approaches are reachable and select the correct seat (4.0533ms)
+✔ every seat smoothly reaches its cushion and returns to a collision-free origin (14.6793ms)
+✔ transition cannot be interrupted by repeated interaction and distant floors cannot sit (0.2735ms)
+✔ held books prioritize sitting and standing; invalid origin falls back to safe approach (0.4229ms)
+✔ upstairs seats have walkable routes from their floor landing without crossing furniture (1658.1528ms)
+✔ daybed torso clears thick quilt and sits upright before a slow dismount (1.3452ms)
+✔ attic beanbags preserve a wide aisle to the shelves and clear cabinet fronts (1.2783ms)
+✔ free endpoints do not allow sitting through furniture between them (0.4785ms)
+✔ off-axis approach and exit pass through the entry before the cushion (0.5438ms)
+✔ blocked dismount stays seated, explains why and can be retried (0.3932ms)
+✔ a distant valid origin cannot pull the seated character across the room (0.1652ms)
+✔ an obstacle arriving during approach pauses without a jump and resumes when clear (1.1556ms)
+✔ a newly blocked landing pauses dismount and retains recline and height (0.8014ms)
+✔ all seat transitions pass live floor validation without false blocking (41.8593ms)
+✔ dismount follows a clear detour around an obstacle instead of cutting across it (8.6376ms)
+✔ floor exit replans a newly blocked segment without changing the current position (9.3917ms)
+✔ standing reuses the verified direct connector instead of testing it twice (1.0818ms)
+✔ storybook directory preserves accessible destinations on all floors (68.3ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29224.5225

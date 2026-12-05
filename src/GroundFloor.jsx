@@ -160,7 +160,7 @@ export function Bookcase({item,genre,onGenre,onPick,heldBook}) {
         const book=item.books[row*6+i]
         if(!book||book.id===heldBook)return null
         const {height:h,thickness:thick}=bookDimensions(book.pages)
-        return <group key={i} userData={{noBatch:true}} position={[(i-2.5)*.373,y+h/2,.15]} {...click(book?()=>onPick(book.id):null)}>
+        return <group key={i} userData={{noBatch:true,inspect:{label:book?.title||'서가의 책',bookId:book?.id}}} position={[(i-2.5)*.373,y+h/2,.15]} {...click(book?()=>onPick(book.id):null)}>
           <Box p={[0,0,0]} s={[thick,h,.35]} c={book?.color||covers[(i+row)%covers.length]}/>
           <Box p={[0,h*.23,.178]} s={[thick*.85,.016,.014]} c={book?gold:'#a18262'} metal={book ? .45 : 0}/>
           {shelfImage(book)&&<BookCoverMesh url={shelfImage(book)} position={[0,spineSource(book.spine)?0:.12,.196]} size={[thick-.008,spineSource(book.spine)?h-.018:.27]}/>}

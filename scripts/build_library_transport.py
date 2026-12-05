@@ -37,39 +37,85 @@ def wheel(z,r,width,kind):
 def root(name):
  global parent
  parent=bpy.data.objects.new(name,None);bpy.context.collection.objects.link(parent)
+SPECS=json.loads((ROOT/'src/transportSpecs.json').read_text(encoding='utf-8'))
+def pivot(name,p,tag):
+ global parent
+ outer=parent;o=bpy.data.objects.new(name,None);bpy.context.collection.objects.link(o);o.parent=outer;o['transportPart']=tag;parent=o
+ return outer,o,pos(p)
+def close_pivot(info):
+ global parent
+ outer,o,center=info;o.location=center
+ for child in o.children:child.location-=center
+ parent=outer
+def ball(name,p,size,m):
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=12,radius=1,location=pos(p));o=bpy.context.object;o.scale=(size[0],size[2],size[1]);return finish(o,name,m)
+brass=mat('Aged brass',(.45,.31,.11),.38,.7);wicker=mat('Honey rattan',(.51,.34,.17),.85);red=mat('Rear red glass',(.38,.025,.02),.3)
 for kind in ['bicycle','motorcycle']:
- root(kind);motor=kind=='motorcycle';r=.29 if motor else .32;front=-.71;rear=.68
- wheel(front,r,.12 if motor else .055,kind);wheel(rear,r,.12 if motor else .055,kind)
- paint=copper if motor else green
- joints=[((0,r,rear),(0,.57,.08)),((0,r,rear),(0,.72,.25)),((0,.72,.25),(0,.57,.08)),((0,.72,.25),(0,.84,-.48)),((0,.57,.08),(0,.84,-.48)),((0,.84,-.48),(0,r,front))]
- for a,b in joints:rod('Frame tube',a,b,.045 if motor else .027,paint)
- box('Cushioned saddle',(0,.77,.18),(.42,.12,.54),leather,.05)
- rod('Handle stem',(0,.74,-.48),(0,.96,-.45),.035,steel)
- rod('Handlebar',(-.37,.96,-.45),(.37,.96,-.45),.027,steel)
- for x in [-.35,.35]:rod('Soft grip',(x-.08,.96,-.45),(x+.08,.96,-.45),.036,rubber)
- rod('Crank axle',(-.26,.30,.06),(.26,.30,.06),.022,steel)
- for x in [-.28,.28]:box('Foot rest',(x,.29,.06),(.17,.04,.23),rubber,.01)
+ root(kind);v=SPECS[kind];motor=kind=='motorcycle';r=v['wheel'];front=v['front'];rear=v['rear'];paint=green if motor else cream
+ wheel(rear,r,.17 if motor else .065,kind)
+ steering=pivot('Steering assembly',(0,.90,front+.17),'steering')
+ wheel(front,r,.17 if motor else .065,kind)
+ for x in [-.13,.13]:rod('Front fork',(x,r,front),(x,.98,front+.17),.035 if motor else .022,steel)
+ rod('Handle riser',(0,.9,front+.17),(0,v['grips'][1],-.40),.032,steel)
+ rod('Swept handlebar',(-v['grips'][0],v['grips'][1],-.40),(v['grips'][0],v['grips'][1],-.40),.025,steel)
+ for sign in [-1,1]:
+  x=sign*v['grips'][0];rod('Leather grip',(x-sign*.075,v['grips'][1],-.40),(x+sign*.075,v['grips'][1],-.40),.038,leather)
  if motor:
-  box('Fuel tank',(0,.66,-.16),(.40,.24,.47),paint,.09);box('Engine',(0,.40,-.04),(.34,.25,.30),steel,.045)
-  for y in [.32,.36,.40,.44,.48]:box('Engine fin',(0,y,-.04),(.38,.012,.29),leather,.003)
-  box('Headlamp',(0,.84,-.59),(.22,.16,.08),cream,.04)
-  rod('Exhaust',(.24,.24,.04),(.24,.24,.72),.045,steel)
+  ball('Round headlamp',(0,1.0,front-.02),(.16,.16,.07),brass);ball('Headlamp lens',(0,1.0,front-.075),(.13,.13,.025),cream)
+  for sign in [-1,1]:
+   rod('Mirror stalk',(sign*.29,1.08,-.41),(sign*.49,1.31,-.39),.012,steel);ball('Oval mirror',(sign*.49,1.32,-.39),(.085,.06,.018),steel)
+  box('Speedometer',(0,1.1,-.48),(.13,.08,.12),rubber,.035)
  else:
-  box('Front book basket',(0,.66,-.73),(.43,.20,.26),cream,.025)
-  for x in [-.22,.22]:rod('Basket rim',(x,.77,-.88),(x,.77,-.58),.012,steel)
- box('Rear reflector',(0,.59,.77),(.10,.06,.03),copper,.01)
- rod('Kickstand',(.09,.31,.18),(.25,.02,.30),.012,steel)
-root('skateboard')
-box('Maple longboard',(0,.115,0),(.64,.065,1.12),wood,.12)
-box('Grip tape',(0,.151,0),(.55,.009,.90),rubber,.10)
-for z in [-.38,.38]:
- rod('Truck',(-.36,.065,z),(.36,.065,z),.022,steel)
+  ball('Brass bell',(.24,1.065,-.40),(.065,.035,.065),brass)
+  box('Basket base',(0,.76,front-.015),(.43,.025,.30),wicker,.018)
+  for y in [.79,.84,.89,.94]:
+   for x in [-.22,.22]:rod('Rattan weave',(x,y,front-.16),(x,y,front+.13),.012,wicker)
+   for z in [front-.16,front+.13]:rod('Rattan weave',(-.22,y,z),(.22,y,z),.012,wicker)
+  for i in range(7):
+   x=-.21+i*.07
+   for z in [front-.16,front+.13]:rod('Basket ribs',(x,.77,z),(x,.95,z),.009,wicker)
+  box('Basket book',(0,.84,front),(.18,.13,.18),green,.012)
+ close_pivot(steering)
+ # Curved step-through frame, separate rear triangle and head tube.
+ points=[(0,r,rear),(0,.40,.30),(0,.36,-.15),(0,.55,-.55),(0,.91,front+.17)]
+ for i in range(len(points)-1):rod('Curved frame',points[i],points[i+1],.055 if motor else .029,paint)
+ for a,b in [((0,r,rear),(0,.77,.2)),((0,.77,.2),(0,.37,.02)),((0,.77,.2),(0,.91,front+.17))]:rod('Frame tube',a,b,.043 if motor else .023,paint)
+ box('Leather saddle',v['saddle'],(.43,.13,.5 if motor else .32),leather,.07)
+ rod('Saddle post',(0,.4,.16),(0,v['saddle'][1],.16),.025,steel)
+ box('Rear reflector',(0,.58,rear+.12),(.12,.07,.04),red,.018)
+ if motor:
+  ball('Rounded fuel tank',(0,.73,-.18),(.255,.20,.34),paint)
+  for sign in [-1,1]:ball('Rabbit tank emblem',(sign*.247,.77,-.18),(.008,.045,.065),brass)
+  box('Engine block',(0,.46,-.03),(.44,.3,.38),steel,.055)
+  for y in [.34,.39,.44,.49,.54,.59]:box('Engine cooling fin',(0,y,-.03),(.47,.014,.35),rubber,.003)
+  for x in [-.27,.27]:rod('Exhaust header',(x,.52,-.18),(x,.25,.2),.04,steel);rod('Exhaust silencer',(x,.25,.2),(x,.25,.83),.055,steel)
+  for x in [-v['footX'],v['footX']]:box('Foot peg',(x,.32,.06),(.18,.05,.23),rubber,.012)
+ else:
+  crank=pivot('Pedal crank',(0,.37,.02),'crank')
+  for sign in [-1,1]:
+   x=sign*v['footX'];rod('Crank arm',(x,.37,.02),(x,.37,.02+sign*.12),.018,steel)
+   pedal=pivot('Pedal '+str(sign),(x,.37,.02+sign*.12),'pedal')
+   box('Pedal tread',(x,.37,.02+sign*.12),(.16,.035,.17),leather,.012);close_pivot(pedal)
+  close_pivot(crank)
+  for y in [.30,.43]:rod('Chain run',(.16,y,.02),(.16,r,rear),.009,steel)
+  for x in [-.16,.16]:rod('Rear rack',(x,.7,.46),(x,.7,.95),.014,brass)
+  for z in [.48,.63,.78,.93]:rod('Rack crossbar',(-.16,.7,z),(.16,.7,z),.012,brass)
+ stand=pivot('Parking stand',(.12,.38,.25),'stand');rod('Stand leg',(.12,.38,.25),(.43,.015,.42),.018,steel);close_pivot(stand)
+root('skateboard');v=SPECS['skateboard']
+box('Rounded maple deck',(0,.145,0),(.61,.075,1.24),wood,.13)
+box('Matte cream grip',(0,.186,0),(.54,.009,1.12),cream,.12)
+for z in [-.44,.44]:
+ box('Truck base',(0,.105,z),(.27,.04,.15),steel,.012);rod('Truck axle',(-.34,.075,z),(.34,.075,z),.025,steel)
  for x in [-.34,.34]:
-  rod('Board wheel',(x-.045,.065,z),(x+.045,.065,z),.065,cream)
+  info=pivot('Board wheel',(x,.075,z),'wheel');parent['wheelRadius']=.075
+  rod('Urethane wheel',(x-.055,.075,z),(x+.055,.075,z),.075,copper);rod('Wheel bearing',(x-.06,.075,z),(x+.06,.075,z),.022,steel);close_pivot(info)
+for x in [-.17,.17]:
+ for z in [-.46,.46]:ball('Deck bolt',(x,.193,z),(.014,.005,.014),steel)
+box('Dog graphic',(0,.104,0),(.20,.008,.35),green,.04)
 root('station')
 park=PLAN['parkingZ']
 box('Flush paving base',(0,-.06,0),(PLAN['width'],.12,PLAN['depth']),cream,.015)
-for x in [-3.15,3.15]:box('Canopy post',(x,1.4,park+1.25),(.16,2.8,.16),green)
+for x in [-3.15,3.15]:box('Canopy post',(x,1.4,park+1.8),(.16,2.8,.16),green)
 box('Shelter roof',(0,2.86,park+.05),(6.8,.15,3.2),green,.05)
 box('Fascia',(0,2.65,park-1.45),(6.5,.29,.08),cream,.015)
 light=mat('Warm shelter lamp',(.95,.83,.57),.45)
@@ -84,12 +130,13 @@ for x in PLAN['bayOffsets']:
 for side in [-1,1]:
  box('Boarding side',(side*PLAN['boardingWidth']/2,.009,PLAN['boardingZ']),(.025,.012,PLAN['boardingDepth']),green,.002)
  box('Boarding end',(0,.009,PLAN['boardingZ']+side*PLAN['boardingDepth']/2),(PLAN['boardingWidth'],.012,.025),green,.002)
-box('Shelf for helmets',(0,1.1,park+1.25),(2.3,.10,.32),wood)
+box('Shelf for helmets',(0,1.1,park+1.8),(2.3,.10,.32),wood)
 for x in [-.7,0,.7]:
- bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.15,location=pos((x,1.28,park+1.25)));finish(bpy.context.object,'Spare helmet',cream)
-box('Back rail',(0,.68,park+1.25),(6.3,.08,.08),green)
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.15,location=pos((x,1.28,park+1.8)));finish(bpy.context.object,'Spare helmet',cream)
+box('Back rail',(0,.68,park+1.8),(6.3,.08,.08),green)
 rod('Ghost wind chime cord',(-2.75,2.76,park-.6),(-2.75,2.24,park-.6),.008,steel)
 bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=.17,location=pos((-2.75,2.13,park-.6)));finish(bpy.context.object,'Ghost flight emblem',cream)
 for x in [-2.81,-2.69]:box('Ghost eyes',(x,2.14,park-.76),(.025,.045,.02),rubber,.008)
+bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'assets/blender/library_transport.blend'))
 bpy.ops.export_scene.gltf(filepath=str(ROOT/'public/models/library_transport.glb'),export_format='GLB',export_yup=True,export_extras=True)

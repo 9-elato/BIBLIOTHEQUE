@@ -2,9 +2,13 @@
   "x": -6.4,
   "z": 30.3,
   "width": 6.8,
-  "depth": 7,
+  "depth": 7.4,
   "parkingZ": 1.7,
-  "bayOffsets": [-2.2, 0, 2.2],
+  "bayOffsets": [
+    -2.2,
+    0,
+    2.2
+  ],
   "boardingZ": -1.9,
   "boardingWidth": 3,
   "boardingDepth": 1.6

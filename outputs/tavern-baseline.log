@@ -1,0 +1,61 @@
+✖ every small facade leads into a larger room, and both tavern doors return to the correct street (4.5673ms)
+✔ interior shell panels meet at faces without intersecting walls, floor or ceiling (1.9829ms)
+✔ sideways approaches still enter the expanded room and edge exits clear the open exterior door (3.2971ms)
+(node:52844) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual furniture meshes clear walls, ceilings and each other, with routes from every shop entrance (1572.7537ms)
+✔ chocolate river blocks walking except on the bridge; garden paths and exits remain accessible (1224.0921ms)
+✔ candy interior contains actual river, bridge, lollipops and three fruit-candy species (1535.0775ms)
+✔ hanging fruit clears every canopy and remains visible from visitor eye height (39.411ms)
+✔ all fifteen catalogue items have packaged illustrated artwork (4.7962ms)
+✔ cafe render coordinates, doors, upstairs and travel share the detached site (94.2472ms)
+✖ garden path, through-pub arch and shop doors form a continuous two-way walk (15.3539ms)
+✔ shops do not overlap the cafe, and their floors stay clear of meadow grass (1.494ms)
+✔ shop fixtures fit their collision footprint and remain reachable from the entrance (362.0208ms)
+✔ golden ticket has real side notches without obscuring its central lettering area (3.2435ms)
+✔ all five shop shells render finite geometry and survive season-weather changes (585.4869ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 12
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5531.4811
+
+✖ failing tests:
+
+test at scripts\alley-interiors.test.mjs:20:1
+✖ every small facade leads into a larger room, and both tavern doors return to the correct street (4.5673ms)
+  AssertionError [ERR_ASSERTION]: leaky-cauldron enters
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/alley-interiors.test.mjs:25:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\village-alley.test.mjs:27:1
+✖ garden path, through-pub arch and shop doors form a continuous two-way walk (15.3539ms)
+  AssertionError [ERR_ASSERTION]: {"x":-9.00000000000002,"z":59.672950819672224,"level":0}
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/village-alley.test.mjs:30:96)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
