@@ -1,0 +1,64 @@
+--- a/src/ArchiveScene.jsx
++++ b/src/ArchiveScene.jsx
+@@ -228,7 +228,8 @@
+     }
+     const keyDown=e=>{
+       const ui=status.current
+-      if(ui.blocked||ui.mode==='overview'||observerMode(ui.mode)||!shortcutAllowed(e))return
++      const descentKey=s.ride?.kind==='hover'&&[...MOVE,'ControlLeft','ControlRight','Space','ShiftLeft','ShiftRight'].includes(e.code)&&!e.metaKey&&!e.altKey&&!e.target?.closest?.('input,textarea,select,[contenteditable]')
++      if(ui.blocked||ui.mode==='overview'||observerMode(ui.mode)||(!shortcutAllowed(e)&&!descentKey))return
+       const command=shortcutAction(e)
+       if(s.ride&&['KeyF','Space','ControlLeft','ControlRight'].includes(e.code)){e.preventDefault();if(e.code==='KeyF'&&!e.repeat)transportAction(s,'special');if(e.code==='Space'&&s.ride.kind==='skateboard'&&!e.repeat)transportAction(s,'jump');if(s.ride.kind==='hover')s.keys.add(e.code);return}
+       if(command==='close'){brakeTransport();s.pointer=null;return}
+@@ -355,7 +356,7 @@
+     }
+   },[gl,camera,scene])
+   useEffect(()=>{
+-    if(blocked){autoWalk.current=null;state.current.keys.clear();state.current.pointer=null;touch.current.clear();input.current?.reset()}
++    if(blocked){transportInput.current={vertical:0,boost:0};autoWalk.current=null;state.current.keys.clear();state.current.pointer=null;touch.current.clear();input.current?.reset()}
+   },[blocked])
+   useFrame(({camera},dt)=>{
+     const s=state.current,portalBefore={x:s.x,z:s.z,level:s.level}
+@@ -435,10 +436,10 @@
+       if(!s.seated){s.keys.clear()}
+     }else{
+       const vehicle=s.ride&&VEHICLES[s.ride.kind]
+-      pose.current={amount:(vehicle?.seat||0)*(s.ride?.mount??1),transport:s.ride?.phase==='approaching'?null:s.ride?.kind,transportDistance:s.ride?.distance||0,transportSpeed:s.ride?.speed||0,climbing:Boolean(s.ladder)}
+-      if(vehicle)visualY+=vehicle.lift*(s.ride.mount??1)+(s.ride.jump?.height||0)+(s.ride.float||0)+(s.ride.vibration||0)
++      pose.current={amount:((vehicle?.seat||0)+(s.ride?.landing||0)*.4)*(s.ride?.mount??1),transport:s.ride?.phase==='approaching'?null:s.ride?.kind,transportDistance:s.ride?.distance||0,transportSpeed:s.ride?.speed||0,climbing:Boolean(s.ladder)}
++      if(vehicle)visualY+=(vehicle.lift-(s.ride.bodyDrop||0))*(s.ride.mount??1)+(s.ride.jump?.height||0)+(s.ride.float||0)+(s.ride.vibration||0)
+       if(quietMotion.kind==='quiet-spring-tea')s.bodyYaw=facingForMovement(s.bodyYaw,SPRING_CUP_SHELF.cup[0]-s.x,SPRING_CUP_SHELF.cup[2]-s.z,dt)
+-      avatar.current.rotation.y=s.ride?s.ride.yaw:mode==='first'?-s.yaw:s.bodyYaw
++      avatar.current.rotation.y=s.ride&&s.ride.phase!=='approaching'?s.ride.yaw:mode==='first'?-s.yaw:s.bodyYaw
+     }
+     const privateId=s.seated?.seat.id.startsWith('cafe-private-')?s.seated.seat.id:null
+     setPrivateSeat(privateId,s.seated?.phase==='seated')
+@@ -455,7 +456,7 @@
+     cinemaSeatMotion.clear();if(s.seated?.seat.recliner)cinemaSeatMotion.set(s.seated.seat.id,s.seated.recline||0)
+     avatar.current.rotation.z=s.ride?.lean||0
+     avatar.current.rotation.order='YXZ'
+-    avatar.current.rotation.x=pose.current.recline||0
++    avatar.current.rotation.x=s.ride?.kind==='hover'?-(s.ride.lean||0):pose.current.recline||0
+     if(s.ride&&s.ride.kind!=='hover'){const r=s.ride,a=rideHeight(s.x-Math.sin(r.yaw)*.55,s.z-Math.cos(r.yaw)*.55,world,s.level),b=rideHeight(s.x+Math.sin(r.yaw)*.55,s.z+Math.cos(r.yaw)*.55,world,s.level);avatar.current.rotation.x=a!==null&&b!==null?Math.atan2(b-a,1.1):0}
+     visualY+=bookBarFloorLift(s.x,s.z,s.level,pose.current.amount||0)+alleyFloorLift(s.x,s.z)
+     avatar.current.position.set(s.x,visualY*WORLD_HEIGHT_SCALE,s.z)
+--- a/src/useWorldCamera.js
++++ b/src/useWorldCamera.js
+@@ -45,7 +45,7 @@
+    if(s.seated&&!d.life)d.life=s.walkingCamera||{yaw:s.yaw,pitch:s.pitch,zoom:zoom.current}
+    if(!s.seated&&d.life){s.yaw=d.life.yaw;s.pitch=d.life.pitch;zoom.current=d.life.zoom;s.manualOrbit=true;d.manualUntil=performance.now()+2400;d.life=null;s.walkingCamera=null}
+    const manual=input.current?.dragging()||performance.now()<d.manualUntil
+-   if(moving.current&&prefs.autoFollow&&!manual)s.manualOrbit=false
++   if((moving.current||s.ride?.speed>.1)&&prefs.autoFollow&&!manual)s.manualOrbit=false
+    const lifestyle=!!s.seated&&(current==='lifestyle'||current==='third'&&prefs.autoLifestyle),third=current==='third'||current==='lifestyle'||!!s.ride||current==='inspect'&&!d.target&&d.saved?.mode==='third'
+    let yaw=third&&prefs.autoFollow&&!s.manualOrbit?behindViewYaw(s.ride?s.ride.yaw:s.bodyYaw):s.yaw+(current==='first'&&s.seated&&!veranda?Math.PI:0)
+    if(lifestyle&&!manual)yaw=-s.seated.seat.turn-(p.recline>.1?.7:.65)
+@@ -55,7 +55,7 @@
+    v.eye.set(s.x,visualY*WORLD_HEIGHT_SCALE+(sea?sea.eye:1.65-.65*p.amount-.65*(p.recline||0)/(Math.PI/2)),s.z)
+    const rideCamera=s.ride?transportCamera(s.ride.kind,s.ride.speed):null
+    const distance=(s.ride?rideCamera.distance:contextualCameraDistance(prefs.distance,zone,prefs.autoDistance))/zoom.current
+-   if(third){const elevation=s.ride ? .78 : lifestyle&&!manual ? .42 : sea?Math.atan(sea.elevation):.57+s.pitch;v.delta.set(-sin*Math.cos(elevation),Math.sin(elevation),cos*Math.cos(elevation));v.goal.copy(v.eye).addScaledVector(v.delta,distance);v.look.copy(v.eye)}
++   if(third){const elevation=s.ride ? THREE.MathUtils.clamp(rideCamera.elevation+s.pitch*.55,.2,1.25) : lifestyle&&!manual ? .42 : sea?Math.atan(sea.elevation):.57+s.pitch;v.delta.set(-sin*Math.cos(elevation),Math.sin(elevation),cos*Math.cos(elevation));v.goal.copy(v.eye).addScaledVector(v.delta,distance);v.look.copy(v.eye)}
+    else{v.goal.copy(v.eye);v.look.set(s.x+sin*5,v.eye.y-Math.tan(s.pitch)*5,s.z-cos*5)}
+    if(special&&d.orbit&&(current!=='inspect'||d.target)){const o=d.orbit,preset=current==='cinematic'?cinematicView(zone,reduced?0:d.time):null,angle=o.yaw+(preset?.yaw||0),pitch=preset?.pitch??o.pitch,r=preset?.distance??o.distance;v.eye.copy(o.center);if(preset)v.eye.y+=preset.lift;v.goal.copy(v.eye).add(v.delta.set(-Math.sin(angle)*Math.cos(pitch),Math.sin(pitch),Math.cos(angle)*Math.cos(pitch)).multiplyScalar(r));v.look.copy(v.eye)}
+    if(!special&&s.skyGaze&&['meadow-rest','terrace-sofa'].includes(s.seated?.seat.id)&&s.seated.phase==='seated'){v.goal.set(s.x,visualY*WORLD_HEIGHT_SCALE+.35,s.z);v.look.set(s.x+Math.sin(s.yaw)*4,visualY*WORLD_HEIGHT_SCALE+8,s.z-Math.cos(s.yaw)*4)}

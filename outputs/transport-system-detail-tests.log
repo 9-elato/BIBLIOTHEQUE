@@ -1,0 +1,18 @@
+✔ motorcycle engine, headlight override and night auto-light have independent state (722.9143ms)
+✔ boost is bounded and alley speed remains capped even while boosting (1248.5476ms)
+✔ board jump keeps a shared height, returns to the deck, and waits to dismount (275.563ms)
+✔ ghost rises, hovers, coasts, respects supported world bounds and lands (2.1227ms)
+✔ ghost collision volume blocks furniture, walls and ceiling without preventing floor landing (3.947ms)
+✔ camera presets preserve wider bike view and lower, closer board view (0.1862ms)
+✔ fox: actual limbs retain attachment and length during transport poses (47.9712ms)
+✔ rabbit: actual limbs retain attachment and length during transport poses (25.6875ms)
+✔ labrador: actual limbs retain attachment and length during transport poses (42.9625ms)
+✔ jindo: actual limbs retain attachment and length during transport poses (33.7318ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2619.8165

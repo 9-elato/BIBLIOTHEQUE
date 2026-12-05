@@ -1,0 +1,24 @@
+(node:56280) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production camera restores views, prioritizes input, clips walls and frames first-person hands on both platforms (908.0159ms)
+(node:54352) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ analog movement has a stable center, gradual speed and normalized diagonals (1.387ms)
+✔ moving finger release cannot cancel the independent look finger (0.7601ms)
+✔ left touch movement stays out of walking camera rotation; observers use the whole canvas (0.2103ms)
+✔ pinching expands the view without rotating, walking or tapping on release (0.1727ms)
+✔ drag, cancellation, lost capture, blocked UI and blur never become floor taps (0.2191ms)
+✔ ordinary wheel and trackpad zoom both work without taking over browser scrolling when blocked (0.166ms)
+✔ right button drag and pointer lock rotate without accidentally triggering object clicks (0.1273ms)
+✔ mouse and touch sensitivity, inversion, and corrupt settings remain independent and bounded (0.4948ms)
+✔ camera shortcuts do not collide with drinks or typing, and narrow rooms use shorter distances (0.2851ms)
+✔ inspection resolves complete books and transformed instances, excluding architecture and hidden avatars (2.2887ms)
+✔ inspection isolates a copy while preserving original transforms, textures and world rendering on exit (1.4598ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1086.0215

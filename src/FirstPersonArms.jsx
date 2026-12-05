@@ -29,7 +29,8 @@ export default function FirstPersonArms({player,pose,moving,character,book}){
   const reach=p.handAction?Math.sin(Math.PI*Math.max(0,Math.min(1,(performance.now()-p.handAction)/700))):0,bob=prefs.shake&&!reducedMotion()&&moving.current?Math.sin(clock.elapsedTime*8)*.008:0
   const carryingBook=!!book&&!hasDrink&&!hasCola&&!hasTea
   left.current.position.set(carryingBook?-.21:-.28,-.36+bob+reach*.05,carryingBook?-.67:-.48-reach*.13)
-  right.current.position.set(carryingBook?.21:.28-lift*.13,-.36+bob+lift*.23+reach*.08,carryingBook?-.67:-.48-lift*.08-reach*.25)
+  const shelf=hasDrink?bar.shelf:0
+  right.current.position.set(carryingBook?.21:.28-lift*.13+shelf*.12,-.36+bob+lift*.23+reach*.08-shelf*.10,carryingBook?-.67:-.48-lift*.08-reach*.25-shelf*.3)
   right.current.rotation.x=-lift*.35
   held.current.visible=carryingBook;cup.current.visible=hasDrink&&!hasCola&&!hasTea;tea.current.visible=hasTea;cola.current.visible=hasCola
  },-2)

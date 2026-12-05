@@ -1,0 +1,56 @@
+(node:32688) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ production camera restores views, prioritizes input, clips walls and frames first-person hands on both platforms (2519.8612ms)
+(node:56756) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ analog movement has a stable center, gradual speed and normalized diagonals (1.5336ms)
+✔ moving finger release cannot cancel the independent look finger (1.0748ms)
+✔ left touch movement stays out of walking camera rotation; observers use the whole canvas (0.287ms)
+✔ pinching expands the view without rotating, walking or tapping on release (0.2767ms)
+✔ drag, cancellation, lost capture, blocked UI and blur never become floor taps (0.3352ms)
+✔ ordinary wheel and trackpad zoom both work without taking over browser scrolling when blocked (0.2426ms)
+✔ right button drag and pointer lock rotate without accidentally triggering object clicks (0.1979ms)
+✔ mouse and touch sensitivity, inversion, and corrupt settings remain independent and bounded (0.7083ms)
+✔ camera shortcuts do not collide with drinks or typing, and narrow rooms use shorter distances (0.3373ms)
+✔ inspection resolves complete books and transformed instances, excluding architecture and hidden avatars (3.1135ms)
+✔ inspection isolates a copy while preserving original transforms, textures and world rendering on exit (4.364ms)
+✔ orbit does not change stationary facing; movement follows the camera and turns toward travel (1.24ms)
+✔ third-person view faces forward with the body and leaves deliberate stationary orbit available (0.4115ms)
+✔ attic expands west while its stair landing remains fixed (0.1248ms)
+✔ daybed reclines smoothly and standing returns to a safe floor position (9.5575ms)
+(node:52152) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ six viewport tiers preserve exact breakpoint boundaries (1.0158ms)
+✔ keyboard uses visible viewport with offset, not layout height (0.7824ms)
+✔ corrupt preferences cannot yield invisible panels or unusable input (0.6824ms)
+✔ drafts remain account scoped and malformed data is never overwritten on read (3.5673ms)
+✔ master effect volume updates existing audio without waking a muted channel (0.8137ms)
+✔ storage failure leaves persisted and live accessibility settings unchanged (0.3959ms)
+✔ draft hook flushes latest text on closing and restores it when reopened (108.1498ms)
+✔ responsive integration keeps one world and places common CSS after legacy styles (62.3445ms)
+✔ interaction shortcut codes are unique and repeat-safe (0.8083ms)
+✔ typing, IME composition and browser modifier keys never trigger world shortcuts (0.2449ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2871.2912
+
+✖ failing tests:
+
+test at scripts\camera-director.test.mjs:9:1
+✖ production camera restores views, prioritizes input, clips walls and frames first-person hands on both platforms (2519.8612ms)
+  AssertionError [ERR_ASSERTION]: the real camera picker opens the inspection stage
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/camera-director.test.mjs:51:74)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

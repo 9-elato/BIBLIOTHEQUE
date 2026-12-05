@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Group,Mesh,MeshBasicMaterial,BoxGeometry,InstancedMesh,Matrix4} from 'three'
+import {Group,Mesh,MeshBasicMaterial,BoxGeometry,InstancedMesh,Matrix4,Scene,PerspectiveCamera,Color,Fog} from 'three'
+import {createInspectionStage} from '../src/inspectionStage.js'
 import {createCameraGestures} from '../src/cameraGestures.js'
 import {CAMERA_DEFAULTS,normalizeCameraSettings,cameraOrbitDelta,joystickVector,contextualCameraDistance,cameraSettings,updateCameraSettings} from '../src/cameraPreferences.js'
 import {inspectionTarget,inspectionMeshes} from '../src/cameraInspection.js'
@@ -68,4 +69,12 @@ test('inspection resolves complete books and transformed instances, excluding ar
  const wall=new Mesh(new BoxGeometry(8,4,.2),mat),floor=new Mesh(new BoxGeometry(8,.15,8),mat);for(const object of [wall,floor])assert.equal(inspectionTarget({object,distance:2}),null)
  book.userData.player=true;assert.equal(inspectionTarget({object:cover,distance:3}),null);assert.deepEqual(inspectionMeshes(root),[]);delete book.userData.player;book.visible=false;assert.deepEqual(inspectionMeshes(root),[])
  for(const mesh of [cover,instances,wall,floor])mesh.geometry.dispose();mat.dispose()
+})
+test('inspection isolates a copy while preserving original transforms, textures and world rendering on exit',()=>{
+ const scene=new Scene(),camera=new PerspectiveCamera(),book=new Mesh(new BoxGeometry(.4,.6,.15),new MeshBasicMaterial());book.position.set(3,1,2);scene.add(book);scene.background=new Color('#123456');scene.fog=new Fog('#123456',10,50);scene.updateMatrixWorld(true)
+ const before={background:scene.background,fog:scene.fog,mask:camera.layers.mask,matrix:book.matrixWorld.clone()},target=inspectionTarget({object:book,distance:4}),stage=createInspectionStage(scene,camera,target)
+ assert.equal(camera.layers.test(book.layers),false);assert.equal(camera.layers.test(stage.root.children[0].layers),true);assert.equal(stage.root.children[0].material,book.material)
+ assert.deepEqual(stage.root.children[0].matrixWorld.elements,before.matrix.elements);assert.equal(scene.fog,null)
+ stage.release();stage.release();assert.equal(camera.layers.mask,before.mask);assert.equal(scene.background,before.background);assert.equal(scene.fog,before.fog);assert.equal(scene.children.includes(stage.root),false);assert.deepEqual(book.matrixWorld.elements,before.matrix.elements)
+ book.geometry.dispose();book.material.dispose()
 })

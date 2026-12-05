@@ -254,7 +254,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     const keyUp=e=>s.keys.delete(e.code)
     const reset=()=>{transportInput.current={vertical:0,boost:0};brakeTransport();tap.current=null;s.pointer=null;touch.current.clear();input.current?.reset()}
     const floorTap=e=>{
-      if(cameraDriver.pick(e)||observerMode(status.current.mode)||status.current.blocked||s.seated||s.ladder||tour.current?.running||s.keys.size||Math.hypot(status.current.joy?.x||0,status.current.joy?.y||0)>.1)return
+      if(cameraDriver.pick(e)||document.pointerLockElement===canvas||observerMode(status.current.mode)||status.current.blocked||s.seated||s.ladder||tour.current?.running||s.keys.size||Math.hypot(status.current.joy?.x||0,status.current.joy?.y||0)>.1)return
       const rect=canvas.getBoundingClientRect()
       ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);ray.near=0;ray.far=Infinity
       const goal=clickFloorTarget(ray.intersectObjects(scene.children,true),status.current.world)

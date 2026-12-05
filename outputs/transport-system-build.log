@@ -31,23 +31,23 @@ Verified 18 referenced GLB assets.
 
 vite v6.4.6 building for production...
 transforming...
-✓ 2620 modules transformed.
+✓ 2621 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/build-info.json                        0.05 kB │ gzip:   0.07 kB
 dist/index.html                             0.64 kB │ gzip:   0.33 kB
-dist/assets/index-D62K1iep.css            102.56 kB │ gzip:  22.81 kB
-dist/assets/avatarEyes-B9Sormgv.js          0.35 kB │ gzip:   0.28 kB
-dist/assets/FoxAvatar-BbCfnUiw.js           2.85 kB │ gzip:   1.48 kB
-dist/assets/LabradorAvatar-BR-6jol-.js      8.84 kB │ gzip:   3.80 kB
-dist/assets/AtticGLB-CmCP4EK7.js           22.80 kB │ gzip:   8.52 kB
-dist/assets/index-DNfO3SXi.js           3,761.74 kB │ gzip: 974.62 kB
+dist/assets/index-80ZOmkbK.css            102.92 kB │ gzip:  22.90 kB
+dist/assets/avatarEyes-CXN5N8uw.js          0.35 kB │ gzip:   0.28 kB
+dist/assets/FoxAvatar-CezFXq-6.js           2.85 kB │ gzip:   1.49 kB
+dist/assets/LabradorAvatar-D8fxLEw1.js      8.85 kB │ gzip:   3.82 kB
+dist/assets/AtticGLB-D9c0HcjG.js           22.80 kB │ gzip:   8.52 kB
+dist/assets/index-B-r-6mEZ.js           3,768.36 kB │ gzip: 976.89 kB
 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 39.10s
+✓ built in 15.18s
 
 > my-virtual-library@2.5.0 postbuild
 > node scripts/compress-models.mjs
@@ -58,9 +58,9 @@ bookbar_lap_quilt.glb: 67592 -> 15447 bytes (4.38x smaller)
 cafe_reference_goods.glb: 452948 -> 53374 bytes (8.49x smaller)
 fox_librarian.glb: 1781352 -> 1143010 bytes (1.56x smaller)
 ghost_avatar.glb: 294996 -> 207859 bytes (1.42x smaller)
-jindo_ufc.glb: 1735960 -> 1152909 bytes (1.51x smaller)
-labrador_arsenal.glb: 1611724 -> 1076600 bytes (1.50x smaller)
-library_transport.glb: 778608 -> 100336 bytes (7.76x smaller)
+jindo_ufc.glb: 1720964 -> 1151047 bytes (1.50x smaller)
+labrador_arsenal.glb: 1606352 -> 1082457 bytes (1.48x smaller)
+library_transport.glb: 1054628 -> 111643 bytes (9.45x smaller)
 manor_estate.glb: 1975248 -> 314638 bytes (6.28x smaller)
 manor_facade.glb: 893028 -> 37475 bytes (23.83x smaller)
 noa_ghost.glb: 295048 -> 207919 bytes (1.42x smaller)
