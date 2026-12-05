@@ -331,7 +331,7 @@ def build_dog(root,jindo,helpers):
         eye.location=(eye_x,front(eye_x,eye_z)+.015,eye_z)
         normal=head_surface.ray_cast(Vector((eye_x,-4,eye_z)),Vector((0,1,0)),8)[1]
         eye.rotation_mode='QUATERNION';eye.rotation_quaternion=Vector((0,-1,0)).rotation_difference(normal)
-        eye.scale=(.1156,.050,.153);eye['sharedEyeSource']='fox_librarian.glb / Eye L'
+        eye.scale=(.10404,.050,.1377);eye['sharedEyeSource']='fox_librarian.glb / Eye L'
     if not jindo:
         frame=material('Rado / charcoal sunglasses frame','282922',.36,.30)
         lens=material('Rado / smoked sunglasses lens','38403B',.23,.35)

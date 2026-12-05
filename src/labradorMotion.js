@@ -3,7 +3,7 @@ import {avatarEyeMaterial,eyeOpenness} from './avatarEyes.js'
 import {prepareDogGarments} from './dogGarments.js'
 // Measured from fox_librarian.glb at its 1.7m display height and 1.25 depth scale.
 export const FOX_MATCH={height:1.7,depth:2.2186747845*1.7/3.8635792658*1.25,eye:[.272*1.7/3.8635792658,.36*1.7/3.8635792658,.222*1.7/3.8635792658*1.25],eyeColor:[.006048833,.005605392,.005181517]}
-export const DOG_EYE_SIZE=FOX_MATCH.eye.map((size,i)=>size*(i===2?.45:.85))
+export const DOG_EYE_SIZE=FOX_MATCH.eye.map((size,i)=>size*(i===2?.45:.765))
 const palette={
  'Fur / warm cream':['#E7CFAD',.2995],
  'Fur / folded ear':['#DDC19E',.55126],
