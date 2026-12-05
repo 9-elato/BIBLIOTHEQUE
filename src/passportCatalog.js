@@ -1,7 +1,7 @@
 import {SEATS} from './seating.js'
 import {GAME_SPOTS} from './miniGames.js'
 import {WING_FURNITURE} from './stacksLayout.js'
-export function seatArea(s){const id=s.id;return id.startsWith('cafe-private')?'북카페 2층':id.startsWith('cafe-seat')?'북카페 1층':id.startsWith('cinema')?'미니 영화관':id.startsWith('veranda')?'바다 마루':id.startsWith('basement')?'지하 라운지':s.bathing||id.includes('spring')?'숲 온천':id.startsWith('attic')?'다락방':id.includes('terrace')?'별빛 테라스':id.startsWith('study')?'개인 작업실':id.includes('rain')?'비의 회랑':s.label.includes('북바')?'북바':s.level===7.2?'온실':id.startsWith('garden')||id.includes('meadow')?'야외 정원':id.startsWith('forest')?'숲 라운지':'도서관·벽난로 라운지'}
+export function seatArea(s){const id=s.id;return id.startsWith('tavern-')?'리키 콜드런':id.startsWith('cafe-private')?'북카페 2층':id.startsWith('cafe-seat')?'북카페 1층':id.startsWith('cinema')?'미니 영화관':id.startsWith('veranda')?'바다 마루':id.startsWith('basement')?'지하 라운지':s.bathing||id.includes('spring')?'숲 온천':id.startsWith('attic')?'다락방':id.includes('terrace')?'별빛 테라스':id.startsWith('study')?'개인 작업실':id.includes('rain')?'비의 회랑':s.label.includes('북바')?'북바':s.level===7.2?'온실':id.startsWith('garden')||id.includes('meadow')?'야외 정원':id.startsWith('forest')?'숲 라운지':'도서관·벽난로 라운지'}
 const rows=[
  ...[['bicycle','자전거'],['motorcycle','오토바이'],['skateboard','보드'],['hover','둥실 비행']].map(([id,name])=>['transport:'+id,'야외 정원',name+'로 산책하기','해당 캐릭터로 야외에서 8m 이상 이동합니다.']),
  ['letter:send','북카페 1층','1년 뒤 나에게 편지 남기기','느린 우편함에서 제목과 내용을 적어 보관합니다.'],

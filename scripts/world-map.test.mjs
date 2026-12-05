@@ -30,7 +30,7 @@ test('storybook directory preserves accessible destinations on all floors',async
    await writeFile('outputs/story-map-preview.svg',svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace(/(<svg[^>]*>)/,`$1<style>${css.replaceAll('&','&amp;')}</style>`))
   }
   if(floor===4){
-   for(const name of ['북카페','La Jolie Boutique','Maison de Terre','Bonbon &amp; Co.','동네 빵집','등불 아래'])assert.ok(html.includes(name),name)
+   for(const name of ['북카페','La Jolie Boutique','Maison de Terre','Bonbon &amp; Co.','동네 빵집','THE LEAKY CAULDRON'])assert.ok(html.includes(name),name)
    assert.doesNotMatch(html,/<g data-map-fixture="[^"]+"[^>]*><\/g>/,'every shop fixture has a visible map symbol')
   }
  }

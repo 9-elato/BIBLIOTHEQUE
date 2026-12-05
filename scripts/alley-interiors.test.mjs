@@ -1,3 +1,5 @@
+import {openTavernDoor,pressTavernBrick,advanceTavern,resetTavern} from '../src/tavernState.js'
+import {TAVERN_SEQUENCE} from '../src/tavernLayout.js'
 import test,{after} from 'node:test'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
@@ -14,10 +16,11 @@ import {ALLEY_CATALOG,alleyProductImage} from '../src/alleyCatalog.js'
 const world={end:45,gateReady:true,entranceOpen:true},point=(s,x,z)=>{const [wx,wz]=shopPoint(s,x,z);return {x:wx,z:wz,level:0}},entry=s=>point(s,0,s.d/2-1.5)
 const dir=await mkdtemp(path.resolve('outputs/alley-interiors-test-')),file=path.join(dir,'scene.mjs')
 after(()=>rm(dir,{recursive:true,force:true}))
-await build({stdin:{contents:"export {default as Interior} from './src/AlleyInterior.jsx';export {default as Fixtures} from './src/AlleyFixtures.jsx'",resolveDir:process.cwd()},outfile:file,bundle:true,platform:'node',format:'esm',packages:'external',logLevel:'silent'})
-const {Interior,Fixtures}=await import(pathToFileURL(file).href)
+await build({stdin:{contents:"export {default as Interior} from './src/AlleyInterior.jsx';export {default as Fixtures} from './src/AlleyFixtures.jsx';export {CandyTree} from './src/CandyGarden.jsx'",resolveDir:process.cwd()},outfile:file,bundle:true,platform:'node',format:'esm',packages:'external',logLevel:'silent'})
+const {Interior,Fixtures,CandyTree}=await import(pathToFileURL(file).href)
 
-test('every small facade leads into a larger room, and both tavern doors return to the correct street',()=>{
+test('every small facade leads into a larger room, and both tavern doors return to the correct street',t=>{
+ resetTavern();openTavernDoor();TAVERN_SEQUENCE.forEach(pressTavernBrick);for(let i=0;i<130;i++)advanceTavern(.1);t.after(resetTavern)
  for(const outer of ALLEY_SHOPS){const inner=ALLEY_INTERIORS.find(s=>s.id===outer.id)
   assert.ok(inner.w*inner.d>outer.w*outer.d*2)
   for(const face of outer.kind==='pub'?[1,-1]:[1]){
@@ -71,7 +74,7 @@ test('chocolate river blocks walking except on the bridge; garden paths and exit
  for(const x of [-8,-4,4,8]){const p=point(s,x,chocolateCenter(x));assert.equal(walkHeight(p.x,p.z,0,world),null)}
  const before=point(s,0,R.bridgeFront+.5),after=point(s,0,R.bridgeBack-.5)
  assert.ok(clearClickSegment(before,after,world));assert.ok(clearClickSegment(after,before,world))
- for(const goal of [[0,-10],[-3.4,-6.8],[5,-7.5],[7.5,-9]])assert.ok(findClickPath(entry(s),point(s,...goal),world),'garden route '+goal)
+ for(const goal of [[0,-10],[-2,-5.8],[5,-7.5],[7.5,-8.1],[-4.8,7.5]])assert.ok(findClickPath(entry(s),point(s,...goal),world),'garden route '+goal)
  for(const p of [...CANDY_TREES,...LOLLIPOPS]){const w=point(s,p.x,p.z);assert.equal(walkHeight(w.x,w.z,0,world),null,'plant trunks are solid')}
  assert.ok(candyBridgeLift(0,-2)>.1);assert.equal(candyBridgeLift(3,-2),0)
  const stepped=movePlayer(before,after.x-before.x,after.z-before.z,world);assert.ok(Math.hypot(stepped.x-after.x,stepped.z-after.z)<1e-7)
@@ -79,9 +82,21 @@ test('chocolate river blocks walking except on the bridge; garden paths and exit
 
 test('candy interior contains actual river, bridge, lollipops and three fruit-candy species',async()=>{
  const shop=ALLEY_INTERIORS.find(s=>s.kind==='candy'),mounted=await mountBookcase(Interior,{shop,season:'spring',time:'noon',artwork:false},{browser:true})
- try{for(const name of ['flowing-chocolate-river','wafer-bridge','lollipop-meadow','fruit-candy-orange','fruit-candy-strawberry','fruit-candy-pear'])assert.ok(mounted.scene.getObjectByName(name),name)
+ try{for(const name of ['flowing-chocolate-river','chocolate-fountain','wafer-bridge','lollipop-meadow','fruit-candy-orange','fruit-candy-strawberry','fruit-candy-pear'])assert.ok(mounted.scene.getObjectByName(name),name)
   const b=new THREE.Box3().setFromObject(mounted.scene);assert.ok([...b.min,...b.max].every(Number.isFinite))
  }finally{await mounted.dispose()}
+})
+
+test('hanging fruit clears every canopy and remains visible from visitor eye height',async()=>{
+ for(const fruit of ['orange','strawberry','pear']){const mounted=await mountBookcase(CandyTree,{item:{x:0,z:0,fruit}})
+  try{const leaves=[],fruits=[];mounted.scene.traverse(o=>{if(o.name.startsWith('candy-canopy-'))leaves.push(o);if(o.name.startsWith('hanging-fruit-'))fruits.push(o)})
+   assert.equal(fruits.length,10)
+   for(const node of fruits){const box=new THREE.Box3().setFromObject(node),target=box.getCenter(new THREE.Vector3())
+    for(const leaf of leaves)assert.ok(box.max.y+.12<new THREE.Box3().setFromObject(leaf).min.y,fruit+' clears leaves vertically')
+    for(const angle of [0,Math.PI/2,Math.PI,-Math.PI/2]){const origin=new THREE.Vector3(Math.sin(angle)*7,1.65,Math.cos(angle)*7),distance=origin.distanceTo(target),ray=new THREE.Raycaster(origin,target.clone().sub(origin).normalize(),0,distance);assert.equal(ray.intersectObjects(leaves,false).length,0,fruit+' is not hidden by leaves from '+angle)}
+   }
+  }finally{await mounted.dispose()}
+ }
 })
 
 test('all fifteen catalogue items have packaged illustrated artwork',async()=>{

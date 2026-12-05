@@ -1,7 +1,8 @@
+import {interfaceSnapshot,subscribeInterface} from './interfacePreferences.js'
 // Fade before suspending DSP. The owner creates this only after a user gesture.
 // Context ownership stays with the hook: dispose cancels work but never closes it.
-export function createAudioActivity(context,gain,{fade=.4,setTimer=setTimeout,clearTimer=clearTimeout}={}){
- let target=null,timer=null,idleReady=false,disposed=false,resuming=false,suspending=false
+export function createAudioActivity(context,gain,{fade=.4,setTimer=setTimeout,clearTimer=clearTimeout,channel='effects'}={}){
+ let requested=0;let target=null,timer=null,idleReady=false,disposed=false,resuming=false,suspending=false
  const live=()=>!disposed&&context.state!=='closed'
  const wake=()=>{
   if(!live()||!target||context.state==='running'||resuming||suspending)return
@@ -19,10 +20,11 @@ export function createAudioActivity(context,gain,{fade=.4,setTimer=setTimeout,cl
    if(live()&&target)wake()
   })
  }
- return {
+ const api={
   setVolume(volume,fadeSeconds=fade){
    if(!live())return
-   const value=Number.isFinite(volume)?Math.max(0,volume):0
+   requested=Number.isFinite(volume)?Math.max(0,volume):0
+   const value=requested*(channel==='mixed'?1:channel==='music'?interfaceSnapshot().musicVolume:interfaceSnapshot().effectsVolume)
    if(value!==target){
     target=value;gain.gain.setTargetAtTime(value,context.currentTime,fadeSeconds)
     if(timer!==null){clearTimer(timer);timer=null}
@@ -31,6 +33,6 @@ export function createAudioActivity(context,gain,{fade=.4,setTimer=setTimeout,cl
    }
    if(value)wake()
   },
-  dispose(){disposed=true;if(timer!==null)clearTimer(timer);timer=null},
- }
+  dispose(){disposed=true;unsubscribe();if(timer!==null)clearTimer(timer);timer=null},
+ };const unsubscribe=subscribeInterface(()=>api.setVolume(requested));return api
 }

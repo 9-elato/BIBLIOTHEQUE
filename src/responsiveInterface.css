@@ -1,0 +1,89 @@
+/* Shared layout rules. Resizing changes presentation, never mounts another world. */
+:root{--font-scale:1;--reading-scale:1;--line-height:1.8;--ui-scale:1;--panel-opacity:.98;--visual-height:100dvh;--visual-width:100vw;--visual-top:0px;--ui-transition:.18s;--ui-body:'Noto Sans KR','Malgun Gothic',sans-serif;--ui-heading:Georgia,'Noto Serif KR',serif;--ui-paper:255 249 237;--ui-text:#48372d;--ui-muted:#715a45;--ui-border:#baa381}
+.app :is(.drawer,.experience-dialog,.quiet-dialog,.world-map,.record-popover){color:var(--ui-text);font-family:var(--ui-body);font-size:calc(16px * var(--font-scale));line-height:1.7;background:rgb(var(--ui-paper) / var(--panel-opacity));overflow-wrap:anywhere;scroll-padding-block:72px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.app :is(.drawer,.experience-dialog,.quiet-dialog) h2{font-family:var(--ui-heading);font-size:clamp(24px,2vw,34px);line-height:1.4;letter-spacing:-.02em}
+.app :is(.drawer,.experience-dialog,.quiet-dialog) h3{font-family:var(--ui-heading);font-size:clamp(18px,1.5vw,23px);line-height:1.5}
+.app :is(.drawer,.experience-dialog,.quiet-dialog) :is(button,label,select,input,textarea){font-size:calc(16px * var(--font-scale));font-family:var(--ui-body)}
+.app :is(.drawer,.experience-dialog,.quiet-dialog) :is(.help-text,small,.goods-note){font-size:calc(13px * var(--font-scale));color:var(--ui-muted);line-height:1.7}
+.app :is(button,.button,input,select,textarea){max-width:100%;min-width:0}
+.app :is(button,.button){min-height:calc(44px * var(--ui-scale));transition-duration:var(--ui-transition);overflow-wrap:anywhere}
+.app :is(button,a,input,textarea,select,summary):focus-visible{outline:3px solid #456b59;outline-offset:3px}
+.app :is(input,textarea,select){scroll-margin-block:80px}
+.app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.app textarea{min-width:0;max-width:100%}
+.app textarea{resize:vertical;min-height:7em;max-height:none}
+.app :is(.read-text,.editor-writing textarea,.movie-journal textarea,.cafe-invitation textarea){font-size:calc(16px * var(--reading-scale));line-height:var(--line-height);font-family:var(--ui-body)}
+.app :is(.editor-buttons,.journal-actions){gap:12px;align-items:center}
+.app :is(.editor-buttons,.journal-actions) .danger{margin-left:auto;border-color:#965149;color:#85372e;background:#fff0e9}
+.app .drawer .tools{flex-wrap:wrap}.app .tools .searchbox{min-width:180px}
+.app .mini-cover{flex:none}.app .mini-cover img{object-fit:contain}
+.app :is(.book-results,.goods-grid,.record-shelf){min-width:0}
+.app .book-results button>span:last-child{min-width:0}
+.app .book-results b{white-space:normal;overflow-wrap:anywhere}
+.app :is(.journal-poster,.book-image-fields img,.cafe-poster-grid img){object-fit:contain;max-width:100%}
+.app :is(.drawer-backdrop,.experience-backdrop,.quiet-backdrop){position:fixed;top:var(--visual-top);bottom:auto;height:var(--visual-height);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.app :is(.drawer,.experience-dialog,.quiet-dialog).movable-panel{width:min(620px,48vw);max-width:min(620px,48vw);height:auto;max-height:calc(var(--visual-height) - 28px);border-radius:18px;padding:22px}
+.app .drawer :is(.drawer-close),.app :is(.experience-close,.quiet-close){position:sticky;float:right;top:0;right:0;z-index:8;min-width:44px;min-height:44px;background:rgb(var(--ui-paper));box-shadow:0 2px 8px #34271c1c;border:1px solid var(--ui-border);border-radius:12px}
+.app .panel-mover{min-height:44px}.app .panel-mover button{min-height:44px;min-width:44px}
+.app .panel-drag-handle span{font-size:13px}.app .panel-mover-compact .panel-drag-handle span{display:none}
+.app .settings-tabs{flex-wrap:wrap}.app .settings-tabs button{flex:1 1 130px}
+.interface-settings>label,.reading-preferences label{display:grid;grid-template-columns:1fr auto;gap:8px;margin:18px 0}
+.interface-settings input[type=range],.reading-preferences input[type=range]{grid-column:1/-1;width:100%;min-height:44px;padding:0;accent-color:#49644f}
+.interface-settings .preference-toggle{display:flex;align-items:center;gap:12px;min-height:44px}
+.interface-settings input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#49644f}
+.reading-preferences{grid-column:1/-1;padding:12px;border:1px solid var(--ui-border);border-radius:12px;background:#f4ebdb}
+.reading-preferences summary{cursor:pointer;min-height:28px}
+.draft-status{grid-column:1/-1;font-size:13px!important;margin:0;color:#4c6653}
+.book-editor-layout{display:grid;gap:24px}.book-editor-info,.editor-writing{min-width:0}
+.editor-writing{display:grid;gap:16px;align-content:start}.editor-writing label{display:grid;gap:8px}
+.editor-writing textarea{width:100%;min-height:12em}.editor-writing label:last-of-type textarea{min-height:7em}
+.editor-steps{display:none}.editor-info-title{margin-top:0!important}
+.app[data-ui-open=true] :is(.joystick,.interaction-hint,.holding-hud,.blanket-action,.seat-status,.transport-controls){visibility:hidden;pointer-events:none}
+.sound-caption{position:absolute;top:max(80px,calc(env(safe-area-inset-top) + 70px));left:16px;max-width:250px;padding:6px 10px;border-radius:8px;background:#302a22d9;color:#fff6e7;font-size:13px;pointer-events:none}
+:root[data-contrast=high]{--ui-paper:255 253 246;--ui-text:#211a15;--ui-muted:#48392c;--ui-border:#6c5138;--panel-opacity:1}
+:root[data-contrast=high] .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(p,label,small){color:var(--ui-text)}
+:root[data-contrast=high] .app button{border-width:2px}
+:root[data-motion=reduced] .app *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:1600px){.app .drawer[data-panel-kind=editor],.app .drawer[data-panel-kind=books]{width:min(1080px,64vw);max-width:1080px}.app .book-results{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1280px){.app .drawer[data-panel-kind=editor]{width:min(980px,66vw);max-width:66vw}.book-editor-layout{grid-template-columns:minmax(240px,.8fr) minmax(320px,1.2fr)}.app .drawer[data-panel-kind=books]{width:min(1040px,66vw);max-width:66vw}.app .book-results{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.app .book-results button{flex-direction:column;align-items:stretch}.app .mini-cover{width:100%;height:140px}}
+@media(min-width:1024px) and (max-width:1279px){.app :is(.drawer,.experience-dialog,.quiet-dialog).movable-panel{width:55vw;max-width:55vw;padding:20px}.app .book-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:768px) and (max-width:1023px){.app :is(.drawer,.experience-dialog,.quiet-dialog).movable-panel{width:64vw;max-width:64vw;padding:20px}.app .book-results{grid-template-columns:repeat(2,minmax(0,1fr))}.app .book-results button{flex-direction:column}.app .goods-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){
+ .app .site-header{position:fixed;top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100vw - 20px)}
+ .app .site-header .top-tools{padding:5px;gap:6px;background:#46372be8;border:1px solid #d6c1a3;border-radius:32px}
+ .app .site-header .top-tools :is(.gear-button,.archive-trigger){width:44px;height:44px;min-width:44px;min-height:44px}
+ .app .site-header .record-popover{top:auto;bottom:70px;right:0;left:auto;max-height:calc(var(--visual-height) - 96px);overflow:auto;width:min(340px,calc(100vw - 24px));transform:none;text-shadow:none}
+ .app .welcome,.app.rooms-visible .welcome{top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));width:auto;max-width:55vw}
+ .app .welcome p{font-size:13px}.app .welcome-head button{width:44px;height:44px;min-height:44px}.app .welcome .panel-mover{display:none}
+ .app .joystick{width:148px;height:148px;transform:none;left:max(10px,env(safe-area-inset-left));bottom:calc(78px + env(safe-area-inset-bottom));border-width:2px;gap:0}
+ .app .joystick button{width:44px;height:44px;min-height:44px;padding:0;flex:none}.app .joystick .joystick-center{width:48px;height:48px;font-size:11px;border-width:2px}.app .joystick>div{gap:0}
+ .app .interaction-hint{right:max(10px,env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));max-width:calc(100vw - 182px)}
+ .app .interaction-hint .panel-mover{display:none}.app .interaction-hint button{font-size:15px;min-height:48px;line-height:1.5}
+ .app .room-badge{top:max(10px,env(safe-area-inset-top));bottom:auto;left:auto;right:10px;transform:none;max-width:40vw;white-space:normal;font-size:13px;padding:8px 10px}
+ .app .seat-status{bottom:calc(170px + env(safe-area-inset-bottom));right:10px;width:min(250px,55vw);max-height:42dvh;font-size:14px}
+ .app .navigation-controls{top:auto;bottom:calc(240px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);right:12px}
+ .app .music-dock{top:80px;left:auto;right:12px;transform:none;max-width:calc(100vw - 24px)}
+ .app :is(.drawer-backdrop,.experience-backdrop,.quiet-backdrop){align-items:flex-end;padding:8px}
+ .app :is(.drawer,.experience-dialog,.quiet-dialog).movable-panel{width:calc(var(--visual-width) - 16px);max-width:calc(var(--visual-width) - 16px);max-height:calc(var(--visual-height)*.58);padding:16px;border-radius:20px 20px 12px 12px}
+ .app .drawer[data-panel-kind]:not([data-panel-kind^=cafe]).movable-panel,.app .experience-dialog:has(.movie-journal),.app .quiet-dialog:has(textarea),.app .drawer:has(.book-editor-layout),.app .drawer:has(.cafe-invitation form){height:calc(var(--visual-height) - 16px);max-height:calc(var(--visual-height) - 16px);border-radius:14px;translate:0 0!important}
+ .app .drawer:has(.book-editor-layout)>.panel-mover,.app .drawer[data-panel-kind=settings]>.panel-mover{display:none}
+ .app .book-results,.app .goods-collection .goods-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.app .book-results button{flex-direction:column;align-items:stretch}.app .mini-cover{width:100%;height:120px}
+ .app .goods-grid button{padding:9px;min-height:0}.app .goods-grid button>span{font-size:14px}
+ .editor-steps{display:flex;gap:8px;grid-column:1/-1}.editor-steps button{flex:1;min-height:48px}
+ .book-editor-layout[data-step=info] .editor-writing,.book-editor-layout[data-step=writing] .book-editor-info{display:none}
+ .app .editor-buttons,.app .journal-actions{position:sticky;bottom:0;z-index:5;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:rgb(var(--ui-paper));border-top:1px solid var(--ui-border)}
+ .app .editor-buttons>*{flex:1}.sound-caption{top:75px;left:12px;max-width:45vw}
+ :root[data-keyboard=open] .app .site-header{visibility:hidden;pointer-events:none}
+ .app .passport-notice,.app .placement-notice{top:130px;bottom:auto;max-width:calc(100vw - 24px)}
+}
+@media(min-width:480px) and (max-width:767px){.app .book-results,.app .goods-collection .goods-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.app .welcome{max-width:48vw}}
+@media(max-width:479px){.app .edit-grid{grid-template-columns:1fr}.app .tools>*{flex:1 1 100%}.app .settings-tabs button{flex-basis:100px}.app .welcome-head strong{font-size:13px}.app .room-badge{max-width:35vw}.app .editor-buttons{flex-wrap:wrap}}
+@media(orientation:landscape) and (max-height:540px) and (pointer:coarse){
+ .app .welcome:not(.welcome-collapsed){max-height:90px;overflow:auto}.app .site-header{top:8px;bottom:auto;right:10px;left:auto;transform:none}.app .record-popover{top:62px!important;bottom:auto!important}.app .joystick{bottom:max(8px,env(safe-area-inset-bottom))}.app .interaction-hint{bottom:16px}.app .room-badge{display:none}.app :is(.experience-dialog,.quiet-dialog).movable-panel{width:52vw;max-width:52vw;max-height:calc(var(--visual-height) - 16px)}.app .seat-status{bottom:90px;max-height:55dvh}.app .sound-caption{display:none}
+}
+
+.book-editor-layout fieldset{margin:0;padding:0;border:0;min-width:0}.book-editor-layout>[role=alert],.book-editor-layout>.editor-buttons{grid-column:1/-1}
+@media(min-width:1600px){.app .drawer[data-panel-kind=editor],.app .drawer[data-panel-kind=books]{width:min(1080px,64vw);max-width:1080px}}
+@media(max-width:767px){.app :is(.drawer-backdrop,.experience-backdrop,.quiet-backdrop){padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}.app .drawer[data-panel-kind]:not([data-panel-kind^=cafe]).movable-panel,.app .experience-dialog:has(.movie-journal),.app .quiet-dialog:has(textarea),.app .drawer:has(.book-editor-layout),.app .drawer:has(.cafe-invitation form){height:calc(var(--visual-height) - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));max-height:calc(var(--visual-height) - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))}}
+
+.app[data-ui-open=true] .sound-caption{display:none}

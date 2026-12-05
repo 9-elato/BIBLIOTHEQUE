@@ -1,10 +1,11 @@
+import {tavernActionAt} from './tavernState.js'
 import {LOBBY_FIXTURES} from './cinemaLobbyLayout.js'
 import {nearStation,transportFor,VEHICLES} from './transportLayout.js'
 import {scentRoomAction} from './scentRoomLayout.js'
 import {quietActionAt} from './quietLayout.js'
 import {BOOK_BAR} from './readingLoungeLayout.js'
 import {cafeBrowseAction} from './cafeInteractionPoints.js'
-import {nearbyAlleyShop} from './villageLayout.js'
+import {nearbyAlleyShop,nearbyCandyStation} from './villageLayout.js'
 import {cafeX,cafeZ,cinemaZ,cinemaCurtain} from './cafeExpansion.js'
 import {inCafe as isCafe} from './cafeLayout.js'
 import {meadowRest} from './meadowLayout.js'
@@ -26,7 +27,11 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
     if(s.seated.transitionBlocked)return {type:'wait',label:'이동 공간이 막혀 잠시 멈췄습니다 · 공간이 비면 이어집니다'}
     return s.seated.phase&&s.seated.phase!=='seated'?null:{type:'stand',label:s.seated.exitBlocked?'하차 공간이 막혀 있습니다 · 공간을 비운 뒤 다시 시도':s.seated.seat?.bathing?'온천에서 천천히 나오기':heldBook?'책을 들고 일어나기':'일어나기'}
   }
-  const shop=nearbyAlleyShop(s);if(shop)return {type:'alleyShop',shopId:shop.id,label:shop.name+' 둘러보기'}
+  const factory=nearbyCandyStation(s);if(factory)return {type:'candyFactory',station:factory.id,label:factory.title}
+  const tavern=tavernActionAt(s);if(tavern)return tavern
+  const shop=nearbyAlleyShop(s);
+  if(shop?.kind==='pub'){const sitting=prepareSeat?prepareNearbySitting(s,world):null,seat=prepareSeat?sitting?.seat:nearbySeat(s,world);if(seat?.id.startsWith('tavern-'))return {type:'seat',seat,sitting,label:seat.label+'에 앉기'}}
+  if(shop)return {type:'alleyShop',shopId:shop.id,label:shop.name+' 둘러보기'}
   const magazine=cafeBrowseAction(s);if(magazine?.type==='cafeMagazine')return magazine
   const scent=scentRoomAction(s);if(scent)return scent
   const quiet=quietActionAt(s);if(quiet)return quiet

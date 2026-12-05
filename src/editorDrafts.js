@@ -1,0 +1,3 @@
+export const draftKey=(account,id)=>'library-editor-draft:'+encodeURIComponent(account||'guest')+':'+encodeURIComponent(id)
+export function readEditorDraft(storage,key,fallback){const raw=storage.getItem(key);if(!raw)return {value:fallback,restored:false};const record=JSON.parse(raw);if(record?.version!==1||!record.value||typeof record.value!=='object'||Array.isArray(record.value))throw Error('임시 기록을 읽지 못했습니다. 원본은 보존됩니다.');return {value:record.value,restored:true}}
+export function writeEditorDraft(storage,key,value,now=new Date()){storage.setItem(key,JSON.stringify({version:1,value,updatedAt:now.toISOString()}))}

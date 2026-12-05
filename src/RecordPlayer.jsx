@@ -1,3 +1,4 @@
+import {interfaceSnapshot,subscribeInterface} from './interfacePreferences.js'
 import React,{useEffect,useRef,useState} from 'react'
 import {stampPassport} from './passport.js'
 import PanelMover from './PanelMover.jsx'
@@ -12,6 +13,7 @@ export default function RecordPlayer({selection,onSelect,onStop,onTracks,onOpenS
  const mount=useRef(),player=useRef(),latest=useRef(selection),applied=useRef(-1)
  latest.current=selection
  const [ready,setReady]=useState(false),[playing,setPlaying]=useState(false),[expanded,setExpanded]=useState(false),[message,setMessage]=useState('연결 중…'),[retry,setRetry]=useState(0)
+ useEffect(()=>subscribeInterface(()=>player.current?.setVolume?.(Math.round(interfaceSnapshot().musicVolume*100))),[]);
  const active=Boolean(selection)
  useEffect(()=>{if(active&&ready&&playing)stampPassport('music:play')},[active,ready,playing])
  useEffect(()=>{
@@ -22,7 +24,7 @@ export default function RecordPlayer({selection,onSelect,onStop,onTracks,onOpenS
    if(cancelled)return
    const host=document.createElement('div');mount.current.appendChild(host)
    player.current=new YT.Player(host,{host:'https://www.youtube-nocookie.com',width:320,height:200,playerVars:{playsinline:1,origin:window.location.origin},events:{
-    onReady:e=>{if(cancelled)return;setReady(true);applied.current=latest.current.seq;e.target.loadPlaylist(playlistRequest(latest.current.index));let attempts=0;poll=setInterval(()=>{const ids=e.target.getPlaylist?.();if(ids?.length){onTracks(ids.slice(0,10));clearInterval(poll)}else if(++attempts>15)clearInterval(poll)},700)},
+    onReady:e=>{if(cancelled)return;e.target.setVolume(Math.round(interfaceSnapshot().musicVolume*100));setReady(true);applied.current=latest.current.seq;e.target.loadPlaylist(playlistRequest(latest.current.index));let attempts=0;poll=setInterval(()=>{const ids=e.target.getPlaylist?.();if(ids?.length){onTracks(ids.slice(0,10));clearInterval(poll)}else if(++attempts>15)clearInterval(poll)},700)},
     onStateChange:e=>{if(cancelled)return;setPlaying(e.data===1);if(e.data===1){setMessage('');setExpanded(false);const index=e.target.getPlaylistIndex();if(index>=0&&index<10&&index!==latest.current.index)onSelect(index,true)}else if(e.data===3)setMessage('불러오는 중…');else if(e.data===2)setMessage('일시정지');else if(e.data===5)setMessage('재생 버튼을 눌러주세요.')},
     onAutoplayBlocked:()=>{if(cancelled)return;setMessage('영상의 재생 버튼을 눌러주세요.');setExpanded(true)},
     onError:()=>{if(cancelled)return;setPlaying(false);setMessage('이 영상은 여기서 재생할 수 없습니다. 다른 LP 또는 YouTube 원본을 선택하세요.');setExpanded(true)}

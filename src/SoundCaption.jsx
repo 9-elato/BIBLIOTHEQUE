@@ -1,0 +1,3 @@
+import React,{useEffect,useState,useSyncExternalStore} from 'react'
+import {interfaceSnapshot,subscribeInterface} from './interfacePreferences.js'
+export default function SoundCaption(){const [text,setText]=useState(''),prefs=useSyncExternalStore(subscribeInterface,interfaceSnapshot,interfaceSnapshot);useEffect(()=>{const change=e=>setText(typeof e.detail==='string'?e.detail:'');window.addEventListener('library-sound-caption',change);return()=>window.removeEventListener('library-sound-caption',change)},[]);return prefs.captions&&prefs.effectsVolume>0&&text?<div className="sound-caption" aria-label="환경 소리 설명">♫ {text}</div>:null}

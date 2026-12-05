@@ -1,3 +1,4 @@
+import {TavernExterior} from './Tavern.jsx'
 import React,{useContext,useMemo,useEffect,useLayoutEffect,useRef} from 'react'
 import * as THREE from 'three'
 import {SeasonContext} from './SeasonContext.js'
@@ -22,6 +23,7 @@ function Gable({width,rise,position,color}){
 function FlowerBox({season,width=1.5}){const p=seasonProfile(season);return <group><Box p={[0,0,0]} s={[width,.25,.34]} c="#7f6c4f"/>{Array.from({length:5},(_,i)=><group key={i} position={[(i-2)*width/5,.16,0]}><Ball p={[0,.12,0]} s={[.16,.2,.14]} c={p.leaf}/><Ball p={[.03,.29,0]} s={[.08,.06,.08]} c={p.flower}/></group>)}</group>}
 function Lantern({position,evening=false}){return <group position={position}><Box p={[0,0,0]} s={[.22,.34,.22]} c="#ead6a0" glow={evening?'#ffc87f':undefined}/>{[-1,1].map(a=><Box key={a} p={[a*.13,0,0]} s={[.035,.42,.27]} c="#3c473d"/>)}{[-1,1].map(a=><Box key={a} p={[0,a*.2,0]} s={[.30,.05,.3]} c="#3c473d"/>)}</group>}
 function Shop({shop:s,time,weather,season,onOpen}){
+ if(s.kind==='pub')return <TavernExterior shop={s} time={time} weather={weather} season={season} onOpen={onOpen}/>
  const pub=s.kind==='pub',gap=pub?3:1.9,h=s.height,front=s.d/2,night=time==='evening',snow=hasSnowCover(season,weather),rise=1.1,roofAngle=Math.atan2(rise,s.w/2),open=e=>{e.stopPropagation();if(canReachEvent(e))onOpen('alley-'+s.id)}
  return <group name={'alley-shop-'+s.id} position={[s.x,0,s.z]} rotation={[0,s.turn,0]}>
  <StaticBatch revision={season+weather+time}>
@@ -77,7 +79,7 @@ export default function VillageAlley({time,weather,onOpen,activeZone}){
  <Sign text="작은 골목 ↓" sub="북카페 · 공방 · 작은 가게들" position={[-11.8,2.25,30.65]} rotation={[0,Math.PI,0]} width={2.6} height={.8}/>
  <Cobblestones rect={ALLEY_APPROACH} wet={weather==='rain'} snow={snow}/><Cobblestones rect={ALLEY_LANE} wet={weather==='rain'} snow={snow}/>
  {ALLEY_SHOPS.map(s=><Shop key={s.id} shop={s} time={time} weather={weather} season={season} onOpen={onOpen}/>)}
- {ALLEY_INTERIORS.filter(s=>s.name===activeZone).map(s=><AlleyInterior key={s.id} shop={s} time={time} season={season}/>)}
+ {ALLEY_INTERIORS.filter(s=>s.name===activeZone).map(s=><AlleyInterior key={s.id} shop={s} time={time} season={season} onOpen={onOpen}/>)}
  {night&&[-12.2,-3.8].map((x,i)=><pointLight key={x} position={[x,3,78+i*26]} intensity={5} color="#ffd49b" distance={11} decay={2}/>)}
  </group></AlleyMaterials.Provider>
 }

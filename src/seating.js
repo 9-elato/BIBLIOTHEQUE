@@ -1,3 +1,4 @@
+import {TAVERN_SEATS} from './tavernLayout.js'
 import {RAIN_BENCH} from './quietLayout.js'
 import {daybedHeight} from './daybedContact.js'
 import {CAFE_SCALE,CINEMA_CHAIRS,PRIVATE_ROOMS,cafeX,cafeZ,privatePoint} from './cafeExpansion.js'
@@ -45,6 +46,7 @@ export const SEATS=[
  ...PRIVATE_ROOMS.map(r=>({...seat(r.id,r.name+' 창가 소파',cafeX(r.x),cafeZ(r.z),r.turn,7.2,.63,0,0,2.1),entry:privatePoint(r,.55,1.4)})),
  ...CINEMA_CHAIRS.map((p,i)=>({...seat(`cinema-recliner-${i}`,'극장 리클라이너 '+(i+1),p.x,p.z,0,p.level,.65,0,0,1.7),recliner:true})),
  {...seat(RAIN_BENCH.id,RAIN_BENCH.label,RAIN_BENCH.x,RAIN_BENCH.z,0,0,.61,0,.05),entry:RAIN_BENCH.entry},
+ ...TAVERN_SEATS,
 ]
 const bed=SEATS.find(s=>s.id==='attic-daybed')
 bed.anchor.x=atticX(bed.anchor.x);bed.entry.x=atticX(bed.entry.x)

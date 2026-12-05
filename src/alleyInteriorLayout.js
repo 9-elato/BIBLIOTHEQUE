@@ -1,22 +1,20 @@
+import {TAVERN_SIZE,TAVERN_FIXTURES} from './tavernLayout.js'
 // Pocket rooms keep the little street facades unchanged. Local coordinates,
 // furniture footprints and door transfers are shared by rendering and walking.
-const ROOM_SIZES={pub:[18,22,5.8],gifts:[14,16,5],pottery:[14,17,5.4],candy:[24,30,8],bakery:[14,18,5.2]}
+import {FACTORY_SIZE} from './candyFactoryLayout.js'
+const ROOM_SIZES={pub:TAVERN_SIZE,gifts:[14,16,5],pottery:[14,17,5.4],candy:FACTORY_SIZE,bakery:[14,18,5.2]}
 const ORDER=['pub','gifts','pottery','candy','bakery']
 export const SHOP_FLOOR_TOP=.016
 export function shopInterior(shop){const [w,d,height]=ROOM_SIZES[shop.kind];return {...shop,x:250+ORDER.indexOf(shop.kind)*55,z:60,w,d,height,interior:true}}
 export const localShopPoint=(s,x,z)=>[(x-s.x)*Math.cos(s.turn)-(z-s.z)*Math.sin(s.turn),(x-s.x)*Math.sin(s.turn)+(z-s.z)*Math.cos(s.turn)]
 export const interiorFixtures={
- pub:[{id:'bar',type:'counter',x:-6.1,z:0,w:1.6,d:12},{id:'bottles',type:'shelf',x:-8.3,z:0,w:.7,d:12},
-  ...[-5,5].map((z,i)=>({id:'table-'+(i?'b':'a'),type:'table',x:4.7,z,w:2.1,d:1.8})),
-  {id:'hearth',type:'fireplace',x:7.8,z:0,w:1.4,d:3},{id:'logs',type:'display',x:7.6,z:-8,w:.7,d:.8},
-  ...[-5,5].flatMap(z=>[3.1,6.3].map(x=>({id:'chair-'+x+'-'+z,type:'chair',x,z,w:.6,d:.65})))],
+ pub:TAVERN_FIXTURES,
  gifts:[{id:'island',type:'display',x:-1,z:-1.4,w:3.1,d:3.2},{id:'drawers',type:'drawers',x:0,z:-7.35,w:9,d:.7},
   {id:'shelves',type:'shelf',x:-6.45,z:-2,w:.75,d:7},{id:'wrapping',type:'counter',x:4.8,z:-1,w:1.4,d:4},{id:'window',type:'display',x:-4.7,z:6.8,w:3.2,d:.8}],
  pottery:[{id:'worktable',type:'table',x:0,z:-1.2,w:3.6,d:1.9},{id:'wheel',type:'wheel',x:-3.8,z:3,w:1.1,d:1.1},
   {id:'drying',type:'shelf',x:-2.7,z:-7.8,w:5.8,d:.8},{id:'kiln',type:'kiln',x:4.5,z:-6.8,w:2,d:1.8},
   {id:'ceramics',type:'shelf',x:6.45,z:0,w:.75,d:6},{id:'window',type:'display',x:-4.5,z:7.1,w:3.2,d:.8}],
- candy:[{id:'jars',type:'shelf',x:-10.9,z:5,w:.8,d:10},{id:'candy-table',type:'counter',x:7.3,z:8.1,w:2.4,d:4.2},
-  {id:'machine',type:'machine',x:7.5,z:-11,w:6,d:2},{id:'window',type:'display',x:-5.2,z:12.5,w:4,d:1.3}],
+ candy:[],
  bakery:[{id:'bread-shelves',type:'shelf',x:6.45,z:0,w:.7,d:9},{id:'bread-counter',type:'counter',x:3.4,z:1,w:2.3,d:5},
   {id:'oven',type:'oven',x:3.9,z:-7,w:4,d:2},{id:'kneading',type:'table',x:-3.3,z:-7.2,w:5,d:1.4},
   {id:'window-ledge',type:'table',x:-6.15,z:.7,w:.8,d:7},...[-1,2.6].map(z=>({id:'stool-'+z,type:'stool',x:-4.9,z,w:.5,d:.5})),
@@ -30,10 +28,14 @@ export function interiorShell(s){const gap=s.kind==='pub'?3:2.4,side=(s.w-.22-ga
  ...(s.kind==='pub'?[]:[{id:'back',role:'wall',p:[0,s.height/2,-s.d/2],s:[s.w-.22,s.height,.22]}]),
 ]}
 
-export const CHOCOLATE_RIVER={left:-11.15,right:11.15,width:1.8,bridgeHalfWidth:1.25,bridgeBack:-4.6,bridgeFront:.35}
-export const chocolateCenter=x=>-2.1+Math.sin(x*.42)*.65
-export const CANDY_TREES=[{x:6.7,z:-5.8,fruit:'orange'},{x:-6.8,z:-11.1,fruit:'strawberry'},{x:3.4,z:-11.6,fruit:'pear'}]
-export const LOLLIPOPS=Array.from({length:17},(_,i)=>({x:-7.1+Math.sin(i*2.399)*(.8+(i%4)*.62),z:-6.8+Math.cos(i*2.399)*(.9+(i%3)*.7),height:1.1+(i%4)*.33,color:['#dc81a6','#e9bc57','#91bfac','#bca1cf'][i%4]}))
+export const CHOCOLATE_RIVER={left:-9.15,right:9.15,width:2.6,bridgeHalfWidth:1.25,bridgeBack:-3.1,bridgeFront:2.7}
+export const chocolateCenter=x=>-.3+Math.sin(x*.47)*.85
+export const CANDY_TREES=[{x:6.1,z:-4.4,fruit:'orange'},{x:-4.8,z:5.4,fruit:'strawberry'},{x:2.8,z:-7,fruit:'pear'}]
+export const CANDY_BEDS=[{x:-5.7,z:-5.8,rx:3.5,rz:3.5},{x:-4.8,z:5.1,rx:2.65,rz:2.75},{x:5.1,z:-5.4,rx:3.6,rz:3.1}]
+export const LOLLIPOPS=[
+ ...Array.from({length:29},(_,i)=>({x:-5.7+Math.sin(i*2.399)*(1+(i%5)*.48),z:-5.6+Math.cos(i*2.399)*(1+(i%4)*.48),height:1.0+(i%5)*.29,size:.72+(i%3)*.16})),
+ ...[{x:-2.8,z:3.4},{x:-3.4,z:3.0},{x:-6.9,z:3.4},{x:-7.3,z:7.3},{x:7.9,z:-2.8},{x:8,z:-6.6}].map((p,i)=>({...p,height:1.05+(i%3)*.26,size:.8})),
+].map((p,i)=>({...p,color:['#dc81a6','#e9bc57','#91bfac','#bca1cf'][i%4]}))
 export function candyGardenBlocks(x,z,r=.23){
  const river=CHOCOLATE_RIVER,bridge=Math.abs(x)<river.bridgeHalfWidth-r
  if(!bridge&&x>river.left-r&&x<river.right+r&&Math.abs(z-chocolateCenter(x))<river.width/2+r+.18)return true

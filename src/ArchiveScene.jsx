@@ -1,3 +1,5 @@
+import {interfaceSnapshot,reducedMotion} from './interfacePreferences.js'
+import {advanceTavern,openTavernDoor} from './tavernState.js'
 import {stampPassport} from './passport.js'
 import {TransportStation,RidingTransport} from './LibraryTransport.jsx'
 import {VEHICLES,transportFor,nearStation} from './transportLayout.js'
@@ -202,7 +204,9 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
       else if(action.type==='bookbar')ui.onExperience('bookbar')
       else if(action.type==='board')ui.onExperience(action.type)
       else if(action.type==='cinemaCurtain')cinemaCurtain.open=true
+      else if(action.type==='tavernDoor')openTavernDoor()
       else if(action.type==='alleyShop')ui.onExperience('alley-'+action.shopId)
+      else if(action.type==='candyFactory')ui.onExperience('candy-factory-'+action.station)
       else if(action.type==='cafePrivate')ui.onExperience({type:'cafe-sign',privateBooking:true,roomId:action.roomId})
       else if(action.type==='cafePantry')ui.onExperience('private-pantry')
       else if(action.type==='cinemaLobby')ui.onExperience({type:'cafe-sign',cinemaLobby:true})
@@ -285,8 +289,8 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
       if(s.pointer!==e.pointerId||status.current.blocked)return
       if(tap.current&&!tap.current.moved)return
       if(status.current.mode==='third'&&!s.manualOrbit)s.yaw=cameraYaw.current
-      s.manualOrbit=true;s.yaw-=(e.clientX-s.lx)*.004
-      s.pitch=THREE.MathUtils.clamp(s.pitch-(e.clientY-s.ly)*.004,-.83,.83)
+      s.manualOrbit=true;s.yaw-=(e.clientX-s.lx)*.004*interfaceSnapshot().cameraSensitivity
+      s.pitch=THREE.MathUtils.clamp(s.pitch-(e.clientY-s.ly)*.004*interfaceSnapshot().cameraSensitivity,-.83,.83)
       s.lx=e.clientX;s.ly=e.clientY
     }
     const up=e=>{
@@ -383,6 +387,7 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
   },[blocked])
   useFrame(({camera},dt)=>{
     const s=state.current,portalBefore={x:s.x,z:s.z,level:s.level}
+    advanceTavern(dt,s)
     const keys=s.keys
     const active=mode!=='overview'
     const direction=(positive,negative)=>Number(positive.some(key=>keys.has(key)))-Number(negative.some(key=>keys.has(key)))
@@ -495,7 +500,7 @@ function WalkControl({gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoo
     // Keep held directional input stable while the camera follows a turn.
     // Once released, the next movement starts along the new forward view.
     if(thirdPerson&&!s.manualOrbit&&!front&&!side&&!s.seated)s.yaw=desiredYaw
-    cameraYaw.current+=Math.atan2(Math.sin(desiredYaw-cameraYaw.current),Math.cos(desiredYaw-cameraYaw.current))*(1-Math.exp(-7*Math.min(dt,.1)))
+    cameraYaw.current+=Math.atan2(Math.sin(desiredYaw-cameraYaw.current),Math.cos(desiredYaw-cameraYaw.current))*(reducedMotion()?1:1-Math.exp(-7*Math.min(dt,.1)))
     const cameraSin=Math.sin(cameraYaw.current),cameraCos=Math.cos(cameraYaw.current)
     eye.set(s.x,visualY*WORLD_HEIGHT_SCALE+(seaView?seaView.eye:1.65-.65*pose.current.amount-.65*(pose.current.recline||0)/(Math.PI/2)),s.z)
     if(thirdPerson){

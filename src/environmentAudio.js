@@ -1,3 +1,4 @@
+import {interfaceSnapshot} from './interfacePreferences.js'
 import {createAudioActivity} from './audioActivity.js'
 import {useEffect,useRef} from 'react'
 import {environmentMix,nextBirdDelay} from './environmentAudioMix'
@@ -6,6 +7,7 @@ import {windEnvelope,windStrength} from './vegetationWind'
 export function useEnvironmentAudio(position,zone,weather,time){
  const state=useRef();state.current={zone,weather,time}
  useEffect(()=>{
+  let caption='';const describe=text=>{if(caption!==text){caption=text;window.dispatchEvent(new CustomEvent('library-sound-caption',{detail:text}))}};
   let ctx,timer,build,disposed=false,nextBird=0,master,activity;const bands=[],sources=[],activeBirds=new Set()
   const bird=(volume)=>{
    const start=ctx.currentTime+.04,notes=2+Math.floor(Math.random()*4),base=1800+Math.random()*1800
@@ -34,8 +36,9 @@ export function useEnvironmentAudio(position,zone,weather,time){
     nextBird=ctx.currentTime+2+Math.random()*5
     timer=setInterval(()=>{
      activity.setVolume(document.hidden?0:1)
-     if(document.hidden||ctx.state!=='running')return
+     if(document.hidden||ctx.state!=='running'||interfaceSnapshot().effectsVolume===0){describe('');return}
      const now=ctx.currentTime,s=state.current,mix=environmentMix(position.current,s.zone,s.weather,s.time),wind=windEnvelope(now,windStrength(s.weather))
+     describe(Object.entries({surf:'잔잔한 파도',leaves:'나뭇잎 바람',water:'물 흐르는 소리',room:'조용한 실내'}).filter(([key])=>mix[key]>.015).map(([,label])=>label).slice(0,2).join(' · '))
      for(const b of bands){
       const pulse=b.key==='surf'||b.key==='rocks'?.25+.75*Math.pow(.5+.5*Math.sin(now*.37+Math.sin(now*.071)*1.7+b.index),b.key==='rocks'?4:1):.8+.2*Math.sin(now*.23+b.index)
       b.gain.gain.setTargetAtTime(mix[b.key]*pulse,now,['surf','water','rocks','room'].includes(b.key)?1.4:.8)
@@ -48,6 +51,6 @@ export function useEnvironmentAudio(position,zone,weather,time){
   const visibility=()=>activity?.setVolume(document.hidden?0:1)
   document.addEventListener('visibilitychange',visibility)
   window.addEventListener('pointerdown',start);window.addEventListener('keydown',start)
-  return()=>{disposed=true;document.removeEventListener('visibilitychange',visibility);activity?.dispose();window.removeEventListener('pointerdown',start);window.removeEventListener('keydown',start);clearTimeout(build);clearInterval(timer);sources.forEach(s=>{try{s.stop()}catch{}});activeBirds.forEach(s=>{try{s.stop()}catch{}});ctx?.close().catch(()=>{})}
+  return()=>{describe('');disposed=true;document.removeEventListener('visibilitychange',visibility);activity?.dispose();window.removeEventListener('pointerdown',start);window.removeEventListener('keydown',start);clearTimeout(build);clearInterval(timer);sources.forEach(s=>{try{s.stop()}catch{}});activeBirds.forEach(s=>{try{s.stop()}catch{}});ctx?.close().catch(()=>{})}
  },[position])
 }

@@ -1,3 +1,5 @@
+import {openTavernDoor,pressTavernBrick,advanceTavern,resetTavern} from '../src/tavernState.js'
+import {TAVERN_SEQUENCE} from '../src/tavernLayout.js'
 import test,{after} from 'node:test'
 import assert from 'node:assert/strict'
 import React from 'react'
@@ -24,7 +26,8 @@ test('cafe render coordinates, doors, upstairs and travel share the detached sit
  assert.ok(findClickPath({x:cafeX(-20.8),z:cafeZ(22.25),level:0},{x:CAFE_STAIR.from[0],z:CAFE_STAIR.from[2]+.5,level:0},world))
  for(const t of [0,.25,.5,.75,1]){const [x,y,z]=stairPoint(CAFE_STAIR,t);assert.notEqual(walkHeight(x,z,y,world),null)}
 })
-test('garden path, through-pub arch and shop doors form a continuous two-way walk',()=>{
+test('garden path, through-pub arch and shop doors form a continuous two-way walk',t=>{
+ resetTavern();openTavernDoor();TAVERN_SEQUENCE.forEach(pressTavernBrick);for(let i=0;i<130;i++)advanceTavern(.1);t.after(resetTavern)
  const route=[[-11.3,27],[-11.3,57.9],[-9,58.3],[-9,65],[-9,72],[-8,82],[-8,114]]
  let p={x:-11.3,z:27,level:0}
  for(const [x,z] of [...route,...route.toReversed()]){p=movePlayer(p,x-p.x,z-p.z,world);assert.ok(Math.hypot(p.x-x,p.z-z)<.02,JSON.stringify(p));assert.equal(p.level,0)}

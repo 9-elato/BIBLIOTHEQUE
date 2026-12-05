@@ -10,7 +10,7 @@ function sceneHits(objects,x,z){const root=new Group();root.add(...objects);root
 function floor(x,z){const m=new Mesh(new BoxGeometry(4,.2,4),mat);m.position.set(x,-.1,z);return m}
 test('actual rendered cafe floor click produces a collision-safe walking route',()=>{
  const x=cafeX(-20.8),z=cafeZ(24),target=clickFloorTarget(sceneHits([floor(x,z)],x,z),world)
- assert.ok(target);const start={x:-11,z:22.25,level:0},path=findClickPath(start,target,world);assert.ok(path)
+ assert.ok(target);const start={x:cafeX(-11),z:cafeZ(22.25),level:0},path=findClickPath(start,target,world);assert.ok(path)
  let p=start;for(const q of path){assert.ok(clearClickSegment(p,q,world));p=q}
  assert.equal(p,target)
 })
