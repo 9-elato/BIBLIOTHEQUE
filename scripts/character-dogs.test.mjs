@@ -14,7 +14,7 @@ async function load(stem){
 }
 const [fox,rado,jindo]=await Promise.all(['fox_librarian','labrador_arsenal','jindo_ufc'].map(load))
 
-test('smaller matte dog eyes are inset into the face and Rado crown glasses stay removable',()=>{
+test('small glossy dog eyes are inset into the satin face and crown glasses stay removable',()=>{
  for(const [id,scene] of [['labrador',rado],['jindo',jindo]]){
   const model=prepareLabrador(scene,id);model.copy.updateMatrixWorld(true)
   const head=model.copy.getObjectByName('Body_material_3')
@@ -23,7 +23,8 @@ test('smaller matte dog eyes are inset into the face and Rado crown glasses stay
    const hit=new Raycaster(new Vector3(c.x,c.y,3),new Vector3(0,0,-1)).intersectObject(head,true)[0]
    assert.ok(hit&&box.max.z-hit.point.z>0&&box.max.z-hit.point.z<.025,'small visible eye dome')
    assert.ok(box.min.z<hit.point.z,'eye base stays inside the face')
-   assert.equal(node.material.roughness,1);assert.equal(node.material.specularIntensity,0)
+   assert.ok(node.material.roughness>=.24&&node.material.roughness<=.35)
+   assert.ok(node.material.specularIntensity>.5&&node.material.specularIntensity<1)
   }
   const glasses=[];model.copy.traverse(o=>{if(o.name.startsWith('Rado_crown_sunglass'))glasses.push(o)})
   assert.equal(glasses.length,id==='labrador'?7:0)
@@ -32,20 +33,34 @@ test('smaller matte dog eyes are inset into the face and Rado crown glasses stay
  }
 })
 
-test('Jindo has a shorter muzzle, a full curled plume and a roomy hood with attached cords',()=>{
+test('Jindo has a compact rear curl and a lowered fabric hood with attached cords',()=>{
  const nose=new Box3().setFromObject(jindo.getObjectByName('Body_material_14'))
  assert.ok(nose.max.z<1.16,'nose is tucked back toward the rounded face')
  assert.ok(new Box3().setFromObject(rado.getObjectByName('Body_material_14')).max.z<1.23,'Labrador muzzle is also shortened')
- const tail=new Box3().setFromObject(jindo.getObjectByName('LabradorTail')).getSize(new Vector3())
- assert.ok(tail.x>1.15&&tail.z>.70,'the curl has a broad fluffy body')
+ const tailBounds=new Box3().setFromObject(jindo.getObjectByName('LabradorTail')),tail=tailBounds.getSize(new Vector3())
+ assert.ok(tail.x>.65&&tail.x<1.05&&tail.z>.70,'compact curl rises behind the body')
+ assert.ok(Math.abs(tailBounds.getCenter(new Vector3()).x)<.20,'tail no longer wraps around one hip')
  const hood=jindo.getObjectByName('Jindo_lowered_hood_pouch'),size=new Box3().setFromObject(hood).getSize(new Vector3())
- assert.ok(size.x>1.80&&size.y>.80,'enlarged hood has a roomy, deep padded pouch')
+ assert.ok(size.x>1.30&&size.x<1.55&&size.y>.60,'soft rear pouch stays inside the shoulder span')
  const rim=jindo.getObjectByName('Jindo_hood_rolled_rim'),rimPoints=[]
  rim.traverse(n=>{if(n.isMesh){const p=n.geometry.attributes.position;for(let i=0;i<p.count;i++)rimPoints.push(new Vector3().fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld))}})
+ const front=rimPoints.filter(p=>p.z>.35),back=rimPoints.filter(p=>p.z<-.35)
+ assert.ok(Math.max(...front.map(p=>p.y))<1.70,'front hood opening is low rather than a rigid neck ring')
+ assert.ok(Math.max(...back.map(p=>p.y))>1.82,'fabric rises behind the neck')
  jindo.traverse(n=>{if(!n.isMesh||!n.name.startsWith('Hood_drawstring_eyelet'))return
   const center=new Box3().setFromObject(n).getCenter(new Vector3())
   assert.ok(Math.min(...rimPoints.map(p=>p.distanceTo(center)))<.04,'cord eyelet is sewn into the hood rim')
  })
+})
+
+test('Rado sleeve trim covers the mitten at the cuff instead of clipping into it',()=>{
+ for(const side of ['L','R'])for(const height of [1.26,1.27,1.29])for(const offset of [.75,.85,.92,1.02]){
+  const x=offset*(side==='L'?-1:1),ray=new Raycaster(new Vector3(x,height,4),new Vector3(0,0,-1))
+  const skin=ray.intersectObject(rado.getObjectByName('Arm'+side+'_material_0'),true)[0]
+  const trim=ray.intersectObject(rado.getObjectByName('Arsenal_red_sleeve_cuff_'+side),true)[0]
+  assert.ok(skin&&trim)
+  assert.ok(trim.point.z-skin.point.z>.008,'red trim has visible clearance over the hand')
+ }
 })
 
 test('sleeve roots overlap the actual torso surface without detached shoulder caps',()=>{
@@ -120,7 +135,7 @@ test('hoodie pocket and UFC patch follow the chest surface with a small sewn-on 
  }
 })
 
-test('reference breeds have creamy beige floppy ears and ivory white triangular ears',()=>{
+test('designer toys keep cream floppy ears and rounded ivory triangular ears',()=>{
  assert.equal(rado.getObjectByName('Body_material_3').material.color.getHexString(),'f3ddbb')
  assert.equal(jindo.getObjectByName('Body_material_3').material.color.getHexString(),'fffdf7')
  for(const side of ['L','R']){
@@ -144,16 +159,20 @@ test('reference breeds have creamy beige floppy ears and ivory white triangular 
   }
   const tipWidth=new Box3().setFromPoints(tip).getSize(new Vector3()).x
   assert.ok(tipWidth>.13&&tipWidth<u.getSize(new Vector3()).x*.60,'Jindo has a rounded triangular corner, not a needle tip')
-  const fp=floppy.geometry.attributes.position,upper=[],lower=[]
+  const fp=floppy.geometry.attributes.position,upper=[],middle=[],lower=[]
   for(let i=0;i<fp.count;i++){
    const v=new Vector3().fromBufferAttribute(fp,i).applyMatrix4(floppy.matrixWorld)
    if(v.y>3.12&&v.y<3.26)upper.push(v)
-   if(v.y>2.13&&v.y<2.36)lower.push(v)
+   if(v.y>2.53&&v.y<2.73)middle.push(v)
+   if(v.y>2.11&&v.y<2.23)lower.push(v)
   }
-  assert.ok(new Box3().setFromPoints(lower).getSize(new Vector3()).x>new Box3().setFromPoints(upper).getSize(new Vector3()).x*1.5,'Labrador flap broadens toward the bottom in the reference front view')
+  const width=points=>new Box3().setFromPoints(points).getSize(new Vector3()).x
+  assert.ok(width(middle)>width(lower)*1.2&&width(middle)>width(upper)*1.15,'Rado ear has a full middle and a softly tapered free end')
  }
  for(const scene of [rado,jindo]){
-  assert.ok(scene.getObjectByName('Body_material_3').material.roughness>=.96)
+  const coat=scene.getObjectByName('Body_material_3').material
+  assert.ok(coat.roughness>.55&&coat.roughness<.75,'smooth matte vinyl catches a restrained highlight')
+  assert.equal(coat.normalMap,null,'toy skin has no fur or grain texture')
   assert.ok(new Box3().setFromObject(scene.getObjectByName('Dog_belly')).max.y<1.8,'no old cut head fragments protrude through the collar')
  }
 })
@@ -211,5 +230,35 @@ test('tailored sleeves and Jindo wristband follow the arms through walking and r
     assert.equal(model.parts.Football,undefined)
    }
   }finally{disposeLabrador(model)}
+ }
+})
+
+test('toy bodies taper through the shoulders and both rounded feet have stable level soles',()=>{
+ for(const scene of [rado,jindo]){
+  function slice(mesh,min,max){
+   const points=[],p=mesh.geometry.attributes.position
+   for(let i=0;i<p.count;i++){
+    const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld)
+    if(v.y>=min&&v.y<=max)points.push(v)
+   }
+   assert.ok(points.length>8,'cross-section is represented by real mesh vertices')
+   return new Box3().setFromPoints(points)
+  }
+  const shirt=scene.getObjectByName('Body_material_6')
+  const shoulders=slice(shirt,1.63,1.72),chest=slice(shirt,.95,1.14)
+  assert.ok(shoulders.getSize(new Vector3()).x<chest.getSize(new Vector3()).x*.82,'rounded shoulder taper replaces a cylindrical torso')
+  const floors=[]
+  for(const side of ['L','R']){
+   const foot=scene.getObjectByName('Leg'+side+'_material_0'),bounds=new Box3().setFromObject(foot)
+   floors.push(bounds.min.y)
+   const sole=slice(foot,bounds.min.y-.001,bounds.min.y+.001),toe=slice(foot,.10,.34),ankle=slice(foot,.59,.70)
+   assert.ok(sole.getSize(new Vector3()).x>.25&&sole.getSize(new Vector3()).z>.25,'broad level sole makes contact rather than balancing on a spherical point')
+   assert.ok(toe.max.z>ankle.max.z+.08,'rounded toe extends forward from the short ankle')
+  }
+  assert.ok(Math.abs(floors[0]-floors[1])<1e-5,'both feet share the same floor height')
+  const model=prepareLabrador(scene)
+  assert.ok(model.eyes[0].node.material.roughness<model.copy.getObjectByName('Body_material_14').material.roughness)
+  assert.ok(model.copy.getObjectByName('Body_material_14').material.roughness<model.copy.getObjectByName('Body_material_3').material.roughness)
+  disposeLabrador(model)
  }
 })

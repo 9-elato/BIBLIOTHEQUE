@@ -63,12 +63,13 @@ test('roof and wall share the same window vertices and UVs at the fold',()=>{
  assert.equal(p.getX(0),p.getX(1));assert.ok(p.getY(2)>p.getY(1));assert.ok(p.getZ(3)>p.getZ(0))
  g.dispose()
 })
-test('Labrador eyes and nose are matte without mutating the cached source materials',async()=>{
+test('Labrador eyes and nose retain restrained gloss without mutating cached source materials',async()=>{
  const source=await model('labrador_arsenal'),nose=source.getObjectByName('Body_material_14'),before=nose.material.toJSON(),prepared=prepareLabrador(source)
  for(const name of ['LabradorEyeL','LabradorEyeR','Body_material_14']){
   const m=prepared.copy.getObjectByName(name).material
-  assert.equal(m.roughness,1);assert.equal(m.specularIntensity,0);assert.equal(m.metalness,0);assert.equal(m.clearcoat,0)
+  assert.ok(m.roughness>=.24&&m.roughness<=.50);assert.ok(m.specularIntensity>0&&m.specularIntensity<1);assert.equal(m.metalness,0);assert.equal(m.clearcoat,0)
  }
+ assert.ok(prepared.copy.getObjectByName('LabradorEyeL').material.roughness<prepared.copy.getObjectByName('Body_material_14').material.roughness,'nose is less glossy than the eyes')
  assert.deepEqual(nose.material.toJSON(),before);disposeLabrador(prepared)
 })
 test('kotatsu rug and blanket share burgundy while retaining distinct pile and knit finishes',async()=>{

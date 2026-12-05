@@ -1,15 +1,19 @@
 """Lay out the real Cycles renders with Korean labels for delivery."""
 from pathlib import Path
+import argparse
 from PIL import Image,ImageDraw,ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
 FOLDER=ROOT/'outputs/character-cast'
 font=Path('C:/Windows/Fonts/malgun.ttf')
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--date',default='2026.12.04')
+args=parser.parse_args()
 def face(size):return ImageFont.truetype(str(font),size)
 sheet=Image.new('RGB',(1760,1340),'#f4f0e7')
 draw=ImageDraw.Draw(sheet)
 draw.text((74,44),'여덟 캐릭터',font=face(49),fill='#332e29')
-draw.text((76,116),'BLENDER CYCLES  /  실제 사이트 모델 · 2026.12.04',font=face(21),fill='#756b60')
+draw.text((76,116),'BLENDER CYCLES  /  실제 사이트 모델 · '+args.date,font=face(21),fill='#756b60')
 rows=[('ghost','여백','흰 유령','편지 · 시 · 빗소리'),('noa','누아','검은 유령','무성영화 · 심야 재즈'),
  ('fox','우여','주황 여우','추리소설 · 에스프레소'),('saha','사하','사막여우','여행기 · 지도 · 소리 수집'),
  ('labrador','라도','베이지 래브라도','축구 · 아스날'),('jindo','진도','흰 진돗개','UFC'),
@@ -30,7 +34,7 @@ print(FOLDER/'eight-characters-blender.png')
 if all((FOLDER/(id+'-back.png')).exists() for id in ['labrador','jindo']):
  dogs=Image.new('RGB',(1800,1360),'#f4f0e7');draw=ImageDraw.Draw(dogs)
  draw.text((68,35),'라도 · 진도',font=face(46),fill='#332e29')
- draw.text((70,104),'BLENDER CYCLES  /  참고 이미지 반영 · 실제 사이트 모델',font=face(21),fill='#756b60')
+ draw.text((70,104),'BLENDER CYCLES  /  실제 사이트 모델 · '+args.date,font=face(21),fill='#756b60')
  for row,(id,title,detail) in enumerate([
    ('labrador','라도 · 래브라도','크림 베이지 · 넓게 처진 귀 · 아스날 유니폼과 목도리'),
    ('jindo','진도 · 진돗개','아이보리 화이트 · 선 삼각 귀 · UFC 후드와 빨간 손목 밴드')]):
@@ -49,7 +53,7 @@ if all((FOLDER/(id+'-back.png')).exists() for id in ['labrador','jindo']):
 if all((FOLDER/(id+'-cloth-back.png')).exists() for id in ['labrador','jindo']):
  cloth=Image.new('RGB',(1520,1420),'#f4f0e7');draw=ImageDraw.Draw(cloth)
  draw.text((48,30),'라도 · 진도 | 의상 마감',font=face(38),fill='#332e29')
- draw.text((50,91),'BLENDER CYCLES / 도톰한 목도리 · 넉넉한 후드 · 소매 마감',font=face(21),fill='#756b60')
+ draw.text((50,91),'BLENDER CYCLES / 니트 목도리 · 면 후드 · 소매 마감',font=face(21),fill='#756b60')
  for row,(id,name) in enumerate([('labrador','라도'),('jindo','진도')]):
   labels=('앞면 · 목도리 두께와 소매','뒷면 · 목도리와 유니폼') if id=='labrador' else ('앞면 · 후드와 소매 마감','뒷면 · 후드의 두께와 볼륨')
   for col,(suffix,label) in enumerate(zip(['cloth-front','cloth-back'],labels)):

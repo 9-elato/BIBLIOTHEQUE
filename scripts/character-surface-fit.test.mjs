@@ -33,7 +33,7 @@ test('Rado pushes forward-facing sunglasses onto the forehead and wears a loose 
   for(const point of points)assert.ok(Math.abs(point.clone().sub(a).dot(normal))<1e-5,'rigid lens remains planar')
  }
  const neck=box(rado.getObjectByName('Rado_covered_neck')),scarf=rado.getObjectByName('Arsenal_original_knitted_scarf')
- assert.ok(scarf.userData.continuousThickness>=.12,'knit has visible padded thickness')
+ assert.ok(scarf.userData.continuousThickness>=.05&&scarf.userData.continuousThickness<=.09,'flat knit keeps a soft fabric thickness')
  const front=[]
  scarf.traverse(mesh=>{if(!mesh.isMesh)return;const p=mesh.geometry.attributes.position
   for(let i=0;i<p.count;i++){
@@ -43,8 +43,14 @@ test('Rado pushes forward-facing sunglasses onto the forehead and wears a loose 
  })
  assert.ok(front.length>20)
  const opening=new Box3().setFromPoints(front)
- assert.ok(opening.min.z>neck.max.z+.20,'front wrap leaves generous space around the neck')
- assert.ok(opening.max.y<neck.max.y-.22,'scarf drapes down instead of hugging the chin')
+ assert.ok(opening.min.z>neck.max.z+.08,'front wrap leaves soft ease around the neck')
+ const chin=[];const headMesh=rado.getObjectByName('Body_material_3'),p=headMesh.geometry.attributes.position
+ for(let i=0;i<p.count;i++){
+  const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(headMesh.matrixWorld)
+  if(Math.abs(v.x)<.25&&v.z>.35)chin.push(v.y)
+ }
+ assert.ok(chin.length>20)
+ assert.ok(opening.max.y<Math.min(...chin)-.05,'front wrap rests below the front chin surface')
 })
 
 test('Jindo ears retain a broad white border and both dog noses fit the face',()=>{
@@ -52,9 +58,9 @@ test('Jindo ears retain a broad white border and both dog noses fit the face',()
   const outer=box(jindo.getObjectByName('Jindo_upright_ear_'+side))
   const inner=box(jindo.getObjectByName('Jindo_upright_ear_'+side+'_inset'))
   const a=outer.getSize(new Vector3()),b=inner.getSize(new Vector3())
-  assert.ok(outer.max.y>3.97,'upright ear is taller than the previous 3.89-unit tip')
+  assert.ok(outer.max.y>3.85&&outer.max.y<4.0,'compact upright ear keeps a rounded toy silhouette')
   assert.ok(b.x/a.x<.57&&b.y/a.y<.68,'inner color leaves a generous white border')
-  assert.ok(outer.max.y-inner.max.y>.14,'rounded white tip stays visible above the inset')
+  assert.ok(outer.max.y-inner.max.y>a.y*.13,'rounded white tip stays visible above the inset')
  }
  for(const scene of [rado,jindo]){
   const head=box(scene.getObjectByName('Body_material_3')),nose=box(scene.getObjectByName('Body_material_14'))

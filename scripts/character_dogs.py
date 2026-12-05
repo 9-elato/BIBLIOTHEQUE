@@ -1,4 +1,4 @@
-"""Reference-based Labrador/Jindo shapes and tailored companion clothing.
+"""Shared designer-toy proportions and tailored Rado/Jindo clothing.
 
 Called by build_character_cast.py; all authored limb pivots stay intact.
 """
@@ -26,7 +26,7 @@ def build_dog(root,jindo,helpers):
         return obj
     source=helpers['SOURCE']
     body=bpy.data.objects['LabradorBody']
-    root['designRevision']='reference-dogs-v8-folded-flaps-and-loose-scarf'
+    root['designRevision']='designer-toys-v1-rounded-volume-and-draped-fabric'
     root['eyeShape']='same rounded mesh as fox Eye L'
     root['coatColor']='#FFFDF7' if jindo else '#F3DDBB'
 
@@ -40,15 +40,15 @@ def build_dog(root,jindo,helpers):
         shader.inputs['Specular IOR Level'].default_value=.06
         return mat
 
-    fur=fabric('Fur / warm cream','Jindo / ivory white coat' if jindo else 'Rado / cream beige coat','FFFDF7' if jindo else 'F3DDBB',.98)
-    ear_fur=fabric('Fur / folded ear','Jindo / soft paw creases' if jindo else 'Rado / warm floppy ears','D8CDC0' if jindo else 'E5C499',.98)
-    jersey=fabric('Uniform / red fabric','Jindo / grey sweatshirt' if jindo else 'Rado / red jersey','93938F' if jindo else 'C92538',.96)
+    fur=material('Jindo / ivory white coat' if jindo else 'Rado / cream beige coat','FFFDF7' if jindo else 'F3DDBB',.63,.27)
+    ear_fur=fur
+    jersey=fabric('Uniform / red fabric','Jindo / grey sweatshirt' if jindo else 'Rado / red jersey','93938F' if jindo else 'C92538',.86 if jindo else .80)
     white=fabric('Uniform / white details','Clothing / soft white fabric','FFF6E7',.96)
-    knit=fabric('Scarf / red knit','Jindo / red terry wristband' if jindo else 'Rado / red scarf knit','C42330' if jindo else 'C92538',.99)
-    knit_white=fabric('Scarf / cream knit','Rado / cream scarf knit','FFF3DD',.99)
-    ink=material('Eyes / shared round onyx','12110F',1,0)
-    nose_mat=material('Nose / espresso','211E18',1,0)
-    smile=material('Smile / soft dark line','554235',.97,.03)
+    knit=fabric('Scarf / red knit','Jindo / red terry wristband' if jindo else 'Rado / red scarf knit','C42330' if jindo else 'C92538',.91)
+    knit_white=fabric('Scarf / cream knit','Rado / cream scarf knit','FFF3DD',.91)
+    ink=material('Eyes / shared round onyx','12110F',.28,.38)
+    nose_mat=material('Nose / espresso','211E18',.43,.27)
+    smile=material('Smile / soft dark line','47372C',.70,.12)
     grey_dark=fabric('Uniform / red fabric','Jindo / ribbed cuffs','747570',.99)
     textile_finish(grey_dark,'rib')
     gold=material('Arsenal / warm gold embroidery','D8B56B',.88,.08)
@@ -102,16 +102,16 @@ def build_dog(root,jindo,helpers):
     def ribbed_band(name,side,mat,parent,wristband=False):
         # Turned, padded cuff edges and an actual hollow interior. The rib
         # relief fades out at the folds, keeping the wrist opening soft.
-        section=[(1.18,.230,.210),(1.17,.239,.219),(1.145,.238,.218),(1.09,.226,.206),
-            (1.055,.216,.196),(1.045,.207,.187),(1.055,.199,.179),(1.09,.209,.189),
-            (1.145,.220,.200),(1.17,.222,.202)]
+        section=[(1.18,.224,.202),(1.17,.232,.210),(1.145,.231,.209),(1.10,.221,.199),
+            (1.08,.211,.189),(1.07,.204,.182),(1.08,.196,.174),(1.10,.204,.182),
+            (1.145,.213,.191),(1.17,.215,.193)]
         vertices=[];faces=[];sides=48
         for row,(z,rx,ry) in enumerate(section):
             if row<6:
-                padding=.008 if row in [0,5] else .012
+                padding=.004 if row in [0,5] else .007
                 rx+=padding;ry+=padding
-            if wristband:z-=.035;rx+=.014;ry+=.014
-            cx=side*(.93+(1.18-z)*.18);cy=-.235-(1.18-z)*.32
+            if wristband:z=1.10+(z-1.125)*.60;rx+=.008;ry+=.008
+            cx=side*(.85+(1.29-z)*.324);cy=-.18-(1.29-z)*.268
             for i in range(sides):
                 a=math.tau*i/sides
                 rib=.0015*math.cos(24*a)*math.sin(math.pi*row/(len(section)-1))**2
@@ -129,7 +129,7 @@ def build_dog(root,jindo,helpers):
 
     def soft_tail(name,anchors,radii,parent):
         # A round, tapered sweep with parallel-transport frames and a rounded
-        # cap. UVs carry the same quiet short-coat normal as the body.
+        # cap. Anchors leave room inside the curl for a smooth inner surface.
         anchors=[Vector(p) for p in anchors];centers=[];widths=[]
         def sample(a,b,c,d,t):
             return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)
@@ -166,62 +166,61 @@ def build_dog(root,jindo,helpers):
                 uv.data[loop].uv=(u,(index//sides)/(len(centers)-1))
         return obj
 
-    # Remove the old head, eyes, hanging ears, oversized lettering and trim.
-    # Keep the lower belly from the combined fur mesh and the fitted torso.
-    belly=bpy.data.objects['Body_material_3'];belly.name='Dog belly'
-    bm=bmesh.new();bm.from_mesh(belly.data)
-    # The source joins the belly, head and short fibres into one mesh. Remove
-    # whole head islands: cutting them at the neck left pale, pointed scraps
-    # sticking out above the hoodie.
-    unseen=set(bm.verts);discard=[]
-    while unseen:
-        pending=[unseen.pop()];island=[]
-        while pending:
-            vertex=pending.pop();island.append(vertex)
-            for edge in vertex.link_edges:
-                neighbor=edge.other_vert(vertex)
-                if neighbor in unseen:unseen.remove(neighbor);pending.append(neighbor)
-        if min((belly.matrix_world@v.co).z for v in island)>.60:discard.extend(island)
-    bmesh.ops.delete(bm,geom=discard,context='VERTS')
-    bm.to_mesh(belly.data);bm.free()
-    # Keep the main tailored torso, removing the original joined collar and
-    # red cuff fragments before fitting the new sleeves and neckline.
-    shirt=bpy.data.objects['Body_material_6']
-    bm=bmesh.new();bm.from_mesh(shirt.data);unseen=set(bm.verts);discard=[]
-    while unseen:
-        pending=[unseen.pop()];island=[]
-        while pending:
-            vertex=pending.pop();island.append(vertex)
-            for edge in vertex.link_edges:
-                neighbor=edge.other_vert(vertex)
-                if neighbor in unseen:unseen.remove(neighbor);pending.append(neighbor)
-        heights=[(shirt.matrix_world@v.co).z for v in island]
-        if max(heights)-min(heights)<.80:discard.extend(island)
-    bmesh.ops.delete(bm,geom=discard,context='VERTS');bm.to_mesh(shirt.data);bm.free()
+    # Replace the old joined fur fragments with one quiet body volume. The
+    # authored arm/leg containers and their pivots remain the runtime rig.
+    remove(bpy.data.objects['Body_material_3'])
+    belly=sphere('Dog belly',(0,.025,1.01),(.65,.51,.66),fur,body)
+    remove(bpy.data.objects['Body_material_6'])
+    levels=[(.55,.60,.44),(.58,.66,.49),(.69,.72,.54),(1.00,.76,.58),
+        (1.28,.73,.56),(1.48,.65,.48),(1.64,.54,.39),(1.75,.41,.31),(1.80,.33,.26)]
+    shirt=tube('Body_material_6',[(0,.015,z,rx*(.98 if jindo else 1.02),ry) for z,rx,ry in levels],jersey)
+    bpy.context.view_layer.objects.active=shirt
+    bpy.ops.object.modifier_apply(modifier=shirt.modifiers[0].name)
+    bm=bmesh.new();bm.from_mesh(shirt.data);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(shirt.data);bm.free()
+    for side,label in [(-1,'L'),(1,'R')]:
+        arm=bpy.data.objects['LabradorArm'+label]
+        leg=bpy.data.objects['LabradorLeg'+label]
+        for node in [arm,leg]:
+            for child in list(node.children):remove(child)
+        hand=sphere('Arm'+label+'_material_0',(side*.85,-.18,1.29),(.24,.215,.385),fur,arm)
+        for v in hand.data.vertices:
+            x,y,z=v.co
+            v.co.x=x*(.88+.12*math.exp(-((z+.36)/.50)**2))-side*.52*z
+            v.co.y+=.45*z-.03*max(0,-z)
+        foot=sphere('Leg'+label+'_material_0',(side*.35,-.045,.36),(.30 if jindo else .32,.34,.40),fur,leg)
+        for v in foot.data.vertices:
+            x,y,z=v.co
+            v.co.x*=.78+.22*math.exp(-((z+.3)/.55)**2)
+            if y<0:v.co.y-=.22*math.exp(-((z+.35)/.50)**2)*y*y
+            v.co.z=max(-.80,z)
+        hand['toySilhouette']='continuous shoulder-to-mitten volume'
+        foot['toySilhouette']='short ankle, rounded forward toe, level sole'
     for name in ['LabradorEyeL','LabradorEyeR','Body_material_2','Body_material_4','Body_material_8','Body_material_10','Body_material_11','Body_material_14']+(['Body_material_5','Body_material_7'] if jindo else []):
         remove(bpy.data.objects.get(name))
 
-    sx,sz=(1.055,.86) if jindo else (1.01,.91)
+    sx,sz=(1.00,.87) if jindo else (1.025,.89)
     sy,cz=.84,2.66
-    cheek=.13 if jindo else .105
-    cheek_spread=.62 if jindo else .48
-    muzzle_width,muzzle_height,muzzle_depth=(.48,.38,.16) if jindo else (.63,.34,.24)
+    cheek=.045 if jindo else .065
+    cheek_spread=.43
     def muzzle(x,z):
         if jindo:
             cushions=sum(math.exp(-((x-side*.20)/.30)**2) for side in [-1,1])
-            return (.075*cushions+.04*math.exp(-(x/.50)**2))*math.exp(-((z+.30)/.37)**2)
+            return (.045*cushions+.025*math.exp(-(x/.50)**2))*math.exp(-((z+.30)/.37)**2)
         # Two soft muzzle cushions blend into fuller cheeks, under a round crown.
         cushions=sum(math.exp(-((x-side*.24)/.37)**2) for side in [-1,1])
-        return (.14*cushions+.045*math.exp(-(x/.65)**2))*math.exp(-((z+.30)/.35)**2)
+        return (.075*cushions+.035*math.exp(-(x/.65)**2))*math.exp(-((z+.30)/.35)**2)
+    def head_width(z):
+        lower=max(0,(-z-.05)/.95)
+        return 1+cheek*math.exp(-((z+.20)/cheek_spread)**2)-.16*lower*lower
     head=sphere('Body_material_3',(0,.015,cz),(sx,sy,sz),fur,body)
     for v in head.data.vertices:
         x,y,z=v.co
-        v.co.x*=1+cheek*math.exp(-((z+.25)/cheek_spread)**2)
+        v.co.x*=head_width(z)
         if y<0:v.co.y-=muzzle(x,z)*(-y)**2
     head.data.update()
     def analytical_front(x,z):
         zn=(z-cz)/sz
-        xn=x/(sx*(1+cheek*math.exp(-((zn+.25)/cheek_spread)**2)))
+        xn=x/(sx*head_width(zn))
         yn=-math.sqrt(max(.001,1-xn*xn-zn*zn))
         yn-=muzzle(xn,zn)*yn*yn
         return .015+sy*yn
@@ -233,11 +232,11 @@ def build_dog(root,jindo,helpers):
         vertices,faces=[],[];rows,sides=48,40
         def shape(t,side=side):
             if jindo:
-                center=Vector((side*(.66+.22*t+.04*math.sin(math.pi*t)),.12-.22*t,3.03+1.00*t))
+                center=Vector((side*(.64+.18*t+.04*math.sin(math.pi*t)),.12-.20*t,3.07+.88*t))
                 # A single smooth taper avoids the former slope break near
                 # the tip, which read as a lumpy cone from the side.
-                w=.43*max(.000001,1-t)**.50
-                d=.38*max(.000001,1-t)**.58
+                w=.41*max(.000001,1-t)**.50
+                d=.35*max(.000001,1-t)**.58
                 # Bury the root inside the skull; a full-width open base made
                 # a straight seam visible in the side and rear silhouettes.
                 w*=.55+.45*min(1,t/.25)
@@ -246,10 +245,10 @@ def build_dog(root,jindo,helpers):
                 # A thin, folded pinna hangs from a buried upper attachment.
                 # Its lower flap sits in front of the cheek with a free edge,
                 # rather than swelling out of the entire side of the skull.
-                center=Vector((side*(.74+.49*math.sin(t*math.pi/2)**.58-.13*t**4),
+                center=Vector((side*(.76+.43*math.sin(t*math.pi/2)**.70-.06*t**3),
                     .04-.17*math.sin(t*math.pi/2)**.70+.035*t**4-.14*min(1,t/.28)**2,3.31-1.24*t))
-                w=.39*max(.00001,math.sin(math.pi*t))**.53*(.52+.72*t)+.10*math.exp(-(t/.09)**2)
-                d=.17*max(.00001,math.sin(math.pi*t))**.45+.11*math.exp(-(t/.16)**2)
+                w=.38*max(.00001,math.sin(math.pi*t))**.58*(.78+.22*t)+.10*math.exp(-(t/.09)**2)
+                d=.16*max(.00001,math.sin(math.pi*t))**.45+.11*math.exp(-(t/.16)**2)
             return center,w,d
         for j in range(rows+1):
             t=j/rows;center,w,d=shape(t)
@@ -266,7 +265,7 @@ def build_dog(root,jindo,helpers):
         ear=mesh(name,vertices,faces,[fur])
         if jindo:
             for v in ear.data.vertices:
-                t=max(0,min(1,(v.co.z-3.03)/1.00));center,w,d=shape(t)
+                t=max(0,min(1,(v.co.z-3.07)/.88));center,w,d=shape(t)
                 u=(v.co.x-center.x)/max(.001,w)
                 if v.co.y<center.y:
                     v.co.y+=.14*max(0,1-u*u)*math.sin(math.pi*t)**2
@@ -279,16 +278,15 @@ def build_dog(root,jindo,helpers):
                     v.co.y+=.045*math.exp(-((t-.22)/.15)**2-((u+.40)/.50)**2)
         ears.append(ear);ear_profiles.append((label,shape))
     sculpt_options={'voxel_size':.024,'smoothing':6,'ratio':.30} if jindo else {'voxel_size':.028,'smoothing':5,'ratio':.40}
-    regions,head_surface=join_head_regions([head,*ears],fur,mesh,remove,**sculpt_options)
+    neck=sphere('Jindo short neck' if jindo else 'Rado covered neck',(0,.015,1.79),(.405 if jindo else .43,.33,.25),fur,body)
+    regions,head_surface=join_head_regions([head,*ears,neck],fur,mesh,remove,**sculpt_options)
     head=regions[0]
     if not jindo:
         for ear,side,(_,profile) in zip(regions[1:],[-1,1],ear_profiles):soft_ear_shading(ear,fur,side,profile)
     def front(x,z):return front_hit(head_surface,x,z,analytical_front(x,z))
     if jindo:
         for label,shape in ear_profiles:
-            inner=fabric('Fur / folded ear','Jindo / taupe ear inset '+label,'CBB9A5',.99)
-            for node in inner.node_tree.nodes:
-                if node.type=='NORMAL_MAP':node.inputs['Strength'].default_value=.12
+            inner=material('Jindo / ivory ear inset '+label,'DFDCD3',.70,.20)
             vertices,faces=[],[]
             for j in range(29):
                 t=.32+.52*j/28;center,w,d=shape(t)
@@ -303,12 +301,12 @@ def build_dog(root,jindo,helpers):
             for loop in inset.data.loops:
                 index=loop.vertex_index;uv.data[loop.index].uv=((index%17)/16,(index//17)/28)
             colors=inset.data.color_attributes.new(name='EarBowl',type='FLOAT_COLOR',domain='POINT')
-            white_color,shallow,deep=rgba('FFFDF7'),rgba('D5C5B2'),rgba('8F7860')
+            white_color,shallow,deep=rgba('FFFDF7'),rgba('E2DFD6'),rgba('BFB9AC')
             for index,color in enumerate(colors.data):
                 u=2*(index%17)/16-1;v=(index//17)/28
                 edge=min(1,max(0,(1-u*u)*4))*min(1,math.sin(math.pi*v)*5)
                 edge=edge*edge*(3-2*edge)
-                shade=.95*math.exp(-((u+.22)/.62)**2)*math.sin(math.pi*v)**.45
+                shade=.60*math.exp(-((u+.22)/.62)**2)*math.sin(math.pi*v)**.45
                 bowl=tuple(shallow[k]*(1-shade)+deep[k]*shade for k in range(3))
                 color.color=tuple(white_color[k]*(1-edge)+bowl[k]*edge for k in range(3))+(1,)
             shader=inner.node_tree.nodes.get('Principled BSDF')
@@ -329,13 +327,14 @@ def build_dog(root,jindo,helpers):
             if other not in old_scenes:bpy.data.scenes.remove(other)
     for side,label in [(-1,'L'),(1,'R')]:
         eye=mesh('LabradorEye'+label,*_fox_eye,[ink])
-        eye.location=(side*.39,front(side*.39,2.66)+.015,2.66)
-        normal=head_surface.ray_cast(Vector((side*.39,-4,2.66)),Vector((0,1,0)),8)[1]
+        eye_x=side*(.36 if jindo else .375);eye_z=2.68
+        eye.location=(eye_x,front(eye_x,eye_z)+.015,eye_z)
+        normal=head_surface.ray_cast(Vector((eye_x,-4,eye_z)),Vector((0,1,0)),8)[1]
         eye.rotation_mode='QUATERNION';eye.rotation_quaternion=Vector((0,-1,0)).rotation_difference(normal)
         eye.scale=(.1156,.050,.153);eye['sharedEyeSource']='fox_librarian.glb / Eye L'
     if not jindo:
-        frame=material('Rado / charcoal sunglasses frame','282922',.84,.02)
-        lens=material('Rado / smoked sunglasses lens','38403B',.62,.04)
+        frame=material('Rado / charcoal sunglasses frame','282922',.36,.30)
+        lens=material('Rado / smoked sunglasses lens','38403B',.23,.35)
         rotation=Euler((math.radians(46),math.radians(8),math.radians(-8))).to_matrix()
         origin=Vector((.02,-.51,3.33))
         def mounting(x,y):return origin+rotation@Vector((x,y,0))
@@ -367,8 +366,9 @@ def build_dog(root,jindo,helpers):
         root['crownEyewearFit']='pushed up from the eyes; forward-facing lenses and temples behind the ear roots'
     nose=sphere('Body_material_14',(0,front(0,2.42)-.022,2.42),(.147,.071 if jindo else .080,.107),nose_mat,body)
     for v in nose.data.vertices:v.co.x*=.87+.13*v.co.z
-    mouth_points=[(-.23,2.26),(-.15,2.225),(0,2.29),(.15,2.225),(.23,2.26)]
-    curve('Body_material_8',[(x,front(x,z)-.013,z) for x,z in mouth_points],.014,smile,body)
+    mouth_points=[(-.18,2.27),(-.09,2.25),(0,2.27),(.09,2.25),(.18,2.27)] if jindo else [(-.20,2.285),(-.12,2.255),(0,2.29),(.12,2.255),(.20,2.285)]
+    mouth=curve('Body_material_8',[(x,front(x,z)-.010,z) for x,z in mouth_points],.012,smile,body)
+    mouth.data.resolution_u=10
     curve('Dog philtrum',[(0,front(0,z)-.013,z) for z in [2.32,2.29]],.011,smile,body)
 
     tailor_torso(shirt,jindo)
@@ -388,23 +388,22 @@ def build_dog(root,jindo,helpers):
     # rig. The wristband is a fabric tube around the wrist rather than a disc.
     for side,label in [(-1,'L'),(1,'R')]:
         arm=bpy.data.objects['LabradorArm'+label]
-        shoulder=[(side*.58,-.055,1.72,.15,.16),(side*.68,-.085,1.65,.225,.19),(side*.77,-.125,1.55,.24,.21),(side*.82,-.145,1.39,.27,.22),(side*.88,-.18,1.27,.28,.21)]
+        shoulder=[(side*.46,-.025,1.72,.17,.16),(side*.61,-.075,1.65,.225,.19),(side*.74,-.12,1.55,.24,.21),(side*.82,-.155,1.39,.255,.22),(side*.856,-.185,1.27,.255,.21)]
         if jindo:
             shoulder=[(x,y,z,rx+.015,ry+.015) for x,y,z,rx,ry in shoulder]
-            tube('Jindo sweatshirt sleeve '+label,shoulder+[(side*.915,-.21,1.20,.245,.212),(side*.935,-.25,1.12,.22,.21)],jersey,arm)
+            tube('Jindo sweatshirt sleeve '+label,shoulder+[(side*.88,-.204,1.20,.245,.212),(side*.905,-.226,1.12,.225,.21)],jersey,arm)
             ribbed_band('Jindo ribbed cuff '+label,side,grey_dark,arm)
         else:
             tube('Arsenal white sleeve '+label,shoulder,white,arm)
-            tube('Arsenal red sleeve cuff '+label,[(side*.88,-.18,1.30,.285,.218),(side*.90,-.19,1.24,.27,.21)],jersey,arm)
+            tube('Arsenal red sleeve cuff '+label,[(side*.847,-.177,1.30,.270,.238),(side*.861,-.189,1.255,.262,.232)],jersey,arm)
 
     if not jindo:
         tail=bpy.data.objects['LabradorTail']
         for child in list(tail.children):remove(child)
-        soft_tail('Rado tapered otter tail',[(0,.48,.64),(.10,.77,.56),(.27,1.03,.50),(.43,1.20,.50),(.52,1.26,.52)],[.22,.205,.16,.095,.03],tail)
+        soft_tail('Rado tapered otter tail',[(0,.47,.76),(.08,.72,.82),(.18,.97,.90),(.28,1.12,.99),(.33,1.18,1.04)],[.19,.20,.17,.11,.035],tail)
         # Retain the unlettered red/cream scarf design as one continuous
         # padded ribbon, including the turn from the neck to the free end.
         remove(bpy.data.objects['Body_material_5']);remove(bpy.data.objects['Body_material_7'])
-        sphere('Rado covered neck',(0,.01,1.77),(.49,.39,.22),fur,body)
         continuous_scarf(mesh,curve,knit,knit_white,body,shirt_front,parent_world)
         # Small shield, gold cannon embroidery, and restrained shirt lettering.
         outline=[(.20,1.59),(.48,1.59),(.48,1.42),(.44,1.33),(.34,1.27),(.24,1.33),(.20,1.42)]
@@ -413,27 +412,26 @@ def build_dog(root,jindo,helpers):
         lettering('Arsenal shield lettering','ARSENAL',(.34,-.77,1.54),.049,white,body)
         curve('Arsenal embroidered cannon barrel',[(.25,-.77,1.435),(.44,-.77,1.435)],.010,gold,body)
         curve('Arsenal embroidered cannon wheel',[(.32+.033*math.cos(a),-.772,1.40+.033*math.sin(a)) for a in [math.tau*i/16 for i in range(16)]],.008,gold,body,True)
-        lettering('Arsenal jersey sponsor','Emirates',(0,-.76,1.13),.15,white,body)
-        lettering('Arsenal jersey sponsor detail','FLY BETTER',(0,-.765,.99),.075,white,body)
+        lettering('Arsenal jersey sponsor','Emirates',(0,-.76,1.13),.128,white,body)
+        lettering('Arsenal jersey sponsor detail','FLY BETTER',(0,-.765,1.015),.061,white,body)
         for obj in list(body.children):
             if obj.name=='Arsenal shield patch':fit_to_shirt(obj,-.748,.003)
             elif obj.name=='Arsenal shield gold border':fit_to_shirt(obj,-.759,.006)
             elif obj.name.startswith(('Arsenal shield lettering','Arsenal embroidered')):fit_to_shirt(obj,-.770,.008)
             elif obj.name.startswith('Arsenal jersey sponsor'):fit_to_shirt(obj,-.760,.010)
     else:
-        sphere('Jindo short neck',(0,.015,1.76),(.39,.34,.21),fur,body)
         tail=bpy.data.objects['LabradorTail']
         for child in list(tail.children):remove(child)
-        soft_tail('Jindo curled tail',[(.34,.56,.71),(.68,.88,.96),(.79,1.02,1.30),(.59,1.09,1.53),(.23,1.08,1.55),(.10,1.06,1.29),(.31,1.02,1.15)],[.13,.19,.27,.33,.34,.29,.17],tail)
+        soft_tail('Jindo curled tail',[(0,.47,.79),(.12,.88,1.04),(.24,1.04,1.32),(.18,1.10,1.58),(-.10,1.14,1.70),(-.35,1.15,1.57),(-.43,1.14,1.34),(-.32,1.12,1.23)],[.16,.17,.16,.15,.145,.135,.055,.025],tail)
         # A hollow, lowered fabric hood with an inner surface and folded rim.
         # Its center hangs down the upper back instead of forming a neck roll.
         hood_inner=fabric('Uniform / red fabric','Jindo / inner hood cotton','828580',.99)
         textile_finish(hood_inner,'fleece')
         vertices=[];faces=[];rings,sides=22,64
         def hood_point(r,a,inside=False):
-            return (.94*r*math.cos(a)*(1+.055*math.sin(math.pi*r)),
-                .70*(1-r**1.7)+(.12+.78*math.sin(a))*r+.025*math.sin(math.pi*r)*(.5+.5*math.sin(a)),
-                1.14+.72*r**1.6+.13*math.sin(a)*r*r+.018*math.sin(3*a)*math.sin(math.pi*r)+(.014 if inside else 0))
+            return (.68*r*math.cos(a)*(1+.045*math.sin(math.pi*r)),
+                .61*(1-r**1.4)+(.10+.62*math.sin(a))*r+.018*math.sin(math.pi*r)*math.cos(2*a),
+                1.17+.58*r**1.7+.15*math.sin(a)*r*r+.012*math.sin(3*a)*math.sin(math.pi*r)+(.010 if inside else 0))
         for j in range(rings+1):
             r=max(.0001,j/rings)
             for i in range(sides):vertices.append(hood_point(r,math.tau*i/sides))
@@ -443,14 +441,14 @@ def build_dog(root,jindo,helpers):
                 q=j*sides+i;n=j*sides+(i+1)%sides;faces.append((q,n,n+sides,q+sides))
         hood=mesh('Jindo lowered hood pouch',vertices,faces,[jersey,hood_inner])
         shell=hood.modifiers.new('Continuous padded hood lining','SOLIDIFY')
-        shell.thickness=.060;shell.offset=-1;shell.material_offset=1;shell.use_even_offset=True
+        shell.thickness=.038;shell.offset=-1;shell.material_offset=1;shell.use_even_offset=True
         uv=hood.data.uv_layers.new(name='Folded cotton UV')
         for polygon in hood.data.polygons:
             seam=any(hood.data.loops[i].vertex_index%sides==sides-1 for i in polygon.loop_indices)
             for loop in polygon.loop_indices:
                 i=hood.data.loops[loop].vertex_index%layer_size;u=(i%sides)/sides
                 uv.data[loop].uv=(1 if seam and u==0 else u,(i//sides)/rings)
-        curve('Jindo hood rolled rim',[hood_point(1,math.tau*i/48,True) for i in range(48)],.034,jersey,body,True)
+        curve('Jindo hood rolled rim',[hood_point(1,math.tau*i/48,True) for i in range(48)],.018,jersey,body,True)
         curve('Jindo hood center seam',[hood_point(r,math.pi/2) for r in [.04,.25,.50,.75,1]],.006,grey_dark,body)
         # A fabric facing closes the old dark gap around the neck. Its outer
         # edge is sampled from the sweatshirt, not a floating ellipse.
@@ -468,17 +466,17 @@ def build_dog(root,jindo,helpers):
         solid=collar.modifiers.new('Soft collar thickness','SOLIDIFY');solid.thickness=.018
         curve('Jindo neckline seam',collar_vertices[collar_sides:],.013,jersey,body,True)
         for side in [-1,1]:
-            a=-math.acos(side*.22/.94);anchor=Vector(hood_point(1,a,True));anchor.y-=.018
+            a=-math.acos(side*.22/.68);anchor=Vector(hood_point(1,a,True));anchor.y-=.014
             curve('Hood drawstring eyelet',[tuple(anchor+Vector((.022*math.cos(t),-.002,.022*math.sin(t)))) for t in [math.tau*i/16 for i in range(16)]],.006,grey_dark,body,True)
             end_z=1.29 if side<0 else 1.34
-            points=[tuple(anchor),(side*.23,-.56,1.63),on_shirt(side*.215,1.47,.043),on_shirt(side*.24,end_z,.032)]
+            points=[tuple(anchor),on_shirt(side*.23,1.54,.035),on_shirt(side*.215,1.42,.028),on_shirt(side*.24,end_z,.025)]
             curve('Hood drawstring',points,.012,white,body)
             curve('Hood drawstring aglet',[on_shirt(side*.24,z,.033) for z in [end_z+.015,end_z-.045]],.013,grey_dark,body)
         # Soft pouch with thin sewn edges and a little room in the center.
         vertices=[];faces=[];nx,nz=24,12
         for layer in range(2):
             for j in range(nz+1):
-                t=j/nz;z=.86+.31*t;width=.38-.115*max(0,(t-.58)/.42)
+                t=j/nz;z=.87+.27*t;width=.31-.075*max(0,(t-.54)/.46)
                 for i in range(nx+1):
                     u=i/nx;x=width*(2*u-1)
                     gap=.010+.024*math.sin(math.pi*u)*math.sin(math.pi*t)+layer*.009
@@ -493,8 +491,8 @@ def build_dog(root,jindo,helpers):
         for k,q in enumerate(edge):
             n=edge[(k+1)%len(edge)];faces.append((q,n,n+count,q+count))
         mesh('Jindo kangaroo pocket',vertices,faces,[jersey])
-        for side in [-1,1]:curve('Jindo pocket opening',[on_shirt(side*x,z,.025) for x,z in [(.265,1.165),(.33,1.09),(.376,1.035)]],.0045,grey_dark,body)
-        curve('Jindo pocket bottom stitch',[on_shirt(x,z,.021) for x,z in [(-.33,.88),(0,.873),(.33,.88)]],.0035,jersey,body)
+        for side in [-1,1]:curve('Jindo pocket opening',[on_shirt(side*x,z,.025) for x,z in [(.236,1.137),(.28,1.08),(.307,1.02)]],.004,grey_dark,body)
+        curve('Jindo pocket bottom stitch',[on_shirt(x,z,.021) for x,z in [(-.27,.89),(0,.883),(.27,.89)]],.0035,jersey,body)
         patch=box('Jindo UFC red patch',(.36,-.742,1.47),(.33,.028,.19),knit,body,.018)
         lettering('Jindo UFC lettering','UFC',(.36,-.764,1.47),.128,white,body)
         # Discrete corner stitches make the patch sewn on, not a floating card.
@@ -503,22 +501,12 @@ def build_dog(root,jindo,helpers):
         for obj in list(body.children):
             if obj.name.startswith(('Jindo UFC','UFC patch stitch')):fit_to_shirt(obj,-.742,.016)
         ribbed_band('Jindo red wristband',-1,knit,bpy.data.objects['LabradorArmL'],wristband=True)
-    crease=material('Jindo / soft paw folds' if jindo else 'Rado / soft paw folds','EBE9E2' if jindo else 'E7D3B4',.99,.02)
-    for side,label in [(-1,'L'),(1,'R')]:
-        for part,center,height in [('Arm',side*.95,[.97,1.00,1.035]),('Leg',side*.34,[.15,.19,.23])]:
-            node=bpy.data.objects['Labrador'+part+label]
-            coat=next(o for o in node.children if o.type=='MESH' and o.name.startswith(part+label+'_material_0'))
-            coat_surface=surface(coat)
-            for offset in [-.055,.055]:
-                points=[]
-                for z in height:
-                    x=center+offset;hit=coat_surface.ray_cast(Vector((x,-3,z)),Vector((0,1,0)),6)[0]
-                    if hit is not None:points.append((x,hit.y+.002,z))
-                if len(points)>1:curve('Dog subtle paw fold '+part+label,points,.0045,crease,node)
-    # A subdued hem stitch follows the tailored torso, with no floating trim.
+    # One hem seam continues around the back; hands and feet stay free of
+    # anatomical toe marks so every view reads as the same sculpted toy.
     hem=[]
-    for i in range(49):
-        x=-.64+1.28*i/48
-        hem.append(on_shirt(x,.625+.026*(abs(x)/.64)**2,.006))
-    curve('Dog garment hem stitching',hem,.004,jersey,body)
+    for i in range(48):
+        a=math.tau*i/48;direction=Vector((math.cos(a),math.sin(a),0));z=.645+.008*math.cos(2*a)
+        hit=shirt_surface.ray_cast(direction*3+Vector((0,.015,z)),-direction,6)[0]
+        if hit is not None:hem.append(tuple(hit+direction*.006))
+    curve('Dog garment hem stitching',hem,.004,jersey,body,True)
     garment_roles(root,jindo)

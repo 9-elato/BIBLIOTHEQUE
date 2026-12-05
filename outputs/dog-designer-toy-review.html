@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>라도·진도 실제 웹 모델 검토</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#ebe8e1;color:#332f2a;font:16px system-ui}header{padding:24px 36px}h1{margin:0 0 8px;font-size:27px}p{margin:0;color:#756e63}main{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 24px 24px}section{height:410px;background:#f5f3ee;border-radius:18px;overflow:hidden;position:relative}h2{font-size:17px;position:absolute;z-index:1;left:20px;top:4px}canvas{width:100%;height:100%;display:block}button{padding:9px 18px;margin:14px 8px 0 0;border:1px solid #ccc1b0;border-radius:20px;background:#fffaf2;cursor:pointer}output{margin-left:15px;color:#756e63}</style>
+<header><h1>라도 · 진도 | 실제 웹 모델</h1><p>사이트의 GLB·재질·관절 코드를 그대로 사용한 정면 / 측면 / 후면 검사</p><button id="idle">기본 대기</button><button id="walk">걷기</button><output id="status">모델 불러오는 중</output></header><main></main>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {prepareLabrador,animateLabrador} from '/src/labradorMotion.js';
+import {updateDogGarments} from '/src/dogGarments.js';
+const main=document.querySelector('main'),loader=new GLTFLoader(),views=[];let moving=false;
+document.querySelector('#idle').onclick=()=>{moving=false};document.querySelector('#walk').onclick=()=>{moving=true};
+try{
+ for(const [id,name,file] of [['labrador','라도','labrador_arsenal'],['jindo','진도','jindo_ufc']]){
+  const {scene:source}=await loader.loadAsync('/models/'+file+'.glb');
+  for(const [label,direction] of [['정면',[0,0,1]],['측면',[1,0,0]],['후면',[0,0,-1]]]){
+   const section=document.createElement('section');section.innerHTML='<h2>'+name+' · '+label+'</h2>';main.append(section);
+   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));section.append(renderer.domElement);renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.15;
+   const scene=new THREE.Scene(),model=prepareLabrador(source,id);scene.add(model.copy);
+   const pmrem=new THREE.PMREMGenerator(renderer),environment=new RoomEnvironment();scene.environment=pmrem.fromScene(environment,.04).texture;environment.dispose();pmrem.dispose();scene.environmentIntensity=.65;
+   scene.add(new THREE.HemisphereLight(0xffffff,0xa49a89,1.8));const light=new THREE.DirectionalLight(0xffffff,2.6);light.position.set(-3,6,5);scene.add(light);
+   const b=new THREE.Box3().setFromObject(model.copy),center=b.getCenter(new THREE.Vector3()),height=b.max.y-b.min.y;
+   const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,30);camera.position.copy(center).add(new THREE.Vector3(...direction).multiplyScalar(6));camera.lookAt(center);
+   views.push({section,renderer,scene,model,camera,height});
+  }
+ }
+ document.querySelector('#status').textContent='6개 보기 준비 완료';
+ let last=performance.now();
+ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
+  for(const v of views){const w=v.section.clientWidth,h=v.section.clientHeight;v.renderer.setSize(w,h,false);const span=v.height*1.24;v.camera.top=span/2;v.camera.bottom=-span/2;v.camera.left=-span*w/h/2;v.camera.right=span*w/h/2;v.camera.updateProjectionMatrix();animateLabrador(v.model,now/1000,dt,moving,false,0);updateDogGarments(v.model,now/1000,dt,{},moving);v.renderer.render(v.scene,v.camera)}requestAnimationFrame(frame)
+ }requestAnimationFrame(frame);
+}catch(error){document.querySelector('#status').textContent=error.message;console.error(error)}
+</script></html>
