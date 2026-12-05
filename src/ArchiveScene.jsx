@@ -228,7 +228,8 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     }
     const keyDown=e=>{
       const ui=status.current
-      if(ui.blocked||ui.mode==='overview'||observerMode(ui.mode)||!shortcutAllowed(e))return
+      const descentKey=s.ride?.kind==='hover'&&[...MOVE,'ControlLeft','ControlRight','Space','ShiftLeft','ShiftRight'].includes(e.code)&&!e.metaKey&&!e.altKey&&!e.target?.closest?.('input,textarea,select,[contenteditable]')
+      if(ui.blocked||ui.mode==='overview'||observerMode(ui.mode)||(!shortcutAllowed(e)&&!descentKey))return
       const command=shortcutAction(e)
       if(s.ride&&['KeyF','Space','ControlLeft','ControlRight'].includes(e.code)){e.preventDefault();if(e.code==='KeyF'&&!e.repeat)transportAction(s,'special');if(e.code==='Space'&&s.ride.kind==='skateboard'&&!e.repeat)transportAction(s,'jump');if(s.ride.kind==='hover')s.keys.add(e.code);return}
       if(command==='close'){brakeTransport();s.pointer=null;return}
@@ -355,7 +356,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     }
   },[gl,camera,scene])
   useEffect(()=>{
-    if(blocked){autoWalk.current=null;state.current.keys.clear();state.current.pointer=null;touch.current.clear();input.current?.reset()}
+    if(blocked){transportInput.current={vertical:0,boost:0};autoWalk.current=null;state.current.keys.clear();state.current.pointer=null;touch.current.clear();input.current?.reset()}
   },[blocked])
   useFrame(({camera},dt)=>{
     const s=state.current,portalBefore={x:s.x,z:s.z,level:s.level}
@@ -435,10 +436,10 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
       if(!s.seated){s.keys.clear()}
     }else{
       const vehicle=s.ride&&VEHICLES[s.ride.kind]
-      pose.current={amount:(vehicle?.seat||0)*(s.ride?.mount??1),transport:s.ride?.phase==='approaching'?null:s.ride?.kind,transportDistance:s.ride?.distance||0,transportSpeed:s.ride?.speed||0,climbing:Boolean(s.ladder)}
-      if(vehicle)visualY+=vehicle.lift*(s.ride.mount??1)+(s.ride.jump?.height||0)+(s.ride.float||0)+(s.ride.vibration||0)
+      pose.current={amount:((vehicle?.seat||0)+(s.ride?.landing||0)*.4)*(s.ride?.mount??1),transport:s.ride?.phase==='approaching'?null:s.ride?.kind,transportDistance:s.ride?.distance||0,transportSpeed:s.ride?.speed||0,climbing:Boolean(s.ladder)}
+      if(vehicle)visualY+=(vehicle.lift-(s.ride.bodyDrop||0))*(s.ride.mount??1)+(s.ride.jump?.height||0)+(s.ride.float||0)+(s.ride.vibration||0)
       if(quietMotion.kind==='quiet-spring-tea')s.bodyYaw=facingForMovement(s.bodyYaw,SPRING_CUP_SHELF.cup[0]-s.x,SPRING_CUP_SHELF.cup[2]-s.z,dt)
-      avatar.current.rotation.y=s.ride?s.ride.yaw:mode==='first'?-s.yaw:s.bodyYaw
+      avatar.current.rotation.y=s.ride&&s.ride.phase!=='approaching'?s.ride.yaw:mode==='first'?-s.yaw:s.bodyYaw
     }
     const privateId=s.seated?.seat.id.startsWith('cafe-private-')?s.seated.seat.id:null
     setPrivateSeat(privateId,s.seated?.phase==='seated')
@@ -455,7 +456,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     cinemaSeatMotion.clear();if(s.seated?.seat.recliner)cinemaSeatMotion.set(s.seated.seat.id,s.seated.recline||0)
     avatar.current.rotation.z=s.ride?.lean||0
     avatar.current.rotation.order='YXZ'
-    avatar.current.rotation.x=pose.current.recline||0
+    avatar.current.rotation.x=s.ride?.kind==='hover'?-(s.ride.lean||0):pose.current.recline||0
     if(s.ride&&s.ride.kind!=='hover'){const r=s.ride,a=rideHeight(s.x-Math.sin(r.yaw)*.55,s.z-Math.cos(r.yaw)*.55,world,s.level),b=rideHeight(s.x+Math.sin(r.yaw)*.55,s.z+Math.cos(r.yaw)*.55,world,s.level);avatar.current.rotation.x=a!==null&&b!==null?Math.atan2(b-a,1.1):0}
     visualY+=bookBarFloorLift(s.x,s.z,s.level,pose.current.amount||0)+alleyFloorLift(s.x,s.z)
     avatar.current.position.set(s.x,visualY*WORLD_HEIGHT_SCALE,s.z)

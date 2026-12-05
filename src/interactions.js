@@ -22,7 +22,11 @@ import {canToggleGlassDoor} from './greenhouseLayout.js'
 export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bookcases=[], heldBook, canPlace=false,world},prepareSeat=false) {
   const near = (x,z,r=1.8) => (s.x-x)**2+(s.z-z)**2<r*r
   if(s.ride&&s.ride.kind!=='hover')return {type:'transport',label:['boarding','dismounting'].includes(s.ride.phase)?'탑승·하차 중':'멈추고 여기에 주차'}
-  if(s.ride?.kind==='hover'&&s.ride.altitude>.2)return null
+  if(s.ride?.kind==='hover'){
+    if(s.ride.altitude>.85)return null
+    const action=interactionAt({...s,ride:null,level:s.ride.ground},{entranceOpen,gateReady,gateOpening,bookcases,heldBook,canPlace,world},false)
+    return action&&['seat','ladder','quiet','meadowRest','verandaTea','verandaMeditation'].includes(action.type)?{type:'wait',label:'지상으로 내려온 뒤 이용할 수 있어요'}:action
+  }
   if(transportFor(s.character)!=='hover'&&canBoardTransport(s))return {type:'transport',label:VEHICLES[transportFor(s.character)].label+' 타기'}
   if(s.ladder)return {type:'ladderExit',label:s.ladder.blocked?(s.ladder.phase==='boarding'?'탑승 경로 대기 중 · E 취소':'하차 공간 대기 중'):'W/S 오르내리기 · A/D 레일 사다리 이동 · E 내려오기'}
   if (s.seated) {

@@ -51,22 +51,22 @@ def ball(name,p,size,m):
  bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=12,radius=1,location=pos(p));o=bpy.context.object;o.scale=(size[0],size[2],size[1]);return finish(o,name,m)
 brass=mat('Aged brass',(.45,.31,.11),.38,.7);wicker=mat('Honey rattan',(.51,.34,.17),.85);red=mat('Rear red glass',(.38,.025,.02),.3)
 for kind in ['bicycle','motorcycle']:
- root(kind);v=SPECS[kind];motor=kind=='motorcycle';r=v['wheel'];front=v['front'];rear=v['rear'];paint=green if motor else cream
+ root(kind);v=SPECS[kind];motor=kind=='motorcycle';r=v['wheel'];front=v['front'];rear=v['rear'];gx,gy,gz=v['grips'];paint=green if motor else cream
  wheel(rear,r,.17 if motor else .065,kind)
  steering=pivot('Steering assembly',(0,.90,front+.17),'steering')
  wheel(front,r,.17 if motor else .065,kind)
  for x in [-.13,.13]:rod('Front fork',(x,r,front),(x,.98,front+.17),.035 if motor else .022,steel)
- rod('Handle riser',(0,.9,front+.17),(0,v['grips'][1],-.40),.032,steel)
- rod('Swept handlebar',(-v['grips'][0],v['grips'][1],-.40),(v['grips'][0],v['grips'][1],-.40),.025,steel)
+ rod('Handle riser',(0,.9,front+.17),(0,gy,gz),.032,steel)
+ rod('Swept handlebar',(-v['grips'][0],gy,gz),(v['grips'][0],gy,gz),.025,steel)
  for sign in [-1,1]:
-  x=sign*v['grips'][0];rod('Leather grip',(x-sign*.075,v['grips'][1],-.40),(x+sign*.075,v['grips'][1],-.40),.038,leather)
+  x=sign*v['grips'][0];rod('Leather grip',(x-sign*.075,gy,gz),(x+sign*.075,gy,gz),.038,leather)
  if motor:
   ball('Round headlamp',(0,1.0,front-.02),(.16,.16,.07),brass);ball('Headlamp lens',(0,1.0,front-.075),(.13,.13,.025),cream)
   for sign in [-1,1]:
    rod('Mirror stalk',(sign*.29,1.08,-.41),(sign*.49,1.31,-.39),.012,steel);ball('Oval mirror',(sign*.49,1.32,-.39),(.085,.06,.018),steel)
   box('Speedometer',(0,1.1,-.48),(.13,.08,.12),rubber,.035)
  else:
-  ball('Brass bell',(.24,1.065,-.40),(.065,.035,.065),brass)
+  ball('Brass bell',(.23,gy+.045,gz),(.065,.035,.065),brass)
   box('Basket base',(0,.76,front-.015),(.43,.025,.30),wicker,.018)
   for y in [.79,.84,.89,.94]:
    for x in [-.22,.22]:rod('Rattan weave',(x,y,front-.16),(x,y,front+.13),.012,wicker)
@@ -79,25 +79,31 @@ for kind in ['bicycle','motorcycle']:
  # Curved step-through frame, separate rear triangle and head tube.
  points=[(0,r,rear),(0,.40,.30),(0,.36,-.15),(0,.55,-.55),(0,.91,front+.17)]
  for i in range(len(points)-1):rod('Curved frame',points[i],points[i+1],.055 if motor else .029,paint)
- for a,b in [((0,r,rear),(0,.77,.2)),((0,.77,.2),(0,.37,.02)),((0,.77,.2),(0,.91,front+.17))]:rod('Frame tube',a,b,.043 if motor else .023,paint)
+ for a,b in [((0,r,rear),(0,v['saddle'][1]-.04,.2)),((0,v['saddle'][1]-.04,.2),(0,.37,.02)),((0,v['saddle'][1]-.04,.2),(0,.91,front+.17))]:rod('Frame tube',a,b,.043 if motor else .023,paint)
  box('Leather saddle',v['saddle'],(.43,.13,.5 if motor else .32),leather,.07)
  rod('Saddle post',(0,.4,.16),(0,v['saddle'][1],.16),.025,steel)
  box('Rear reflector',(0,.58,rear+.12),(.12,.07,.04),red,.018)
  if motor:
-  ball('Rounded fuel tank',(0,.73,-.18),(.255,.20,.34),paint)
-  for sign in [-1,1]:ball('Rabbit tank emblem',(sign*.247,.77,-.18),(.008,.045,.065),brass)
+  ball('Rounded fuel tank',(0,.66,-.49),(.255,.16,.25),paint)
+  for sign in [-1,1]:ball('Rabbit tank emblem',(sign*.247,.69,-.49),(.008,.045,.065),brass)
   box('Engine block',(0,.46,-.03),(.44,.3,.38),steel,.055)
   for y in [.34,.39,.44,.49,.54,.59]:box('Engine cooling fin',(0,y,-.03),(.47,.014,.35),rubber,.003)
   for x in [-.27,.27]:rod('Exhaust header',(x,.52,-.18),(x,.25,.2),.04,steel);rod('Exhaust silencer',(x,.25,.2),(x,.25,.83),.055,steel)
-  for x in [-v['footX'],v['footX']]:box('Foot peg',(x,.32,.06),(.18,.05,.23),rubber,.012)
+  for x in [-v['footX'],v['footX']]:box('Foot peg',(x,v['crank'][1],v['crank'][2]),(.18,.05,.23),rubber,.012)
  else:
-  crank=pivot('Pedal crank',(0,.37,.02),'crank')
+  _,cy,cz=v['crank'];radius=v['pedalRadius']
+  crank=pivot('Pedal crank',(0,cy,cz),'crank')
   for sign in [-1,1]:
-   x=sign*v['footX'];rod('Crank arm',(x,.37,.02),(x,.37,.02+sign*.12),.018,steel)
-   pedal=pivot('Pedal '+str(sign),(x,.37,.02+sign*.12),'pedal')
-   box('Pedal tread',(x,.37,.02+sign*.12),(.16,.035,.17),leather,.012);close_pivot(pedal)
+   x=sign*v['footX'];rod('Crank arm',(x,cy,cz),(x,cy,cz+sign*radius),.018,steel)
+   pedal=pivot('Pedal '+str(sign),(x,cy,cz+sign*radius),'pedal')
+   box('Pedal tread',(x,cy,cz+sign*radius),(.16,.035,.17),leather,.012);close_pivot(pedal)
   close_pivot(crank)
-  for y in [.30,.43]:rod('Chain run',(.16,y,.02),(.16,r,rear),.009,steel)
+  for i in range(28):
+   phase=i*math.tau/28;dy=r-cy;dz=rear-cz;length=math.hypot(dy,dz)
+   y=(r+cy)/2+dy/2*math.cos(phase)+dz/length*.065*math.sin(phase)
+   z=(rear+cz)/2+dz/2*math.cos(phase)-dy/length*.065*math.sin(phase)
+   link=ball('Moving chain link',(.16,y,z),(.012,.014,.024),steel);link['transportPart']='chain';link['chainPhase']=phase
+
   for x in [-.16,.16]:rod('Rear rack',(x,.7,.46),(x,.7,.95),.014,brass)
   for z in [.48,.63,.78,.93]:rod('Rack crossbar',(-.16,.7,z),(.16,.7,z),.012,brass)
  stand=pivot('Parking stand',(.12,.38,.25),'stand');rod('Stand leg',(.12,.38,.25),(.43,.015,.42),.018,steel);close_pivot(stand)
@@ -116,7 +122,7 @@ root('station')
 park=PLAN['parkingZ']
 box('Flush paving base',(0,-.06,0),(PLAN['width'],.12,PLAN['depth']),cream,.015)
 for x in [-3.15,3.15]:box('Canopy post',(x,1.4,park+1.8),(.16,2.8,.16),green)
-box('Shelter roof',(0,2.86,park+.05),(6.8,.15,3.2),green,.05)
+box('Shelter roof',(0,2.86,park+.1),(6.8,.15,3.8),green,.05)
 box('Fascia',(0,2.65,park-1.45),(6.5,.29,.08),cream,.015)
 light=mat('Warm shelter lamp',(.95,.83,.57),.45)
 light.node_tree.nodes.get('Principled BSDF').inputs['Emission Color'].default_value=(1,.72,.34,1)

@@ -1,4 +1,4 @@
-import {poseTransportFeet,transportAnchor,anchorWorld} from './transportPose.js'
+import {createTransportFoot,disposeTransportFoot,poseTransportFeet,transportAnchor,anchorWorld} from './transportPose.js'
 import {isFoxFamily,isGhostFamily,isDogFamily,characterProfile} from './avatarCharacters.js'
 import {HAND_SIGN,avatarHandNodes,createCupPose,poseCinemaCup,poseCinemaBucket,createMouthProbe,avatarMouthPoint} from './avatarHandPose.js'
 import {drinkGripPoint,createSeatDrinkPose,poseSeatDrinkCup} from './seatDrinkPose.js'
@@ -36,11 +36,13 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
  const strawTip=cinemaStrawTip(character)
  const seatCupPose=useMemo(createSeatDrinkPose,[])
  const arms=useRef({left:null,right:null})
+ const transportFeet=useRef([])
  const snackHead=useRef(null)
  useLayoutEffect(()=>{
   const value={left:createCinemaArm(rig.hand,character),right:createCinemaArm(rig.right,character)};arms.current=value
+  transportFeet.current=rig.feet.map(createTransportFoot)
   snackHead.current=createCinemaHead(model,root.current,character)
-  return()=>{restoreCinemaHead(snackHead.current);disposeCinemaArm(value.left);disposeCinemaArm(value.right);arms.current={left:null,right:null}}
+  return()=>{transportFeet.current.forEach(disposeTransportFoot);restoreCinemaHead(snackHead.current);disposeCinemaArm(value.left);disposeCinemaArm(value.right);arms.current={left:null,right:null}}
  },[rig,character])
  useFrame(()=>restoreCinemaHead(snackHead.current),-2.5)
  useFrame((_,dt)=>{
@@ -104,12 +106,13 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    }
    poseCinemaArm(drinking?arms.current.left:arms.current.right,rig.target,0)
   }else {
-   const reading=book&&(!drink||bar?.stage==='parked')&&avatarActionState(pose?.current).carry,climbing=pose?.current?.climbing,handlebar=['bicycle','motorcycle'].includes(pose?.current?.transport)
+   const reading=book&&(!drink||bar?.stage==='parked')&&avatarActionState(pose?.current).carry,climbing=pose?.current?.climbing,handlebar=['bicycle','motorcycle'].includes(pose?.current?.transport),balancing=pose?.current?.transport==='skateboard'
    const carriedBook=reading?root.current.parent.getObjectByName('Carried book'):null
    carriedBook?.updateWorldMatrix(true,true)
    for(const side of ['left','right']){
-    const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(handlebar||drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
+    const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(handlebar||balancing||drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
     if(handlebar){hand.target.fromArray(anchorWorld(player.current.ride,transportAnchor(player.current.ride,'grip',-HAND_SIGN[side]))).applyMatrix4(rig.inverse)}
+    else if(balancing)hand.target.set(HAND_SIGN[side]*(.45+(player.current.ride.special>0?.09:.035)*Math.sin((player.current.ride.elapsed||0)*3)),.63,.14)
     else if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.fromArray(drinkGripPoint(drink));if(drink.cocktailId&&side==='right')hand.target.x*=-1;hand.target.applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
     else if(drying)hand.target.copy(dryTowel.current.position).add(rig.delta.set(HAND_SIGN[side]*.24,0,.015))
     else if(carriedBook)hand.target.set(-HAND_SIGN[side]*.32,-.05,.03).applyMatrix4(carriedBook.matrixWorld).applyMatrix4(rig.inverse)
@@ -118,7 +121,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
     hand.reach=MathUtils.damp(hand.reach,active?(handlebar?player.current.ride.mount??1:1):0,12,Math.min(dt,.1))
     if(hand.reach<.001)hand.reach=0
     ghostHand(side,hand.target,hand.reach)
-    rig.target.copy(hand.target).applyMatrix4(root.current.matrixWorld);poseCinemaArm(arms.current[side],rig.target,hand.reach)
+    rig.target.copy(hand.target).applyMatrix4(root.current.matrixWorld);poseCinemaArm(arms.current[side],rig.target,hand.reach,handlebar||balancing)
    }
   }
   if(cup.current&&drink&&!bar){
@@ -127,7 +130,9 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    if(rig.hand){rig.hand.updateWorldMatrix(true,true);rig.box.setFromObject(rig.hand).applyMatrix4(rig.inverse);rig.box.getSize(rig.size);rig.box.getCenter(rig.center);if(drink.cocktailId){rig.delta.fromArray(drinkGripPoint(drink));cup.current.position.copy(rig.center).sub(rig.delta)}else cup.current.position.set(rig.center.x+.06,rig.box.min.y+rig.size.y*.3,rig.box.max.z+.06)}
    else cup.current.position.set(.27,.75-(pose?.current?.amount||0)*.25,.52)
   }
-  poseTransportFeet(rig.feet,player?.current?.ride)
+  const vehicle=player?.current?.ride
+  if(vehicle?.kind==='motorcycle')for(const name of ['Sculpted_ear_L','Sculpted_ear_R']){const ear=model.getObjectByName(name);if(ear)ear.rotation.x-=Math.min(1,vehicle.speed/6.8)*.10}
+  poseTransportFeet(transportFeet.current,vehicle)
  },-1)
  return <group name="Avatar accessories" ref={root} userData={{noCameraCollision:true}}>
   <SpringExitDrops player={player}/>

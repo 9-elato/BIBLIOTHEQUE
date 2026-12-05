@@ -45,7 +45,7 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    if(s.seated&&!d.life)d.life=s.walkingCamera||{yaw:s.yaw,pitch:s.pitch,zoom:zoom.current}
    if(!s.seated&&d.life){s.yaw=d.life.yaw;s.pitch=d.life.pitch;zoom.current=d.life.zoom;s.manualOrbit=true;d.manualUntil=performance.now()+2400;d.life=null;s.walkingCamera=null}
    const manual=input.current?.dragging()||performance.now()<d.manualUntil
-   if(moving.current&&prefs.autoFollow&&!manual)s.manualOrbit=false
+   if((moving.current||s.ride?.speed>.1)&&prefs.autoFollow&&!manual)s.manualOrbit=false
    const lifestyle=!!s.seated&&(current==='lifestyle'||current==='third'&&prefs.autoLifestyle),third=current==='third'||current==='lifestyle'||!!s.ride||current==='inspect'&&!d.target&&d.saved?.mode==='third'
    let yaw=third&&prefs.autoFollow&&!s.manualOrbit?behindViewYaw(s.ride?s.ride.yaw:s.bodyYaw):s.yaw+(current==='first'&&s.seated&&!veranda?Math.PI:0)
    if(lifestyle&&!manual)yaw=-s.seated.seat.turn-(p.recline>.1?.7:.65)
@@ -55,7 +55,7 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    v.eye.set(s.x,visualY*WORLD_HEIGHT_SCALE+(sea?sea.eye:1.65-.65*p.amount-.65*(p.recline||0)/(Math.PI/2)),s.z)
    const rideCamera=s.ride?transportCamera(s.ride.kind,s.ride.speed):null
    const distance=(s.ride?rideCamera.distance:contextualCameraDistance(prefs.distance,zone,prefs.autoDistance))/zoom.current
-   if(third){const elevation=s.ride ? .78 : lifestyle&&!manual ? .42 : sea?Math.atan(sea.elevation):.57+s.pitch;v.delta.set(-sin*Math.cos(elevation),Math.sin(elevation),cos*Math.cos(elevation));v.goal.copy(v.eye).addScaledVector(v.delta,distance);v.look.copy(v.eye)}
+   if(third){const elevation=s.ride ? THREE.MathUtils.clamp(rideCamera.elevation+s.pitch*.55,.2,1.25) : lifestyle&&!manual ? .42 : sea?Math.atan(sea.elevation):.57+s.pitch;v.delta.set(-sin*Math.cos(elevation),Math.sin(elevation),cos*Math.cos(elevation));v.goal.copy(v.eye).addScaledVector(v.delta,distance);v.look.copy(v.eye)}
    else{v.goal.copy(v.eye);v.look.set(s.x+sin*5,v.eye.y-Math.tan(s.pitch)*5,s.z-cos*5)}
    if(special&&d.orbit&&(current!=='inspect'||d.target)){const o=d.orbit,preset=current==='cinematic'?cinematicView(zone,reduced?0:d.time):null,angle=o.yaw+(preset?.yaw||0),pitch=preset?.pitch??o.pitch,r=preset?.distance??o.distance;v.eye.copy(o.center);if(preset)v.eye.y+=preset.lift;v.goal.copy(v.eye).add(v.delta.set(-Math.sin(angle)*Math.cos(pitch),Math.sin(pitch),Math.cos(angle)*Math.cos(pitch)).multiplyScalar(r));v.look.copy(v.eye)}
    if(!special&&s.skyGaze&&['meadow-rest','terrace-sofa'].includes(s.seated?.seat.id)&&s.seated.phase==='seated'){v.goal.set(s.x,visualY*WORLD_HEIGHT_SCALE+.35,s.z);v.look.set(s.x+Math.sin(s.yaw)*4,visualY*WORLD_HEIGHT_SCALE+8,s.z-Math.cos(s.yaw)*4)}

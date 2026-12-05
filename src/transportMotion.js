@@ -44,7 +44,7 @@ export function boardTransport(p,world){
  const spot=parkedTransport(kind),v=VEHICLES[kind],c=Math.cos(spot.yaw),s=Math.sin(spot.yaw)
  for(const side of [1,-1]){const distance=v.width/2+.32,target={x:spot.x+side*distance*c,z:spot.z-side*distance*s,level:spot.level},path=findClickPath(p,target,world,2000)
   if(!path)continue
-  p.ride={kind,character:p.character,phase:'approaching',path,spot:{...spot},x:spot.x,z:spot.z,ground:spot.level,yaw:spot.yaw,speed:0,distance:0,elapsed:0,mount:0,lean:0,steer:0,engine:false,light:false,autoLight:true,boostEnergy:1,side}
+  p.ride={kind,character:p.character,phase:'approaching',path,spot:{...spot},x:spot.x,z:spot.z,ground:spot.level,yaw:spot.yaw,speed:0,distance:0,elapsed:0,mount:0,bodyDrop:v.lift,lean:0,steer:0,engine:false,light:false,autoLight:true,boostEnergy:1,side}
   publishTransport(transportHud(p));return true
  }return false
 }
@@ -67,9 +67,9 @@ export function advanceTransport(p,direction,dt,world,brake=false){const r=p.rid
  const delta=clamp(dt,0,.05),v=VEHICLES[r.kind];if(brake&&['approaching','boarding','dismounting'].includes(r.phase))return;r.elapsed+=delta;r.special=Math.max(0,(r.special||0)-delta);r.starting=Math.max(0,(r.starting||0)-delta);r.vibration=r.kind==='motorcycle'&&r.engine?Math.sin(r.elapsed*45)*.0025:0
  if(r.autoLight)r.light=world.time==='evening';r.blocked=false
  if(r.phase==='approaching'){if(brake)return;const target=r.path[0];if(target){const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz),step=Math.min(d,1.8*delta),next=movePlayer(p,dx/Math.max(d,.001)*step,dz/Math.max(d,.001)*step,world);if(Math.hypot(next.x-p.x,next.z-p.z)<step*.5){r.blocked=true;return}Object.assign(p,next);p.bodyYaw=Math.atan2(-dx,-dz);if(d<.06)r.path.shift();return}r.phase='boarding';r.elapsed=0;r.from={x:p.x,z:p.z,level:p.level};publishTransport(transportHud(p));return}
- if(r.phase==='boarding'||r.phase==='dismounting'){if(brake)return;const entering=r.phase==='boarding',t=smooth(r.elapsed/1.1),start=entering?r.from:r.spot,end=entering?r.spot:r.exit;p.x=start.x+(end.x-start.x)*t;p.z=start.z+(end.z-start.z)*t;p.level=start.level+(end.level-start.level)*t;p.bodyYaw=r.yaw;r.mount=entering?t:1-t
+ if(r.phase==='boarding'||r.phase==='dismounting'){if(brake)return;const entering=r.phase==='boarding',t=smooth(r.elapsed/1.1),start=entering?r.from:r.spot,end=entering?r.spot:r.exit;const x=start.x+(end.x-start.x)*t,z=start.z+(end.z-start.z)*t,level=start.level+(end.level-start.level)*t;if(walkHeight(x,z,level,world)===null){r.elapsed=Math.max(0,r.elapsed-delta);r.blocked=true;return}p.x=x;p.z=z;p.level=level;p.bodyYaw=r.yaw;r.mount=entering?t:1-t
   if(t===1){if(entering){r.phase='stopped';r.engine=r.kind==='motorcycle';r.starting=r.engine?.7:0;r.x=p.x;r.z=p.z}else{parkTransport(r.kind,r.spot);p.ride=null;publishTransport(transportHud(p))}}return}
- const controls=direction.throttle!==undefined,throttle=clamp(controls?direction.throttle:Math.hypot(direction.x,direction.z),0,1),steer=clamp(direction.steer||0,-1,1),input=throttle>.05||Math.abs(steer)>.05
+ const controls=direction.throttle!==undefined,throttle=clamp(controls?direction.throttle:Math.hypot(direction.x||0,direction.z||0),0,1),steer=clamp(direction.steer||0,-1,1),input=throttle>.05||Math.abs(steer)>.05
  if(!input)r.braking=false
  brake=brake||r.braking||direction.brake||r.pendingDismount||r.kind==='motorcycle'&&(!r.engine||r.starting>0)
  let angle=0;if(controls)angle=-steer*.6;else if(throttle>.05)angle=Math.atan2(Math.sin(Math.atan2(-direction.x,-direction.z)-r.yaw),Math.cos(Math.atan2(-direction.x,-direction.z)-r.yaw))
@@ -80,7 +80,7 @@ export function advanceTransport(p,direction,dt,world,brake=false){const r=p.rid
  const limit=onAlleyGround(p.x,p.z)?2.1:v.speed,target=brake?0:Math.min(onAlleyGround(p.x,p.z)?2.1:Infinity,limit*throttle*(boost?1.2:1))*(controls?1:Math.max(0,Math.cos(angle))**2),rate=target>r.speed?v.acceleration:v.brake;r.speed+=clamp(target-r.speed,-rate*delta,rate*delta)
  const distance=r.speed*delta,steps=Math.max(1,Math.ceil(distance/.04))
  for(let i=0;i<steps;i++){const x=p.x-Math.sin(r.yaw)*distance/steps,z=p.z-Math.cos(r.yaw)*distance/steps,h=rideSupport(x,z,r.yaw,r.kind,world,p.level);if(h===null||Math.abs(h-p.level)>.1){r.speed=0;r.blocked=true;break}p.x=x;p.z=z;p.level=h;r.distance+=distance/steps}
- r.x=p.x;r.z=p.z;r.ground=p.level;p.bodyYaw=r.yaw;r.lean=-r.steer*Math.min(1,r.speed/v.speed)*.22;r.phase=r.speed>.02?(brake?'braking':'riding'):'stopped'
+ r.bodyDrop+=(v.lift*(1-smooth(r.speed/.8))-(r.bodyDrop||0))*Math.min(1,delta*8);r.x=p.x;r.z=p.z;r.ground=p.level;p.bodyYaw=r.yaw;r.lean=-r.steer*Math.min(1,r.speed/v.speed)*.22;r.phase=r.speed>.02?(brake?'braking':'riding'):'stopped'
  if(r.jump){r.jump.time+=delta;r.jump.height=.3*Math.sin(Math.PI*Math.min(1,r.jump.time/.65));if(r.jump.time>=.65){r.jump=null;r.landing=.2;r.soundEvent=(r.soundEvent||0)+1}}r.landing=Math.max(0,(r.landing||0)-delta)
  if(r.pendingDismount&&r.speed===0&&!r.jump){const exit=exitPoint(p,world);if(exit){r.exit=exit;r.spot={x:p.x,z:p.z,level:p.level,yaw:r.yaw};r.phase='dismounting';r.elapsed=0;r.engine=false}else{r.blocked=true;r.pendingDismount=false;r.braking=false}}
 }
