@@ -1,3 +1,4 @@
+import WorldEntryReady from './WorldEntryReady.jsx'
 import {createFlightCollision} from './flightCollision.js'
 import {useTransportAudio} from './useTransportAudio.js'
 import {advanceTavern,openTavernDoor} from './tavernState.js'
@@ -484,7 +485,7 @@ function Overhead({end}) {
   const zoom=Math.min(size.width/(end+23),size.height/41)
   return <OrthographicCamera ref={ref} makeDefault position={[(end-19)/2,65,-6]} zoom={zoom} near={.1} far={180}/>
 }
-function ArchiveScene({cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[],placements={},canPlace=false,onPlaceNearby,onPick,onGenre,mode='third',weather,time,blocked,joy,onZone,teleport,onDoor,character,heldBook,season,onOpenNotes,onInteraction,onRead,onSeatStatus}) {
+function ArchiveScene({onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[],placements={},canPlace=false,onPlaceNearby,onPick,onGenre,mode='third',weather,time,blocked,joy,onZone,teleport,onDoor,character,heldBook,season,onOpenNotes,onInteraction,onRead,onSeatStatus}) {
   const playerPosition=useRef({x:0,z:23,level:0})
   const entranceDoor=useMemo(()=>({open:false,amount:0}),[])
   const gardenDoor=useMemo(()=>({open:false,amount:0,hold:0}),[])
@@ -536,7 +537,7 @@ function ArchiveScene({cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[
     </>}
     </group>}</group></SeasonContext.Provider><Weather weather={weather}/>
     <WalkControl time={time} gardenDoor={gardenDoor} cafeDoor={cafeDoor} entranceDoor={entranceDoor} playerPosition={playerPosition} verandaDoor={verandaDoor} blanket={blanket} onBlanket={onBlanket} glassDoor={glassDoor} studyDoor={studyDoor} onMusic={onMusic} ladders={ladders} onExperience={onExperience} onCloseSecret={()=>{setOpen(false);setGateReady(false);studyDoor.open=false}} mode={mode} blocked={blocked} joy={joy} books={books} onZone={reportZone} teleport={teleport} character={character} heldBook={heldBook} layout={layout} entranceOpen={entranceOpen} gateReady={gateReady} gateOpening={open&&!gateReady} onKey={unlock} onInteraction={onInteraction} onToggleEntrance={setEntranceOpen} onOpenNotes={onOpenNotes} onGenre={onGenre} onTravel={onDoor} onRead={onRead} canPlace={canPlace} onPlaceNearby={onPlaceNearby} onSeatStatus={onSeatStatus}/>
-    <SceneBudget/>
+    <WorldEntryReady onReady={onWorldReady} onError={onWorldError}/><SceneBudget/>
     {profiling&&<FrameProfiler/>}
     {map&&<Overhead end={layout.end}/>}
   </Canvas>

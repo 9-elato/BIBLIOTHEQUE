@@ -1,6 +1,9 @@
 import {useGLTF} from '@react-three/drei'
 import {decodeModel} from './modelTransfer'
 const urls=new Map()
+const pending=new Set()
+export const pendingLibraryModels=()=>[...pending]
+export const resetPendingLibraryModels=()=>pending.clear()
 function modelUrl(url){
  if(import.meta.env.DEV||typeof DecompressionStream==='undefined')return url
  let entry=urls.get(url)
@@ -18,4 +21,9 @@ function modelUrl(url){
  return entry.url
 }
 // GLTFLoader and React Suspense still manage parsing, errors and cache reuse.
-export function useLibraryModel(url){return useGLTF(modelUrl(url))}
+export function useLibraryModel(url){
+ pending.add(url)
+ const model=useGLTF(modelUrl(url))
+ pending.delete(url)
+ return model
+}

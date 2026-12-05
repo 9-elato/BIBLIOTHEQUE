@@ -10,6 +10,7 @@ export default class SceneBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     console.error('3D 서재를 불러오지 못했습니다.', error, info)
+    this.props.onError?.(error)
   }
 
   render() {
