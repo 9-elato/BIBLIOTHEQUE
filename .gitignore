@@ -16,3 +16,6 @@ __pycache__/
 /outputs/character-detail-release/
 /outputs/character-release/
 /outputs/dog-designer-toy-release/
+
+# Supabase CLI cache (never deployment source).
+/supabase/.temp/

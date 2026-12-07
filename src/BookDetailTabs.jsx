@@ -1,0 +1,8 @@
+import React,{useState} from 'react'
+import {recordAccount} from './recordStorage.js'
+const tabs=[['info','작품 정보'],['record','내 기록'],['analysis','문학 분석'],['history','독서 이력']]
+export default function BookDetailTabs({bookId,children}){
+ const key='mll-book-section:'+recordAccount()+':'+bookId
+ const [tab,setTab]=useState(()=>{try{const value=sessionStorage.getItem(key);return tabs.some(([id])=>id===value)?value:'info'}catch{return 'info'}})
+ return <section className="book-detail-sections"><nav className="book-detail-tabs" aria-label="책 상세 영역">{tabs.map(([id,label])=><button key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);try{sessionStorage.setItem(key,id)}catch{}}}>{label}</button>)}</nav>{children(tab)}</section>
+}

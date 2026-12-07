@@ -1,0 +1,4 @@
+[functions.book-analysis]
+# Both verified account JWTs and short-lived, server-verified private-share
+# tokens are supported. Authentication and quotas are enforced in handler.mjs.
+verify_jwt = false

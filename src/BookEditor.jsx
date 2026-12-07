@@ -19,10 +19,11 @@ export default function BookEditor({book,initialStatus='읽고 싶음',onSave,on
    <label>분류<select value={f.category} onChange={e=>upd('category',e.target.value)}>{CATEGORIES.slice(1).map(c=><option key={c}>{c}</option>)}</select></label>
    <label>상태<select value={f.status} onChange={e=>upd('status',e.target.value)}>{STATUSES.map(c=><option key={c}>{c}</option>)}</select></label>
    <label>별점<select value={f.rating||0} onChange={e=>upd('rating',+e.target.value)}><option value={0}>미평가</option>{STAR_RATINGS.map(n=><option key={n} value={n}>★ {n.toFixed(1)}</option>)}</select></label>
+  </div><details className="book-advanced"><summary>상세 정보 · 표지와 책등</summary><div className="edit-grid">
    {[['translator','역자'],['publisher','출판사'],['keywords','키워드'],['publicationYear','출판 연도'],['country','국가'],['language','원어'],['movement','문학 사조']].map(([key,label])=><label key={key}>{label}<input value={f[key]||''} onChange={e=>upd(key,e.target.value)}/></label>)}
    <label>페이지 수<input type="number" min="1" step="1" value={f.pages??''} onChange={e=>upd('pages',e.target.value)}/></label><label>완독일<input type="date" value={f.completed||''} onChange={e=>upd('completed',e.target.value)}/></label><label>책 색상<input type="color" value={f.color||'#b97d56'} onChange={e=>upd('color',e.target.value)}/></label>
    <BookImageFields book={f} onChange={patch=>draft.set(q=>({...q,...patch}))} onBusy={setBusy} disabled={busy||saving}/>
-  </div><p className="help-text">저장하면 장르에 맞는 도서관 서가에 자동으로 꽂힙니다. 이미 정한 자리는 유지됩니다.</p></fieldset>
+  </div></details><p className="help-text">저장하면 장르에 맞는 도서관 서가에 자동으로 꽂힙니다. 이미 정한 자리는 유지됩니다.</p></fieldset>
   <fieldset disabled={saving} className="editor-writing"><h3 className="editor-info-title">{f.title||'나의 독서 기록'}</h3><ReadingPreferences/><label>개인 독서 감상 (계정 비공개)<textarea rows="10" value={f.notes||''} onChange={e=>upd('notes',e.target.value)}/></label><label>개인 인용문 (계정 비공개)<textarea rows="5" value={f.quote||''} onChange={e=>upd('quote',e.target.value)}/></label></fieldset>
   <p role="status" className="draft-status">{draft.status}</p>{error&&<p role="alert">{error}</p>}
   <div className="editor-buttons wide"><button disabled={busy||saving} className="accent" onClick={save}><Save size={16}/>{saving?'저장 중…':'기록 저장'}</button><button disabled={saving} onClick={onCancel}>닫기 · 임시 기록 유지</button>{book&&<button className="danger" disabled={saving} onClick={async()=>{if(confirm('이 책을 삭제하시겠습니까?')){const result=await onDelete(book.id);if(result!==false)draft.clear()}}}><Trash2 size={16}/>삭제</button>}</div>

@@ -24,7 +24,7 @@ try{
   console.log('PASS book detail action rows',width)
  }
  await page.setViewportSize({width:1366,height:900})
- const archive=page.locator('.literary-archive');await archive.getByLabel('국가',{exact:true}).fill('France');await archive.getByLabel('출판 연도',{exact:true}).fill('1810')
+ await page.getByRole('button',{name:'문학 분석',exact:true}).click();const archive=page.locator('.literary-archive');await archive.getByLabel('국가',{exact:true}).fill('France');await archive.getByLabel('출판 연도',{exact:true}).fill('1810')
  await archive.locator('summary').filter({hasText:'주제·상징'}).click();const themes=archive.locator('details').filter({has:page.locator('summary').filter({hasText:'주제·상징'})});await themes.getByLabel('내가 쓴 기록',{exact:true}).fill('비공개 상징 기록');await themes.getByLabel('가져온 AI 분석 · 검토 필요').fill('검토할 분석')
  await archive.getByRole('button',{name:'문학 기록 저장',exact:true}).click();await page.getByText('문학 기록을 저장했습니다.',{exact:true}).waitFor()
  console.log('ARCHIVE SAVED');await page.getByRole('button',{name:'서가로 돌아가기',exact:true}).click();await shelf.getByRole('button',{name:'여러 권 선택·이동'}).click();await page.locator('.shelf-spine').first().click();await shelf.getByLabel('새 컬렉션 이름').fill('테스트 컬렉션');await shelf.getByRole('button',{name:'컬렉션 만들기'}).click()
