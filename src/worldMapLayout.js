@@ -1,3 +1,4 @@
+import {CINEMA_ROOM} from './cinemaRoomLayout.js'
 import {alleyZ} from './alleyPlacement.js'
 import {GREENHOUSE_REGIONS} from './greenhouseLayout.js'
 import {SPRING_COURT,COURT_DOOR,COURT_DECK_OPENING,BASEMENT_BOUNDS,BASEMENT_PORTAL,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION} from './basementLayout.js'
@@ -75,7 +76,7 @@ export function floors(){return [
   room('alley','작은 골목',ALLEY_LANE,[-8,alleyZ(114.2)],'outdoor'),
   room('estate','도서관 산책길',[-12,-6,alleyZ(55),alleyZ(60)],[-9,alleyZ(57.2)],'outdoor'),
   room('cafe','북카페',[cafeX(-34),cafeX(-16),cafeZ(15),cafeZ(31)],[-25,alleyZ(78.2)]),
-  room('cafe','북카페 영화관',[cafeX(-34),cafeX(-16),cafeZ(32),cafeZ(cinemaZ(48))],[-25,alleyZ(96)]),
+  room('cafe','북카페 영화관',[cafeX(-34),cafeX(-16),cafeZ(32),cafeZ(cinemaZ(CINEMA_ROOM.front+17))],[-25,alleyZ(96)]),
   room('cafe','북카페 테라스',[cafeX(-15.8),cafeX(-12.8),cafeZ(15),cafeZ(31)],null,'deck'),
   ...ALLEY_SHOPS.map(s=>room(s.id,s.name,shopBounds(s),[s.x,s.z-(s.kind==='pub'?2.8:2.7)])),
  ],doors:[

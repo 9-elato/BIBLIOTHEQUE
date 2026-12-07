@@ -1,7 +1,6 @@
 import React,{useRef,useState} from 'react'
 import {Save,Trash2} from 'lucide-react'
 import useEditorDraft from './useEditorDraft.js'
-import {ReadingPreferences} from './InterfaceSettings.jsx'
 import BookImageFields from './BookImageFields.jsx'
 import {CoverImage} from './BookCover.jsx'
 import {CATEGORIES,STATUSES} from './data.js'
@@ -24,7 +23,7 @@ export default function BookEditor({book,initialStatus='읽고 싶음',onSave,on
    <label>페이지 수<input type="number" min="1" step="1" value={f.pages??''} onChange={e=>upd('pages',e.target.value)}/></label><label>완독일<input type="date" value={f.completed||''} onChange={e=>upd('completed',e.target.value)}/></label><label>책 색상<input type="color" value={f.color||'#b97d56'} onChange={e=>upd('color',e.target.value)}/></label>
    <BookImageFields book={f} onChange={patch=>draft.set(q=>({...q,...patch}))} onBusy={setBusy} disabled={busy||saving}/>
   </div></details><p className="help-text">저장하면 장르에 맞는 도서관 서가에 자동으로 꽂힙니다. 이미 정한 자리는 유지됩니다.</p></fieldset>
-  <fieldset disabled={saving} className="editor-writing"><h3 className="editor-info-title">{f.title||'나의 독서 기록'}</h3><ReadingPreferences/><label>개인 독서 감상 (계정 비공개)<textarea rows="10" value={f.notes||''} onChange={e=>upd('notes',e.target.value)}/></label><label>개인 인용문 (계정 비공개)<textarea rows="5" value={f.quote||''} onChange={e=>upd('quote',e.target.value)}/></label></fieldset>
+  <fieldset disabled={saving} className="editor-writing"><h3 className="editor-info-title">{f.title||'나의 독서 기록'}</h3><label>개인 독서 감상 (계정 비공개)<textarea rows="10" value={f.notes||''} onChange={e=>upd('notes',e.target.value)}/></label><label>개인 인용문 (계정 비공개)<textarea rows="5" value={f.quote||''} onChange={e=>upd('quote',e.target.value)}/></label></fieldset>
   <p role="status" className="draft-status">{draft.status}</p>{error&&<p role="alert">{error}</p>}
   <div className="editor-buttons wide"><button disabled={busy||saving} className="accent" onClick={save}><Save size={16}/>{saving?'저장 중…':'기록 저장'}</button><button disabled={saving} onClick={onCancel}>닫기 · 임시 기록 유지</button>{book&&<button className="danger" disabled={saving} onClick={async()=>{if(confirm('이 책을 삭제하시겠습니까?')){const result=await onDelete(book.id);if(result!==false)draft.clear()}}}><Trash2 size={16}/>삭제</button>}</div>
  </div>

@@ -6,7 +6,7 @@ export function MoviePoster({src,title}){
  useEffect(()=>setFailed(false),[src])
  const source=posterSource(src||'')
  if(!source)return null
- return failed?<p role="status">포스터를 불러오지 못했습니다. 이미지 주소를 확인하거나 파일로 올려주세요.</p>:<img className="journal-poster" src={source} alt={`${title||'영화'} 포스터`} loading="lazy" onError={()=>setFailed(true)}/>
+ return failed?<span role="status">포스터를 불러오지 못했습니다. 다른 이미지 파일을 올려주세요.</span>:<img className="journal-poster" src={source} alt={`${title||'영화'} 포스터`} loading="lazy" onError={()=>setFailed(true)}/>
 }
 export default function MovieRecordFields({draft,onChange,onBusy,disabled=false}){
  const [message,setMessage]=useState(''),ticket=useRef(0),record=draft.id||''
@@ -19,7 +19,7 @@ export default function MovieRecordFields({draft,onChange,onBusy,disabled=false}
  <div className="movie-detail-grid"><label>남은 감정<input value={draft.mood||''} onChange={e=>field('mood',e.target.value)} placeholder="여운, 설렘, 먹먹함…"/></label><label>키워드<input value={draft.tags||''} onChange={e=>field('tags',e.target.value)} placeholder="성장, 여행, 우정…"/></label></div>
  <details open={format==='scene'||undefined}><summary>기억할 장면과 대사</summary><label>장면<textarea rows={3} value={draft.scene||''} onChange={e=>field('scene',e.target.value)}/></label><label>대사<textarea rows={2} value={draft.quote||''} onChange={e=>field('quote',e.target.value)}/></label></details>
  <details open={format==='questions'||undefined}><summary>나에게 남긴 질문</summary><label>영화를 보고 떠오른 질문<textarea rows={3} value={draft.question||''} onChange={e=>field('question',e.target.value)}/></label><label>다시 볼 때 살펴보고 싶은 것<textarea rows={2} value={draft.revisit||''} onChange={e=>field('revisit',e.target.value)}/></label></details>
- <fieldset disabled={disabled} className="movie-poster-fields"><legend>포스터 이미지</legend><label>이미지 주소<input type="url" value={draft.poster?.startsWith('data:')?'':draft.poster||''} placeholder="https://…" onChange={e=>{ticket.current++;field('poster',e.target.value);setMessage('')}}/></label>
+ <fieldset disabled={disabled} className="movie-poster-fields"><legend>포스터 이미지</legend>
  <label>파일 선택<input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file)return
   const current=++ticket.current;onBusy?.(true);setMessage('포스터를 준비하고 있습니다…')

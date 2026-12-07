@@ -1,3 +1,4 @@
+import {ENTRANCE_SHELL} from './entranceShell.js'
 import {groundColor,hasSnowCover} from './seasonPalette.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import StaticBatch from './StaticBatch'
@@ -72,7 +73,8 @@ function CatFlap(){
  </group>
 }
 function Ivy({x,z}){return <group>{Array.from({length:15},(_,i)=>{const a=i*.67;return <group key={i}><Round p={[x+Math.sin(a)*.33,1.1+i*.36,z+.19]} r={.15+(i%3)*.03} c={i%4===0?'#829951':'#587a49'}/></group>})}</group>}
-function Vestibule({evening}){const mount=suspension(VESTIBULE_LIGHT_Y,underside(VESTIBULE_CEILING));return <group>
+export function Vestibule({evening}){const mount=suspension(VESTIBULE_LIGHT_Y,underside(VESTIBULE_CEILING));return <group>
+  {ENTRANCE_SHELL.map(({id,p,s})=><MeshBox key={id} p={p} s={s} c={P.stone2}/>)}
   {/* A compact entrance hall, connecting the door at z=11.66 with the library at z=7.8 */}
   <MeshBox p={[0,-.045,9.65]} s={[5.6,.09,4.25]} c="#918273"/>
   {Array.from({length:6},(_,i)=><MeshBox key={i} p={[-2.5+i, .002,9.65]} s={[.018,.015,4.0]} c="#c1a99a"/>)}

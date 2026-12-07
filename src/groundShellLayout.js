@@ -1,9 +1,11 @@
+import {ENTRANCE_RETURN_SOLIDS} from './entranceShell.js'
 import {SCENT_FRONT_SEGMENTS} from './scentRoomLayout.js'
 import {STUDY_EXIT} from './eastMeadowLayout.js'
 const solid=(id,x,z,w,d)=>({id,floor:0,rect:[x-w/2,x+w/2,z-d/2,z+d/2]})
 // Lower architectural faces, including trim. Navigation adds the body radius;
 // lintels and ceilings are deliberately not floor obstacles.
 export const GROUND_SHELL_SOLIDS=[
+ ...ENTRANCE_RETURN_SOLIDS,
  ...[-1,1].flatMap(a=>[
   solid('hall-north-'+a,a*4.79,-6.8,5.44,.28),
   solid('hall-south-'+a,a*4.79,7.2,5.44,.24),

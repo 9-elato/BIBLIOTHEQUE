@@ -1,8 +1,8 @@
 /* Shared layout rules. Resizing changes presentation, never mounts another world. */
-:root{--font-scale:1;--reading-scale:1;--line-height:1.8;--ui-scale:1;--panel-opacity:.98;--visual-height:100dvh;--visual-width:100vw;--visual-top:0px;--ui-transition:.18s;--ui-body:'Noto Sans KR','Malgun Gothic',sans-serif;--ui-heading:Georgia,'Noto Serif KR',serif;--ui-paper:255 249 237;--ui-text:#48372d;--ui-muted:#715a45;--ui-border:#baa381}
-.app :is(.drawer,.experience-dialog,.quiet-dialog,.world-map,.record-popover){color:var(--ui-text);font-family:var(--ui-body);font-size:calc(16px * var(--font-scale));line-height:1.7;background:rgb(var(--ui-paper) / var(--panel-opacity));overflow-wrap:anywhere;scroll-padding-block:72px;scrollbar-gutter:stable;overscroll-behavior:contain}
-.app :is(.drawer,.experience-dialog,.quiet-dialog) h2{font-family:var(--ui-heading);font-size:clamp(24px,2vw,34px);line-height:1.4;letter-spacing:-.02em}
-.app :is(.drawer,.experience-dialog,.quiet-dialog) h3{font-family:var(--ui-heading);font-size:clamp(18px,1.5vw,23px);line-height:1.5}
+:root{--font-scale:1;--reading-scale:1;--line-height:1.8;--ui-scale:1;--panel-opacity:.98;--visual-height:100dvh;--visual-width:100vw;--visual-top:0px;--ui-transition:.18s;--ui-body:'Gowun Dodum','Noto Sans KR','Malgun Gothic',sans-serif;--ui-heading:Georgia,'Noto Serif KR',serif;--ui-paper:255 249 237;--ui-text:#48372d;--ui-muted:#715a45;--ui-border:#baa381}
+.app :is(.drawer,.experience-dialog,.quiet-dialog,.world-map,.record-popover){color:var(--ui-text);font-family:var(--ui-body);font-size:calc(14px * var(--font-scale));line-height:1.7;background:rgb(var(--ui-paper) / var(--panel-opacity));overflow-wrap:anywhere;scroll-padding-block:72px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.app :is(.drawer,.experience-dialog,.quiet-dialog) h2{font-family:var(--ui-heading);font-size:calc(24px * var(--font-scale));line-height:1.4;letter-spacing:-.02em}
+.app :is(.drawer,.experience-dialog,.quiet-dialog) h3{font-family:var(--ui-heading);font-size:calc(18px * var(--font-scale));line-height:1.5}
 .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(button,label,select,input,textarea){font-size:calc(16px * var(--font-scale));font-family:var(--ui-body)}
 .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(.help-text,small,.goods-note){font-size:calc(13px * var(--font-scale));color:var(--ui-muted);line-height:1.7}
 .app :is(button,.button,input,select,textarea){max-width:100%;min-width:0}
@@ -87,3 +87,10 @@
 @media(max-width:767px){.app :is(.drawer-backdrop,.experience-backdrop,.quiet-backdrop){padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}.app .drawer[data-panel-kind]:not([data-panel-kind^=cafe]).movable-panel,.app .experience-dialog:has(.movie-journal),.app .quiet-dialog:has(textarea),.app .drawer:has(.book-editor-layout),.app .drawer:has(.cafe-invitation form){height:calc(var(--visual-height) - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));max-height:calc(var(--visual-height) - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))}}
 
 .app[data-ui-open=true] .sound-caption{display:none}
+
+/* Shared popup typography and wrapping; settings remain the single size control. */
+.app :is(.drawer,.experience-dialog,.quiet-dialog) :is(button,a.button,label,summary){font-family:var(--ui-body);font-size:calc(14px * var(--font-scale));line-height:1.55}
+.app :is(.drawer,.experience-dialog,.quiet-dialog) :is(button,a.button){white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.app :is(.book-detail-tabs,.settings-tabs,.cafe-tabs,.activity-tabs,.movie-view-tabs,.movie-journal-tabs){gap:10px;row-gap:12px}
+.app :is(.drawer,.experience-dialog):has(.movie-collection){width:min(880px,68vw);max-width:min(880px,68vw);margin:0}
+@media(max-width:767px){.app :is(.drawer,.experience-dialog):has(.movie-collection){width:calc(var(--visual-width) - 16px);max-width:calc(var(--visual-width) - 16px)}.app :is(.cafe-tabs,.activity-tabs){display:flex;flex-wrap:wrap}.app :is(.cafe-tabs,.activity-tabs)>button{flex:1 1 130px}.app :is(.drawer,.experience-dialog,.quiet-dialog) :is(input,textarea,select){font-size:calc(16px * var(--font-scale))}}

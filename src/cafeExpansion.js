@@ -1,3 +1,4 @@
+import {CINEMA_ROOM} from './cinemaRoomLayout.js'
 import {LOBBY_FIXTURES,lobbyFixtureRect} from './cinemaLobbyLayout.js'
 import {CINEMA_CURTAIN_LAYOUT} from './cinemaCurtainLayout.js'
 import {CAFE_OFFSET} from './villageLayout.js'
@@ -20,7 +21,7 @@ export function cinemaGround(x,z){const [a,b]=cafeLocal(x,z),v=(b-32)/.65+15;ret
 export const privateInside=(x,z)=>{const [a,b]=cafeLocal(x,z);return a>-33.8&&a< -16.35&&b>15.35&&b<30.65}
 export function cinemaFloor(x,z){const [a,b]=cafeLocal(x,z);return privateInside(x,z)&&(a> -31.5||b<17.8)}
 
-export const cinemaInside=(x,z)=>{const [a,b]=cafeLocal(x,z);return a>-33.65&&a<-16.35&&b>30.6&&b<cinemaZ(47.65)&&(b>32.35||(a>-30.77&&a<-29.23))}
+export const cinemaInside=(x,z)=>{const [a,b]=cafeLocal(x,z);return a>-33.65&&a<-16.35&&b>30.6&&b<cinemaZ(CINEMA_ROOM.front+17-.35)&&(b>32.35||(a>-30.77&&a<-29.23))}
 export const PRIVATE_ROOMS=[[-28.5,'바다 사색실',-Math.PI/2,'sea','서쪽 바다와 수평선'],[-24.5,'숲 사색실',0,'forest','남쪽 숲의 나뭇가지와 잎'],[-19.5,'들판 사색실',1.15,'meadow','남동쪽의 열린 잔디 들판']].map(([x,name,turn,view,viewDescription],i)=>({id:'cafe-private-'+i,name,x,z:27.5,turn,view,viewDescription,level:7.2,doorZ:24}))
 export const PRIVATE_PANTRY={x:-22,z:16.6,approach:{x:cafeX(-22),z:cafeZ(18)}}
 export function privatePoint(r,x,z){return {x:cafeX(r.x)+Math.cos(r.turn)*x+Math.sin(r.turn)*z,z:cafeZ(r.z)-Math.sin(r.turn)*x+Math.cos(r.turn)*z}}

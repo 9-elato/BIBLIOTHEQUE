@@ -1,0 +1,25 @@
+.movie-collection{container-type:inline-size;min-width:0}
+.movie-collection-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.45fr);gap:12px}
+.movie-collection-tools label{display:grid;gap:6px}.movie-collection-tools :is(input,select){box-sizing:border-box;width:100%;min-width:0}
+.movie-view-tabs,.movie-journal-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.movie-view-tabs button,.movie-journal-tabs button{flex:1 1 130px;line-height:1.5;white-space:normal;word-break:keep-all}
+.movie-cabinet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px;padding:18px 12px 24px;background:linear-gradient(100deg,#604a37,#806348 45%,#5b4535);border:7px solid #6b513b;border-radius:12px;box-shadow:inset 0 2px 14px #23160d66}
+.app .movie-cabinet .movie-case,.movie-cabinet .movie-case{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;max-width:100%;margin:0;padding:0 0 10px;border:0;border-bottom:7px solid #b3966d;border-radius:3px;background:transparent;color:#fff6e4;box-shadow:0 5px 5px #291a1460;text-align:left;line-height:1.4}
+.movie-case-art{display:block;aspect-ratio:2/3;overflow:hidden;border:3px solid #d5c4a5;border-radius:3px;background:#eadfca;box-shadow:3px 3px 0 #322c25}
+.movie-cabinet .movie-case .journal-poster{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:contain}
+.movie-case-placeholder{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;height:100%;padding:8px;box-sizing:border-box;color:#f7e7c7;background:var(--case-color);font-family:var(--ui-heading);font-size:10px;text-align:center}.movie-case-placeholder span{font-size:14px;overflow-wrap:anywhere}
+.app .movie-cabinet .movie-case-title,.movie-cabinet .movie-case-title{display:block;padding:9px 2px 3px;font-size:calc(13px * var(--font-scale,1));color:#fff7e6;overflow-wrap:anywhere;word-break:normal}
+.app .movie-cabinet .movie-case-meta,.movie-cabinet .movie-case-meta{padding:0 2px;color:#e4d2b7;font-size:calc(11px * var(--font-scale,1));line-height:1.5}
+.movie-cabinet .movie-case[aria-pressed=true] .movie-case-art{border-color:#e9bd70;box-shadow:0 0 0 2px #e9bd70}
+.movie-cabinet--spines{display:flex;align-items:stretch;overflow-x:auto;gap:6px;padding:20px 14px 25px;scroll-snap-type:x proximity}
+.app .movie-cabinet--spines .movie-case,.movie-cabinet--spines .movie-case{flex:0 0 60px;min-height:235px;max-height:310px;border:1px solid #ddc9a05c;border-bottom:6px solid #b3966d;border-radius:4px 4px 0 0;background:var(--case-color);scroll-snap-align:start;box-shadow:inset -4px 0 4px #0003,2px 0 3px #0003}
+.movie-cabinet--spines .movie-case-art{aspect-ratio:1/1;flex:0 0 48px;margin:5px;border:1px solid #b8a382;border-radius:1px}
+.app .movie-cabinet--spines .movie-case-title,.movie-cabinet--spines .movie-case-title{writing-mode:vertical-rl;align-self:center;flex:1;min-height:0;padding:10px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(14px * var(--font-scale,1));letter-spacing:.08em}
+.movie-cabinet--spines .movie-case-meta{display:none!important}.movie-empty{padding:24px;border:1px dashed #b8a382;border-radius:12px;text-align:center}.movie-record-detail{scroll-margin-top:80px;padding-top:14px}.movie-record-detail h3{overflow-wrap:anywhere}
+.movie-journal [hidden]{display:none!important}
+.app .movie-journal .movie-cabinet--spines button.movie-case{flex:0 0 60px;min-width:60px}
+.app .movie-journal .movie-cabinet button.movie-case{transition:background-color .15s,border-color .15s}
+.app .movie-journal :is(.movie-view-tabs,.movie-journal-tabs) button[aria-pressed=true]{background:#536851;color:#fff8e8;border-color:#7d9177}
+.app .movie-journal .movie-cabinet .movie-case small.movie-case-meta{color:#f0dfc4}
+@container(min-width:680px){.movie-cabinet--posters{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:420px){.movie-cabinet{gap:18px 8px;padding:12px 8px 18px;border-width:4px}.movie-collection-tools{grid-template-columns:1fr}.movie-case-meta{display:none!important}.movie-case-art{border-width:2px}}
