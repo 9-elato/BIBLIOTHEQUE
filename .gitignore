@@ -11,3 +11,8 @@ dist/
 !.env.example
 *.blend[0-9]
 __pycache__/
+
+# Local character release worktrees; their changes are merged into main.
+/outputs/character-detail-release/
+/outputs/character-release/
+/outputs/dog-designer-toy-release/
