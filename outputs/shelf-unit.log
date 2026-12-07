@@ -1,0 +1,21 @@
+✔ production bookcases preserve colored surfaces and reduce visible meshes for every genre and orientation (571.8872ms)
+✔ taking, returning and registering books keeps frame batches stable and picking alive (776.3229ms)
+✔ changing a frame finish rebuilds its batches while retaining the live book (279.0055ms)
+✔ group move shifts occupied books without duplicates and updates physical shelves (0.9771ms)
+✔ full shelf move rejects atomically and automatic view order preserves manual placement (7.5949ms)
+✔ collections reference one canonical book, archive is private-account synced and merged (0.937ms)
+✔ discussion passes title and reading progress but never personal notes or quote (0.4168ms)
+✔ private literary metadata never reaches the public SQL book row (0.1985ms)
+✔ public book writes strip personal text without changing source or public metadata (0.9638ms)
+✔ private notes are account scoped and included in record synchronization (0.3113ms)
+✔ legacy note imports preserve existing entries and malformed local data (0.2725ms)
+✔ independent private book edits on two devices merge without losing either (0.3194ms)
+✔ new-project SQL prevents private text in public rows and scopes account rows (1.5228ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3174.8684

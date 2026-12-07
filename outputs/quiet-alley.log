@@ -1,0 +1,14 @@
+✔ cafe render coordinates, doors, upstairs and travel share the detached site (84.2862ms)
+✔ garden path, through-pub arch and shop doors form a continuous two-way walk (70.137ms)
+✔ shops do not overlap the cafe, and their floors stay clear of meadow grass (0.755ms)
+✔ shop fixtures fit their collision footprint and remain reachable from the entrance (257.7504ms)
+✔ golden ticket has real side notches without obscuring its central lettering area (2.4613ms)
+✔ all five shop shells render finite geometry and survive season-weather changes (404.2488ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1789.1504

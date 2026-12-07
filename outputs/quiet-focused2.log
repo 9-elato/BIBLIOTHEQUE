@@ -1,0 +1,25 @@
+(node:42092) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production camera restores views, prioritizes input, clips walls and frames first-person hands on both platforms (989.5244ms)
+(node:41512) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the tiny unchanged facade opens into a factory over fifty times its footprint (1.016ms)
+✔ all factory stations have walkable routes; the ticket door blocks both directions until unlocked (771.7284ms)
+✔ the packing-room return doorway connects to the existing shop without a transfer loop (0.541ms)
+✔ box packing is persistent and idempotent, and every visitor eventually discovers a ticket (2.536ms)
+✔ magic collection requires a ticket, respects time, and remembers seasonal variations separately (0.4379ms)
+✔ factory renders all six spaces and time-limited exhibits without invalid geometry (1578.8925ms)
+✔ pipe cargo and conveyor animate inside their equipment and stop buffer updates when hidden (146.4947ms)
+✔ existing camera sensitivity survives migration while automatic view changes turn off (0.6117ms)
+✔ hidden batched originals and player meshes never enter click raycasts; visible glass still does (5.7131ms)
+✔ very slow frames still reduce resolution, while paused demand frames cannot degrade it (0.271ms)
+✔ factory stations leave a 1.8 metre standing area clear, with welcome removed from E (10.3625ms)
+✔ the requested spell opens the gate without a progress interaction popup (0.4138ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2949.8718

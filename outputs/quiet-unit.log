@@ -1,0 +1,14 @@
+✔ existing camera sensitivity survives migration while automatic view changes turn off (0.5762ms)
+✔ hidden batched originals and player meshes never enter click raycasts; visible glass still does (4.2602ms)
+✔ very slow frames still reduce resolution, while paused demand frames cannot degrade it (0.1927ms)
+✔ factory stations leave a 1.8 metre standing area clear, with welcome removed from E (7.5896ms)
+✔ the requested spell opens the gate without a progress interaction popup (0.3659ms)
+✔ a long click path yields to the browser and respects cancellation (8.5609ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.8539

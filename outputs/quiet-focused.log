@@ -1,0 +1,72 @@
+(node:48204) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production camera restores views, prioritizes input, clips walls and frames first-person hands on both platforms (1221.4296ms)
+(node:51396) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ analog movement has a stable center, gradual speed and normalized diagonals (1.4921ms)
+✔ moving finger release cannot cancel the independent look finger (1.0969ms)
+✔ left touch movement stays out of walking camera rotation; observers use the whole canvas (0.2986ms)
+✔ pinching expands the view without rotating, walking or tapping on release (0.2868ms)
+✔ drag, cancellation, lost capture, blocked UI and blur never become floor taps (0.3679ms)
+✔ ordinary wheel and trackpad zoom both work without taking over browser scrolling when blocked (0.2729ms)
+✔ right button drag and pointer lock rotate without accidentally triggering object clicks (0.2159ms)
+✔ mouse and touch sensitivity, inversion, and corrupt settings remain independent and bounded (0.7735ms)
+✔ camera shortcuts do not collide with drinks or typing, and narrow rooms use shorter distances (0.3585ms)
+✔ inspection resolves complete books and transformed instances, excluding architecture and hidden avatars (2.6469ms)
+✔ inspection isolates a copy while preserving original transforms, textures and world rendering on exit (2.8605ms)
+(node:47056) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the tiny unchanged facade opens into a factory over fifty times its footprint (1.2097ms)
+✖ all factory stations have walkable routes; the ticket door blocks both directions until unlocked (424.6572ms)
+✔ the packing-room return doorway connects to the existing shop without a transfer loop (0.5451ms)
+✔ box packing is persistent and idempotent, and every visitor eventually discovers a ticket (2.7205ms)
+✔ magic collection requires a ticket, respects time, and remembers seasonal variations separately (0.27ms)
+✔ factory renders all six spaces and time-limited exhibits without invalid geometry (2128.6611ms)
+✔ pipe cargo and conveyor animate inside their equipment and stop buffer updates when hidden (152.2338ms)
+✔ click walking reaches cafe through the real entrance and avoids furniture (106.992ms)
+✔ click walking rejects solid furniture and out-of-range clicks, supports connected floors (2812.1163ms)
+✔ terrace is usable, glass is solid and benches cannot be crossed (0.1937ms)
+✔ ghost bell rings only while entering the doorway at ground level (0.1323ms)
+✔ inspection rejects distant objects and other floors (0.6245ms)
+✔ inspection respects opaque obstacles but permits transparent glazing (2.2008ms)
+✔ parts of the clicked prop do not obstruct it, but a separate wall still does (0.9787ms)
+✔ room hide and light removal clear stale light slots on the very next frame (24.4359ms)
+✔ teleport selects the new room lighting without the 200ms polling wait (7.8564ms)
+✔ four brick sequence resets mistakes, opens once, and keeps the rear route locked throughout motion (2.5891ms)
+✔ individual bricks retain volume, never intersect during their staged trajectories, and form a clear arch (102.9396ms)
+✔ front door stops its swing at a visitor and both directions of the secret portal require unlocking (0.8237ms)
+✔ every tavern seat has a clear approach and can be used and left by all characters (240.2844ms)
+✔ production wall keeps every brick as an independent mesh with shared resources at all animation stages (21.9009ms)
+✔ tavern exterior and lingerable interior have finite bounded geometry and modest batched draw counts (223.6243ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 33
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3240.9827
+
+✖ failing tests:
+
+test at scripts\candy-factory.test.mjs:24:1
+✖ all factory stations have walkable routes; the ticket door blocks both directions until unlocked (424.6572ms)
+  AssertionError [ERR_ASSERTION]: gate is walkable
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/candy-factory.test.mjs:26:95)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,6 @@
+PASS: basic direction buttons, pointer release, 12-second welcome dismissal
+PASS: existing preferences migrate, routine movement notices stay hidden
+PASS 390x844: top factory guide opens and closes without E
+PASS 1366x900: top factory guide opens and closes without E
+RAYCAST CANDIDATES {"total":18061,"clickCandidates":5362}
+ALL QUIET CONTROL CHECKS PASSED
