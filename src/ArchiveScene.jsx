@@ -485,7 +485,7 @@ function Overhead({end}) {
   const zoom=Math.min(size.width/(end+23),size.height/41)
   return <OrthographicCamera ref={ref} makeDefault position={[(end-19)/2,65,-6]} zoom={zoom} near={.1} far={180}/>
 }
-function ArchiveScene({onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[],placements={},canPlace=false,onPlaceNearby,onPick,onGenre,mode='third',weather,time,blocked,joy,onZone,teleport,onDoor,character,heldBook,season,onOpenNotes,onInteraction,onRead,onSeatStatus}) {
+function ArchiveScene({onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[],placements={},decorations={},canPlace=false,onPlaceNearby,onPick,onGenre,mode='third',weather,time,blocked,joy,onZone,teleport,onDoor,character,heldBook,season,onOpenNotes,onInteraction,onRead,onSeatStatus}) {
   const playerPosition=useRef({x:0,z:23,level:0})
   const entranceDoor=useMemo(()=>({open:false,amount:0}),[])
   const gardenDoor=useMemo(()=>({open:false,amount:0,hold:0}),[])
@@ -508,7 +508,7 @@ function ArchiveScene({onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,on
   const [open,setOpen]=useState(false)
   const [gateReady,setGateReady]=useState(false)
   const [entranceOpen,setEntranceOpen]=useState(false)
-  const layout=useMemo(()=>makeStacks(books,placements),[books,placements])
+  const layout=useMemo(()=>makeStacks(books,placements,decorations),[books,placements,decorations])
   const ladders=useMemo(()=>makeLadders(layout),[layout])
   const decorTime=['evening','night'].includes(time)?'evening':'afternoon'
   const map=mode==='overview'

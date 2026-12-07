@@ -1,0 +1,11 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {useThree} from '@react-three/fiber'
+import {canReachEvent} from './interactionReach.js'
+export default function ShelfBookInteraction({book,position,onPick,children}){
+ const ref=useRef(),timer=useRef(),frame=useRef(),selected=useRef(false),[hover,setHover]=useState(false),invalidate=useThree(s=>s.invalidate)
+ useEffect(()=>{let cancelled=false;const target=hover ? .16 : 0;const tick=()=>{if(cancelled||!ref.current)return;const z=ref.current.position.z;ref.current.position.z+=(position[2]+target-z)*.23;invalidate();if(Math.abs(ref.current.position.z-position[2]-target)>.001)frame.current=(globalThis.requestAnimationFrame||((fn)=>setTimeout(fn,16)))(tick)};tick();return()=>{cancelled=true;(globalThis.cancelAnimationFrame||clearTimeout)(frame.current)}},[hover,position[2],invalidate])
+ useEffect(()=>()=>{clearTimeout(timer.current);(globalThis.cancelAnimationFrame||clearTimeout)(frame.current);if(globalThis.document?.body)document.body.style.cursor='';globalThis.window?.dispatchEvent?.(new CustomEvent('library-book-hover',{detail:null}))},[])
+ const leave=()=>{if(!selected.current)setHover(false);if(globalThis.document?.body)document.body.style.cursor='';globalThis.window?.dispatchEvent?.(new CustomEvent('library-book-hover',{detail:null}))}
+ return <group ref={ref} position={position} userData={{noBatch:true,inspect:{label:book.title,bookId:book.id}}} onPointerOver={e=>{e.stopPropagation();if(!canReachEvent(e))return;setHover(true);if(globalThis.document?.body)document.body.style.cursor='pointer';globalThis.window?.dispatchEvent?.(new CustomEvent('library-book-hover',{detail:{title:book.title,author:book.author,status:book.status}}))}} onPointerOut={leave} onClick={e=>{e.stopPropagation();if(!canReachEvent(e)||selected.current)return;selected.current=true;setHover(true);timer.current=setTimeout(()=>{onPick(book.id);selected.current=false;setHover(false);leave()},180)}}>{children}</group>
+}
+export function BookHoverInfo(){const [book,setBook]=useState(null);useEffect(()=>{const handler=e=>setBook(e.detail);window.addEventListener('library-book-hover',handler);return()=>window.removeEventListener('library-book-hover',handler)},[]);return book?<div className="book-hover-info"><b>{book.title}</b><small>{book.author} · {book.status}</small></div>:null}

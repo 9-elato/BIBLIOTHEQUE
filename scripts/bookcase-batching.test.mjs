@@ -1,3 +1,4 @@
+import {act} from 'react'
 import test,{after} from 'node:test'
 import assert from 'node:assert/strict'
 import {writeFile} from 'node:fs/promises'
@@ -5,6 +6,7 @@ import {GENRES} from '../src/layout.js'
 import {bookcaseComponents,mountBookcase,visibleMeshes,batches,clickables,pick,surfaceVertices,exportScene} from './bookcase-harness.mjs'
 
 const components=await bookcaseComponents()
+async function selectBook(scene,target){await act(async()=>{assert.ok(pick(scene,target));await new Promise(resolve=>setTimeout(resolve,220))})}
 after(()=>components.dispose())
 function sameSurfaces(actual,expected,label){
  assert.equal(actual.length,expected.length,label+' vertex count')
@@ -49,17 +51,17 @@ test('taking, returning and registering books keeps frame batches stable and pic
   const books=()=>clickables(mounted.scene).filter(n=>n.userData.noBatch)
   const plate=()=>clickables(mounted.scene).find(n=>!n.userData.noBatch)
   assert.equal(books().length,1)
-  assert.ok(pick(mounted.scene,books()[0]));assert.deepEqual(selected,['one'])
+  await selectBook(mounted.scene,books()[0]);assert.deepEqual(selected,['one'])
   assert.ok(pick(mounted.scene,plate()));assert.deepEqual(genres,['literature'])
   await mounted.render({...p,heldBook:'one'})
   assert.equal(books().length,0)
   assert.deepEqual(batches(mounted.scene),original)
   await mounted.render({...p,heldBook:null})
-  assert.equal(books().length,1);assert.ok(pick(mounted.scene,books()[0]));assert.equal(selected.at(-1),'one')
+  assert.equal(books().length,1);await selectBook(mounted.scene,books()[0]);assert.equal(selected.at(-1),'one')
   const full=Array.from({length:24},(_,i)=>book('new-'+i))
   await mounted.render({...p,item:{...p.item,books:full}})
   assert.equal(books().length,24)
-  assert.ok(pick(mounted.scene,books()[23]));assert.equal(selected.at(-1),'new-23')
+  await selectBook(mounted.scene,books()[23]);assert.equal(selected.at(-1),'new-23')
   assert.deepEqual(batches(mounted.scene),original)
   assert.deepEqual(batches(mounted.scene).map(n=>n.geometry),geometry)
   await mounted.render({...p,item:{...p.item,books:[]}})
@@ -80,6 +82,6 @@ test('changing a frame finish rebuilds its batches while retaining the live book
   try{sameSurfaces(surfaceVertices(mounted.scene),surfaceVertices(baseline.scene),'updated finish')}
   finally{await baseline.dispose()}
   const target=clickables(mounted.scene).find(n=>n.userData.noBatch)
-  assert.ok(pick(mounted.scene,target));assert.equal(selected.at(-1),'same')
+  await selectBook(mounted.scene,target);assert.equal(selected.at(-1),'same')
  }finally{await mounted.dispose()}
 })

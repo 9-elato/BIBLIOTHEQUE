@@ -12,7 +12,7 @@ export default function BookImageFields({book,onChange,onBusy,disabled=false}){
  useEffect(()=>()=>{request.current++},[])
  return <fieldset className="book-image-fields wide" disabled={disabled}><legend>표지와 책등</legend>
  <label>표지 이미지 링크<input type="url" value={book.cover||''} placeholder="https://… (이미지 주소)" onChange={e=>{onChange({cover:e.target.value});setCoverStatus('')}}/></label>
- <small>표지는 내 책장과 책 상세 화면에, 책등은 도서관 서가에 표시됩니다.</small>
+ <small>표지는 서가과 책 상세 화면에, 책등은 도서관 서가에 표시됩니다.</small>
  {book.cover&&<div className="cover-preview"><CoverImage url={book.cover} title={book.title||'표지 미리보기'} onStatus={setCoverStatus}/><p role="status">{normalizeCoverUrl(book.cover)?coverStatus:'http 또는 https 이미지 주소를 입력해주세요.'}</p><button type="button" onClick={()=>{onChange({cover:''});setCoverStatus('')}}>표지 제거</button></div>}
  <label>책등 이미지 추가<input type="file" accept="image/jpeg,.jpg,.jpeg" onChange={async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file)return

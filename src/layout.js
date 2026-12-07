@@ -43,7 +43,7 @@ export const SOFAS = [
 export const DESKS = [[9.6,-3],[12,-3]]
 export const SHELF_CAPACITY = 24
 
-export function makeStacks(books,placements={}) {
+export function makeStacks(books,placements={},decorations={}) {
   const groups = Object.fromEntries(GENRES.map(genre => [genre.id, []]))
   for (const book of books) {
     const placement=placements[book.id]
@@ -61,6 +61,7 @@ export function makeStacks(books,placements={}) {
       x:start + Math.floor(index / 2) * 3.4,
       z:index % 2 ? 4.9 : -4.9,
       number:index + 1,
+      decoration:decorations[genre.id+':'+index],
       books:collection.slice(index * SHELF_CAPACITY, (index + 1) * SHELF_CAPACITY)
     }))
     x += bays * 3.4 + 1.6

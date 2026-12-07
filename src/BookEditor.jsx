@@ -19,7 +19,7 @@ export default function BookEditor({book,initialStatus='읽고 싶음',onSave,on
    <label>분류<select value={f.category} onChange={e=>upd('category',e.target.value)}>{CATEGORIES.slice(1).map(c=><option key={c}>{c}</option>)}</select></label>
    <label>상태<select value={f.status} onChange={e=>upd('status',e.target.value)}>{STATUSES.map(c=><option key={c}>{c}</option>)}</select></label>
    <label>별점<select value={f.rating||0} onChange={e=>upd('rating',+e.target.value)}><option value={0}>미평가</option>{STAR_RATINGS.map(n=><option key={n} value={n}>★ {n.toFixed(1)}</option>)}</select></label>
-   {[['translator','역자'],['publisher','출판사'],['keywords','키워드']].map(([key,label])=><label key={key}>{label}<input value={f[key]||''} onChange={e=>upd(key,e.target.value)}/></label>)}
+   {[['translator','역자'],['publisher','출판사'],['keywords','키워드'],['publicationYear','출판 연도'],['country','국가'],['language','원어'],['movement','문학 사조']].map(([key,label])=><label key={key}>{label}<input value={f[key]||''} onChange={e=>upd(key,e.target.value)}/></label>)}
    <label>페이지 수<input type="number" min="1" step="1" value={f.pages??''} onChange={e=>upd('pages',e.target.value)}/></label><label>완독일<input type="date" value={f.completed||''} onChange={e=>upd('completed',e.target.value)}/></label><label>책 색상<input type="color" value={f.color||'#b97d56'} onChange={e=>upd('color',e.target.value)}/></label>
    <BookImageFields book={f} onChange={patch=>draft.set(q=>({...q,...patch}))} onBusy={setBusy} disabled={busy||saving}/>
   </div><p className="help-text">저장하면 장르에 맞는 도서관 서가에 자동으로 꽂힙니다. 이미 정한 자리는 유지됩니다.</p></fieldset>

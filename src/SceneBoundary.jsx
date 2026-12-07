@@ -17,7 +17,7 @@ export default class SceneBoundary extends React.Component {
     if (!this.state.error) return this.props.children
     return <section className="scene-error" role="alert">
       <h2>3D 서재를 불러오지 못했어요.</h2>
-      <p>페이지를 새로고침해 주세요. 내 책장 메뉴에서 독서 기록은 계속 확인할 수 있습니다.</p>
+      <p>페이지를 새로고침해 주세요. 서가 메뉴에서 독서 기록은 계속 확인할 수 있습니다.</p>
       <button onClick={() => window.location.reload()}>새로고침</button>
     </section>
   }

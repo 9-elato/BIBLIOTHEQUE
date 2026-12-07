@@ -1,3 +1,4 @@
+import ShelfBookInteraction from './ShelfBookInteraction.jsx'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import StacksSeatModel from './StacksSeatModel.jsx'
 import {groundRoomFloors,VESTIBULE_FLOORS,slab} from './floorSurfaces.js'
@@ -160,13 +161,13 @@ export function Bookcase({item,genre,onGenre,onPick,heldBook}) {
         const book=item.books[row*6+i]
         if(!book||book.id===heldBook)return null
         const {height:h,thickness:thick}=bookDimensions(book.pages)
-        return <group key={i} userData={{noBatch:true,inspect:{label:book?.title||'서가의 책',bookId:book?.id}}} position={[(i-2.5)*.373,y+h/2,.15]} {...click(book?()=>onPick(book.id):null)}>
+        return <ShelfBookInteraction key={book.id} book={book} position={[(i-2.5)*.373,y+h/2,.15]} onPick={onPick}>
           <Box p={[0,0,0]} s={[thick,h,.35]} c={book?.color||covers[(i+row)%covers.length]}/>
           <Box p={[0,h*.23,.178]} s={[thick*.85,.016,.014]} c={book?gold:'#a18262'} metal={book ? .45 : 0}/>
           {shelfImage(book)&&<BookCoverMesh url={shelfImage(book)} position={[0,spineSource(book.spine)?0:.12,.196]} size={[thick-.008,spineSource(book.spine)?h-.018:.27]}/>}
           {!spineSource(book.spine)&&<SpineTitle title={book.title} width={thick-.008}/>}
           {book&&<Round p={[0,-h*.23,.182]} r={.018} scale={[1,1,.28]}/>}
-        </group>
+        </ShelfBookInteraction>
       })}
     </group>)}
     {history&&[-.65,.65].map(x=><group key={x}>
@@ -180,6 +181,12 @@ export function Bookcase({item,genre,onGenre,onPick,heldBook}) {
     {id==='languages'&&<><Plate p={[-.68,3.16,.36]} label="English" w={.82} h={.21} c={plate}/><Plate p={[.68,3.16,.36]} label="Français" w={.82} h={.21} c={plate}/></>}
     <Display id={id}/>
     </StaticBatch>
+    <group userData={{noBatch:true}} position={[.8,3.79,0]}>
+     {item.decoration==='vase'&&<><Round p={[0,.15,0]} r={.15} c="#b6c0ab" scale={[.7,1,.7]}/><Box p={[0,.34,0]} s={[.014,.24,.014]} c="#596941"/><Round p={[.04,.43,0]} r={.06} c="#d9b8ac"/></>}
+     {item.decoration==='frame'&&<><Box p={[0,.17,0]} s={[.32,.34,.06]} c={gold}/><Box p={[0,.17,.034]} s={[.27,.28,.01]} c="#c7d2b6"/><Round p={[0,.18,.05]} r={.07} c="#7d9684" scale={[1,1,.1]}/></>}
+     {item.decoration==='candle'&&<><Round p={[0,.025,0]} r={.12} c={gold} scale={[1,.2,1]}/><Box p={[0,.16,0]} s={[.055,.28,.055]} c="#eee0c2"/><Round p={[0,.33,0]} r={.025} c="#f2bd65" scale={[.7,1.6,.7]}/></>}
+     {item.decoration==='bookmark'&&<><Box p={[0,.014,0]} s={[.31,.025,.22]} c="#6b7d66"/><Box p={[0,.034,.05]} s={[.06,.012,.22]} c="#bca773"/></>}
+    </group>
   </group>
 }
 function Stacks({layout,onGenre,onPick,heldBook}) {

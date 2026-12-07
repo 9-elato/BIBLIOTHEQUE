@@ -29,5 +29,7 @@ export default function useBookPlacements(books,{scope,ready,owner}){
       return {error:''}
     }catch(e){return {error:e.message}}
   }
-  return {placements,move,error}
+  function replace(next){if(!ready||!owner)return {error:'배치는 소유자만 변경할 수 있습니다.'};if(error)return {error};const message=savePlacementsChecked(next);return {error:message}}
+  function savePlacementsChecked(next){const normalized=normalizePlacements(books,next);const message=savePlacements(recordStorage,key,normalized);if(message)setError(message);else setSaved(normalized);return message}
+  return {placements,move,replace,error}
 }
