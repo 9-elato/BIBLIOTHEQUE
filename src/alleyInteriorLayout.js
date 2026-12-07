@@ -2,7 +2,7 @@ import {TAVERN_SIZE,TAVERN_FIXTURES} from './tavernLayout.js'
 // Pocket rooms keep the little street facades unchanged. Local coordinates,
 // furniture footprints and door transfers are shared by rendering and walking.
 import {FACTORY_SIZE} from './candyFactoryLayout.js'
-const ROOM_SIZES={pub:TAVERN_SIZE,gifts:[14,16,5],pottery:[14,17,5.4],candy:FACTORY_SIZE,bakery:[14,18,5.2]}
+const ROOM_SIZES={pub:TAVERN_SIZE,gifts:[14,16,6.5],pottery:[14,17,6.9],candy:FACTORY_SIZE,bakery:[14,18,6.7]}
 const ORDER=['pub','gifts','pottery','candy','bakery']
 export const SHOP_FLOOR_TOP=.016
 export function shopInterior(shop){const [w,d,height]=ROOM_SIZES[shop.kind];return {...shop,x:250+ORDER.indexOf(shop.kind)*55,z:60,w,d,height,interior:true}}

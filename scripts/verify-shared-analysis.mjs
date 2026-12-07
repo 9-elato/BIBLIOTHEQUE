@@ -10,18 +10,18 @@ function Fixture(){const cache=useRef(null),attempt=useRef(0),[locked,setLocked]
 const server=await createServer({plugins:[{name:'records-verification',enforce:'pre',resolveId:id=>id==='/__records-fixture.jsx'?fixtureId:null,load:id=>id===fixtureId?fixture:null,configureServer(s){s.middlewares.use(async(req,res,next)=>{if(req.url!=='/__records-test')return next();res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml(req.url,'<!doctype html><html><body><div id="root"></div><script type="module" src="/__records-fixture.jsx"></script></body></html>'))})}}],server:{host:'127.0.0.1',port:5195,strictPort:true,watch:{ignored:['**/outputs/**']}}})
 await server.listen();const browser=await chromium.launch({channel:'msedge',headless:true})
 try{
- const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('BROWSER ERROR',e.message)});page.setDefaultTimeout(15000)
+ for(const viewport of [{width:390,height:844},{width:1366,height:900}]){const page=await browser.newPage({viewport}),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('BROWSER ERROR',e.message)});page.setDefaultTimeout(15000)
  await page.goto('http://127.0.0.1:5195/__records-test');await page.getByRole('button',{name:'수정',exact:true}).click();await page.getByRole('textbox',{name:/비공개 감상/}).fill('MY PRIVATE DRAFT')
  await page.getByText('주제·상징 · 기록 있음',{exact:true}).click();await page.locator('details.literary-section[open]').getByRole('textbox',{name:/내가 쓴 기록/}).fill('PRIVATE THEME')
  await page.getByRole('button',{name:'Lock',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:/비공개 감상/}).count(),0)
  assert.ok(!await page.evaluate(()=>Object.values(localStorage).join('').includes('PRIVATE')))
  await page.getByRole('button',{name:'Unlock',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:/비공개 감상/}).inputValue(),'MY PRIVATE DRAFT')
  await page.getByText('주제·상징 · 기록 있음',{exact:true}).click();assert.equal(await page.locator('details.literary-section[open]').getByRole('textbox',{name:/내가 쓴 기록/}).inputValue(),'PRIVATE THEME')
- await page.getByText('AI로 빈 분석 항목 채우기',{exact:true}).click();await page.getByRole('button',{name:'빈 항목 분석 요청',exact:true}).click();await page.getByRole('region',{name:'AI 분석 검토'}).waitFor()
+ await page.getByText('무료 ChatGPT 분석 가져오기',{exact:true}).click();await page.getByRole('textbox',{name:'ChatGPT의 JSON 답변 붙여넣기'}).fill(JSON.stringify({bookTitle:'Book',bookAuthor:'Author',sections:[{key:'overview',text:'AI summary',sources:[{title:'Publisher',url:'https://example.com'}]}]}));await page.getByRole('button',{name:'가져온 분석 검토',exact:true}).click();await page.getByRole('region',{name:'AI 분석 검토'}).waitFor()
  await page.getByRole('button',{name:'선택한 초안을 빈 분석 칸에 넣기',exact:true}).click();assert.equal(await page.locator('#saved').textContent(),'')
  await page.getByRole('button',{name:'서버에 저장',exact:true}).click();await page.getByRole('region',{name:'다른 기기와 기록 비교'}).waitFor()
  assert.equal(await page.getByRole('button',{name:'선택한 내용으로 서버에 저장'}).isEnabled(),false)
  await page.getByRole('radio',{name:/내 수정본/}).check();await page.getByRole('button',{name:'선택한 내용으로 서버에 저장'}).click()
  const saved=JSON.parse(await page.locator('#saved').textContent());assert.equal(saved.catalog.books[0].title,'Updated title');assert.equal(saved.notes.books[0].notes,'MY PRIVATE DRAFT');assert.equal(saved.notes.books[0].literature.sections.themes.personal,'PRIVATE THEME');assert.equal(saved.notes.books[0].literature.sections.overview.ai,'AI summary')
- assert.deepEqual(errors,[]);console.log('PASS mobile shared draft memory, lock/unlock, AI review and two-device conflict resolution')
+ assert.deepEqual(errors,[]);console.log('PASS '+viewport.width+'px shared draft memory, lock/unlock, free import and two-device conflict resolution');await page.close()}
 }finally{await browser.close();await server.close()}

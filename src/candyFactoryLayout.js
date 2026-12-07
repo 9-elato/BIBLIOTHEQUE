@@ -1,4 +1,4 @@
-export const FACTORY_SIZE=[52,68,18]
+export const FACTORY_SIZE=[52,68,23]
 export const FACTORY_PALETTE={cream:'#f4e5c9',pink:'#e8b9ca',mint:'#a9cfc0',butter:'#ead08c',cocoa:'#633e31',copper:'#b6774f',brass:'#c6a15b',ink:'#493745'}
 export const FACTORY_STATIONS=[
  {id:'welcome',x:3.8,z:28,title:'과자 공장 안내',detail:'사탕 정원에서 시작하는 달콤한 산책'},

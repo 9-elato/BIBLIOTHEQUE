@@ -1,3 +1,4 @@
+import {alleyZ} from '../src/alleyPlacement.js'
 import test,{afterEach} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -126,7 +127,7 @@ test('dismount leaves the actual vehicle in the world and allows reboarding',()=
 })
 
 test('no riding inside buildings, on stairs, in water, or on a higher floor',()=>{
- for(const [x,z] of [[0,0],[0,10],[10,-15.9],[cafeX(-20),cafeZ(22)],[-9,65],[-25,1],[22,8]])assert.equal(outdoorRidePoint(x,z,world),false,`${x}/${z}`)
+ for(const [x,z] of [[0,0],[0,10],[10,-15.9],[cafeX(-20),cafeZ(22)],[-9,alleyZ(65)],[-25,1],[22,8]])assert.equal(outdoorRidePoint(x,z,world),false,`${x}/${z}`)
  const p=player('ghost',0,25);p.level=7.2;assert.equal(boardTransport(p,world),false)
  assert.equal(boardTransport({...player(),seated:{}},world),false)
  assert.equal(boardTransport({...player(),ladder:{}},world),false)

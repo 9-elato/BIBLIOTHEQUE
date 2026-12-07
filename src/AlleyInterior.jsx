@@ -39,10 +39,10 @@ export default function AlleyInterior({shop:s,time,season,artwork=true,onOpen}){
    {[-1,0,1].map(a=><Box key={a} p={[0,s.height-.12,a*s.d*.3]} s={[s.w-.22,.16,.20]} c={s.trim}/>)}
    <group position={[0,SHOP_FLOOR_TOP,0]}><AlleyFixtures shop={s}/></group><ShopWallDetails shop={s}/>
    {(pub?[-1,1]:[1]).map(face=><group key={face}>{[-1,1].map(a=><Box key={a} p={[a*(pub?1.56:1.26),1.6,face*(s.d/2-.15)]} s={[.1,3.2,.16]} c={s.accent}/>)}<Box p={[0,3.21,face*(s.d/2-.15)]} s={[pub?3.25:2.65,.12,.16]} c={s.accent}/></group>)}
-   {[-1,1].flatMap(x=>[-1,1].map(z=><Pendant key={x+':'+z} p={[x*s.w*.25,s.height-.72,z*s.d*.28]} color={s.trim}/>))}
+   {[-1,1].flatMap(x=>[-1,1].map(z=><Pendant key={x+':'+z} p={[x*s.w*.25,3.8,z*s.d*.28]} suspension={s.height-3.8} color={s.trim}/>))}
    {(pub?[-1,1]:[1]).map(face=><ExitView key={face} shop={s} face={face}/>)}
   </StaticBatch>
-  {[-1,1].map(z=><pointLight key={z} position={[0,s.height-.65,z*s.d*.28]} intensity={candy?70:55} distance={candy?22:19} decay={2} color={s.kind==='pottery'?'#fff1dd':'#ffdfb6'}/>)}
+  {[-1,1].map(z=><pointLight key={z} position={[0,3.72,z*s.d*.28]} intensity={candy?70:55} distance={candy?22:19} decay={2} color={s.kind==='pottery'?'#fff1dd':'#ffdfb6'}/>)}
   {artwork&&<Suspense fallback={null}><ProductPrint shop={s}/></Suspense>}
   <Sign text={s.name} sub={candy?'초콜릿 강 · 롤리팝 정원 · 과일 사탕 나무':s.subtitle} position={[0,3.65,s.d/2-.14]} rotation={[0,Math.PI,0]} width={pub?6.5:5.8} height={.72} color={s.trim}/>
   <Sign text={pub?'도서관 정원으로':'작은 골목으로'} position={[0,2.75,s.d/2-.16]} rotation={[0,Math.PI,0]} width={pub?2.8:2.1} height={.3} color={s.trim}/>

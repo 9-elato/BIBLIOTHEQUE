@@ -1,3 +1,4 @@
+import {alleyZ} from '../src/alleyPlacement.js'
 import {openTavernDoor,pressTavernBrick,advanceTavern,resetTavern} from '../src/tavernState.js'
 import {TAVERN_SEQUENCE} from '../src/tavernLayout.js'
 import test,{after} from 'node:test'
@@ -28,7 +29,7 @@ test('cafe render coordinates, doors, upstairs and travel share the detached sit
 })
 test('garden path, through-pub arch and shop doors form a continuous two-way walk',t=>{
  resetTavern();openTavernDoor();TAVERN_SEQUENCE.forEach(pressTavernBrick);for(let i=0;i<130;i++)advanceTavern(.1);t.after(resetTavern)
- const route=[[-11.3,27],[-11.3,57.9],[-9,58.3],[-9,65],[-9,72],[-8,82],[-8,114]]
+ const route=[[-11.3,27],[-11.3,alleyZ(57.9)],[-9,alleyZ(58.3)],[-9,alleyZ(65)],[-9,alleyZ(72)],[-8,alleyZ(82)],[-8,alleyZ(114)]]
  let p={x:-11.3,z:27,level:0}
  for(const [x,z] of [...route,...route.toReversed()]){p=movePlayer(p,x-p.x,z-p.z,world);assert.ok(Math.hypot(p.x-x,p.z-z)<.02,JSON.stringify(p));assert.equal(p.level,0)}
  for(const s of ALLEY_SHOPS){const [x,z,,yaw]=ALLEY_ROOM_SPOTS[s.id],[ox,oz]=shopPoint(s,0,s.d/2+1.3),a={x:ox,z:oz,level:0},b={x,z,level:0,yaw};assert.ok(clearClickSegment(a,b,world),s.id+' enters');assert.ok(clearClickSegment(b,a,world),s.id+' exits');assert.equal(nearbyAlleyShop(b)?.id,s.id);assert.equal(interactionAt(b,{world})?.type,s.kind==='candy'?undefined:'alleyShop');assert.equal(zoneAt(x,z),s.name)}

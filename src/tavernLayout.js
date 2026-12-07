@@ -1,7 +1,8 @@
+import {alleyZ} from './alleyPlacement.js'
 export const TAVERN_NAME='THE LEAKY CAULDRON'
-export const TAVERN_SIZE=[18,22,3.8]
+export const TAVERN_SIZE=[18,22,5.3]
 export const TAVERN_INNER={x:250,z:60,turn:Math.PI,w:18,d:22}
-export const TAVERN_OUTER={x:-9,z:65,turn:Math.PI,w:12,d:10}
+export const TAVERN_OUTER={x:-9,z:alleyZ(65),turn:Math.PI,w:12,d:10}
 export const tavernLocal=(s,x,z)=>[(x-s.x)*Math.cos(s.turn)-(z-s.z)*Math.sin(s.turn),(x-s.x)*Math.sin(s.turn)+(z-s.z)*Math.cos(s.turn)]
 export const tavernWorld=(x,z,room=TAVERN_INNER)=>({x:room.x+Math.cos(room.turn)*x+Math.sin(room.turn)*z,z:room.z-Math.sin(room.turn)*x+Math.cos(room.turn)*z})
 export const TAVERN_FIXTURES=[

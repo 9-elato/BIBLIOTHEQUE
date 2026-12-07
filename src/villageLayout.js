@@ -1,3 +1,4 @@
+import {alleyZ} from './alleyPlacement.js'
 import {TAVERN_NAME,TAVERN_INNER,TAVERN_OUTER,tavernLocal,tavernGateBlocks,tavernDoorBlocks} from './tavernLayout.js'
 import {tavernMotion} from './tavernState.js'
 // Cafe-local coordinates stay stable: every rendered and interactive point uses
@@ -5,17 +6,17 @@ import {tavernMotion} from './tavernState.js'
 import {shopInterior,localShopPoint,interiorFixtures,candyGardenBlocks,candyBridgeLift} from './alleyInteriorLayout.js'
 import {factorySolidContains,secretGateBlocks,FACTORY_RETURN,factoryStationAt} from './candyFactoryLayout.js'
 import {candyFactoryAccess} from './candyFactoryState.js'
-export const CAFE_OFFSET=[0,60]
-export const ALLEY_BOUNDS=[-37,8,58,117]
-export const ALLEY_LANE=[-13,-3,70,115]
-export const ALLEY_APPROACH=[-12.6,-10,32,58.5]
+export const CAFE_OFFSET=[0,alleyZ(60)]
+export const ALLEY_BOUNDS=[-37,8,alleyZ(58),alleyZ(117)]
+export const ALLEY_LANE=[-13,-3,alleyZ(70),alleyZ(115)]
+export const ALLEY_APPROACH=[-13.8,-7.4,26.9,alleyZ(58.5)]
 export const ALLEY_SHOPS=[
  {id:'leaky-cauldron',name:TAVERN_NAME,subtitle:'장작의 온기 곁에 머물다, 숨은 벽돌문 너머 작은 골목으로',kind:'pub',x:-9,z:65,w:12,d:10,turn:Math.PI,wall:'#684034',trim:'#30231e',roof:'#39312e',awning:'#494437',mark:'OLD INN · BRICK & WALNUT',height:3.8,floor:'#654a35',top:'#78583d',accent:'#b58b49'},
  {id:'gift-shop',name:'La Jolie Boutique',subtitle:'기록하는 도구와 오래 곁에 둘 작은 물건',kind:'gifts',x:1,z:77,w:8,d:8,turn:-Math.PI/2,wall:'#d8cbb4',trim:'#303132',roof:'#414242',awning:'#c9b99c',mark:'문구와 작은 소품',height:3.7,floor:'#a08b70',top:'#d4c3a3',accent:'#b49a69'},
  {id:'pottery',name:'Maison de Terre',subtitle:'미색 도자기와 손으로 빚는 시간',kind:'pottery',x:1,z:88,w:8,d:8,turn:-Math.PI/2,wall:'#eee8da',trim:'#292c2c',roof:'#343839',awning:'#e4ddce',mark:'도자기 공방',height:4,floor:'#d5cdbb',top:'#eee7d8',accent:'#b6a385'},
  {id:'candy-shop',name:'Bonbon & Co.',subtitle:'황금 티켓 너머, 달콤한 상상이 만들어지는 곳',kind:'candy',x:1,z:99,w:8,d:8,turn:-Math.PI/2,wall:'#b774a2',trim:'#211e26',roof:'#242128',awning:'#ca8ab3',mark:'수제 사탕',height:4.4,floor:'#8b748b',top:'#eee0df',accent:'#725086',pink:'#dc9cbd',gold:'#d5b257'},
  {id:'bakery',name:'동네 빵집',subtitle:'오븐의 온기와 아침에 구운 빵',kind:'bakery',x:1,z:110,w:8,d:8,turn:-Math.PI/2,wall:'#e6d7bf',trim:'#293e50',roof:'#816c55',awning:'#e6dcc4',mark:'BOULANGERIE',height:4.2,floor:'#af9275',top:'#bd9b70',accent:'#c5a15e'},
-]
+].map(s=>({...s,z:alleyZ(s.z),height:s.height+1.5}))
 export const shopPoint=(s,x,z)=>[s.x+Math.cos(s.turn)*x+Math.sin(s.turn)*z,s.z-Math.sin(s.turn)*x+Math.cos(s.turn)*z]
 export function shopRect(s,x,z,w,d){const p=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>shopPoint(s,x+a*w/2,z+b*d/2));return [Math.min(...p.map(v=>v[0])),Math.max(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[1]))]}
 export const shopBounds=s=>shopRect(s,0,0,s.w,s.d)
@@ -66,13 +67,14 @@ export const ALLEY_STREET_PROPS=[
  ...[82.5,93.5,104.5].map(z=>({id:'planter-'+z,type:'planter',x:-3.9,z,w:.8,d:1.1})),
  ...[74,94,113].map(z=>({id:'lamp-'+z,type:'lamp',x:-12.2,z,w:.18,d:.18})),
  {id:'lane-bench',type:'bench',x:-12.1,z:110,w:.8,d:2.1},
-]
+].map(p=>({...p,z:alleyZ(p.z)}))
 export const ALLEY_SOLIDS=[
  ...[...ALLEY_SHOPS,...ALLEY_INTERIORS].flatMap(s=>[...shopWalls(s).map((p,i)=>({id:s.id+'-wall-'+i,...p})),...(s.interior?shopFixtures(s):exteriorFixtures(s)).map(p=>({...p,id:s.id+'-'+p.id}))].map(p=>({id:(s.interior?'interior-':'')+p.id,floor:0,rect:shopRect(s,p.x,p.z,p.w,p.d)}))),
  ...ALLEY_STREET_PROPS.map(p=>({id:'alley-'+p.id,floor:0,rect:[p.x-p.w/2,p.x+p.w/2,p.z-p.d/2,p.z+p.d/2]})),
 ]
 const inside=(x,z,r,margin=0)=>x>=r[0]+margin&&x<=r[1]-margin&&z>=r[2]+margin&&z<=r[3]-margin
 export const alleyInteriorAt=(x,z)=>ALLEY_INTERIORS.find(s=>{const [a,b]=localShopPoint(s,x,z);return Math.abs(a)<s.w/2+.12&&Math.abs(b)<s.d/2+1.5})
+export const onAlleyStreet=(x,z)=>inside(x,z,ALLEY_BOUNDS)
 export const onAlleyGround=(x,z)=>inside(x,z,ALLEY_BOUNDS)||inside(x,z,ALLEY_APPROACH)||!!alleyInteriorAt(x,z)
 function tavernBlocks(x,z){
  for(const room of [TAVERN_INNER,TAVERN_OUTER]){const [a,b]=tavernLocal(room,x,z);if(tavernGateBlocks(a,b,room,tavernMotion.phase==='open'))return true;if(room===TAVERN_OUTER&&tavernDoorBlocks(a,b,tavernMotion.door))return true}
@@ -82,7 +84,7 @@ export function alleyWalk(x,z){if(!onAlleyGround(x,z))return null;const room=all
 export function nearbyCandyStation(s){const room=Math.abs(s.level)<.15&&alleyInteriorAt(s.x,s.z);const station=room?.kind==='candy'?factoryStationAt(...localShopPoint(room,s.x,s.z)):null;return station?.id==='welcome'?null:station}
 export function alleyFloorLift(x,z){const s=alleyInteriorAt(x,z);return s?.kind==='candy'?candyBridgeLift(...localShopPoint(s,x,z)):0}
 export function alleyZone(x,z){const s=alleyInteriorAt(x,z)||ALLEY_SHOPS.find(s=>inside(x,z,shopBounds(s)));return s?.name||(inside(x,z,ALLEY_BOUNDS)?'작은 골목':inside(x,z,ALLEY_APPROACH)&&z>32?'골목 산책길':null)}
-export const ALLEY_ROOM_SPOTS={alley:[-8,73,0,Math.PI],...Object.fromEntries(ALLEY_SHOPS.map(s=>{const [x,z]=shopPoint(s,0,s.d/2-1.15);return [s.id,[x,z,0,-s.turn]]}))}
+export const ALLEY_ROOM_SPOTS={alley:[-8,alleyZ(73),0,Math.PI],...Object.fromEntries(ALLEY_SHOPS.map(s=>{const [x,z]=shopPoint(s,0,s.d/2-1.15);return [s.id,[x,z,0,-s.turn]]}))}
 export function alleyTerrainWeight(x,z){const distance=Math.min(...[ALLEY_BOUNDS,ALLEY_APPROACH].map(r=>Math.max(r[0]-x,x-r[1],r[2]-z,z-r[3],0))),t=Math.min(1,distance/5);return t*t*(3-2*t)}
 export function nearbyAlleyShop(s){if(Math.abs(s.level)>.15)return null;const room=alleyInteriorAt(s.x,s.z);if(room)return ALLEY_SHOPS.find(p=>p.id===room.id);return ALLEY_SHOPS.find(p=>{const [x,z]=shopPoint(p,0,p.d/2-1.15);return Math.hypot(s.x-x,s.z-z)<2.1})||null}
 export function alleyPortalTransition(previous,current){

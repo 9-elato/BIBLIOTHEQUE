@@ -8,7 +8,7 @@ import {interiorShell} from './alleyInteriorLayout.js'
 import {CandyTree,Lollipop} from './CandyGardenDetails.jsx'
 import StaticBatch from './StaticBatch.jsx'
 
-function Chandelier({z,scale=1}){const top=14.5+2.7*scale;return <><Tube p={[0,(top+17.9)/2,z]} r={.035} h={17.9-top} c={P.brass}/><group name="glass-candy-chandelier" position={[0,14.5,z]} scale={scale} userData={{noCameraCollision:true}}>
+function Chandelier({z,height,scale=1}){const top=14.5+2.7*scale;return <><Tube p={[0,(top+(height-.1))/2,z]} r={.035} h={(height-.1)-top} c={P.brass}/><group name="glass-candy-chandelier" position={[0,14.5,z]} scale={scale} userData={{noCameraCollision:true}}>
  <Tube p={[0,1.2,0]} r={.09} h={3} c={P.brass} metal={.8}/>
  {[3.1,2,.85].map((r,j)=><group key={r} position={[0,-j*.85,0]}><Ring r={r} t={.09} c={P.brass} rot={[Math.PI/2,0,0]}/>{Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,x=Math.sin(a)*r,z=Math.cos(a)*r;return <group key={i} position={[x,0,z]}><Tube p={[0,-.2,0]} r={.015} h={.4} c={P.brass}/><mesh position={[0,-.65,0]} scale={[.17,.45,.17]}><octahedronGeometry args={[1]}/><meshPhysicalMaterial color={['#f0c4d3','#d4eee3','#f7df99'][i%3]} metalness={.2} roughness={.12} transparent opacity={.65} depthWrite={false} emissive="#f1d6ae" emissiveIntensity={.35}/></mesh></group>})}</group>)}
  </group></>}
@@ -39,9 +39,9 @@ function Gallery(){return <group name="circular-candy-gallery">
  </group>}
 function SecretRoom({ticket,time,season}){return <group name="magic-sweets-room">
  <Box p={[-18.7,.03,-24]} s={[14.3,.02,15.8]} c="#413447" finish="fabric"/>
- {FACTORY_SOLIDS.filter(p=>p.id.startsWith('secret-')).map(p=><SoftBlock key={p.id} p={[p.x,4.5,p.z]} s={[p.w,9,p.d]} c="#574858"/>)}
- <Box p={[-18.7,9,-24]} s={[14.4,.18,16]} c="#3d364c"/>
- <SoftBlock p={[SECRET_GATE.x,7,-24]} s={[.3,4,5]} c="#574858"/>
+ {FACTORY_SOLIDS.filter(p=>p.id.startsWith('secret-')).map(p=><SoftBlock key={p.id} p={[p.x,6,p.z]} s={[p.w,12,p.d]} c="#574858"/>)}
+ <Box p={[-18.7,12,-24]} s={[14.4,.18,16]} c="#3d364c"/>
+ <SoftBlock p={[SECRET_GATE.x,8.5,-24]} s={[.3,7,5]} c="#574858"/>
  <group name="golden-ticket-door" position={[SECRET_GATE.x,0,-24]}>{[-1,1].map(a=><group key={a} position={[0,0,a*2.5]} rotation={[0,ticket?a*Math.PI/2:0,0]}>
   <SoftBlock p={[0,2.5,-a*1.25]} s={[.20,5,2.5]} c="#70614f"/>
   {[-.65,.65].map(d=><SoftBlock key={d} p={[.13,2.5,-a*1.25+d]} s={[.035,4.5,.06]} c={P.brass} metal={.6}/>)}
@@ -61,19 +61,19 @@ export default function CandyFactoryArchitecture({shop:s,ticket,time,season}){re
  {Array.from({length:26*34},(_,i)=>{const x=i%26,z=Math.floor(i/26);return <Box key={i} p={[-25+x*2,.008,-33+z*2]} s={[1.98,.016,1.98]} c={(x+z)%6===0?'#ead3d8':(x+z)%3===0?'#e8dcc0':'#f0e4d2'} finish="plaster"/>})}
  {[-1,1].map(a=><group key={a}>
   <SoftBlock p={[a*25.65,.55,0]} s={[.4,1.1,67.7]} c={P.pink}/><SoftBlock p={[a*25.7,8,0]} s={[.32,.35,67.7]} c={P.brass}/>
-  {[-28,-16,-4,8,20,31].map(z=><group key={z}><SoftBlock p={[a*25.5,8.7,z]} s={[.7,17.4,.8]} c={P.mint}/><SoftBlock p={[a*25.2,11.8,z+3]} s={[.15,5.8,3.2]} c="#c8dcd7"/>{[-1,0,1].map(d=><SoftBlock key={d} p={[a*25.08,11.8,z+3+d*1.2]} s={[.12,5.8,.08]} c={P.brass}/>)}</group>)}
+  {[-28,-16,-4,8,20,31].map(z=><group key={z}><SoftBlock p={[a*25.5,(s.height-.6)/2,z]} s={[.7,s.height-.6,.8]} c={P.mint}/><SoftBlock p={[a*25.2,11.8,z+3]} s={[.15,5.8,3.2]} c="#c8dcd7"/>{[-1,0,1].map(d=><SoftBlock key={d} p={[a*25.08,11.8,z+3+d*1.2]} s={[.12,5.8,.08]} c={P.brass}/>)}</group>)}
   <CurvedPipe points={[[a*24,2,28],[a*24,7,28],[a*24,8,14],[a*24,8,-12],[a*24,3,-18]]} r={.18}/>
   {[15,-4,-12].map(z=><Valve key={z} p={[a*23.7,6.8,z]} turn={-a*Math.PI/2}/>)}
  </group>)}
- {[-24,-10,5,21].map(z=><CurvedPipe key={z} points={Array.from({length:17},(_,i)=>[-25+i*3.125,13+Math.sin(i/16*Math.PI)*4.4,z])} r={.12} color={P.brass}/>)}
+ {[-24,-10,5,21].map(z=><CurvedPipe key={z} points={Array.from({length:17},(_,i)=>[-25+i*3.125,s.height-5+Math.sin(i/16*Math.PI)*4.4,z])} r={.12} color={P.brass}/>)}
  <GardenPromenade/><Gallery/><SecretRoom ticket={ticket} time={time} season={season}/>
- <Chandelier z={16}/><Chandelier z={-7} scale={.8}/><Chandelier z={-23} scale={.75}/>
+ <Chandelier height={s.height} z={16}/><Chandelier height={s.height} z={-7} scale={.8}/><Chandelier height={s.height} z={-23} scale={.75}/>
  {FACTORY_WORKBENCHES.map((b,i)=><group key={b.id} position={[b.x,0,b.z]}><SoftBlock p={[0,.65,0]} s={[4.8,1.3,3.2]} c={b.color}/><SoftBlock p={[0,1.36,0]} s={[5,.12,3.4]} c={P.cream}/>{[-1.5,0,1.5].map((x,j)=><group key={x} position={[x,1.42,0]}><CandyJar color={CANDY_MENU[(i+j)%6].color} kind={CANDY_MENU[(i+j)%6].id}/></group>)}<FactoryLabel text={b.label} p={[0,.95,1.62]} w={3} h={.55}/><Tube p={[1.7,1.55,.9]} r={.07} h={1.2} rot={[0,0,Math.PI/2]} c={P.cocoa}/><SoftBlock p={[-1.6,1.55,.9]} s={[.55,.06,.45]} c={P.brass} metal={.5}/></group>)}
  {[-8,0,8].map((z,i)=><FactoryLabel key={z} text={['Grandmother’s Toffee','The Sugar Notebook','Rose & Lemon Drops'][i]} sub="설탕  ·  인내  ·  아주 작은 마법" p={[25.84,4.5,z]} turn={-Math.PI/2} w={5.5} h={2.6} color="#e8d9ba"/>)}
  <FactoryLabel text="CHOCOLATERIE" sub="구리 솥에서 금박 포장까지" p={[-19.5,6,11]} w={10} h={1.6}/>
  <FactoryLabel text="사탕 작업실" sub="JELLIES · TOFFEE · LOLLIPOPS" p={[19.5,6,12]} w={9} h={1.5}/>
  <FactoryLabel text="Bonbon & Co." sub="작은 문 너머, 끝없이 달콤한 세계" p={[0,8.5,25]} w={12} h={2}/>
- {[-4.5,4.5].map(x=><Tube key={x} p={[x,13.7,25]} r={.025} h={8.4} c={P.brass}/>)}
+ {[-4.5,4.5].map(x=><Tube key={x} p={[x,(s.height-.1+9.5)/2,25]} r={.025} h={s.height-.1-9.5} c={P.brass}/>)}
  <FactoryLabel text="작은 골목으로" p={[0,2.8,s.d/2-.17]} turn={Math.PI} w={2.05} h={.32}/>
  <FactoryLabel text="포장을 마치고 상점으로" p={[25.7,3.2,FACTORY_RETURN.z]} turn={-Math.PI/2} w={3.5} h={.6}/>
  <SoftBlock p={[25.7,1.5,FACTORY_RETURN.z]} s={[.15,3,2.4]} c={P.cocoa}/>

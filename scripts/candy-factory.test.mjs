@@ -18,7 +18,7 @@ await build({stdin:{contents:"export {default as Factory} from './src/CandyFacto
 const {Factory,Machines}=await import(pathToFileURL(file).href)
 
 test('the tiny unchanged facade opens into a factory over fifty times its footprint',()=>{
- assert.deepEqual([outer.w,outer.d,outer.height],[8,8,4.4]);assert.ok(room.w*room.d>outer.w*outer.d*50);assert.ok(room.height>=18)
+ assert.deepEqual([outer.w,outer.d,outer.height],[8,8,5.9]);assert.ok(room.w*room.d>outer.w*outer.d*50);assert.ok(room.height>=18)
  for(const p of FACTORY_SOLIDS){assert.ok(Math.abs(p.x)+p.w/2<=room.w/2+.01,p.id);assert.ok(Math.abs(p.z)+p.d/2<=room.d/2+.01,p.id)}
 })
 test('all factory stations have walkable routes; the ticket door blocks both directions until unlocked',()=>{

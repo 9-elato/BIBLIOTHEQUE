@@ -1,3 +1,4 @@
+import {alleyZ} from '../src/alleyPlacement.js'
 import test,{afterEach} from 'node:test'
 import assert from 'node:assert/strict'
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,DoubleSide,Texture,Vector3} from 'three'
@@ -29,7 +30,7 @@ test('motorcycle engine, headlight override and night auto-light have independen
  tick(p,{throttle:1},15);assert.ok(p.ride.speed>0);assert.equal(transportAction(p,'engine'),false)
 })
 test('boost is bounded and alley speed remains capped even while boosting',()=>{
- const p=mount('rabbit');Object.assign(p,{x:-8,z:85,level:0});Object.assign(p.ride,{x:-8,z:85,ground:0,starting:0,yaw:Math.PI});publishTransport(transportHud(p))
+ const p=mount('rabbit');Object.assign(p,{x:-8,z:alleyZ(85),level:0});Object.assign(p.ride,{x:-8,z:alleyZ(85),ground:0,starting:0,yaw:Math.PI});publishTransport(transportHud(p))
  for(let i=0;i<400;i++){tick(p,{throttle:1,boost:true});assert.ok(p.ride.speed<=2.1+1e-9);assert.ok(p.ride.boostEnergy>=0&&p.ride.boostEnergy<=1)}
 })
 test('board jump keeps a shared height, returns to the deck, and waits to dismount',()=>{

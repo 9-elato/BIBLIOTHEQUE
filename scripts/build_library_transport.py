@@ -28,6 +28,11 @@ def wheel(z,r,width,kind):
  # The axle is X; torus axis is initially Blender Z.
  bpy.ops.mesh.primitive_torus_add(major_radius=r-width/2,minor_radius=width/2,major_segments=32,minor_segments=8,location=pos((0,r,z)),rotation=(0,math.pi/2,0))
  finish(bpy.context.object,kind+' tire',rubber)
+ # Fine sidewall bands and valve stems remain within the collision envelope.
+ for side in [-1,1]:
+  bpy.ops.mesh.primitive_torus_add(major_radius=r-width*.7,minor_radius=.006,major_segments=32,minor_segments=6,location=pos((side*width*.38,r,z)),rotation=(0,math.pi/2,0))
+  finish(bpy.context.object,'Tire sidewall bead',steel)
+ rod('Valve stem',(.02,r+.16,z),(.02,r+.20,z),.008,brass)
  rod('Axle',(-.13,r,z),(.13,r,z),.045,steel)
  for i in range(12):
   a=math.tau*i/12;rod('Spoke',(0,r,z),(0,r+math.sin(a)*(r-width),z+math.cos(a)*(r-width)),.008,steel)
@@ -59,7 +64,10 @@ for kind in ['bicycle','motorcycle']:
  rod('Handle riser',(0,.9,front+.17),(0,gy,gz),.032,steel)
  rod('Swept handlebar',(-v['grips'][0],gy,gz),(v['grips'][0],gy,gz),.025,steel)
  for sign in [-1,1]:
-  x=sign*v['grips'][0];rod('Leather grip',(x-sign*.075,gy,gz),(x+sign*.075,gy,gz),.038,leather)
+  x=sign*v['grips'][0]
+  rod('Brake lever',(x-sign*.06,gy-.035,gz-.045),(x+sign*.06,gy-.035,gz-.07),.009,steel)
+  for j in range(5):rod('Grip stitching',(x-sign*.05+sign*j*.025,gy+.032,gz-.012),(x-sign*.05+sign*j*.025,gy+.032,gz+.012),.003,cream)
+  rod('Leather grip',(x-sign*.075,gy,gz),(x+sign*.075,gy,gz),.038,leather)
  if motor:
   ball('Round headlamp',(0,1.0,front-.02),(.16,.16,.07),brass);ball('Headlamp lens',(0,1.0,front-.075),(.13,.13,.025),cream)
   for sign in [-1,1]:
@@ -81,11 +89,14 @@ for kind in ['bicycle','motorcycle']:
  for i in range(len(points)-1):rod('Curved frame',points[i],points[i+1],.055 if motor else .029,paint)
  for a,b in [((0,r,rear),(0,v['saddle'][1]-.04,.2)),((0,v['saddle'][1]-.04,.2),(0,.37,.02)),((0,v['saddle'][1]-.04,.2),(0,.91,front+.17))]:rod('Frame tube',a,b,.043 if motor else .023,paint)
  box('Leather saddle',v['saddle'],(.43,.13,.5 if motor else .32),leather,.07)
+ for sign in [-1,1]:
+  rod('Saddle piping',(sign*.18,v['saddle'][1]+.045,.04),(sign*.18,v['saddle'][1]+.045,.27 if motor else .24),.006,copper)
  rod('Saddle post',(0,.4,.16),(0,v['saddle'][1],.16),.025,steel)
  box('Rear reflector',(0,.58,rear+.12),(.12,.07,.04),red,.018)
  if motor:
   ball('Rounded fuel tank',(0,.66,-.49),(.255,.16,.25),paint)
   for sign in [-1,1]:ball('Rabbit tank emblem',(sign*.247,.69,-.49),(.008,.045,.065),brass)
+  ball('Fuel cap',(0,.81,-.49),(.065,.018,.065),brass)
   box('Engine block',(0,.46,-.03),(.44,.3,.38),steel,.055)
   for y in [.34,.39,.44,.49,.54,.59]:box('Engine cooling fin',(0,y,-.03),(.47,.014,.35),rubber,.003)
   for x in [-.27,.27]:rod('Exhaust header',(x,.52,-.18),(x,.25,.2),.04,steel);rod('Exhaust silencer',(x,.25,.2),(x,.25,.83),.055,steel)
@@ -117,6 +128,8 @@ for z in [-.44,.44]:
   rod('Urethane wheel',(x-.055,.075,z),(x+.055,.075,z),.075,copper);rod('Wheel bearing',(x-.06,.075,z),(x+.06,.075,z),.022,steel);close_pivot(info)
 for x in [-.17,.17]:
  for z in [-.46,.46]:ball('Deck bolt',(x,.193,z),(.014,.005,.014),steel)
+for side in [-1,1]:
+ for y in [.121,.14,.16]:rod('Laminated deck edge',(side*.292,y,-.42),(side*.292,y,.42),.004,leather)
 box('Dog graphic',(0,.104,0),(.20,.008,.35),green,.04)
 root('station')
 park=PLAN['parkingZ']

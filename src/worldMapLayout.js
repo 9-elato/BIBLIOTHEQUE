@@ -1,3 +1,4 @@
+import {alleyZ} from './alleyPlacement.js'
 import {GREENHOUSE_REGIONS} from './greenhouseLayout.js'
 import {BASEMENT_BOUNDS,BASEMENT_PORTAL,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION} from './basementLayout.js'
 import {atticX,ATTIC_TERRACE_BOUNDS} from './atticLayout.js'
@@ -69,20 +70,20 @@ export function floors(){return [
  ],doors:[opening([BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]),opening([18.7,6.2],[25.2,6.2])],
  windows:[windowRun([8.5,6.5],[16.8,6.5]),windowRun([7.4,-2.7],[7.4,2.5]),windowRun([26,-4.3],[26,-1])],
  links:[['basementstairs','1층 중앙 홀']]},
- {bounds:[-39,9,55,119],rooms:[
-  room('alley','작은 골목',ALLEY_LANE,[-8,114.2],'outdoor'),
-  room('estate','도서관 산책길',[-12,-6,55,60],[-9,57.2],'outdoor'),
-  room('cafe','북카페',[cafeX(-34),cafeX(-16),cafeZ(15),cafeZ(31)],[-25,78.2]),
-  room('cafe','북카페 영화관',[cafeX(-34),cafeX(-16),cafeZ(32),cafeZ(cinemaZ(48))],[-25,96]),
+ {bounds:[-39,9,alleyZ(55),alleyZ(119)],rooms:[
+  room('alley','작은 골목',ALLEY_LANE,[-8,alleyZ(114.2)],'outdoor'),
+  room('estate','도서관 산책길',[-12,-6,alleyZ(55),alleyZ(60)],[-9,alleyZ(57.2)],'outdoor'),
+  room('cafe','북카페',[cafeX(-34),cafeX(-16),cafeZ(15),cafeZ(31)],[-25,alleyZ(78.2)]),
+  room('cafe','북카페 영화관',[cafeX(-34),cafeX(-16),cafeZ(32),cafeZ(cinemaZ(48))],[-25,alleyZ(96)]),
   room('cafe','북카페 테라스',[cafeX(-15.8),cafeX(-12.8),cafeZ(15),cafeZ(31)],null,'deck'),
   ...ALLEY_SHOPS.map(s=>room(s.id,s.name,shopBounds(s),[s.x,s.z-(s.kind==='pub'?2.8:2.7)])),
  ],doors:[
   opening([cafeX(-16),cafeZ(21)],[cafeX(-16),cafeZ(23.5)],'double',-1),
-  opening([-10.5,60],[-7.5,60]),opening([-10.5,70],[-7.5,70]),
+  opening([-10.5,alleyZ(60)],[-7.5,alleyZ(60)]),opening([-10.5,alleyZ(70)],[-7.5,alleyZ(70)]),
   ...ALLEY_SHOPS.filter(s=>s.kind!=='pub').map(s=>opening([-3,s.z-.95],[-3,s.z+.95],'swing',-1)),
  ],windows:[
   ...ALLEY_SHOPS.filter(s=>s.kind!=='pub').flatMap(s=>[-1,1].map(a=>windowRun([-3,s.z+a*2.45-.65],[-3,s.z+a*2.45+.65]))),
-  ...[77,81,85,89].map(z=>windowRun([cafeX(-34),z],[cafeX(-34),z+2])),
+  ...[77,81,85,89].map(z=>windowRun([cafeX(-34),alleyZ(z)],[cafeX(-34),alleyZ(z+2)])),
  ],stairs:[],links:[['estate','개인도서관으로'],['alley','골목 입구']]},
 ]}
 

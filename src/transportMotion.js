@@ -7,8 +7,8 @@ import {inCafe} from './cafeLayout.js'
 import {cinemaInside,privateInside} from './cafeExpansion.js'
 import {inMeadow,meadowHeight} from './meadowLayout.js'
 import {inEastMeadow} from './eastMeadowLayout.js'
-import {VEHICLES,transportFor,STATION_SOLIDS,nearStation} from './transportLayout.js'
-import {ALLEY_SHOPS,shopBounds,onAlleyGround} from './villageLayout.js'
+import {VEHICLES,transportFor,STATION,STATION_SOLIDS,nearStation} from './transportLayout.js'
+import {ALLEY_SHOPS,ALLEY_BOUNDS,shopBounds,onAlleyGround,onAlleyStreet} from './villageLayout.js'
 import {SPRING_OUTDOOR_REGION,BASEMENT_HEIGHT} from './basementLayout.js'
 const inside=(x,z,r)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]
 
@@ -74,10 +74,11 @@ export function advanceTransport(p,direction,dt,world,brake=false){const r=p.rid
  brake=brake||r.braking||direction.brake||r.pendingDismount||r.kind==='motorcycle'&&(!r.engine||r.starting>0)
  let angle=0;if(controls)angle=-steer*.6;else if(throttle>.05)angle=Math.atan2(Math.sin(Math.atan2(-direction.x,-direction.z)-r.yaw),Math.cos(Math.atan2(-direction.x,-direction.z)-r.yaw))
  r.steer+=(clamp(angle,-.6,.6)-r.steer)*Math.min(1,delta*8)
- const turn=clamp(angle,-v.turn*delta,v.turn*delta)*(r.speed>.02?1:.25),yaw=r.yaw+turn
+ const steeringRate=v.turn/(1+Math.min(1,r.speed/v.speed)*.45)
+ const turn=clamp(angle,-steeringRate*delta,steeringRate*delta)*(r.speed>.02?1:.25),yaw=r.yaw+turn
  if(rideSupport(p.x,p.z,yaw,r.kind,world,p.level)!==null)r.yaw=yaw;else{r.blocked=true;r.speed=0}
  const boost=direction.boost&&r.boostEnergy>.02&&!brake;r.boostEnergy=clamp(r.boostEnergy+(boost?-.32:.13)*delta,0,1)
- const limit=onAlleyGround(p.x,p.z)?2.1:v.speed,target=brake?0:Math.min(onAlleyGround(p.x,p.z)?2.1:Infinity,limit*throttle*(boost?1.2:1))*(controls?1:Math.max(0,Math.cos(angle))**2),rate=target>r.speed?v.acceleration:v.brake;r.speed+=clamp(target-r.speed,-rate*delta,rate*delta)
+ const slow=onAlleyStreet(p.x,p.z)||Math.hypot(p.x-STATION.x,p.z-STATION.z)<10||(onAlleyGround(p.x,p.z)&&p.z>ALLEY_BOUNDS[2]-8),limit=slow?2.1:v.speed,target=brake?0:Math.min(slow?2.1:Infinity,limit*throttle*(boost?1.2:1))*(controls?1:Math.max(0,Math.cos(angle))**2),rate=target>r.speed?v.acceleration:v.brake;r.speed+=clamp(target-r.speed,-rate*delta,rate*delta)
  const distance=r.speed*delta,steps=Math.max(1,Math.ceil(distance/.04))
  for(let i=0;i<steps;i++){const x=p.x-Math.sin(r.yaw)*distance/steps,z=p.z-Math.cos(r.yaw)*distance/steps,h=rideSupport(x,z,r.yaw,r.kind,world,p.level);if(h===null||Math.abs(h-p.level)>.1){r.speed=0;r.blocked=true;break}p.x=x;p.z=z;p.level=h;r.distance+=distance/steps}
  r.bodyDrop+=(v.lift*(1-smooth(r.speed/.8))-(r.bodyDrop||0))*Math.min(1,delta*8);r.x=p.x;r.z=p.z;r.ground=p.level;p.bodyYaw=r.yaw;r.lean=-r.steer*Math.min(1,r.speed/v.speed)*.22;r.phase=r.speed>.02?(brake?'braking':'riding'):'stopped'
