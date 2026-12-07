@@ -7,7 +7,7 @@ export {floors} from './worldMapLayout.js'
 
 const floorNames=['1층','2층','3층','지하','골목']
 const upperZones=['2층 갤러리','북바','다락 계단','실내 온실','온실 계단']
-export function floorForZone(zone){return ['작은 골목','골목 산책길','북카페',...ALLEY_SHOPS.map(s=>s.name)].includes(zone)||zone.startsWith('BOOk')?4:['지하 숲 라운지','숲 온천','지하 계단'].includes(zone)?3:['다락방','별빛 테라스','작은 지붕 쉼터'].includes(zone)?2:upperZones.includes(zone)?1:0}
+export function floorForZone(zone){return ['작은 골목','골목 산책길','북카페',...ALLEY_SHOPS.map(s=>s.name)].includes(zone)||zone.startsWith('BOOk')?4:['지하 숲 라운지','숲 온천','지하 계단'].includes(zone)?3:['다락방','별빛 테라스','서쪽 지붕 정원'].includes(zone)?2:upperZones.includes(zone)?1:0}
 
 export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayout,season,weather}){
  const [zoom,setZoom]=useState(1),viewport=useRef()

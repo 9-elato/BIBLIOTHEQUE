@@ -1,8 +1,8 @@
 import {alleyZ} from './alleyPlacement.js'
 import {GREENHOUSE_REGIONS} from './greenhouseLayout.js'
-import {BASEMENT_BOUNDS,BASEMENT_PORTAL,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION} from './basementLayout.js'
+import {SPRING_COURT,COURT_DOOR,COURT_DECK_OPENING,BASEMENT_BOUNDS,BASEMENT_PORTAL,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION} from './basementLayout.js'
 import {atticX,ATTIC_TERRACE_BOUNDS} from './atticLayout.js'
-import {ATTIC_DOOR_Z,ROOF_REST} from './atticAccess.js'
+import {ATTIC_DOOR_Z,ROOF_REGIONS} from './atticAccess.js'
 import {ALLEY_SHOPS,ALLEY_LANE,shopBounds} from './villageLayout.js'
 import {cafeX,cafeZ,cinemaZ} from './cafeExpansion.js'
 
@@ -54,8 +54,8 @@ export function floors(){return [
  ],doors:[opening([-1.35,-6.7],[1.35,-6.7],'double',-1),opening([8.4,-16.9],[8.4,-14.9]),opening([7.6,-4.7],[7.6,4.7])],
  windows:[windowRun([-4.5,-30],[4.5,-30]),...[-27,-23,-19,-10].flatMap(z=>[windowRun([-5.25,z],[-5.25,z+2]),windowRun([5.25,z],[5.25,z+2])]),windowRun([18.5,-4.4],[18.5,3.7]),windowRun([9,6.4],[16.8,6.4])],
  links:[['stairs','중앙 계단'],['attic','다락 계단'],['eastmeadow','동쪽 잔디 들판']]},
- {bounds:[-26,-5,-8,16],rooms:[
-  room(null,'작은 지붕 쉼터',ROOF_REST.rect,[-9.55,-1.7],'deck'),
+ {bounds:[-26,-5,-11,16],rooms:[
+  ...ROOF_REGIONS.map((rect,i)=>room('roofrest','서쪽 지붕 정원',rect,i===0?[-9.7,-3]:[-14.4,-8.5],'deck')),
   room('attic','다락방',[atticX(-19.8),-11.45,-6.62,6.35],[-16.1,-5.1]),
   room('terrace','별빛 테라스',ATTIC_TERRACE_BOUNDS,[-15.9,13.75],'deck'),
   room('terrace','별빛 텐트 통로',[atticX(-19.3),atticX(-11.9),6.35,10.9],[-15.8,8.5],'covered'),
@@ -65,10 +65,11 @@ export function floors(){return [
  {bounds:[2,30,-8,29],rooms:[
   room('basement','지하 숲 라운지',[BASEMENT_BOUNDS[0],BASEMENT_PORTAL.x,BASEMENT_BOUNDS[2],BASEMENT_BOUNDS[3]],[12.7,-1.7]),
   room('bathroom','숲 온천',[BASEMENT_PORTAL.x,BASEMENT_BOUNDS[1],BASEMENT_BOUNDS[2],6.2],[22,-4.4]),
+  room('springcourt','온천 안뜰',SPRING_COURT,[10.7,12.7],'deck'),
   room('bathroom','온천 욕조',SPRING_WALK_REGION,null,'deck'),
   room('bathroom','온천 숲 데크',SPRING_OUTDOOR_REGION,[19,23.3],'deck'),
- ],doors:[opening([BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]),opening([18.7,6.2],[25.2,6.2])],
- windows:[windowRun([8.5,6.5],[16.8,6.5]),windowRun([7.4,-2.7],[7.4,2.5]),windowRun([26,-4.3],[26,-1])],
+ ],doors:[opening([COURT_DOOR[0],6.5],[COURT_DOOR[1],6.5]),opening([14,COURT_DECK_OPENING[0]],[14,COURT_DECK_OPENING[1]]),opening([BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]),opening([18.7,6.2],[25.2,6.2])],
+ windows:[windowRun([10,6.5],[16.8,6.5]),windowRun([7.4,-2.7],[7.4,2.5]),windowRun([26,-4.3],[26,-1])],
  links:[['basementstairs','1층 중앙 홀']]},
  {bounds:[-39,9,alleyZ(55),alleyZ(119)],rooms:[
   room('alley','작은 골목',ALLEY_LANE,[-8,alleyZ(114.2)],'outdoor'),

@@ -1,3 +1,5 @@
+import SpringCourtyard from './SpringCourtyard.jsx'
+import {COURT_DOOR} from './basementLayout.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import ForestSpring from './ForestSpring'
 import SpringRestStations from './SpringRestStations.jsx'
@@ -45,12 +47,12 @@ export default function Basement({time,weather,visible=true}){const lighting=bas
  {/* Flush drainage strip separates dry timber and wet stone without a step. */}
  <B p={[18.2,H+.018,-.05]} s={[.18,.026,1.95]} c="#323e37"/>
  {Array.from({length:16},(_,i)=><B key={'drain'+i} p={[18.2,H+.034,-.94+i*.12]} s={[.17,.01,.022]} c="#858f80"/>)}
- {[8,11,14,17].map(x=><B key={x} p={[x,H+2.45,6.54]} s={[.12,4.9,.18]} c="#3b493c"/>)}
- {[H+.08,-.42].map(y=><B key={y} p={[12.7,y,6.54]} s={[10.6,.14,.18]} c="#3b493c"/>)}
- <mesh position={[12.7,H+2.45,6.56]}><BlenderPropGeometry kind="plane" args={[10.6,4.7]}/><meshPhysicalMaterial color="#bcd3c4" transparent opacity={.12} metalness={.15} roughness={.12} side={2} depthWrite={false}/></mesh>
- <WovenRug p={[12,H+.035,2.3]} size={[7.4,5.5]} color="#c3b397"/>
- <group position={[12,H,4.4]}><Soft p={[0,.34,0]} s={[5.9,.5,1.5]} c="#cfccb9" r={.22}/><Soft p={[0,.88,.62]} s={[5.9,1.05,.30]} c="#ddd6c1" r={.14}/>{[-2,-1,0,1,2].map(a=><group key={a}><Soft p={[a,.64,-.06]} s={[1.03,.23,1.3]} c="#e4dfcb" r={.11}/><Soft p={[a,1.02,.39]} s={[.73,.55,.22]} c="#e2dcc7" r={.12} rot={[.12,.08*a,.09*a]}/></group>)}{[-2.85,2.85].map(a=><Soft key={a} p={[a,.7,0]} s={[.32,.66,1.5]} c="#d5cfbb" r={.15}/>)}</group>
- <group position={[12,H+.47,2.5]}><mesh scale={[1.65,1,.65]}><BlenderPropGeometry kind="cylinder" args={[1,1,.13,40]}/><meshStandardMaterial color="#695534" roughness={.7}/></mesh><B p={[0,-.25,0]} s={[1.5,.4,.55]} c="#453a28"/><Folios p={[-.4,.09,0]}/><Candle p={[.45,.2,.1]}/></group>
+ {[7.46,...COURT_DOOR,13.8,17.75].map(x=><B key={x} p={[x,H+2.45,6.54]} s={[.12,4.9,.18]} c="#3b493c"/>)}
+ {[[7.4,COURT_DOOR[0]],[COURT_DOOR[1],17.8]].map(([l,r])=><group key={l}>{[H+.08,-.42].map(y=><B key={y} p={[(l+r)/2,y,6.54]} s={[r-l,.14,.18]} c="#3b493c"/>)}<mesh position={[(l+r)/2,H+2.45,6.56]}><BlenderPropGeometry kind="plane" args={[r-l,4.7]}/><meshPhysicalMaterial color="#bcd3c4" transparent opacity={.12} metalness={.15} roughness={.12} side={2} depthWrite={false}/></mesh></group>)}
+ <B p={[(COURT_DOOR[0]+COURT_DOOR[1])/2,-.42,6.54]} s={[COURT_DOOR[1]-COURT_DOOR[0],.14,.18]} c="#3b493c"/>
+ <WovenRug p={[13,H+.035,2.3]} size={[7.4,5.5]} color="#c3b397"/>
+ <group position={[13,H,4.4]}><Soft p={[0,.34,0]} s={[5.9,.5,1.5]} c="#cfccb9" r={.22}/><Soft p={[0,.88,.62]} s={[5.9,1.05,.30]} c="#ddd6c1" r={.14}/>{[-2,-1,0,1,2].map(a=><group key={a}><Soft p={[a,.64,-.06]} s={[1.03,.23,1.3]} c="#e4dfcb" r={.11}/><Soft p={[a,1.02,.39]} s={[.73,.55,.22]} c="#e2dcc7" r={.12} rot={[.12,.08*a,.09*a]}/></group>)}{[-2.85,2.85].map(a=><Soft key={a} p={[a,.7,0]} s={[.32,.66,1.5]} c="#d5cfbb" r={.15}/>)}</group>
+ <group position={[13,H+.47,2.5]}><mesh scale={[1.65,1,.65]}><BlenderPropGeometry kind="cylinder" args={[1,1,.13,40]}/><meshStandardMaterial color="#695534" roughness={.7}/></mesh><B p={[0,-.25,0]} s={[1.5,.4,.55]} c="#453a28"/><Folios p={[-.4,.09,0]}/><Candle p={[.45,.2,.1]}/></group>
  <B p={[7.75,H+1.25,2.1]} s={[.8,2.5,4.1]} c="#393d32"/><B p={[8.18,H+.95,2.1]} s={[.05,1.3,2.8]} c="#171e19"/>
  {[1.3,1.9,2.5,2.9].map(z=><mesh key={z} position={[8.24,H+.70,z]}><BlenderPropGeometry kind="cone" args={[.13,.7,9]}/><meshBasicMaterial color="#e7a34e"/></mesh>)}
  <pointLight position={[8.7,H+1.1,2]} color="#ffbf74" intensity={lighting.fire} distance={7}/>
@@ -66,5 +68,5 @@ export default function Basement({time,weather,visible=true}){const lighting=bas
  <B p={[23,H+.45,-.7]} s={[2.5,.12,.75]} c="#806b50"/>{[22,24].map(x=><B key={x} p={[x,H+.23,-.7]} s={[.12,.46,.65]} c="#5c4937"/>)}
  {[22.5,23].map(x=><Soft key={x} p={[x,H+.56,-.7]} s={[.42,.12,.54]} c="#aba994" r={.04}/>)}
 
- </StaticBatch><SpringRestStations/><ForestSpring time={time} weather={weather} active={visible}/></group>
+ </StaticBatch><SpringRestStations/><SpringCourtyard time={time}/><ForestSpring time={time} weather={weather} active={visible}/></group>
  </group>}

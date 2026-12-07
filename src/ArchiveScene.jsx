@@ -502,7 +502,7 @@ function ArchiveScene({onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,on
   const inGreenhouse=localZone==='실내 온실'
   const inLounge=['지하 숲 라운지','숲 온천','지하 계단','벽난로 라운지','북바','다락방'].includes(localZone)
   const upperVisible=['중앙 계단','2층 갤러리','북바','실내 온실','다락 계단','동쪽 잔디 들판','온실 계단'].includes(localZone)
-  const nearAttic=['중앙 계단','2층 갤러리','북바','실내 온실','다락 계단','다락방','별빛 테라스','작은 지붕 쉼터'].includes(localZone)
+  const nearAttic=['중앙 계단','2층 갤러리','북바','실내 온실','다락 계단','다락방','별빛 테라스','서쪽 지붕 정원'].includes(localZone)
   const [atticLoaded,setAtticLoaded]=useState(false)
   useEffect(()=>{if(nearAttic)setAtticLoaded(true)},[nearAttic])
   const [open,setOpen]=useState(false)

@@ -12,10 +12,10 @@ import {ambientUpdateDue} from './ambientUpdates'
 import {BASEMENT_HEIGHT as H,SPRING_POOL as P,SPRING_WALK_REGION,BASEMENT_BOUNDS,SPRING_OUTDOOR_REGION,SPRING_CURBS,SPRING_CANOPY_HEIGHT,SPRING_LANTERNS,SPRING_WATER_HEIGHT,SPRING_BENCH_TOP,cutFloor} from './basementLayout'
 const rockCount=18
 function LandscapeInstances(){
- const rocks=useMemo(()=>Array.from({length:rockCount},(_,i)=>{return {position:[13.4-(i%3)*.35,H+.12,7.3+i*.52],scale:[.3+(i%3)*.07,.18+(i%4)*.03,.35],seed:i+31,waterLevel:H+.13,moss:true}}),[]),leaves=useRef(),tiles=useRef()
+ const rocks=useMemo(()=>Array.from({length:rockCount},(_,i)=>{return {position:[13.4-(i%3)*.35,H+.12,7.3+i*.52],scale:[.3+(i%3)*.07,.18+(i%4)*.03,.35],seed:i+31,waterLevel:H+.13,moss:true}}).filter(r=>r.position[2]<8.25||r.position[2]>11.95),[]),leaves=useRef(),tiles=useRef()
  useLayoutEffect(()=>{const o=new THREE.Object3D(),c=new THREE.Color()
 
-  for(let i=0;i<180;i++){const plant=Math.floor(i/12),j=i%12,side=plant%2?-1:1,baseX=side<0?13.3:28.5,baseZ=7.4+Math.floor(plant/2)*1.2,a=j*2.4;o.position.set(baseX+Math.cos(a)*.4,H+.6+Math.sin(j*.7)*.28,baseZ+Math.sin(a)*.4);o.scale.set(.11,.52,.045);o.rotation.set(.7,a,.65);o.updateMatrix();leaves.current.setMatrixAt(i,o.matrix);c.set(['#365a3a','#567448','#77935a'][j%3]);leaves.current.setColorAt(i,c)}
+  for(let i=0;i<180;i++){const plant=Math.floor(i/12),j=i%12,side=plant%2?-1:1,baseX=side<0?13.3:28.5,baseZ=7.4+Math.floor(plant/2)*1.2,a=j*2.4;o.position.set(baseX+Math.cos(a)*.4,H+.6+Math.sin(j*.7)*.28,baseZ+Math.sin(a)*.4);o.scale.setScalar(side<0&&baseZ>8.25&&baseZ<11.95?0:1);if(!(side<0&&baseZ>8.25&&baseZ<11.95))o.scale.set(.11,.52,.045);o.rotation.set(.7,a,.65);o.updateMatrix();leaves.current.setMatrixAt(i,o.matrix);c.set(['#365a3a','#567448','#77935a'][j%3]);leaves.current.setColorAt(i,c)}
   SPRING_STONE_TILES.forEach(({rect:[l,r,b,f],color},i)=>{o.position.set((l+r)/2,H+SPRING_FINISH.deckTop-.03,(b+f)/2);o.rotation.set(0,0,0);o.scale.set(r-l,.06,f-b);o.updateMatrix();tiles.current.setMatrixAt(i,o.matrix);c.set(['#48564e','#56625a','#606a5e','#414e49'][color]);tiles.current.setColorAt(i,c)})
   for(const ref of [leaves,tiles]){ref.current.instanceMatrix.needsUpdate=true;if(ref.current.instanceColor)ref.current.instanceColor.needsUpdate=true;ref.current.computeBoundingSphere()}
  },[])

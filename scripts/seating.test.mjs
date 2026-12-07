@@ -35,7 +35,7 @@ test('both garden benches are reachable from the path and allow walking after st
 })
 function finish(state){let result;for(let i=0;i<240;i++){result=advanceSeating(state,1/60);state=result.seating;if(!state||state.phase==='seated')return result}throw Error('transition did not finish')}
 test('all seat and bath approaches are reachable and select the correct seat',()=>{
- assert.equal(SEATS.length,58)
+ assert.equal(SEATS.length,61)
  for(const s of SEATS){assert.equal(walkHeight(s.entry.x,s.entry.z,s.level,world),s.level,s.id);assert.equal(nearbySeat(origin(s),world)?.id,s.id)}
 })
 test('every seat smoothly reaches its cushion and returns to a collision-free origin',()=>{
@@ -227,7 +227,7 @@ test('all seat transitions pass live floor validation without false blocking',()
 })
 
 test('dismount follows a clear detour around an obstacle instead of cutting across it',()=>{
- const s=SEATS[1],from={...origin(s),x:s.entry.x+.7}
+ const s=SEATS.find(s=>s.id==='roof-reading-1'),from={...origin(s),x:s.entry.x+.7}
  const seated=finish(startSitting(from,s,world)).seating
  const blocker={floor:s.level,id:'exit-detour',rect:[s.entry.x+.32,s.entry.x+.38,s.entry.z-.1,s.entry.z+.1]}
  FURNITURE.push(blocker)
@@ -248,7 +248,7 @@ test('dismount follows a clear detour around an obstacle instead of cutting acro
 })
 
 test('floor exit replans a newly blocked segment without changing the current position',()=>{
- const s=SEATS[1],start={...s.entry},goal={x:start.x+.7,z:start.z}
+ const s=SEATS.find(s=>s.id==='roof-reading-1'),start={...s.entry},goal={x:start.x+.7,z:start.z}
  const floorPose={...start,y:s.level,amount:0,recline:0,rotation:0}
  let state={...startSitting(origin(s),s),phase:'floorExit',floorPose,floorExit:[start,goal],routeIndex:1,retry:0}
  const blocker={floor:s.level,id:'late-detour',rect:[start.x+.32,start.x+.38,start.z-.1,start.z+.1]}

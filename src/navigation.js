@@ -10,7 +10,7 @@ import {SCENT_SOLIDS} from './scentRoomLayout.js'
 import {cafeEntranceBlocks} from './cafeEntrance.js'
 import {cafeWallBlocks} from './cafeWallCollision.js'
 import {privateCurtainBlocks} from './privateCurtain.js'
-import {ATTIC_ACCESS_STAIRS,ATTIC_DOOR_Z,ATTIC_MID_LANDING,ATTIC_GALLERY_LINK,ROOF_REST,ROOF_RAILS} from './atticAccess.js'
+import {ATTIC_ACCESS_STAIRS,ATTIC_DOOR_Z,ATTIC_MID_LANDING,ATTIC_GALLERY_LINK,ROOF_REST,ROOF_REGIONS,ROOF_FIXTURES,ROOF_RAILS} from './atticAccess.js'
 import {QUIET_SOLIDS} from './quietLayout.js'
 import {estateTrunkBlocks} from './estateTreeLayout.js'
 import {CAFE_STAIR,cinemaGround,cinemaCurtainBlocks,cinemaFloor,cinemaInside,privateInside,cinemaSolids} from './cafeExpansion.js'
@@ -20,7 +20,7 @@ import {CAFE_SOLIDS,inCafe} from './cafeLayout.js'
 import {MEADOW_STAIRS} from './eastMeadowLayout.js'
 import {inMeadow,meadowHeight} from './meadowLayout.js'
 import {TERRACE_FURNITURE} from './terraceFurniture.js'
-import {SPRING_WALK_REGION,SPRING_OUTDOOR_REGION,BASEMENT_HEIGHT,BASEMENT_STAIR,BASEMENT_BOUNDS,BASEMENT_SOLIDS,BASEMENT_GROUND_GUARDS} from './basementLayout.js'
+import {SPRING_COURT,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION,BASEMENT_HEIGHT,BASEMENT_STAIR,BASEMENT_BOUNDS,BASEMENT_SOLIDS,BASEMENT_GROUND_GUARDS} from './basementLayout.js'
 import {GREENHOUSE_REGIONS,GARDEN_SOLIDS as CONSERVATORY_SOLIDS,gardenWaterBlocks,glassDoorBlocks} from './greenhouseLayout.js'
 import {studyDoorBlocks} from './studyLayout.js'
 import {entranceDoorBlocks,verandaDoorBlocks} from './doorMotion.js'
@@ -64,6 +64,7 @@ export const FURNITURE=[
  ...STUDY_FURNITURE_SOLIDS,
  ...SCENT_SOLIDS,
  ...ROOF_RAILS,
+ ...ROOF_FIXTURES,
  ...loungeTraySolids(SOFAS),
  ...REST_SHELL_SOLIDS,
  ...QUIET_SOLIDS,
@@ -112,7 +113,7 @@ function occupied(x,z,y){
   return false
 }
 const SUPPORT_OFFSETS=[[0,0],[PLAYER_RADIUS,0],[-PLAYER_RADIUS,0],[0,PLAYER_RADIUS],[0,-PLAYER_RADIUS]]
-const basementRegions=[BASEMENT_BOUNDS,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION]
+const basementRegions=[SPRING_COURT,BASEMENT_BOUNDS,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION]
 const atticRegions=[ATTIC_TERRACE_BOUNDS,[atticX(-19.5),-11.65,-6.35,6.35],[-12,-11.43,ATTIC_DOOR_Z-.62,ATTIC_DOOR_Z+.62]]
 const atticLanding=[-11.7,-11.43,ATTIC_DOOR_Z-.5,ATTIC_DOOR_Z+.5]
 function supported(regions,x,z){
@@ -148,7 +149,7 @@ export function walkHeight(x,z,previousY,world,flight=false){
   }
   if(!onStair){
     if(inRect(x,z,ATTIC_MID_LANDING.rect))candidates.push(ATTIC_MID_LANDING.level)
-    if(inRect(x,z,ROOF_REST.rect))candidates.push(ROOF_REST.level)
+    if(ROOF_REGIONS.some(r=>inRect(x,z,r)))candidates.push(ROOF_REST.level)
     if(canWalk(x,z,world))candidates.push(cinemaInside(x,z)?cinemaGround(x,z):!inCafe(x,z)&&!onAlleyGround(x,z)&&inMeadow(x,z)?meadowHeight(x,z):0)
     if(supported(basementRegions,x,z))candidates.push(BASEMENT_HEIGHT)
     const {to,width}=MEADOW_STAIRS
@@ -198,7 +199,7 @@ export function movePlayer(position,dx,dz,world,scratch){
   return next
 }
 export function floorName(x,z,y){
- if(Math.abs(y-ROOF_REST.level)<.15&&inRect(x,z,ROOF_REST.rect))return '작은 지붕 쉼터'
+ if(Math.abs(y-ROOF_REST.level)<.15&&ROOF_REGIONS.some(r=>inRect(x,z,r)))return '서쪽 지붕 정원'
  if(Math.abs(y)<.12&&onRainPaving(x,z))return '지붕 있는 회랑'
  if(cinemaInside(x,z)&&y<.6)return 'BOOk 안쪽 영화관'
  if(privateInside(x,z)){if(Math.abs(y-7.2)<.18)return 'BOOk 2층 프라이빗 라운지';if(y>.18&&y<7.02)return 'BOOk 2층 계단';if(Math.abs(y)<.18)return 'BOOk 북카페'}

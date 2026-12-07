@@ -1,3 +1,5 @@
+import {ROOF_SEATS} from './atticAccess.js'
+import {COURT_BENCH} from './basementLayout.js'
 import {TAVERN_SEATS} from './tavernLayout.js'
 import {RAIN_BENCH} from './quietLayout.js'
 import {daybedHeight} from './daybedContact.js'
@@ -23,8 +25,8 @@ function seat(id,label,x,z,turn,level,height,side=0,front=.24,approach=1.12){
 }
 const sofaNames=['버건디 긴 소파','딥그린 소파','가죽 소파','독서 안락의자']
 export const SEATS=[
- seat('basement-sofa-west','지하 크림 소파',9.7,4.4,Math.PI,-5.2,.68,0,.14,1.25),
- seat('basement-sofa-east','지하 숲 전망 소파',14,4.4,Math.PI,-5.2,.68,0,.14,1.25),
+ seat('basement-sofa-west','지하 크림 소파',10.7,4.4,Math.PI,-5.2,.68,0,.14,1.25),
+ seat('basement-sofa-east','지하 숲 전망 소파',15,4.4,Math.PI,-5.2,.68,0,.14,1.25),
  seat('forest-sofa-west','숲 전망 소파',9.3,4.05,Math.PI,0,.75,0,.16,1.15),
  seat('forest-sofa-center','숲 전망 소파 가운데',10.7,4.05,Math.PI,0,.75,0,.16,1.15),
  seat('veranda-west','바다 마루 서쪽 방석',-17.5,-11.8,Math.PI,0,.24,0,0,1.12),
@@ -47,6 +49,8 @@ export const SEATS=[
  ...CINEMA_CHAIRS.map((p,i)=>({...seat(`cinema-recliner-${i}`,'극장 리클라이너 '+(i+1),p.x,p.z,0,p.level,.65,0,0,1.7),recliner:true})),
  {...seat(RAIN_BENCH.id,RAIN_BENCH.label,RAIN_BENCH.x,RAIN_BENCH.z,0,0,.61,0,.05),entry:RAIN_BENCH.entry},
  ...TAVERN_SEATS,
+ ...ROOF_SEATS.map(s=>seat(s.id,s.label,s.x,s.z,s.turn,s.level,s.height,0,.08,1.1)),
+ seat(COURT_BENCH.id,COURT_BENCH.label,COURT_BENCH.x,COURT_BENCH.z,COURT_BENCH.turn,COURT_BENCH.level,COURT_BENCH.height,0,.08,1.1),
 ]
 const bed=SEATS.find(s=>s.id==='attic-daybed')
 bed.anchor.x=atticX(bed.anchor.x);bed.entry.x=atticX(bed.entry.x)
