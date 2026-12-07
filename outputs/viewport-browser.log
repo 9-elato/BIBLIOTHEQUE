@@ -1,0 +1,8 @@
+PASS 390x844: five maps, fit/zoom, camera menu, settings
+PASS 844x390: five maps, fit/zoom, camera menu, settings
+PASS 768x1024: five maps, fit/zoom, camera menu, settings
+PASS 1366x900: five maps, fit/zoom, camera menu, settings
+오후 1:30:29 [vite] (client) page reload outputs/story-map-preview.html
+오후 1:30:29 [vite] (client) page reload outputs/story-map-preview.html
+PASS 320x568: five maps, fit/zoom, camera menu, settings
+ALL VIEWPORT CHECKS PASSED

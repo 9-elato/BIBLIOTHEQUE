@@ -1,0 +1,24 @@
+✔ third person cannot orbit beneath the walking surface or over the pole (0.8255ms)
+✔ camera footprint stops before a wall even when the center ray misses its edge (3.5791ms)
+✔ low ceilings pull the camera back while a lower checked angle remains usable (1.0541ms)
+✔ an unobstructed boom and ignored inspection object keep their distance (1.904ms)
+(node:57704) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production camera restores views, prioritizes input, clips walls and frames first-person hands on both platforms (2321.892ms)
+✔ driving view is higher and further away than walking (0.8742ms)
+✔ 1440×900: moved/multiple panels preserve perspective and valid floor picking (2.7958ms)
+✔ 390×844: moved/multiple panels preserve perspective and valid floor picking (0.5222ms)
+✔ 844×390: moved/multiple panels preserve perspective and valid floor picking (0.3729ms)
+✔ 1024×768: moved/multiple panels preserve perspective and valid floor picking (0.4299ms)
+✔ 390×844: moved/multiple panels preserve perspective and valid floor picking (0.3412ms)
+✔ empty areas and fully covered viewports are handled without invalid projections (0.1352ms)
+✔ near-plane spikes, tiny gaps and invalid projected bounds never distort the world (10.793ms)
+✔ popup framing observes opening, dragging, hiding, keyboard resize and cleanup without frame polling (36.4724ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2974.948
