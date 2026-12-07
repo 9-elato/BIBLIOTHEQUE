@@ -15,10 +15,10 @@ const world={end:45,gateReady:true,entranceOpen:true},point=(x,z,room=TAVERN_INN
 const unlock=()=>{TAVERN_SEQUENCE.forEach(pressTavernBrick);for(let i=0;i<130;i++)advanceTavern(.1)}
 afterEach(resetTavern)
 test('four brick sequence resets mistakes, opens once, and keeps the rear route locked throughout motion',()=>{
- pressTavernBrick('moon');assert.deepEqual(tavernSnapshot().pressed,[])
- pressTavernBrick('pot');pressTavernBrick('star');assert.deepEqual(tavernSnapshot().pressed,[])
+ pressTavernBrick('daisies');assert.deepEqual(tavernSnapshot().pressed,[])
+ pressTavernBrick('sunshine');pressTavernBrick('turn-yellow');assert.deepEqual(tavernSnapshot().pressed,[])
  for(const room of [TAVERN_INNER,TAVERN_OUTER]){const p=point(0,-room.d/2,room);assert.equal(alleyWalk(p.x,p.z),false)}
- TAVERN_SEQUENCE.forEach(pressTavernBrick);assert.equal(tavernMotion.phase,'opening');assert.equal(pressTavernBrick('pot'),false)
+ TAVERN_SEQUENCE.forEach(pressTavernBrick);assert.equal(tavernMotion.phase,'opening');assert.equal(pressTavernBrick('sunshine'),false)
  for(let i=0;i<119;i++){advanceTavern(.1);const p=point(0,-11);assert.equal(alleyWalk(p.x,p.z),false)}
  for(let i=0;i<3;i++)advanceTavern(.1)
  assert.equal(tavernMotion.phase,'open')

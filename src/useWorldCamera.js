@@ -10,7 +10,6 @@ import {inspectionMeshes,inspectionTarget,belongsTo} from './cameraInspection.js
 import {behindViewYaw} from './cameraMovement.js'
 import {WORLD_HEIGHT_SCALE} from './worldScale.js'
 import {verandaRestView} from './verandaView.js'
-import {frameInRect} from './sceneFraming.js'
 import {ATTIC_SCREEN_TARGET} from './atticLayout.js'
 import {createInspectionStage,inspectionFitDistance} from './inspectionStage.js'
 
@@ -27,7 +26,7 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
   d.stage?.release();d.stage=null
   if(specialCameraMode(mode)&&!specialCameraMode(previous))d.saved={mode:previous,yaw:s.yaw,pitch:s.pitch,zoom:zoom.current,cameraYaw:cameraYaw.current,manualOrbit:s.manualOrbit}
   if(!specialCameraMode(mode)&&specialCameraMode(previous)&&d.saved){Object.assign(s,{yaw:d.saved.yaw,pitch:d.saved.pitch,manualOrbit:d.saved.manualOrbit});zoom.current=d.saved.zoom;cameraYaw.current=d.saved.cameraYaw;d.saved=null;d.orbit=null;d.target=null}
-  else if(!specialCameraMode(mode)&&!specialCameraMode(previous)){s.yaw=cameraYaw.current-(mode==='first'&&s.seated&&!s.seated.seat.id.startsWith('veranda-')?Math.PI:0);s.pitch=THREE.MathUtils.clamp(s.pitch,-.65,.65)}
+  else if(!specialCameraMode(mode)&&!specialCameraMode(previous)){s.yaw=cameraYaw.current-(mode==='first'&&cameraSettings().autoLifestyle&&s.seated&&!s.seated.seat.id.startsWith('veranda-')?Math.PI:0);s.pitch=THREE.MathUtils.clamp(s.pitch,-.65,.65)}
   d.mode=mode;d.time=0;s.keys.clear();input.current?.reset();d.target=null
   if(observerMode(mode)){d.orbit=orbitFromView();if(mode==='cinematic'){d.orbit.distance=cinematicView(d.zone||'',0).distance;d.orbit.pitch=.3}if(document.pointerLockElement===gl.domElement)document.exitPointerLock?.()}
   if(mode==='lifestyle'&&!s.seated){publishCameraView({notice:'의자나 소파에 앉은 뒤 생활 시점을 선택해 주세요.'});restore();return}
@@ -37,28 +36,28 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
  useEffect(()=>{const a=subscribeCameraSettings(invalidate),b=subscribeInterface(invalidate);return()=>{a();b()}},[invalidate])
  useEffect(()=>()=>director.current.stage?.release(),[])
  return {
-  rotate({yaw=0,pitch=0}){const d=director.current,s=player.current;d.manualUntil=performance.now()+2400;if(observerMode(live.current.mode)&&d.orbit&&(live.current.mode!=='inspect'||d.target)){d.orbit.yaw+=yaw;d.orbit.pitch=THREE.MathUtils.clamp(d.orbit.pitch+pitch,-1.15,1.3)}else{if(!s.manualOrbit)s.yaw=cameraYaw.current-(live.current.mode==='first'&&s.seated&&!s.seated.seat.id.startsWith('veranda-')?Math.PI:0);s.manualOrbit=true;s.yaw+=yaw;s.pitch=THREE.MathUtils.clamp(s.pitch+pitch,-1.15,1.15)}invalidate()},
+  rotate({yaw=0,pitch=0}){const d=director.current,s=player.current;d.manualUntil=performance.now()+2400;if(observerMode(live.current.mode)&&d.orbit&&(live.current.mode!=='inspect'||d.target)){d.orbit.yaw+=yaw;d.orbit.pitch=THREE.MathUtils.clamp(d.orbit.pitch+pitch,-1.15,1.3)}else{if(!s.manualOrbit)s.yaw=cameraYaw.current-(live.current.mode==='first'&&cameraSettings().autoLifestyle&&s.seated&&!s.seated.seat.id.startsWith('veranda-')?Math.PI:0);s.manualOrbit=true;s.yaw+=yaw;s.pitch=THREE.MathUtils.clamp(s.pitch+pitch,-1.15,1.15)}invalidate()},
   zoom(factor){const d=director.current;if(observerMode(live.current.mode)&&d.orbit&&(live.current.mode!=='inspect'||d.target)){const min=d.target?Math.max(.35,d.target.radius*1.2):1;d.orbit.distance=THREE.MathUtils.clamp(d.orbit.distance/factor,min,d.target?Math.max(12,d.target.radius*5):20)}else zoom.current=THREE.MathUtils.clamp(zoom.current*factor,.65,2.6);invalidate()},
   pick(e){if(live.current.mode!=='inspect')return false;const d=director.current;if(d.target)return true;const v=vectors,rect=gl.domElement.getBoundingClientRect();v.ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);v.ray.near=.01;v.ray.far=22;const hit=v.ray.intersectObjects(inspectionMeshes(scene),false)[0],target=inspectionTarget(hit);if(target){d.target=target;d.stage=createInspectionStage(scene,camera,target);v.delta.copy(camera.position).sub(target.center);const fit=inspectionFitDistance(target.radius,camera);d.orbit={center:target.center.clone(),yaw:Math.atan2(-v.delta.x,v.delta.z),pitch:.15,distance:fit,fit};publishCameraView({target:{label:target.label,bookId:target.bookId},notice:''})}else publishCameraView({notice:'가까운 책·장식품·가구를 눌러 주세요. 벽과 바닥은 관찰 대상에서 제외됩니다.'});invalidate();return true},
   align(){director.current.saved=null;director.current.target=null;director.current.orbit=null;director.current.manualUntil=0},
   update({dt,zone,visualY,front,side}){
-   const s=player.current,p=pose.current,d=director.current,v=vectors,prefs=cameraSettings(),current=live.current.mode,special=observerMode(current),veranda=s.seated?.seat.id.startsWith('veranda-'),sea=veranda?verandaRestView(live.current.character,p.amount):null
+   const s=player.current,p=pose.current,d=director.current,v=vectors,prefs=cameraSettings(),current=live.current.mode,special=observerMode(current),veranda=s.seated?.seat.id.startsWith('veranda-'),sea=veranda&&(current==='lifestyle'||prefs.autoLifestyle)?verandaRestView(live.current.character,p.amount):null
    const reduced=reducedMotion(),delta=Math.min(dt,.05),walkingFirst=current==='first'||current==='inspect'&&!d.target&&d.saved?.mode==='first'
    if(!live.current.blocked)d.time+=delta
    if(s.cameraSnap){d.life=null;s.walkingCamera=null}
    if(current==='lifestyle'&&!s.seated){restore();return}
-   if(s.seated&&!d.life)d.life=s.walkingCamera||{yaw:s.yaw,pitch:s.pitch,zoom:zoom.current}
+   if(s.seated&&(prefs.autoLifestyle||current==='lifestyle')&&!d.life)d.life=s.walkingCamera||{yaw:s.yaw,pitch:s.pitch,zoom:zoom.current}
    if(!s.seated&&d.life){s.yaw=d.life.yaw;s.pitch=d.life.pitch;zoom.current=d.life.zoom;s.manualOrbit=true;d.manualUntil=performance.now()+2400;d.life=null;s.walkingCamera=null}
    const manual=input.current?.dragging()||performance.now()<d.manualUntil
    if((moving.current||s.ride?.speed>.1)&&prefs.autoFollow&&!manual)s.manualOrbit=false
    const lifestyle=!!s.seated&&(current==='lifestyle'||current==='third'&&prefs.autoLifestyle),third=current==='third'||current==='lifestyle'||!!s.ride||current==='inspect'&&!d.target&&d.saved?.mode==='third'
-   let yaw=third&&prefs.autoFollow&&!s.manualOrbit?behindViewYaw(s.ride?s.ride.yaw:s.bodyYaw):s.yaw+(walkingFirst&&s.seated&&!veranda?Math.PI:0)
+   let yaw=third&&prefs.autoFollow&&!s.manualOrbit?behindViewYaw(s.ride?s.ride.yaw:s.bodyYaw):s.yaw+(walkingFirst&&prefs.autoLifestyle&&s.seated&&!veranda?Math.PI:0)
    if(lifestyle&&!manual)yaw=-s.seated.seat.turn-(p.recline>.1?.7:.65)
    if(third&&prefs.autoFollow&&!s.manualOrbit&&!front&&!side&&!s.seated&&!special)s.yaw=yaw
    cameraYaw.current+=Math.atan2(Math.sin(yaw-cameraYaw.current),Math.cos(yaw-cameraYaw.current))*(1-Math.exp(-9*delta*prefs.transitionSpeed))
    const sin=Math.sin(cameraYaw.current),cos=Math.cos(cameraYaw.current)
    v.eye.set(s.x,visualY*WORLD_HEIGHT_SCALE+(sea?sea.eye:1.65-.65*p.amount-.65*(p.recline||0)/(Math.PI/2)),s.z)
-   const rideCamera=s.ride?transportCamera(s.ride.kind,s.ride.speed):null
+   const rideCamera=s.ride?transportCamera(s.ride.kind,prefs.autoDistance?s.ride.speed:0):null
    const distance=(s.ride?rideCamera.distance:contextualCameraDistance(prefs.distance,zone,prefs.autoDistance))/zoom.current
    if(third){const elevation=s.ride ? THREE.MathUtils.clamp(rideCamera.elevation+s.pitch*.55,.2,1.25) : lifestyle&&!manual ? .42 : sea?Math.atan(sea.elevation):thirdPersonElevation(s.pitch);v.delta.set(-sin*Math.cos(elevation),Math.sin(elevation),cos*Math.cos(elevation));v.goal.copy(v.eye).addScaledVector(v.delta,distance);v.look.copy(v.eye)}
    else{v.goal.copy(v.eye);v.look.set(s.x+sin*5,v.eye.y-Math.tan(s.pitch)*5,s.z-cos*5)}
@@ -74,7 +73,7 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
     const clearance=clip(v.goal)
     // Keep a ride readable beneath trees/low roofs instead of collapsing the
     // camera into the rider. Every candidate is collision checked as well.
-    if(s.ride&&!special&&!manual&&clearance<Math.min(3.5,distance*.5)){
+    if(s.ride&&prefs.autoDistance&&!special&&!manual&&clearance<Math.min(3.5,distance*.5)){
      let best=clearance;v.best.copy(v.goal)
      for(const [turn,elevation] of [[0,.18],[0,.38],[-.35,.18],[.35,.18]]){
       const a=cameraYaw.current+turn
@@ -97,10 +96,6 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    avatar.current.visible=(third||special)&&camera.position.distanceTo(v.point.set(s.x,v.eye.y,s.z))>.85&&(!s.skyGaze||special)
    s.firstCameraVisible=current==='first'&&!s.ride&&!s.skyGaze&&!s.cinema
    if(camera.view?.enabled)camera.clearViewOffset();if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
-   if(third&&!special&&!s.ride&&avatar.current.visible&&clearArea.current){camera.updateMatrixWorld(true);avatar.current.updateWorldMatrix(true,false);const bounds={left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity},radius=s.ride?1.65:.82
-    for(const x of [-radius,radius])for(const y of [-.25,2.05])for(const z of [-radius,radius]){v.point.set(x,y,z).applyMatrix4(avatar.current.matrixWorld).project(camera);if(v.point.z<=-1||v.point.z>=1){bounds.left=NaN;continue}const px=(v.point.x+1)*size.width/2,py=(1-v.point.y)*size.height/2;bounds.left=Math.min(bounds.left,px);bounds.right=Math.max(bounds.right,px);bounds.top=Math.min(bounds.top,py);bounds.bottom=Math.max(bounds.bottom,py)}
-    const frame=frameInRect(bounds,clearArea.current,size.width,size.height);camera.zoom=frame.zoom;camera.setViewOffset(size.width,size.height,frame.offsetX,frame.offsetY,size.width,size.height)
-   }
    if(!special)publishCameraView({label:lifestyle?'생활 시점':current==='first'?'1인칭':'3인칭'})
    if(current==='cinematic'&&!reduced&&!live.current.blocked)invalidate()
    if(camera.position.distanceToSquared(v.goal)>.0001||camera.quaternion.angleTo(v.quat)>.0005)invalidate()

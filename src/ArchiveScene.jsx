@@ -1,3 +1,4 @@
+import {visibleRaycastMeshes} from './visibleRaycast.js'
 import WorldEntryReady from './WorldEntryReady.jsx'
 import {createFlightCollision} from './flightCollision.js'
 import {useTransportAudio} from './useTransportAudio.js'
@@ -8,7 +9,7 @@ import {VEHICLES,transportFor,nearStation} from './transportLayout.js'
 import {boardTransport,dismountTransport,advanceTransport,rideHeight,transportAction} from './transportMotion.js'
 import {publishTransport,canBoardTransport,transportHud,parkTransport} from './transportState.js'
 import {completedSeatActivities} from './passportProgress.js'
-import {walkSnapshot,setWalkFeedback,remainingWalkDistance} from './walkFeedback.js'
+import {walkSnapshot,setWalkFeedback} from './walkFeedback.js'
 import {RainCorridor,HerbTeaCorner} from './QuietSpaces.jsx'
 import {useRainCorridorAudio} from './rainCorridorAudio.js'
 import {quietActionAt} from './quietLayout.js'
@@ -41,7 +42,6 @@ import {studyGardenDoorBlocks} from './studyGardenDoor.js'
 import VegetationSun from './VegetationSun'
 import {useEnvironmentAudio} from './environmentAudio'
 
-import {useScenePanels} from './useScenePanels.js'
 import DriftingClouds from './DriftingClouds'
 import {sceneLighting} from './natureMood'
 import Basement from './Basement'
@@ -95,7 +95,7 @@ const MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','Arrow
 const AtticGLB=lazy(()=>import('./AtticGLB'))
 function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,glassDoor,studyDoor,onMusic,ladders,onExperience,onCloseSecret,mode,blocked,joy,books,onZone,teleport,character,heldBook,layout,entranceOpen,gateReady,gateOpening,onKey,onInteraction,onToggleEntrance,onOpenNotes,onGenre,onTravel,onRead,canPlace,onPlaceNearby,onSeatStatus}) {
   const {gl,scene,camera,invalidate,size}=useThree()
-  const clearArea=useScenePanels(gl.domElement,invalidate)
+  const clearArea=useRef(null)
   const ray=useMemo(()=>new THREE.Raycaster(),[])
   const cameraYaw=useRef(0)
   const avatar=useRef()
@@ -180,7 +180,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
       else if(action.type==='quiet')ui.onExperience(action.kind)
       else if(action.type==='place')ui.onPlaceNearby?.(action.target)
       else if(action.type==='stand'){s.verandaPending=null;if(requestBookBarStand(s.seated)){}else if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
-      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.walkingCamera={yaw:s.yaw,pitch:s.pitch,zoom:zoom.current};s.skyGaze=false;s.seated=sitting;s.yaw=action.seat.id.startsWith('veranda-')?0:-action.seat.turn-.4;s.pitch=0}}
+      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;if(cameraSettings().autoLifestyle){s.walkingCamera={yaw:s.yaw,pitch:s.pitch,zoom:zoom.current};s.yaw=action.seat.id.startsWith('veranda-')?0:-action.seat.turn-.4;s.pitch=0}}}
       else if(action.type==='door'){
         // Do not swing the door through a visitor standing in its sweep.
         if(ui.entranceOpen&&s.z>10.1&&s.z<12.05&&Math.abs(s.x)<1.8)return
@@ -257,12 +257,12 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     const floorTap=e=>{
       if(cameraDriver.pick(e)||document.pointerLockElement===canvas||observerMode(status.current.mode)||status.current.blocked||s.seated||s.ladder||tour.current?.running||s.keys.size||Math.hypot(status.current.joy?.x||0,status.current.joy?.y||0)>.1)return
       const rect=canvas.getBoundingClientRect()
-      ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);ray.near=0;ray.far=Infinity
-      const goal=clickFloorTarget(ray.intersectObjects(scene.children,true),status.current.world)
+      ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);ray.near=0;ray.far=240
+      const goal=clickFloorTarget(ray.intersectObjects(visibleRaycastMeshes(scene),false),status.current.world)
       if(!goal)return
       if(s.ride){dismountTransport(s,status.current.world);setWalkFeedback('idle');return}
       const request={planning:true,goal};autoWalk.current=request;setWalkFeedback('planning')
-      findClickPathAsync({x:s.x,z:s.z,level:s.level},goal,status.current.world,()=>autoWalk.current===request).then(path=>{if(autoWalk.current!==request)return;autoWalk.current=path;setWalkFeedback(path?.length?'moving':path?'arrived':'unreachable',path?.length?remainingWalkDistance(s,path):null)}).catch(()=>{if(autoWalk.current===request){autoWalk.current=null;setWalkFeedback('unreachable')}})
+      findClickPathAsync({x:s.x,z:s.z,level:s.level},goal,status.current.world,()=>autoWalk.current===request).then(path=>{if(autoWalk.current!==request)return;autoWalk.current=path;setWalkFeedback(path?.length?'moving':path?'arrived':'unreachable',null)}).catch(()=>{if(autoWalk.current===request){autoWalk.current=null;setWalkFeedback('unreachable')}})
     }
     input.current=createCameraGestures({canvas,enabled:()=>!status.current.blocked&&status.current.mode!=='overview',mode:()=>status.current.mode,settings:cameraSettings,orbit:cameraDriver.rotate,zoom:cameraDriver.zoom,tap:floorTap,locked:()=>document.pointerLockElement===canvas})
     const {down,move,up,wheel}=input.current
@@ -397,7 +397,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     s.lastCafePoint={x:s.x,z:s.z,level:s.level}
     const route=autoWalk.current
     if(Array.isArray(route)){
-      if(route.length)setWalkFeedback('moving',remainingWalkDistance(s,route))
+      if(route.length)setWalkFeedback('moving')
       else{autoWalk.current=null;setWalkFeedback('arrived')}
     }else if(!route&&['moving','planning'].includes(walkSnapshot().phase))setWalkFeedback('idle')
     if(destination.current){

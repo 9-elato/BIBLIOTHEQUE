@@ -79,7 +79,7 @@ function tavernBlocks(x,z){
  return false
 }
 export function alleyWalk(x,z){if(!onAlleyGround(x,z))return null;const room=alleyInteriorAt(x,z),local=room&&localShopPoint(room,x,z);return !tavernBlocks(x,z)&&!ALLEY_SOLIDS.some(p=>inside(x,z,p.rect,-.23))&&!(room?.kind==='candy'&&(candyGardenBlocks(...local)||factorySolidContains(...local)||secretGateBlocks(...local,candyFactoryAccess.secret)))}
-export function nearbyCandyStation(s){const room=Math.abs(s.level)<.15&&alleyInteriorAt(s.x,s.z);return room?.kind==='candy'?(factoryStationAt(...localShopPoint(room,s.x,s.z))||{id:'welcome',title:'과자 공장 안내'}):null}
+export function nearbyCandyStation(s){const room=Math.abs(s.level)<.15&&alleyInteriorAt(s.x,s.z);const station=room?.kind==='candy'?factoryStationAt(...localShopPoint(room,s.x,s.z)):null;return station?.id==='welcome'?null:station}
 export function alleyFloorLift(x,z){const s=alleyInteriorAt(x,z);return s?.kind==='candy'?candyBridgeLift(...localShopPoint(s,x,z)):0}
 export function alleyZone(x,z){const s=alleyInteriorAt(x,z)||ALLEY_SHOPS.find(s=>inside(x,z,shopBounds(s)));return s?.name||(inside(x,z,ALLEY_BOUNDS)?'작은 골목':inside(x,z,ALLEY_APPROACH)&&z>32?'골목 산책길':null)}
 export const ALLEY_ROOM_SPOTS={alley:[-8,73,0,Math.PI],...Object.fromEntries(ALLEY_SHOPS.map(s=>{const [x,z]=shopPoint(s,0,s.d/2-1.15);return [s.id,[x,z,0,-s.turn]]}))}

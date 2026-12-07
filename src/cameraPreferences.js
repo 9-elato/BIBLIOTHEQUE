@@ -1,10 +1,11 @@
 import {interfaceSnapshot} from './interfacePreferences.js'
-export const CAMERA_KEY='mll-camera-v1'
-export const CAMERA_DEFAULTS={mouseSensitivity:1,touchSensitivity:1,rotationSpeed:1,zoomSpeed:1,distance:6,fov:70,transitionSpeed:1,autoFollow:true,autoDistance:true,autoLifestyle:true,showHands:true,shake:false,invertX:false,invertY:false}
+export const CAMERA_KEY='mll-camera-v2'
+export const CAMERA_DEFAULTS={mouseSensitivity:1,touchSensitivity:1,rotationSpeed:1,zoomSpeed:1,distance:6,fov:70,transitionSpeed:1,autoFollow:false,autoDistance:false,autoLifestyle:false,showHands:true,shake:false,invertX:false,invertY:false}
 const ranges={mouseSensitivity:[.3,2.5],touchSensitivity:[.3,2.5],rotationSpeed:[.5,2],zoomSpeed:[.3,2],distance:[2.5,10],fov:[50,90],transitionSpeed:[.4,2]}
 export function normalizeCameraSettings(value){const next={...CAMERA_DEFAULTS};for(const [key,[min,max]] of Object.entries(ranges))if(Number.isFinite(value?.[key]))next[key]=Math.max(min,Math.min(max,value[key]));for(const key of ['autoFollow','autoDistance','autoLifestyle','showHands','shake','invertX','invertY'])if(typeof value?.[key]==='boolean')next[key]=value[key];return next}
+export function readCameraPreferences(storage){const saved=storage?.getItem(CAMERA_KEY);if(saved)return JSON.parse(saved);const old=JSON.parse(storage?.getItem('mll-camera-v1')||'null');return {...old,autoFollow:false,autoDistance:false,autoLifestyle:false,shake:false}}
 let current;const listeners=new Set()
-export function cameraSettings(){if(!current){try{current=normalizeCameraSettings(JSON.parse(globalThis.localStorage?.getItem(CAMERA_KEY)||'null'))}catch{current={...CAMERA_DEFAULTS}}}return current}
+export function cameraSettings(){if(!current){try{current=normalizeCameraSettings(readCameraPreferences(globalThis.localStorage))}catch{current={...CAMERA_DEFAULTS}}}return current}
 export const subscribeCameraSettings=fn=>{listeners.add(fn);return()=>listeners.delete(fn)}
 export function updateCameraSettings(patch){const next=normalizeCameraSettings({...cameraSettings(),...patch});try{globalThis.localStorage?.setItem(CAMERA_KEY,JSON.stringify(next))}catch{throw Error('카메라 설정을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.')}current=next;listeners.forEach(fn=>fn());return next}
 export const observerMode=mode=>['free','inspect','cinematic'].includes(mode)

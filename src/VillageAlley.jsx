@@ -61,7 +61,7 @@ function Shop({shop:s,time,weather,season,onOpen}){
 function Cobblestones({rect,wet,snow}){
  const ref=useRef(),[l,r,b,f]=rect,cols=Math.floor((r-l)/.6),rows=Math.floor((f-b)/.48),count=cols*rows
  useLayoutEffect(()=>{const o=new THREE.Object3D(),c=new THREE.Color();for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){const i=row*cols+col;o.position.set(l+.3+col*.6+(row%2?.10:0),-.012,b+.24+row*.48);o.scale.set(.565,.036,.445);o.updateMatrix();ref.current.setMatrixAt(i,o.matrix);c.set(snow&&col%9===0?'#e4e9df':wet?'#8b9894':'#b4ab94').multiplyScalar(.9+(i%7)*.025);ref.current.setColorAt(i,c)}ref.current.instanceMatrix.needsUpdate=true;ref.current.instanceColor.needsUpdate=true;ref.current.computeBoundingSphere()},[l,r,b,f,cols,rows,wet,snow])
- return <instancedMesh name="alley-cobblestones" ref={ref} args={[null,null,count]} receiveShadow userData={{noBatch:true}}><boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={wet?.28:.93}/></instancedMesh>
+ return <instancedMesh name="alley-cobblestones" ref={ref} args={[null,null,count]} receiveShadow userData={{noBatch:true,noCameraCollision:true}}><boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={wet?.28:.93}/></instancedMesh>
 }
 export default function VillageAlley({time,weather,onOpen,activeZone}){
  const materials=useMemo(()=>({wood:surfaceRelief('wood'),plaster:surfaceRelief('stone'),fabric:surfaceRelief('fabric')}),[])

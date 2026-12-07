@@ -1,17 +1,18 @@
 import {cafeLocal,cafeX,cafeZ,cinemaInside} from './cafeExpansion.js'
 import {movePlayer,walkHeight} from './navigation.js'
-export function clearClickSegment(a,b,world){
+function* clearSegmentSteps(a,b,world){
  const length=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.max(1,Math.ceil(length/.12));let p={...a}
- for(let i=1;i<=steps;i++){const x=a.x+(b.x-a.x)*i/steps,z=a.z+(b.z-a.z)*i/steps;const next=movePlayer(p,x-p.x,z-p.z,world);if(Math.hypot(next.x-x,next.z-z)>.015)return false;p=next}
+ for(let i=1;i<=steps;i++){if(i%32===0)yield;const x=a.x+(b.x-a.x)*i/steps,z=a.z+(b.z-a.z)*i/steps;const next=movePlayer(p,x-p.x,z-p.z,world);if(Math.hypot(next.x-x,next.z-z)>.015)return false;p=next}
  return Math.abs(p.level-b.level)<.15
 }
+export function clearClickSegment(...args){const job=clearSegmentSteps(...args);let result;do{result=job.next()}while(!result.done);return result.value}
 // Bounded weighted A*: a modest goal bias keeps the enlarged cafe responsive.
 // Every edge still checks collisions; the route need not be the shortest one.
 function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.level)>.2?12000:5000,usePortal=true){
  // Automatic cafe doors open on approach; actual movement still checks the live leaves.
  world={...world,cafeDoor:world.cafeDoor?{open:true,amount:1}:undefined,gardenDoor:world.gardenDoor&&world.gateReady?{open:true,amount:1}:world.gardenDoor}
  if(Math.hypot(goal.x-start.x,goal.z-start.z)>220||walkHeight(goal.x,goal.z,goal.level,world)===null)return null
- if(clearClickSegment(start,goal,world))return [goal]
+ if(yield* clearSegmentSteps(start,goal,world))return [goal]
  // Restart the search grid at the actual dogleg passage when crossing into
  // the cinema. A grid anchored in the cafe can miss the narrow seat aisles.
  // Both legs still use live wall, furniture and curtain collision checks.
@@ -22,7 +23,7 @@ function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.lev
  }
  const size=.45,heuristic=p=>Math.hypot(goal.x-p.x,goal.z-p.z),nodes=[{...start,g:0,f:heuristic(start),parent:-1,gx:0,gz:0}],open=[0],best=new Map([['0,0',0]])
  for(let count=0;open.length&&count<maxNodes;count++){
-  if(count%24===23)yield
+  if(count%4===3)yield
   let pick=0;for(let i=1;i<open.length;i++)if(nodes[open[i]].f<nodes[open[pick]].f)pick=i
   const index=open.splice(pick,1)[0],p=nodes[index]
   if(heuristic(p)<.7&&clearClickSegment(p,goal,world)){const path=[goal];let j=index;while(j>0){path.push(nodes[j]);j=nodes[j].parent}return path.reverse()}

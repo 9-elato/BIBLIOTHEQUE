@@ -34,8 +34,9 @@ export const TAVERN_SEATS=TAVERN_FIXTURES.filter(f=>['chair','armchair'].include
  if(f.id==='chair-d')Object.assign(entry,tavernWorld(-3.65,2.65))
  return {id:'tavern-'+f.id,label:f.id.startsWith('hearth')?'리키 콜드런 난롯가 안락의자':f.id.startsWith('reading')?'리키 콜드런 구석 독서석':'리키 콜드런 원형 테이블 의자',turn,level:0,height:f.type==='armchair'?.62:.55,anchor,entry}
 })
-export const TAVERN_RUNES=[{id:'moon',symbol:'☾',label:'달',row:7,col:5},{id:'pot',symbol:'솥',label:'가마솥',row:5,col:6},{id:'star',symbol:'✧',label:'별',row:8,col:6},{id:'fire',symbol:'♨',label:'불꽃',row:6,col:4}]
-export const TAVERN_SEQUENCE=['pot','moon','fire','star']
+export const TAVERN_HINT='이 멍청하고, 살찐 쥐를 노랗게 바꾸어라'
+export const TAVERN_RUNES=[{id:'sunshine',symbol:'☀',label:'Sunshine',meaning:'햇빛이여',row:7,col:5},{id:'daisies',symbol:'✿',label:'daisies',meaning:'데이지여',row:5,col:6},{id:'butter-mellow',symbol:'▰',label:'butter mellow',meaning:'버터 멜로우여',row:8,col:6},{id:'turn-yellow',symbol:'Y',label:'Turn yellow',meaning:'노랗게 바꾸어라',row:6,col:4}]
+export const TAVERN_SEQUENCE=['sunshine','daisies','butter-mellow','turn-yellow']
 const brickW=.58,brickH=.28
 let left=0,right=0
 export const TAVERN_BRICKS=Array.from({length:12*13},(_,i)=>{

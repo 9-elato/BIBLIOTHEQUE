@@ -24,6 +24,15 @@ test('production camera restores views, prioritizes input, clips walls and frame
   const mod=await import(pathToFileURL(file));actor=await mountBookcase(mod.Probe,{}, {browser:true});let elapsed=0
   const steps=(count=120)=>{for(let i=0;i<count;i++){elapsed+=1/60;actor.advance(elapsed);mod.probe.camera.updateMatrixWorld(true);actor.scene.updateMatrixWorld(true)}}
   steps();const p=mod.probe
+  const fixedYaw=p.player.current.yaw
+  p.player.current.bodyYaw=2.4;p.moving.current=true;steps(180)
+  assert.equal(p.player.current.yaw,fixedYaw,'default walking cannot turn the camera automatically')
+  p.moving.current=false;p.clearArea.current={left:220,top:10,right:390,bottom:390};steps()
+  assert.ok(!p.camera.view?.enabled,'popups cannot shift the walking projection')
+  p.clearArea.current=null
+  p.player.current.seated={seat:{id:'test-rest',turn:2.1},phase:'seated'};steps()
+  p.driver.rotate({yaw:.3});steps();const restYaw=p.player.current.yaw
+  p.player.current.seated=null;steps();assert.equal(p.player.current.yaw,restYaw,'standing keeps the manually chosen view')
   p.driver.rotate({yaw:.65,pitch:.18});p.driver.zoom(1.3);p.moving.current=true;steps(30)
   assert.equal(p.player.current.manualOrbit,true,'moving cannot overwrite active manual input');p.moving.current=false
   steps();const saved={yaw:p.player.current.yaw,pitch:p.player.current.pitch,zoom:p.zoom.current,position:p.camera.position.clone(),quaternion:p.camera.quaternion.clone()}

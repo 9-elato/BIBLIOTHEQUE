@@ -1,4 +1,5 @@
 import {Raycaster,Vector3} from 'three'
+import {visibleRaycastMeshes} from './visibleRaycast.js'
 import {WORLD_HEIGHT_SCALE} from './worldScale.js'
 const origin=new Vector3(),direction=new Vector3(),ray=new Raycaster()
 let player=null,scene=null
@@ -10,7 +11,7 @@ export function canReachEvent(event,range=3.6){
  direction.copy(event.point).sub(origin);const distance=direction.length();if(distance<.05)return true
  ray.set(origin,direction.normalize());ray.far=Math.max(0,distance-.10)
  // This runs on clicks only. Hidden objects and transparent glazing do not block inspection.
- for(const hit of ray.intersectObjects(scene.children,true)){
+ for(const hit of ray.intersectObjects(visibleRaycastMeshes(scene),false)){
   let o=hit.object,skip=false
   while(o){if(!o.visible||o.userData.player||o.userData.noCameraCollision){skip=true;break}o=o.parent}
   // A click handler may belong to a group containing several parts of one prop.

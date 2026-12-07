@@ -5,7 +5,7 @@ export const FACTORY_STATIONS=[
  {id:'production',x:-13.5,z:3,title:'초콜릿 생산 과정',detail:'구리 솥 → 몰드 → 금박 포장'},
  {id:'workshop',x:14,z:7,title:'나만의 사탕 상자 고르기',detail:'여섯 가지 과자를 골라 포장실로'},
  {id:'gallery',x:2.4,z:-13.8,title:'보석 사탕 진열실',detail:'유리병에 담긴 빛과 향'},
- {id:'gate',x:-9,z:-24,title:'황금 티켓의 문',detail:'상자 속 작은 초대장이 여는 비밀'},
+ {id:'gate',x:-9.7,z:-24,title:'황금 티켓의 문',detail:'상자 속 작은 초대장이 여는 비밀'},
  {id:'secret',x:-18,z:-24,title:'마법 과자 수집하기',detail:'시간과 계절이 바꾸는 작은 마법'},
  {id:'packing',x:18,z:-22,title:'사탕 상자 포장하기',detail:'상자 · 리본 · Bonbon & Co. 금박 인장'},
 ]

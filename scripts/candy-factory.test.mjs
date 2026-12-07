@@ -23,7 +23,7 @@ test('the tiny unchanged facade opens into a factory over fifty times its footpr
 })
 test('all factory stations have walkable routes; the ticket door blocks both directions until unlocked',()=>{
  candyFactoryAccess.secret=false;const start=point(0,room.d/2-1.5)
- for(const s of FACTORY_STATIONS.filter(s=>s.id!=='secret')){const goal=point(s.x,s.z);assert.equal(walkHeight(goal.x,goal.z,0,world),0,s.id+' is walkable');assert.ok(findClickPath(start,goal,world),s.id+' can be reached');assert.equal(nearbyCandyStation(goal).id,s.id)}
+ for(const s of FACTORY_STATIONS.filter(s=>s.id!=='secret')){const goal=point(s.x,s.z);assert.equal(walkHeight(goal.x,goal.z,0,world),0,s.id+' is walkable');assert.ok(findClickPath(start,goal,world),s.id+' can be reached');assert.equal(nearbyCandyStation(goal)?.id,s.id==='welcome'?undefined:s.id)}
  const a=point(SECRET_GATE.x+1,-24),b=point(SECRET_GATE.x-1,-24)
  assert.equal(clearClickSegment(a,b,world),false);assert.equal(clearClickSegment(b,a,world),false)
  candyFactoryAccess.secret=true;assert.ok(clearClickSegment(a,b,world));assert.ok(clearClickSegment(b,a,world));assert.ok(findClickPath(point(-9,-24),point(-18,-24),world))

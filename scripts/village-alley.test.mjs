@@ -31,7 +31,7 @@ test('garden path, through-pub arch and shop doors form a continuous two-way wal
  const route=[[-11.3,27],[-11.3,57.9],[-9,58.3],[-9,65],[-9,72],[-8,82],[-8,114]]
  let p={x:-11.3,z:27,level:0}
  for(const [x,z] of [...route,...route.toReversed()]){p=movePlayer(p,x-p.x,z-p.z,world);assert.ok(Math.hypot(p.x-x,p.z-z)<.02,JSON.stringify(p));assert.equal(p.level,0)}
- for(const s of ALLEY_SHOPS){const [x,z,,yaw]=ALLEY_ROOM_SPOTS[s.id],[ox,oz]=shopPoint(s,0,s.d/2+1.3),a={x:ox,z:oz,level:0},b={x,z,level:0,yaw};assert.ok(clearClickSegment(a,b,world),s.id+' enters');assert.ok(clearClickSegment(b,a,world),s.id+' exits');assert.equal(nearbyAlleyShop(b)?.id,s.id);assert.equal(interactionAt(b,{world})?.type,'alleyShop');assert.equal(zoneAt(x,z),s.name)}
+ for(const s of ALLEY_SHOPS){const [x,z,,yaw]=ALLEY_ROOM_SPOTS[s.id],[ox,oz]=shopPoint(s,0,s.d/2+1.3),a={x:ox,z:oz,level:0},b={x,z,level:0,yaw};assert.ok(clearClickSegment(a,b,world),s.id+' enters');assert.ok(clearClickSegment(b,a,world),s.id+' exits');assert.equal(nearbyAlleyShop(b)?.id,s.id);assert.equal(interactionAt(b,{world})?.type,s.kind==='candy'?undefined:'alleyShop');assert.equal(zoneAt(x,z),s.name)}
 })
 test('shops do not overlap the cafe, and their floors stay clear of meadow grass',()=>{
  const rects=[{id:'cafe',rect:CAFE_BOUNDS},...ALLEY_SHOPS.map(s=>({id:s.id,rect:shopBounds(s)}))]

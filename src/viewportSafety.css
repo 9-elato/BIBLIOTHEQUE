@@ -1,4 +1,15 @@
 /* Last in the cascade: viewport bounds must win over older panel variants. */
+.app .button-pad{display:grid;grid-template:repeat(3,44px)/repeat(3,44px);gap:4px;width:140px;height:140px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
+.app .button-pad button{position:static;min-width:44px;min-height:44px;border:1px solid #d9c19b;border-radius:12px;background:#554633ed;color:#fff2d9;box-shadow:0 2px 5px #23170c33}
+.app .button-pad .up{grid-area:1/2}.app .button-pad .left{grid-area:2/1}.app .button-pad .right{grid-area:2/3}.app .button-pad .down{grid-area:3/2}.app .button-pad .pad-stop{grid-area:2/2;font-size:12px}
+.app .button-pad button[aria-pressed=true]{background:#e7d1af;color:#40301e}
+.arrival-tools{position:fixed;z-index:8;top:max(76px,calc(env(safe-area-inset-top) + 68px));left:max(12px,env(safe-area-inset-left));display:flex;align-items:flex-start;gap:8px;max-width:calc(100vw - 24px);pointer-events:none}
+.app .arrival-tools .welcome{position:static;margin:0;min-width:0;max-width:min(330px,calc(100vw - 24px));pointer-events:auto}
+.app .arrival-tools .panel-mover{display:none}
+.factory-guide-trigger{min-height:44px;max-width:170px;padding:8px 14px;border:1px solid #ccb597;border-radius:16px;background:#fff2dceF;color:#59432f;font:inherit;font-size:13px;pointer-events:auto}
+.walk-cancel{pointer-events:auto}
+@media(max-width:767px){.arrival-tools{top:max(72px,calc(env(safe-area-inset-top) + 66px));flex-wrap:wrap}.app .arrival-tools .welcome{max-width:calc(100vw - 24px)}.app .arrival-tools:has(.factory-guide-trigger) .welcome{max-width:calc(100vw - 190px)}.app .arrival-tools:has(.factory-guide-trigger) .welcome-head strong{font-size:12px}.factory-guide-trigger{font-size:12px;padding:8px 10px;max-width:155px}}
+@media(max-height:520px){.arrival-tools{top:8px;max-width:45vw}.factory-guide-trigger{font-size:12px}}
 .app :is(.drawer,.experience-dialog,.quiet-dialog).movable-panel{
  min-width:0;min-height:0;box-sizing:border-box;
  max-width:min(var(--panel-available-width,100vw),calc(var(--visual-width,100vw) - 16px));

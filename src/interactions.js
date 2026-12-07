@@ -36,6 +36,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   const factory=nearbyCandyStation(s);if(factory)return {type:'candyFactory',station:factory.id,label:factory.title}
   const tavern=tavernActionAt(s);if(tavern)return tavern
   const shop=nearbyAlleyShop(s);
+  if(shop?.kind==='candy')return null // General factory guidance lives in the top bar.
   if(shop?.kind==='pub'){const sitting=prepareSeat?prepareNearbySitting(s,world):null,seat=prepareSeat?sitting?.seat:nearbySeat(s,world);if(seat?.id.startsWith('tavern-'))return {type:'seat',seat,sitting,label:seat.label+'에 앉기'}}
   if(shop)return {type:'alleyShop',shopId:shop.id,label:shop.name+' 둘러보기'}
   const magazine=cafeBrowseAction(s);if(magazine?.type==='cafeMagazine')return magazine

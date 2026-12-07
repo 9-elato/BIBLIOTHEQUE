@@ -20,7 +20,7 @@ try{
  assert.equal(await page.evaluate(()=>localStorage.getItem('mll-world-note')),'preserve-me')
  await page.getByRole('button',{name:'환경 설정 열기',exact:true}).click();await page.getByRole('tab',{name:'조작·캐릭터',exact:true}).click();await page.getByRole('button',{name:'타이틀 화면으로 돌아가기',exact:true}).click();await title(page);console.log('PASS: in-game settings return to title');
  await page.reload();await title(page);assert.equal(await page.getByRole('button',{name:/CONTINUE/}).isDisabled(),false)
- await page.getByRole('button',{name:/CONTINUE/}).click();await page.locator('.journey-world-live').waitFor({timeout:120000});assert.equal(await page.locator('.welcome-collapsed').count(),1)
+ await page.getByRole('button',{name:/CONTINUE/}).click();await page.locator('.journey-world-live').waitFor({timeout:120000});assert.equal(await page.locator('.welcome:not(.welcome-collapsed)').count(),0)
  console.log('PASS: world entry, saved avatar, records preserved, continue and nonrepeating guide')
  await context.close()
  const mobile=await pageFor({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1})
