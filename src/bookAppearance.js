@@ -2,6 +2,8 @@ export function bookDimensions(pages){
  const n=Number(pages),count=Number.isFinite(n)&&n>0?n:300
  return {thickness:Math.min(.29,Math.max(.075,.055+count*.00029)),height:.54,depth:.37}
 }
+// Same thickness curve and 300-page fallback as the physical book.
+export const bookSpinePixels=pages=>Math.round(24+(bookDimensions(pages).thickness-.075)/.215*38)
 export function fitImage(width,height,box){
  const ratio=Math.min(box[0]/width,box[1]/height)
  return [width*ratio,height*ratio]

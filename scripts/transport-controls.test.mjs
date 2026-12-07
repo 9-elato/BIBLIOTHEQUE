@@ -15,15 +15,15 @@ test('contextual boarding controls distinguish flight from ground vehicles',()=>
  assert.equal(render({message:'작은 정거장 앞의 빈 공간에서 탑승해주세요.'}), '')
  for(const [kind,label] of [['motorcycle','레트로 바이크'],['skateboard','스케이트보드'],['bicycle','빈티지 자전거'],['hover','공중 부유 시작']]){
   const html=render({available:true,kind})
-  assert.ok(html.includes(kind==='hover'?label:label+' 타기'),kind+' offers boarding')
-  assert.ok(html.includes('aria-label="교통수단 창 이동"'))
-  assert.ok(html.includes('aria-label="교통수단 창 위치 초기화"'))
+  assert.ok(html.includes(kind==='hover'?label:'이동수단 탑승'),kind+' offers boarding')
+  assert.equal(html.includes('이동수단 가까이에서'),false)
+  assert.equal(html.includes('data-movable-panel'),false)
  }
 })
 test('braking and returning a ride remain usable outside the station',()=>{
  const html=render({riding:true,available:false,kind:'motorcycle',speed:8})
  assert.ok(html.includes('제동'))
- assert.ok(html.includes('멈추고 여기에 주차'))
+ assert.ok(html.includes('멈추고 하차'))
  assert.ok(html.includes('8 km/h'))
  assert.equal(html.includes('작은 오토바이 타기'),false)
  assert.equal(render({available:true},true),'')

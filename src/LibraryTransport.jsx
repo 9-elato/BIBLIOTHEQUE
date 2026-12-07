@@ -6,7 +6,6 @@ import {STATION,PARKED,VEHICLES} from './transportLayout.js'
 import {transportSnapshot,subscribeTransport,parkedTransports} from './transportState.js'
 import {rideHeight} from './transportMotion.js'
 import {WORLD_HEIGHT_SCALE} from './worldScale.js'
-import PanelMover from './PanelMover.jsx'
 
 function Model({kind,player,parked=false,...props}){
  const {scene}=useLibraryModel(import.meta.env.BASE_URL+'models/library_transport.glb')
@@ -46,9 +45,11 @@ export function TransportControls({hidden=false}){
  const s=useSyncExternalStore(subscribeTransport,transportSnapshot,transportSnapshot),send=action=>window.dispatchEvent(new CustomEvent('library-transport-action',{detail:action}))
  if(hidden||!s.available&&!s.riding)return null
  const hover=s.kind==='hover',busy=['approaching','boarding','dismounting','rising','descending'].includes(s.phase),hold=(key,value)=>({onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);window.dispatchEvent(new CustomEvent('library-transport-input',{detail:{[key]:value}}))},onPointerUp:()=>window.dispatchEvent(new CustomEvent('library-transport-input',{detail:{[key]:0}})),onPointerCancel:()=>window.dispatchEvent(new CustomEvent('library-transport-input',{detail:{[key]:0}})),onLostPointerCapture:()=>window.dispatchEvent(new CustomEvent('library-transport-input',{detail:{[key]:0}}))})
- return <aside className="transport-controls" data-movable-panel aria-label="이동수단 조작"><PanelMover name="교통수단 창" compact label={VEHICLES[s.kind].label+(s.riding?' · '+s.speed+' km/h':'')}/>
- <small>{s.riding?({approaching:'이동수단으로 다가가는 중',boarding:'탑승 중',dismounting:'안전하게 내리는 중',rising:'천천히 떠오르는 중',descending:'착지하는 중'})[s.phase]|| (hover?'Space 상승 · Ctrl 하강 · E 주변 사용':'W 전진 · S 제동 · A/D 조향 · E 하차'):'이동수단 가까이에서 탑승하세요.'}</small>
- {s.blocked&&<span role="status">주변이 좁습니다. 멈춘 뒤 방향을 바꿔주세요.</span>}{s.message&&<span role="status">{s.message}</span>}
+ return <aside className="transport-controls" data-kind={s.kind} aria-label="이동수단 조작">
+ <button className="transport-toggle" disabled={busy&&s.phase!=='approaching'} onClick={()=>window.dispatchEvent(new Event('library-transport-toggle'))} aria-label={s.riding?'이동수단 멈추고 하차':VEHICLES[s.kind].label+' 탑승'}>{!hover&&<kbd>E</kbd>}{s.riding?(s.phase==='approaching'?'접근 취소':hover?'지상으로 내려오기':busy?'탑승·하차 중':'멈추고 하차'):hover?'공중 부유 시작':'이동수단 탑승'}</button>
+ {s.riding&&<details className="transport-options"><summary>주행 조작 · {s.speed} km/h</summary>
+ <small>{hover?'방향 버튼 이동 · 상승·하강 선택':'방향 버튼 이동 · PC W/S 전진·제동, A/D 조향'}</small>
+ {s.blocked&&<span role="status">여유 있는 쪽으로 방향을 바꿔주세요.</span>}{s.message&&<span role="status">{s.message}</span>}
  <div className="transport-actions">{s.riding&&!busy&&<><button onClick={()=>send('brake')}>제동</button><button {...hold('boost',1)}>가속 · Shift</button>{hover?<><button {...hold('vertical',1)}>상승 ↑</button><button {...hold('vertical',-1)}>하강 ↓</button><small>고도 {s.altitude||0} m</small></>:s.kind==='skateboard'?<button onClick={()=>send('jump')}>점프 · Space</button>:null}<button onClick={()=>send('special')}>{s.kind==='bicycle'?'벨':s.kind==='motorcycle'?'경적':hover?'둥실 포즈':'균형 포즈'} · F</button>{s.kind==='motorcycle'&&<><button disabled={s.speed>0} onClick={()=>send('engine')}>시동 {s.engine?'끄기':'켜기'}</button><button aria-pressed={s.light} onClick={()=>send('light')}>라이트 {s.light?'끄기':'켜기'}</button><button aria-pressed={s.autoLight} onClick={()=>send('autoLight')}>야간 자동등 {s.autoLight?'켜짐':'꺼짐'}</button></>}</>}
- <button disabled={busy&&s.phase!=='approaching'} onClick={()=>window.dispatchEvent(new Event('library-transport-toggle'))}>{s.riding?(s.phase==='approaching'?'접근 취소':hover?'지상으로 내려오기':'멈추고 여기에 주차'):hover?'공중 부유 시작':VEHICLES[s.kind].label+' 타기'}</button></div></aside>
+ </div></details>}</aside>
 }

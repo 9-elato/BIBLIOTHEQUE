@@ -14,6 +14,16 @@ try{
  await shelf.getByLabel('보기 순서').selectOption('manual');const first=page.locator('.shelf-spine').first(),title=await first.getAttribute('aria-label');await first.click()
  await page.getByRole('link',{name:'독서 토론',exact:true}).waitFor();const link=new URL(await page.getByRole('link',{name:'독서 토론',exact:true}).getAttribute('href'));assert.equal(link.hostname,'chatgpt.com');assert.match(link.searchParams.get('q'),/스포일러/)
  assert.equal(await page.getByRole('button',{name:/AI 토론 질문 복사/}).count(),0)
+ assert.equal(await page.locator('.mobile-shelf-shortcut').count(),0)
+ assert.equal(await page.getByText('도서 페이지 링크',{exact:true}).count(),0)
+ for(const width of [320,390,768,1366]){
+  await page.setViewportSize({width,height:900});await page.waitForTimeout(300)
+  const buttons=await page.locator('.drawer .editor-buttons').last().locator(':scope > button, :scope > a').evaluateAll(els=>els.map(el=>{const b=el.getBoundingClientRect();return {text:el.textContent,width:b.width,height:b.height,font:parseFloat(getComputedStyle(el).fontSize),scroll:el.scrollWidth,client:el.clientWidth}}))
+  assert.ok(buttons.length>=4)
+  for(const b of buttons){assert.ok(b.width>=100&&b.height<100,JSON.stringify(b));assert.ok(b.font<=14.1);assert.ok(b.scroll<=b.client+1,JSON.stringify(b))}
+  console.log('PASS book detail action rows',width)
+ }
+ await page.setViewportSize({width:1366,height:900})
  const archive=page.locator('.literary-archive');await archive.getByLabel('국가',{exact:true}).fill('France');await archive.getByLabel('출판 연도',{exact:true}).fill('1810')
  await archive.locator('summary').filter({hasText:'주제·상징'}).click();const themes=archive.locator('details').filter({has:page.locator('summary').filter({hasText:'주제·상징'})});await themes.getByLabel('내가 쓴 기록',{exact:true}).fill('비공개 상징 기록');await themes.getByLabel('가져온 AI 분석 · 검토 필요').fill('검토할 분석')
  await archive.getByRole('button',{name:'문학 기록 저장',exact:true}).click();await page.getByText('문학 기록을 저장했습니다.',{exact:true}).waitFor()

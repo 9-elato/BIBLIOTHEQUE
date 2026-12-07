@@ -41,6 +41,22 @@ test('each ground vehicle clears its parking bay through the open apron',()=>{
  for(const character of ['fox','rabbit','labrador']){const p=mount(character),z=p.z;tick(p,{throttle:1},90);assert.ok(p.z<z-.6,character);assert.equal(rideSupport(p.x,p.z,p.ride.yaw,p.ride.kind,world,p.level),p.level)}
 })
 
+test('every vehicle leaves the station and joins the meadow without hitting garden furniture',()=>{
+ for(const character of ['fox','rabbit','labrador']){
+  const p=mount(character)
+  for(const [x,z] of [[p.x,28.7],[0,28.7],[0,36]]){
+   let frames=0
+   while(Math.hypot(x-p.x,z-p.z)>.55&&frames++<1200){
+    const d=Math.hypot(x-p.x,z-p.z)
+    advanceTransport(p,{x:(x-p.x)/d,z:(z-p.z)/d},1/60,world)
+    assert.equal(p.ride.blocked,false,`${character} blocked at ${p.x},${p.z}`)
+   }
+   assert.ok(frames<1200,`${character} reaches ${x},${z}`)
+   tick(p,{},100)
+  }
+ }
+})
+
 test('expanded platform is level, clear of meadow grass and aligned with its Blender base',()=>{
  const station=scene.getObjectByName('station'),base=station.getObjectByName('Flush_paving_base')||station.getObjectByName('Flush paving base')
  assert.ok(base)

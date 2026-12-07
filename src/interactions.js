@@ -1,7 +1,7 @@
 import {canBoardTransport} from './transportState.js'
 import {tavernActionAt} from './tavernState.js'
 import {LOBBY_FIXTURES} from './cinemaLobbyLayout.js'
-import {nearStation,transportFor,VEHICLES} from './transportLayout.js'
+import {transportFor} from './transportLayout.js'
 import {scentRoomAction} from './scentRoomLayout.js'
 import {quietActionAt} from './quietLayout.js'
 import {BOOK_BAR} from './readingLoungeLayout.js'
@@ -27,7 +27,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
     const action=interactionAt({...s,ride:null,level:s.ride.ground},{entranceOpen,gateReady,gateOpening,bookcases,heldBook,canPlace,world},false)
     return action&&['seat','ladder','quiet','meadowRest','verandaTea','verandaMeditation'].includes(action.type)?{type:'wait',label:'지상으로 내려온 뒤 이용할 수 있어요'}:action
   }
-  if(transportFor(s.character)!=='hover'&&canBoardTransport(s))return {type:'transport',label:VEHICLES[transportFor(s.character)].label+' 타기'}
+  if(transportFor(s.character)!=='hover'&&canBoardTransport(s))return {type:'transport',label:'이동수단 탑승'}
   if(s.ladder)return {type:'ladderExit',label:s.ladder.blocked?(s.ladder.phase==='boarding'?'탑승 경로 대기 중 · E 취소':'하차 공간 대기 중'):'W/S 오르내리기 · A/D 레일 사다리 이동 · E 내려오기'}
   if (s.seated) {
     if(s.seated.transitionBlocked)return {type:'wait',label:'이동 공간이 막혀 잠시 멈췄습니다 · 공간이 비면 이어집니다'}
