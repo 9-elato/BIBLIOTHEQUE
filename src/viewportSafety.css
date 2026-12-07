@@ -1,0 +1,44 @@
+/* Last in the cascade: viewport bounds must win over older panel variants. */
+.app :is(.drawer,.experience-dialog,.quiet-dialog).movable-panel{
+ min-width:0;min-height:0;box-sizing:border-box;
+ max-width:min(var(--panel-available-width,100vw),calc(var(--visual-width,100vw) - 16px));
+ max-height:min(var(--panel-available-height,100dvh),calc(var(--visual-height,100dvh) - 16px));
+ overflow:auto;overscroll-behavior:contain;
+}
+.app .world-map.detailed-map.movable-panel{
+ position:fixed;top:calc(var(--visual-top,0px) + 72px);bottom:auto;right:max(12px,env(safe-area-inset-right));
+ width:min(640px,52vw);max-width:min(var(--panel-available-width,100vw),calc(var(--visual-width,100vw) - 16px));
+ height:min(760px,calc(var(--visual-height,100dvh) - 88px));max-height:var(--panel-available-height,calc(100dvh - 16px));
+ min-height:0;display:flex;flex-direction:column;gap:8px;padding:16px;overflow:hidden;z-index:12;box-sizing:border-box;
+}
+.app .world-map-head{gap:6px;flex:none;min-width:0}
+.app .world-map-head>strong{flex:1;min-width:0;font-size:17px;line-height:1.35}
+.app .world-map-head>.panel-mover{margin:0;position:static;flex:0 0 auto}
+.app .world-map-head>button{flex:0 0 44px;width:44px;min-height:44px}
+.app .world-map .map-location{margin:0;font-size:12px;line-height:1.5;flex:none}
+.app .world-map .map-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0;flex:none}
+.app .world-map .map-tabs button{padding:6px 2px;min-height:44px;font-size:14px}
+.app .world-map #floor-map-panel{flex:1 1 0;display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:6px;touch-action:auto}
+.app .world-map .map-zoom-tools{position:static;padding:0;gap:6px;flex:none;flex-wrap:wrap}
+.app .world-map .map-zoom-tools button{min-height:44px;padding:5px 10px}
+.app .world-map .map-canvas{flex:1 1 0;height:auto;min-height:0;min-width:0;overflow:auto;touch-action:pan-x pan-y;scrollbar-gutter:stable;border-radius:12px}
+.app .world-map .map-canvas .floor-drawing.story-map{max-width:none;max-height:none;min-width:0;display:block}
+.app .world-map .map-scale-note{flex:none;margin:0;font-size:11px;line-height:1.4}
+.app .world-map .map-directory{flex:none;margin:0;min-width:0;border-top:1px solid #cdbb9a;padding-top:4px;font-size:12px}
+.app .map-directory summary{cursor:pointer;min-height:32px;align-content:center}
+.app .map-directory-scroll{max-height:min(160px,24dvh);overflow:auto;overscroll-behavior:contain}
+.app .world-map .map-legend{padding:6px;margin:4px 0;font-size:11px}
+.app .camera-menu{position:fixed;top:calc(var(--visual-top,0px) + 72px);bottom:auto;right:max(8px,env(safe-area-inset-right));max-width:calc(var(--visual-width,100vw) - 16px);max-height:calc(var(--visual-height,100dvh) - 88px);overflow:auto;box-sizing:border-box}
+.app .record-popover{max-width:calc(var(--visual-width,100vw) - 16px);max-height:calc(var(--visual-height,100dvh) - 88px);overflow:auto;box-sizing:border-box}
+.app .camera-observation{max-width:calc(var(--visual-width,100vw) - 16px);max-height:calc(var(--visual-height,100dvh) - 120px);overflow:auto}
+@media(max-width:767px){
+ .app .world-map.detailed-map.movable-panel{width:calc(var(--visual-width,100vw) - 16px);right:8px;padding:12px;gap:6px;height:calc(var(--visual-height,100dvh) - 88px);border-radius:18px}
+ .app .world-map-head>strong{font-size:16px}.app .world-map .map-tabs button{font-size:13px}
+ .app .world-map .map-scale-note{display:none}
+}
+@media(max-height:520px){
+ .app .world-map.detailed-map.movable-panel{top:calc(var(--visual-top,0px) + 8px);height:calc(var(--visual-height,100dvh) - 16px);width:min(660px,calc(var(--visual-width,100vw) - 16px));gap:4px;padding:10px;z-index:14}
+ .app .world-map .map-location,.app .world-map .map-scale-note{display:none}
+ .app .world-map-head>strong{font-size:15px}.app .world-map .map-directory summary{min-height:28px}
+ .app .camera-menu{top:calc(var(--visual-top,0px) + 8px);max-height:calc(var(--visual-height,100dvh) - 16px);z-index:16}
+}

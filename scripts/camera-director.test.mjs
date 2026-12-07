@@ -17,7 +17,7 @@ test('production camera restores views, prioritizes input, clips walls and frame
    export function Probe({mode='third',wall=false,inspectBook=false}){
     const avatar=useRef(),player=useRef({x:0,z:0,level:0,yaw:0,bodyYaw:0,pitch:0,keys:new Set()}),pose=useRef({amount:0}),moving=useRef(false),zoom=useRef(1),cameraYaw=useRef(0),clearArea=useRef(null),input=useRef({dragging:()=>false,reset(){}});
     const store=useThree();store.gl.domElement.getBoundingClientRect=()=>({left:0,top:0,width:400,height:400});const driver=useWorldCamera({mode,blocked:false,player,avatar,pose,moving,zoom,cameraYaw,clearArea,character:'fox',input});
-    probe={driver,player,pose,moving,zoom,camera:store.camera,scene:store.scene,input};
+    probe={driver,player,pose,moving,zoom,clearArea,camera:store.camera,scene:store.scene,input};
     useFrame((s,dt)=>driver.update({dt,zone:'중앙 홀',visualY:0,front:0,side:0}),-3);
     return <><group ref={avatar} name="test-avatar" userData={{player:true}}><mesh><boxGeometry args={[.5,1,.5]}/><meshBasicMaterial/></mesh></group>{inspectBook&&<mesh name="test-inspection-book" userData={{inspect:{label:"Test book",bookId:"test"}}} position={[0,1.65,0]}><boxGeometry args={[.4,.6,.15]}/><meshBasicMaterial/></mesh>}{wall&&<mesh position={[0,3,2]}><boxGeometry args={[10,8,.2]}/><meshBasicMaterial/></mesh>}<FirstPersonArms player={player} pose={pose} moving={moving} character="fox" book={{id:'test',title:'Test book',color:'#725139'}}/></>
    }`,resolveDir:process.cwd(),sourcefile:'camera-probe.jsx',loader:'jsx'},bundle:true,platform:'node',format:'esm',packages:'external',define:{'import.meta.env.BASE_URL':'"/"'},outfile:file,logLevel:'silent'})
@@ -46,6 +46,18 @@ test('production camera restores views, prioritizes input, clips walls and frame
   mod.updateCameraSettings({showHands:false});steps(1);assert.equal(actor.scene.getObjectByName('first-person-hands').visible,false)
   mod.updateCameraSettings({showHands:true,fov:70});await actor.dispose();actor=await mountBookcase(mod.Probe,{wall:true},{browser:true});steps(180)
   assert.ok(mod.probe.camera.position.z<1.9,'camera stays on the player side of the wall')
+  // A crowded mobile HUD near a wall used to reduce camera.zoom almost to zero.
+  for(const aspect of [390/844,844/390,1366/900]){
+   const q=mod.probe;q.camera.aspect=aspect;q.camera.updateProjectionMatrix()
+   q.clearArea.current={left:5,top:5,right:35,bottom:42}
+   for(const pitch of [-1.15,0,1.15]){
+    q.player.current.pitch=pitch;q.player.current.manualOrbit=true;steps(180)
+    assert.equal(q.camera.zoom,1,'small popup gaps cannot widen the perspective')
+    assert.ok(q.camera.position.y>=1.65,'walking orbit stays above the eye and floor')
+    assert.ok(q.camera.position.toArray().every(Number.isFinite))
+    assert.ok(q.camera.projectionMatrix.elements.every(Number.isFinite))
+   }
+  }
   await actor.dispose();actor=await mountBookcase(mod.Probe,{inspectBook:true},{browser:true});steps()
   await actor.render({mode:'inspect',inspectBook:true});steps();mod.probe.driver.pick({clientX:200,clientY:200});steps()
   const preview=actor.scene.getObjectByName('inspection-preview');assert.ok(preview,'the real camera picker opens the inspection stage')

@@ -29,6 +29,10 @@ test('popup framing observes opening, dragging, hiding, keyboard resize and clea
   open=false;callback();flush();assert.equal(area.current,null,'closing restores normal projection')
   open=true;panel.hidden=true;resizeCallback();flush();assert.equal(area.current,null,'hidden menus do not reserve space')
   panel.hidden=false;callback();flush();assert.ok(area.current)
+  for(const kind of ['.movable-hud','.panel-folded','.transport-controls','.welcome']){
+   panel.matches=selector=>selector.split(',').includes(kind);callback();flush()
+   assert.equal(area.current,null,`${kind} must not reframe the world`)
+  }
  }finally{
   if(mounted)await mounted.dispose()
   assert.equal(disconnected,2);assert.equal(queue.size,0);assert.equal(area.current,null)

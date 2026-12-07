@@ -20,11 +20,16 @@ export function clearSceneRect(width,height,blockers,margin=12){
 
 export function drivingView(riding){return riding?{distance:10.5,elevation:.78}:{distance:6,elevation:null}}
 
-// Pixel bounds are measured with the normal camera projection. Fit and shift
-// that projection, leaving raycasting and floor taps on the same camera.
+// Shift normal projection only when there is room; never widen the lens to fit
+// a popup gap. Raycasting and floor taps continue to use the same camera.
 export function frameInRect(bounds,rect,width,height){
- const scale=Math.min(1,(rect.right-rect.left)/Math.max(1,bounds.right-bounds.left),(rect.bottom-rect.top)/Math.max(1,bounds.bottom-bounds.top))
- const cx=width/2+((bounds.left+bounds.right)/2-width/2)*scale
- const cy=height/2+((bounds.top+bounds.bottom)/2-height/2)*scale
- return {zoom:scale,offsetX:cx-(rect.left+rect.right)/2,offsetY:cy-(rect.top+rect.bottom)/2}
+ const neutral={zoom:1,offsetX:0,offsetY:0}
+ if(!rect||![...Object.values(bounds),width,height].every(Number.isFinite)||width<=0||height<=0)return neutral
+ const bw=bounds.right-bounds.left,bh=bounds.bottom-bounds.top,rw=rect.right-rect.left,rh=rect.bottom-rect.top
+ // A nearby wall can put part of the avatar behind the near plane. Never turn
+ // those enormous projected bounds into an ultrawide lens to fit a tiny gap.
+ if(bw<=0||bh<=0||bw>width*1.5||bh>height*1.5||rw<Math.max(120,bw)||rh<Math.max(120,bh))return neutral
+ const cx=(bounds.left+bounds.right)/2,cy=(bounds.top+bounds.bottom)/2
+ const clamp=(v,limit)=>Math.max(-limit,Math.min(limit,v))
+ return {zoom:1,offsetX:clamp(cx-(rect.left+rect.right)/2,width*.18),offsetY:clamp(cy-(rect.top+rect.bottom)/2,height*.18)}
 }
