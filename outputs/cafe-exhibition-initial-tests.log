@@ -1,0 +1,182 @@
+✔ one illustrated menu includes every item once with drink actions and dessert information (13.7651ms)
+✖ upper landing connects to the pantry and all three private room doors (350.7215ms)
+✖ private rooms offer sitting without any reservation, with clear approach and dismount (1.9807ms)
+✖ cafe staircase remains connected while the west wall blocks at every tread height (4.8538ms)
+✖ walls block shoulder penetration from both sides and room doorways stay open (4.0307ms)
+✔ thick private throw clears the armrest and lap cloth fits between both arms (21.2447ms)
+✖ occupied rooms conceal their seated visitor from the corridor, landing and library (38.1747ms)
+✖ privacy curtains block passage only when closed and reopen before walking resumes (2.0218ms)
+✖ room viewing directions lead to the existing sea, southern grove and open meadow (2.7245ms)
+✔ all three private window seats connect to their own staircase (1386.1858ms)
+✔ cinema is reached through rear dogleg corridor, not through front sightline or exterior walls (63.3252ms)
+✔ personal reservation validates dates, rejects duplicate slots and expires after two hours (1.9481ms)
+✔ moving curtain geometry clears partition, floor, ceiling and the moved timetable (29.9579ms)
+✔ cinema poster opens nearby, but never through a wall or from another floor (6.582ms)
+✖ cafe furniture footprints do not overlap except connected architectural joints (4.1478ms)
+✔ every cafe and cinema seat has a clear route and safe entry/exit for all characters (3580.1646ms)
+✔ every cafe shell and private partition rejects a standing avatar at both occupied floors (0.2684ms)
+✔ floor-tap routes work both ways through the dogleg and never pass a closed curtain (5274.7295ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 10
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10277.618
+
+✖ failing tests:
+
+test at scripts\cafe-private-access.test.mjs:13:1
+✖ upper landing connects to the pantry and all three private room doors (350.7215ms)
+  AssertionError [ERR_ASSERTION]: {"x":-44.519973507857415,"z":137.80460437371553}
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-private-access.test.mjs:15:114)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\cafe-private-access.test.mjs:17:1
+✖ private rooms offer sitting without any reservation, with clear approach and dismount (1.9807ms)
+  AssertionError [ERR_ASSERTION]: cafe-private-0
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-private-access.test.mjs:21:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\cafe-private-access.test.mjs:30:1
+✖ cafe staircase remains connected while the west wall blocks at every tread height (4.8538ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 7.001999999999994
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-private-access.test.mjs:36:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 7.001999999999994,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\cafe-private-access.test.mjs:40:1
+✖ walls block shoulder penetration from both sides and room doorways stay open (4.0307ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.abs(moved.z-cafeZ(room.doorZ+1))<.001)
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-private-access.test.mjs:51:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\cafe-private-privacy.test.mjs:21:1
+✖ occupied rooms conceal their seated visitor from the corridor, landing and library (38.1747ms)
+  TypeError [Error]: ctx.beginPath is not a function
+      at makeSurface (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/outputs/private-privacy-5CdVKx/runtime.mjs:1367:11)
+      at file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/outputs/private-privacy-5CdVKx/runtime.mjs:1410:40
+      at Zc (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\@react-three\fiber\dist\events-0dab3c53.cjs.dev.js:10967:17)
+      at Object.useMemo (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\@react-three\fiber\dist\events-0dab3c53.cjs.dev.js:15497:20)
+      at process.env.NODE_ENV.exports.useMemo (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\react\cjs\react.development.js:1297:34)
+      at Surface (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/outputs/private-privacy-5CdVKx/runtime.mjs:1409:19)
+      at Object.react_stack_bottom_frame (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\@react-three\fiber\dist\events-0dab3c53.cjs.dev.js:15264:22)
+      at ap (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\@react-three\fiber\dist\events-0dab3c53.cjs.dev.js:10399:17)
+      at Ea (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\@react-three\fiber\dist\events-0dab3c53.cjs.dev.js:11470:366)
+      at Su (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\@react-three\fiber\dist\events-0dab3c53.cjs.dev.js:11829:20)
+
+test at scripts\cafe-private-privacy.test.mjs:49:1
+✖ privacy curtains block passage only when closed and reopen before walking resumes (2.0218ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 7.2
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-private-privacy.test.mjs:58:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 7.2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\cafe-private-privacy.test.mjs:63:1
+✖ room viewing directions lead to the existing sea, southern grove and open meadow (2.7245ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.cos(forest.turn)>.99)
+  
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-private-privacy.test.mjs:66:44)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\cafe-spatial-review.test.mjs:55:1
+✖ cafe furniture footprints do not overlap except connected architectural joints (4.1478ms)
+  AssertionError [ERR_ASSERTION]: private-stair-guard-0 / private-stair-guard-1
+      at TestContext.<anonymous> (file:///C:/Users/pc1/Documents/GitHub/BIBLIOTHEQUE/scripts/cafe-spatial-review.test.mjs:66:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,16 @@
+✔ menu and goods edits survive identity migrations, reloads and deliberate empty collections (2.7652ms)
+✔ curated exhibition preserves all materials, custom textures, frame changes and goods across reload (2.6144ms)
+✔ exhibition poster joins existing binder pages once and follows changes from either editor (0.6168ms)
+✔ a continuous exhibition circuit visits all four rooms and returns to the private corridor (82.8759ms)
+✔ custom frames stay on solid wall faces and cannot cover entrances or leave the room (1.0083ms)
+✔ occupied rooms conceal their seated visitor from the corridor, landing and library (190.8943ms)
+✔ privacy curtains block passage only when closed and reopen before walking resumes (4.3268ms)
+✔ all private rooms face the protected western forest, meadow and sea rather than the alley (0.5184ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1149.884

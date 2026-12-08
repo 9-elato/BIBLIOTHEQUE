@@ -1,0 +1,45 @@
+✔ expanded U bar and wall shelving leave separate, generous display and seating aisles (0.7288ms)
+✔ entrance connects to the magazine rack, every book bay, goods, work area and rear curation (989.4208ms)
+✔ automatic cafe door opens before walking contact and closes only after the visitor leaves (4.6208ms)
+✔ binder preserves existing posters, supports reordering and adding pages, and tracks updated films (2.9989ms)
+✔ upper landing connects to the pantry and all three private room doors (664.9018ms)
+✔ private rooms offer sitting without any reservation, with clear approach and dismount (416.2294ms)
+✔ cafe staircase remains connected while the west wall blocks at every tread height (5.2722ms)
+✔ walls block shoulder penetration from both sides and room doorways stay open (2.0547ms)
+✔ thick private throw clears the armrest and lap cloth fits between both arms (16.2913ms)
+node:internal/test_runner/harness:124
+      throw err;
+      ^
+
+Error: Build failed with 1 error:
+src/GroundFloor.jsx:20:22: ERROR: No matching export in "src/BookCover.jsx" for import "SpineTitle"
+    at failureErrorWithLog (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\esbuild\lib\main.js:1467:15)
+    at C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\esbuild\lib\main.js:926:25
+    at runOnEndCallbacks (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\esbuild\lib\main.js:1307:45)
+    at buildResponseToResult (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\esbuild\lib\main.js:924:7)
+    at C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\esbuild\lib\main.js:951:16
+    at responseCallbacks.<computed> (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\esbuild\lib\main.js:603:9)
+    at handleIncomingPacket (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\esbuild\lib\main.js:658:12)
+    at Socket.readFromStdout (C:\Users\pc1\Documents\GitHub\BIBLIOTHEQUE\node_modules\esbuild\lib\main.js:581:7)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12) {
+  errors: [Getter/Setter],
+  warnings: [Getter/Setter]
+}
+
+Node.js v26.13.1
+✖ scripts\cafe-private-privacy.test.mjs (297.2662ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1298.8783
+
+✖ failing tests:
+
+test at scripts\cafe-private-privacy.test.mjs:1:1
+✖ scripts\cafe-private-privacy.test.mjs (297.2662ms)
+  'test failed'
