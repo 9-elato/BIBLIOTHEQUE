@@ -54,7 +54,7 @@ test('cinema poster opens nearby, but never through a wall or from another floor
 
 test('cafe furniture footprints do not overlap except connected architectural joints',()=>{
  const items=[...CAFE_SOLIDS.map(s=>({...s,floor:0})),...cinemaSolids]
- const structural=s=>/^(private-wall-|cinema-passage-wall-|cinema-jamb-|cinema-entry-)/.test(s.id)
+ const structural=s=>/^(private-wall-|exhibition-wall-|private-stair-guard-|cinema-passage-wall-|cinema-jamb-|cinema-entry-)/.test(s.id)
  const corners=item=>item.footprint||[{x:item.rect[0],z:item.rect[2]},{x:item.rect[0],z:item.rect[3]},{x:item.rect[1],z:item.rect[3]},{x:item.rect[1],z:item.rect[2]}]
  const separated=(a,b)=>[a,b].some(poly=>poly.some((p,i)=>{
   const next=poly[(i+1)%poly.length],nx=next.z-p.z,nz=p.x-next.x,length=Math.hypot(nx,nz)

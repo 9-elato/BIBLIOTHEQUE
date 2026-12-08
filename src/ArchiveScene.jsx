@@ -200,6 +200,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
       else if(action.type==='tavernDoor')openTavernDoor()
       else if(action.type==='alleyShop')ui.onExperience('alley-'+action.shopId)
       else if(action.type==='candyFactory')ui.onExperience('candy-factory-'+action.station)
+      else if(action.type==='cafeExhibition')ui.onExperience({type:'cafe-sign',exhibition:true,goodsZone:action.goodsZone})
       else if(action.type==='cafePrivate')ui.onExperience({type:'cafe-sign',privateBooking:true,roomId:action.roomId})
       else if(action.type==='cafePantry')ui.onExperience('private-pantry')
       else if(action.type==='cinemaLobby')ui.onExperience({type:'cafe-sign',cinemaLobby:true})

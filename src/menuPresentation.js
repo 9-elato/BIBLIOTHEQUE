@@ -1,7 +1,7 @@
 import {menuItems} from './cafeMenu.js'
 import {GHOST_MENU} from './ghostMenu.js'
 const canonical=menuItems(GHOST_MENU).map(i=>i.name.replace(/\s/g,''))
-export function isReferenceMenu(menu){const names=menuItems(menu).map(i=>i.name.replace(/\s/g,''));return names.length===canonical.length&&names.every((name,i)=>name===canonical[i])}
+export function isReferenceMenu(menu){if(Array.isArray(menu))return false;const names=menuItems(menu).map(i=>i.name.replace(/\s/g,''));return names.length===canonical.length&&names.every((name,i)=>name===canonical[i])}
 export function menuSections(menu){
  const sections=['DRIP','COFFEE','ADE','TEA','NONCOFFEE','SIGNATURE','DESSERT','PAIRING SET','SPECIAL'].map(title=>({title,items:[]}))
  for(const item of menuItems(menu)){

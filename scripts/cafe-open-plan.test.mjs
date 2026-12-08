@@ -53,11 +53,11 @@ test('automatic cafe door opens before walking contact and closes only after the
 test('binder preserves existing posters, supports reordering and adding pages, and tracks updated films',()=>{
  const config={eventTitle:'책 행사',eventNote:'행사 안내',eventPoster:'https://example.org/book.jpg',filmTitle:'Film A',filmPoster:'https://example.org/film.jpg',menu:'unchanged'}
  const initial=cafeMagazinePages(config)
- assert.deepEqual(initial.map(p=>p.id),['wanted','book-event','next-film'])
+ assert.deepEqual(initial.map(p=>p.id),['cafe-exhibition','wanted','book-event','next-film'])
  const edited=initial.map(p=>p.id==='book-event'?{...p,title:'새 행사',note:'새 안내'}:p)
- const saved=saveCafeMagazine(config,[edited[2],edited[0],edited[1],{id:'new',title:'새 소식',note:'추가 안내',image:'https://example.org/new.jpg'}])
+ const saved=saveCafeMagazine(config,[edited[3],edited[1],edited[2],edited[0],{id:'new',title:'새 소식',note:'추가 안내',image:'https://example.org/new.jpg'}])
  assert.equal(saved.menu,'unchanged');assert.equal(saved.eventTitle,'새 행사')
- assert.equal(saved.magazinePages.length,4)
+ assert.equal(saved.magazinePages.length,5)
  assert.equal(cafeMagazinePages({...saved,filmTitle:'Film B'})[0].title,'CINEMA BOO · Film B')
  assert.equal(cafeMagazinePages(saved)[2].note,'새 안내')
  assert.throws(()=>saveCafeMagazine(config,[{id:'bad',title:'안내',image:'javascript:alert(1)'}]))

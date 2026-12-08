@@ -1,7 +1,7 @@
 import React,{useState,useEffect} from 'react'
 import {PRIVATE_ROOMS} from './cafeExpansion'
 import {recordStorage} from './recordStorage'
-import {RESERVATION_KEY,ROOM_SLOTS,koreaDay,reserveRoom} from './cafeReservations'
+import {RESERVATION_KEY,ROOM_SLOTS,koreaDay,reserveRoom} from './cafeReservations.js'
 const read=()=>{try{const v=JSON.parse(recordStorage.getItem(RESERVATION_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
 export default function CafeReservations({roomId}){
  const [records,setRecords]=useState(read),[room,setRoom]=useState(roomId||PRIVATE_ROOMS[0].id),[date,setDate]=useState(koreaDay),[time,setTime]=useState('10:00'),[message,setMessage]=useState('')

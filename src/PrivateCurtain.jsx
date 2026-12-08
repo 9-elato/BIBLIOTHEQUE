@@ -23,9 +23,9 @@ export default function PrivateCurtain({room}){
    mesh.position.x=p.x;mesh.scale.x=p.width
   }
  })
- return <group name={'Privacy curtain '+room.id} position={[room.x,0,room.doorZ+.16]}>
-  <B p={[0,4.43,0]} s={[2,.06,.07]} c="#a18a60"/>
-  {[-.85,.85].map(x=><B key={x} p={[x,4.43,-.045]} s={[.07,.12,.2]} c="#a18a60"/>)}
+ return <group name={'Privacy curtain '+room.id} position={[room.doorX-.16,0,room.doorZ]} rotation={[0,room.doorTurn,0]}>
+  <B p={[0,4.43,0]} s={[2.6,.06,.07]} c="#a18a60"/>
+  {[-1.2,1.2].map(x=><B key={x} p={[x,4.43,-.045]} s={[.07,.12,.2]} c="#a18a60"/>)}
   {[-1,1].map((side,i)=>{const p=curtainPanel(0,side);return <mesh key={side} ref={m=>refs.current[i]=m} position={[p.x,2.2,0]} scale={[p.width,1,1]} geometry={geometry}>
    <meshStandardMaterial color="#29483b" roughness={1} side={DoubleSide} bumpMap={upholstery('#29483b','linen').bumpMap} bumpScale={.002}/>
   </mesh>})}

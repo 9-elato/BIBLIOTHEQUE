@@ -20,7 +20,7 @@ test('visitor-side cafe approach zones are walkable and open the matching object
 })
 test('each private-room doorway offers its own free-use guide',()=>{
  for(const r of PRIVATE_ROOMS){
-  const p=position(r.x,r.doorZ-.8,7.2)
+  const p=position(r.doorX+.8,r.doorZ,7.2)
   assert.equal(walkHeight(p.x,p.z,p.level,world),7.2)
   assert.equal(interactionAt(p,{world}).roomId,r.id)
  }

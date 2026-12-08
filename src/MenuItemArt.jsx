@@ -1,7 +1,9 @@
 import React from 'react'
 import {drinkRecipe} from './cafeDrink.js'
+import {posterSource} from './cafePoster.js'
 // Drawings share the actual ordered drink's color and vessel.
 export default function MenuItemArt({item,temperature}){
+ if(posterSource(item.image))return <img src={posterSource(item.image)} alt={item.name+' 메뉴 이미지'}/>
  const recipe=drinkRecipe(item,temperature),iced=recipe?.vessel==='glass',text=item.description||item.name
  return <svg viewBox="0 0 200 150" role="img" aria-label={item.name+' 메뉴 그림'} fill="none" stroke="#463b31" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
   <ellipse cx="100" cy="126" rx="53" ry="6" fill="#e6dac5" stroke="none"/>

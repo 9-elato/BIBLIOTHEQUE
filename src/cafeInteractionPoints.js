@@ -8,7 +8,8 @@ export function cafeBrowseAction(player){
  const [x,z]=cafeLocal(player.x,player.z)
  if(Math.abs(player.level-7.2)<.1){
   if(Math.hypot(player.x-PRIVATE_PANTRY.approach.x,player.z-PRIVATE_PANTRY.approach.z)<1.1)return {type:'cafePantry',label:'커피 내리기 · 다과 챙기기'}
-  const room=PRIVATE_ROOMS.find(r=>Math.abs(x-r.x)<.7&&z>r.doorZ-1.2&&z<r.doorZ-.15)
+  const room=PRIVATE_ROOMS.find(r=>Math.abs(z-r.doorZ)<.8&&x>r.doorX+.15&&x<r.doorX+1.8)
+  if((x>-31.2&&x<-28.6&&z>16&&z<18.6)||(x>-29.5&&x<-25.5&&z>37.4&&z<39))return {type:'cafeExhibition',goodsZone:z>37,label:z>37?'전시 굿즈 살펴보기':'기획 전시 안내 · 작품 보기'}
   return room?{type:'cafePrivate',roomId:room.id,label:room.name+' · 자유 이용 안내'}:null
  }
  if(Math.abs(player.level)>.1)return null
