@@ -1,3 +1,4 @@
+import {spaVisitSnapshot,subscribeSpaVisit} from './forestSpaState.js'
 import {createTransportFoot,disposeTransportFoot,poseTransportFeet,transportAnchor,anchorWorld} from './transportPose.js'
 import {isFoxFamily,isGhostFamily,isDogFamily,characterProfile} from './avatarCharacters.js'
 import {HAND_SIGN,avatarHandNodes,createCupPose,poseCinemaCup,poseCinemaBucket,createMouthProbe,avatarMouthPoint} from './avatarHandPose.js'
@@ -24,6 +25,7 @@ import CinemaBlanket from './CinemaBlanket.jsx'
 import {cinemaSnackMotion,cinemaStrawTip} from './cinemaActions.js'
 const readKit=()=>{try{return readCinemaKit(recordStorage.getItem('mll-cinema-kit'))}catch{return readCinemaKit(null)}}
 export default function AvatarCafeAccessories({model,character,player,pose,book}){
+ const spaKit=useSyncExternalStore(subscribeSpaVisit,spaVisitSnapshot,spaVisitSnapshot),robe=useRef();
  const towel=useRef(),dryTowel=useRef(),pen=useRef(),popcornBucket=useRef(),ghostHands=useRef({left:null,right:null})
  const [kit,setKit]=useState(readKit)
  useEffect(()=>{const sync=()=>setKit(readKit());window.addEventListener('library-records-dirty',sync);window.addEventListener('library-records-updated',sync);return()=>{window.removeEventListener('library-records-dirty',sync);window.removeEventListener('library-records-updated',sync)}},[])
@@ -56,10 +58,11 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   if(drying){dryTowel.current.position.set(0,.72+.065*Math.sin(q.progress*Math.PI*6),isGhostFamily(character)?.67:.72);dryTowel.current.rotation.z=.04*Math.sin(q.progress*Math.PI*6)}
   pen.current.visible=!!writing
   if(writing){const t=(Date.now()-q.started)/1000;pen.current.rotation.set(.7,0,-.4+.03*Math.sin(t*12));pen.current.getObjectByName('writing-pen').material.color.set(PENS.find(p=>p.id===q.pen)?.color||'#343c40');pen.current.position.set(.28+.008*Math.sin(t*13),.84+.004*Math.sin(t*17),.55)}
-  const ritual=pose?.current?.ritual,bathing=pose?.current?.bathing,bar=pose?.current?.bookbar,barSide=seatDrinkHand(pose?.current?.seatId)
+  const ritual=pose?.current?.ritual,bathing=pose?.current?.bathing,bar=pose?.current?.bookbar||pose?.current?.spaDrink,barSide=seatDrinkHand(pose?.current?.seatId)
   bathParts.forEach(p=>{p.node.visible=bathing?false:p.visible})
-  towel.current.visible=Boolean(bathing)
-  if(bathing){const head=model.getObjectByName(isFoxFamily(character)?'Head_•_cream_cheek_mask':isDogFamily(character)?'Body_material_3':'GHOST_OnePiece_Sheet');if(head){head.updateWorldMatrix(true,true);rig.box.setFromObject(head).applyMatrix4(rig.inverse);rig.box.getCenter(rig.center);towel.current.position.set(rig.center.x,rig.box.max.y+.04,rig.center.z)}}
+  robe.current.visible=Boolean(spaKit.robe&&!bathing&&player?.current?.level< -5);
+  towel.current.visible=Boolean(bathing||spaKit.towel&&player?.current?.level< -5)
+  if(towel.current.visible){const head=model.getObjectByName(isFoxFamily(character)?'Head_•_cream_cheek_mask':isDogFamily(character)?'Body_material_3':'GHOST_OnePiece_Sheet');if(head){head.updateWorldMatrix(true,true);rig.box.setFromObject(head).applyMatrix4(rig.inverse);rig.box.getCenter(rig.center);towel.current.position.set(rig.center.x,rig.box.max.y+.04,rig.center.z)}}
   teaCup.current.visible=!!ritual&&ritual.kind==='tea'&&['ready','sipping','lifting','placing'].includes(ritual.stage)
   if(teaCup.current.visible){const liquid=teaCup.current.getObjectByName('drink-liquid');if(liquid&&ritual.color)liquid.material.color.set(ritual.color)}
   const p=player?.current,wear=kit.slippers&&p&&p.level>=0&&p.level<.6&&cinemaInside(p.x,p.z)
@@ -110,8 +113,9 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    const carriedBook=reading?root.current.parent.getObjectByName('Carried book'):null
    carriedBook?.updateWorldMatrix(true,true)
    for(const side of ['left','right']){
-    const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(handlebar||balancing||drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
-    if(handlebar){hand.target.fromArray(anchorWorld(player.current.ride,transportAnchor(player.current.ride,'grip',-HAND_SIGN[side]))).applyMatrix4(rig.inverse)}
+    const swimming=pose?.current?.swimming;const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(swimming||handlebar||balancing||drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
+    if(swimming){const t=Date.now()*.0018+(side==='left'?0:Math.PI);hand.target.set(HAND_SIGN[side]*(.4+.12*Math.sin(t)),.55+.25*Math.cos(t),.2+.35*Math.sin(t))}
+    else if(handlebar){hand.target.fromArray(anchorWorld(player.current.ride,transportAnchor(player.current.ride,'grip',-HAND_SIGN[side]))).applyMatrix4(rig.inverse)}
     else if(balancing)hand.target.set(HAND_SIGN[side]*(.45+(player.current.ride.special>0?.09:.035)*Math.sin((player.current.ride.elapsed||0)*3)),.63,.14)
     else if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.fromArray(drinkGripPoint(drink));if(drink.cocktailId&&side==='right')hand.target.x*=-1;hand.target.applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
     else if(drying)hand.target.copy(dryTowel.current.position).add(rig.delta.set(HAND_SIGN[side]*.24,0,.015))
@@ -136,6 +140,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
  },-1)
  return <group name="Avatar accessories" ref={root} userData={{noCameraCollision:true}}>
   <SpringExitDrops player={player}/>
+  <group ref={robe} visible={false} name="Spa cotton robe"><mesh position={[0,.58,.02]}><cylinderGeometry args={[.32,.43,.72,16,1,true]}/><meshStandardMaterial color="#e4dcc9" roughness={1} side={2}/></mesh><mesh position={[0,.68,.025]}><torusGeometry args={[.35,.035,6,24]}/><meshStandardMaterial color="#c8bea7" roughness={1}/></mesh></group>
   <mesh ref={dryTowel} visible={false}><BlenderPropGeometry kind="box" args={[.48,.28,.045]}/><primitive object={upholstery('#e9dfca','plush')} attach="material" dispose={null}/></mesh>
   <group ref={towel} visible={false}>{[-.055,.055].map(z=><mesh key={z} position={[0,0,z]} rotation={[0,0,Math.PI/2]}><BlenderPropGeometry kind="cylinder" args={[.045,.045,.30,12]}/><meshStandardMaterial color="#eee7d7" roughness={1}/></mesh>)}</group>
   <group ref={pen} visible={false}><mesh name="writing-pen"><BlenderPropGeometry kind="cylinder" args={[.009,.009,.24,8]}/><meshStandardMaterial color="#343c40" roughness={.5}/></mesh><mesh position={[0,-.14,0]} rotation={[0,0,Math.PI]}><BlenderPropGeometry kind="cone" args={[.009,.04,8]}/><meshStandardMaterial color="#b6a57c"/></mesh></group>

@@ -8,7 +8,7 @@ import {SPRING_FINISH} from '../src/spaceFinishes.js'
 const world={end:45,entranceOpen:true,gateReady:true}
 test('half bath sits on the coping before lowering and returns to a dry exit',()=>{
  const origin={...bath.entry,level:H,yaw:0}
- assert.match(interactionAt(origin,{world}).label,/반신욕/)
+ assert.equal(interactionAt(origin,{world}).station,'pool')
  assert.equal(walkHeight(bath.entry.x,bath.entry.z,H,world),H)
  let state=startSitting(origin,bath,world),previous={...origin,y:H},pose
  const step=()=>{const result=advanceSeating(state,1/60,world);state=result.seating;pose=result.pose;assert.ok(Math.hypot(pose.x-previous.x,pose.y-previous.y,pose.z-previous.z)<.09);if(pose.x>pool.x+pool.rx-.06&&pose.x<pool.x+pool.rx+.22)assert.ok(pose.y>=H+SPRING_FINISH.copingTop,'pelvis stays above stone while crossing the coping');previous=pose}

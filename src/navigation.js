@@ -1,3 +1,4 @@
+import {SPA_SOLIDS,spaZone} from './forestSpaLayout.js'
 import {onRainPaving} from './quietLayout.js'
 import {STATION_SOLIDS} from './transportLayout.js'
 import {transportSnapshot,parkedTransportBlocks} from './transportState.js'
@@ -57,6 +58,7 @@ const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25
   [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,BOOKBAR_ROOM[1]-.14,BOOKBAR_ROOM[2]+.14,BOOKBAR_ROOM[3]-.14]]
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
+ ...SPA_SOLIDS,
  ...STATION_SOLIDS,
  ...ALLEY_SOLIDS,
  ...GROUND_SHELL_SOLIDS,
@@ -134,7 +136,7 @@ export function walkHeight(x,z,previousY,world,flight=false){
   if(Math.abs(previousY)<.18&&world.verandaDoor&&verandaDoorBlocks(x,z,world.verandaDoor))return null
   // Clearance for both inward-open door leaves, including the ghost's radius.
   if(!world.entranceDoor&&previousY<.18&&world.entranceOpen&&z>10.15&&z<11.95&&Math.abs(x)>.65&&Math.abs(x)<1.75)return null
-  if(previousY<.18&&world.ladders?.some(s=>ladderBlocks(s,x,z)))return null
+  if(Math.abs(previousY)<.18&&world.ladders?.some(s=>ladderBlocks(s,x,z)))return null
  }
   const candidates=[]
   // The gallery connector crosses above the low main-stair treads.
@@ -205,7 +207,7 @@ export function floorName(x,z,y){
  if(privateInside(x,z)){if(Math.abs(y-7.2)<.18)return x>cafeX(-31.5)?'BOOk 2층 기획 전시실':'BOOk 2층 사색실';if(y>.18&&y<7.02)return 'BOOk 2층 계단';if(Math.abs(y)<.18)return 'BOOk 북카페'}
   if(x>8.4&&Math.abs(z-MEADOW_STAIRS.from[2])<1&&y>.12&&y<GALLERY_HEIGHT-.12)return '온실 계단'
   if(y<-.12&&y>BASEMENT_HEIGHT+.12)return '지하 계단'
-  if(y<=BASEMENT_HEIGHT+.12)return x>17.8||z>6.5?'숲 온천':'지하 숲 라운지'
+  if(y<=BASEMENT_HEIGHT+.12)return spaZone(x,z)
   if(y>.12&&y<GALLERY_HEIGHT-.12)return '중앙 계단'
   if(y>GALLERY_HEIGHT+.12&&y<ATTIC_HEIGHT-.12)return '다락 계단'
   if(y>=ATTIC_HEIGHT-.12)return z>6.7?'별빛 테라스':'다락방'

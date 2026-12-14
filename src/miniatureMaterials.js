@@ -16,6 +16,7 @@ function relief(kind){
 export const MATERIAL_FINISHES={
  wood:{roughness:.62,clearcoat:.12,clearcoatRoughness:.65,bumpScale:.0025},
  stone:{roughness:.8,clearcoat:0,clearcoatRoughness:1,bumpScale:.0015},
+ plaster:{roughness:.97,clearcoat:0,clearcoatRoughness:1,bumpScale:.0028},
  ceramic:{roughness:.29,clearcoat:.48,clearcoatRoughness:.25,bumpScale:.00045,side:THREE.DoubleSide},
  resin:{roughness:.23,clearcoat:.62,clearcoatRoughness:.2,bumpScale:.0002},
  paper:{roughness:.95,clearcoat:0,clearcoatRoughness:1,bumpScale:.0007},

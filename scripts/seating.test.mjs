@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {SEATS,nearbySeat,startSitting,startStanding,advanceSeating,exitForSeat,seatGroundPathClear} from '../src/seating.js'
 import {walkHeight,movePlayer,FURNITURE} from '../src/navigation.js'
 import {interactionAt} from '../src/interactions.js'
+import {SPA_SEATS} from '../src/forestSpaLayout.js'
 const world={end:45,gateReady:true,entranceOpen:true}
 const origin=s=>({...s.entry,level:s.level,yaw:.6})
 test('secret passage connects to study seating and back without crossing desk or lamp',()=>{
@@ -35,12 +36,13 @@ test('both garden benches are reachable from the path and allow walking after st
 })
 function finish(state){let result;for(let i=0;i<240;i++){result=advanceSeating(state,1/60);state=result.seating;if(!state||state.phase==='seated')return result}throw Error('transition did not finish')}
 test('all seat and bath approaches are reachable and select the correct seat',()=>{
- assert.equal(SEATS.length,61)
+ assert.equal(SEATS.length,61+SPA_SEATS.length)
+ assert.equal(new Set(SEATS.map(s=>s.id)).size,SEATS.length)
  for(const s of SEATS){assert.equal(walkHeight(s.entry.x,s.entry.z,s.level,world),s.level,s.id);assert.equal(nearbySeat(origin(s),world)?.id,s.id)}
 })
 test('every seat smoothly reaches its cushion and returns to a collision-free origin',()=>{
  for(const s of SEATS){
-  const from=origin(s),start=startSitting(from,s),first=advanceSeating(start,1/60)
+  const from=origin(s),start=startSitting(from,{...s,posture:'sitting'}),first=advanceSeating(start,1/60)
   assert.ok(first.pose.amount>0&&first.pose.amount<.01)
   assert.ok(Math.hypot(first.pose.x-from.x,first.pose.z-from.z)<.02)
   const seated=finish(start);assert.equal(seated.pose.amount,1);assert.equal(seated.pose.y,s.level+s.height)

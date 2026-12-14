@@ -7,23 +7,24 @@ import ForestTrees from './ForestTrees.jsx'
 import {CarvedBox as B} from './StorybookDecor.jsx'
 import StaticBatch from './StaticBatch.jsx'
 
-export function ForestBanks({weather}){
+export function ForestBanks({weather,spaView=false}){
  const season=useContext(SeasonContext)
- const rocks=useMemo(()=>FOREST_BANKS.flatMap(({rect:[l,r,b,f]},k)=>{
+ const rocks=useMemo(()=>FOREST_BANKS.flatMap(({id,rect:[l,r,b,f]},k)=>{
+  if(spaView&&['forest-bank-east','forest-bank-south'].includes(id))return []
   const alongX=r-l>f-b,length=alongX?r-l:f-b,count=Math.ceil(length/1.6)
   return Array.from({length:count},(_,i)=>({
    position:[alongX?l+(i+.5)*(r-l)/count:(l+r)/2,-2.45,alongX?(b+f)/2:b+(i+.5)*(f-b)/count],
    scale:[alongX?(r-l)/count*.64:(r-l)*.42,3.08+(i%3)*.10,alongX?(f-b)*.42:(f-b)/count*.64],
    seed:211+k*31+i,moss:true,waterLevel:-5.3,
   }))
- }),[])
+ }),[spaView])
  const {rect:[ll,lr,lb,lf],bottom,top}=COURT_PASSAGE_LINTEL
- return <group><StaticBatch revision={season+weather}>
+ return <group><StaticBatch revision={season+weather+spaView}>
  <B p={[(ll+lr)/2,(bottom+top)/2,(lb+lf)/2]} s={[lr-ll,top-bottom,lf-lb]} c="#626555"/>
-  {FOREST_BANKS.map(({id,rect:[l,r,b,f]})=><group key={id}>
-   <B p={[(l+r)/2,-2.85,(b+f)/2]} s={[r-l,5.7,f-b]} c="#626555"/>
-   <B p={[(l+r)/2,.1,(b+f)/2]} s={[r-l,.2,f-b]} c={groundColor(season,weather)} r={.08}/>
-  </group>)}
+  {FOREST_BANKS.map(({id,rect:[l,r,b,f]})=>{const low=spaView&&['forest-bank-east','forest-bank-south'].includes(id);return <group key={id}>
+   <B p={[(l+r)/2,low?-5.13:-2.85,(b+f)/2]} s={[r-l,low?.5:5.7,f-b]} c="#626555"/>
+   <B p={[(l+r)/2,low?-4.83:.1,(b+f)/2]} s={[r-l,.2,f-b]} c={groundColor(season,weather)} r={.08}/>
+  </group>})}
  </StaticBatch><NaturalRocks rocks={rocks}/></group>
 }
 

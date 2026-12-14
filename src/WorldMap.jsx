@@ -1,3 +1,4 @@
+import {SPA_ZONES} from './forestSpaLayout.js'
 import React,{useState,useRef,useEffect} from 'react'
 import FloorPlan,{MiniGameSymbol} from './FloorPlan.jsx'
 import {floors} from './worldMapLayout.js'
@@ -7,14 +8,13 @@ export {floors} from './worldMapLayout.js'
 
 const floorNames=['1층','2층','3층','지하','골목']
 const upperZones=['2층 갤러리','북바','다락 계단','실내 온실','온실 계단']
-export function floorForZone(zone){return ['작은 골목','골목 산책길','북카페',...ALLEY_SHOPS.map(s=>s.name)].includes(zone)||zone.startsWith('BOOk')?4:['지하 숲 라운지','숲 온천','지하 계단'].includes(zone)?3:['다락방','별빛 테라스','서쪽 지붕 정원'].includes(zone)?2:upperZones.includes(zone)?1:0}
+export function floorForZone(zone){return ['작은 골목','골목 산책길','북카페',...ALLEY_SHOPS.map(s=>s.name)].includes(zone)||zone.startsWith('BOOk')?4:[...SPA_ZONES,'지하 계단'].includes(zone)?3:['다락방','별빛 테라스','서쪽 지붕 정원'].includes(zone)?2:upperZones.includes(zone)?1:0}
 
 export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayout,season,weather}){
  const [zoom,setZoom]=useState(1),viewport=useRef()
  const fit=()=>{setZoom(1);viewport.current?.scrollTo?.({left:0,top:0})}
  useEffect(()=>{fit()},[floor])
  const plan=floors(stackLayout.end)[floor]
- const stops=[...plan.rooms.filter(r=>r.label&&r.id).reduce((map,{id,name})=>map.has(id)?map:map.set(id,name),new Map(plan.links))]
  return <section className="world-map floating detailed-map" data-movable-panel role="dialog" aria-label="층별 공간 안내도">
   <div className="world-map-head"><strong>공간 안내도</strong><PanelMover name="지도 창" compact foldable={false}/><button onClick={onClose} aria-label="지도 닫기">×</button></div>
   <p className="map-location" role="status">● 현재 공간 {zone}</p>
@@ -29,6 +29,6 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
    <div ref={viewport} className="map-canvas" tabIndex={0} aria-label="지도. 확대 후 상하좌우로 밀어 이동할 수 있습니다"><FloorPlan season={season} weather={weather} plan={plan} floor={floor} zone={zone} onTravel={onTravel} stackLayout={stackLayout} zoom={zoom}/></div>
    <p className="map-scale-note">공간을 누르면 이동합니다. 확대하면 가구와 출입구를 더 자세히 볼 수 있습니다.</p>
   </div>
-  <details className="map-directory"><summary>공간 목록 · 지도 기호</summary><div className="map-directory-scroll"><div className="map-legend"><span>● 현재 공간</span><span>⌒ 출입구</span><span>═ 창문</span><span>▤ 계단</span><span className="map-game-key"><svg viewBox="-1.7 -1.7 3.4 3.4" aria-hidden="true"><MiniGameSymbol/></svg>미니게임</span></div><div className="plan-destinations" aria-label="공간 바로 이동">{stops.map(([id,name])=><button key={id} aria-current={zone===name?'location':undefined} onClick={()=>onTravel(id)}>{name}</button>)}</div></div></details>
+  <details className="map-directory"><summary>지도 기호</summary><div className="map-directory-scroll"><div className="map-legend"><span>● 현재 공간</span><span>⌒ 출입구</span><span>═ 창문</span><span>▤ 계단</span><span className="map-game-key"><svg viewBox="-1.7 -1.7 3.4 3.4" aria-hidden="true"><MiniGameSymbol/></svg>미니게임</span></div></div></details>
  </section>
 }

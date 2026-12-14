@@ -35,12 +35,12 @@ test('extended movie journals survive edits, account snapshots and merging witho
  assert.equal(movieDetails({poster:'data:image/svg+xml;base64,AAAA'}).poster,'')
  assert.equal(movieDetails({format:'legacy'}).format,'free')
 })
-test('three selectable times retain distinct sunlight and readable interiors in every weather',()=>{
- assert.deepEqual(TIME_CHOICES.map(([id])=>id),['morning','noon','evening'])
+test('four selectable times retain distinct sunlight and readable interiors in every weather',()=>{
+ assert.deepEqual(TIME_CHOICES.map(([id])=>id),['morning','noon','evening','night'])
  const profiles=TIME_CHOICES.map(([id])=>solarProfile(id))
  assert.ok(profiles[0].direction[0]>0&&profiles[2].direction[0]<0)
  assert.ok(profiles[1].direction[1]>profiles[0].direction[1])
- for(const [time] of TIME_CHOICES)for(const weather of ['sunny','rain','snow']){
+ for(const [time] of TIME_CHOICES)for(const weather of ['sunny','cloudy','rain','fog','snow']){
   const light=sceneLighting({time,weather,cozy:true})
   assert.ok(light.ambient>=.46&&light.hemisphere>=.72)
  }

@@ -3,6 +3,13 @@ import assert from 'node:assert/strict'
 import {environmentMix,nextBirdDelay} from '../src/environmentAudioMix.js'
 import {resolveQuality} from '../src/graphicsQuality.js'
 import {windEnvelope,windStrength,grassDensity,leafDensity,leafScale,easeLeafScale} from '../src/vegetationWind.js'
+import {spaAudioCaption} from '../src/forestSpaState.js'
+
+test('underground spa replaces the upper coastline mix and describes its own room',()=>{
+ assert.ok(Object.values(environmentMix({x:22,z:-3,level:-5.2},'숲 온천')).every(v=>v===0))
+ assert.match(spaAudioCaption({x:22,z:-3,level:-5.2},'sunny'),/온천 물결/)
+ assert.match(spaAudioCaption({x:9.4,z:14.1,level:-5.2},'sunny'),/수증기/)
+})
 test('coast and woodland produce distinct proximity mixes',()=>{
  const coast=environmentMix({x:-38,z:0},'저택 정원'),forest=environmentMix({x:35,z:22},'동쪽 잔디 들판')
  assert.ok(coast.surf>forest.surf);assert.ok(forest.leaves>coast.leaves);assert.ok(forest.birds>coast.birds)

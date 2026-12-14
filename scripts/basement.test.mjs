@@ -7,9 +7,9 @@ const world={end:45,entranceOpen:true,gateReady:true}
 test('basement is reached by a continuous stair and returns to the hall',()=>{
  let p={x:3,z:-4.8,level:0}
  p=movePlayer(p,10.5,0,world);assert.ok(Math.abs(p.x-13.5)<.01);assert.equal(p.level,H)
- for(const [x,z] of [[14,-2],[16,-2],[16,0],[19,0],[22,0]]){p=movePlayer(p,x-p.x,z-p.z,world);assert.ok(Math.hypot(p.x-x,p.z-z)<.02)}
+ for(const [x,z] of [[13.35,-2],[13.35,0],[19,0],[22,0]]){p=movePlayer(p,x-p.x,z-p.z,world);assert.ok(Math.hypot(p.x-x,p.z-z)<.02)}
  assert.equal(floorName(p.x,p.z,p.level),'숲 온천')
- for(const [x,z] of [[19,0],[16,0],[16,-2],[14,-2],[13.5,-4.8],[3,-4.8]]){p=movePlayer(p,x-p.x,z-p.z,world);assert.ok(Math.hypot(p.x-x,p.z-z)<.02)}
+ for(const [x,z] of [[19,0],[13.35,0],[13.35,-2],[13.5,-4.8],[3,-4.8]]){p=movePlayer(p,x-p.x,z-p.z,world);assert.ok(Math.hypot(p.x-x,p.z-z)<.02)}
  assert.equal(p.level,0)
 })
 test('slabs leave the stair aperture open, upper floor above it stays walkable',()=>{

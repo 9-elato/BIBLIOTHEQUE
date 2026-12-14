@@ -4,6 +4,13 @@ import assert from 'node:assert/strict'
 import {makeLadders,boardLadder,advanceRider} from '../src/ladderSystem.js'
 import {makeStacks} from '../src/layout.js'
 import {movePlayer,walkHeight} from '../src/navigation.js'
+
+test('a ground-floor rolling ladder cannot block the forest onsen below it',()=>{
+ const layout=makeStacks([]),world={end:layout.end,ladders:makeLadders(layout),gateReady:true,entranceOpen:true}
+ assert.ok(world.ladders.some(s=>Math.abs(s.x-19.35)<.65&&Math.abs(s.z+3.45)<.85))
+ assert.equal(walkHeight(19.35,-3.45,0,world),null)
+ assert.equal(walkHeight(19.35,-3.45,-5.2,world),-5.2)
+})
 test('rider climbs, travels along rail, descends and waits for a blocked landing',()=>{
  const [l]=makeLadders(makeStacks([])),world={end:45,ladders:[l],gateReady:true,entranceOpen:true}
  const p={x:l.x,z:l.z+1.2,level:0},clear=(x,z)=>walkHeight(x,z,0,world)===0

@@ -29,7 +29,7 @@ test('towel preparation, bath exit and tea are reachable without crossing furnit
  }
  assert.equal(walkHeight(SPRING_TEA.x,SPRING_TEA.z,-5.2,world),null)
  assert.equal(interactionAt(SPRING_TOWELS.approach,{world}).kind,'quiet-spring')
- assert.equal(interactionAt(SPRING_TEA.approach,{world}).kind,'quiet-spring-tea')
+ assert.equal(interactionAt(SPRING_TEA.approach,{world}).station,'tea')
 })
 test('drying runs once after leaving and cancels cleanly on a new bath',()=>{
  beginSpringVisit();assert.equal(springDryProgress(1000),null);assert.equal(springVisit.stored,true)

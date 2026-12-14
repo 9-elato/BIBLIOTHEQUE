@@ -1,3 +1,4 @@
+import {SPA_ROOMS,SPA_ONSEN,SPA_FIXTURES} from './forestSpaLayout.js'
 import {SOFAS,DESKS,makeStacks} from './layout.js'
 import {ALLEY_SHOPS,shopFixtures,shopBounds,shopPoint} from './villageLayout.js'
 import {TABLES} from './placements.js'
@@ -98,15 +99,18 @@ export function roomFurniture(room,stackLayout={}){
  ],[.04,.04,.14,.06])
  if(id==='terrace'&&room.kind==='deck')return furniture(ATTIC_TERRACE_BOUNDS,TERRACE_MODEL_SOLIDS.map(f=>rectItem(f.id,f.id.includes('sofa')?'sofa':f.id.includes('pouf')?'cushion':f.id.includes('console')?'shelf':'table',[atticX(f.rect[0]),atticX(f.rect[1]),f.rect[2],f.rect[3]],{seats:2})),[0,0,0,0])
  if(id==='basement')return furniture([BASEMENT_BOUNDS[0],BASEMENT_PORTAL.x,BASEMENT_BOUNDS[2],BASEMENT_BOUNDS[3]],[
-  item('forest-rug','rug',12,3.3,7,4.2),item('basement-sofa','sofa',12,4.4,6,1.5,{seats:4,turn:Math.PI}),
-  item('basement-table','table',12,2.5,3.3,1.2),item('basement-fireplace','fireplace',7.9,2.1,.9,3.7),
+  item('forest-rug','rug',13,2.3,7.4,5.5),item('basement-sofa','sofa',13,4.4,6,1.5,{seats:4,turn:Math.PI}),
+  item('basement-table','table',13,2.5,3.3,1.2),item('basement-fireplace','fireplace',7.9,2.1,.9,3.7),
+  ...SPA_FIXTURES.filter(f=>['spa-books','spa-lockers','spa-vanity','spa-lounge-armchair'].includes(f.id)).map(f=>rectItem(f.id,f.id==='spa-lounge-armchair'?'chair':f.id==='spa-vanity'?'counter':'shelf',f.rect)),
   rectItem('spring-tea','counter',SPRING_TEA.rect),
  ],[.04,.05,.05,.05])
  if(id==='bathroom'&&room.kind==='room')return furniture(room.space,[
-  item('spring-vanity','counter',25.2,-2.75,1.2,3.5),item('spring-towels','shelf',23,-.7,2.7,.8),
+  item('spa-onsen','pond',SPA_ONSEN.x,SPA_ONSEN.z,SPA_ONSEN.rx*2,SPA_ONSEN.rz*2),
  ],[.04,.05,.1,.05])
- if(name==='온천 욕조')return furniture(room.space,[rectItem(SPRING_DRY_BENCH.id,'sofa',SPRING_DRY_BENCH.rect,{seats:2,turn:-Math.PI/2})],[0,0,0,0])
- if(name==='온천 숲 데크')return furniture(room.space,[item('spring-deck-plant-west','plant',12,24,1.7,1.7),item('spring-deck-plant-east','plant',26,24,1.7,1.7)],[0,0,0,0])
+ if(name==='온천 수영장')return furniture(room.space,[rectItem(SPRING_DRY_BENCH.id,'sofa',SPRING_DRY_BENCH.rect,{seats:2,turn:-Math.PI/2}),...SPA_FIXTURES.filter(f=>f.id.startsWith('spa-pool-')).map(f=>rectItem(f.id,f.id.includes('lounger')?'bed':'table',f.rect))],[0,0,0,0])
+ if(name==='온천 숲 데크')return furniture(room.space,[...SPA_FIXTURES.filter(f=>f.id.startsWith('spa-deck-')||f.id==='spa-garden-bench').map(f=>rectItem(f.id,f.id.includes('lounger')?'bed':f.id.includes('table')?'table':'chair',f.rect)),item('spa-parasol','plant',26,24,1.7,1.7)],[0,0,0,0])
+ if(id==='spa-clay')return furniture(room.space,[item('spa-clay-mat','cushion',8.65,17.9,1.7,2.7)],[.02,.02,.02,.02])
+ if(id?.startsWith('spa-')&&SPA_ROOMS.some(r=>'spa-'+r.id===id))return furniture(room.space,SPA_FIXTURES.filter(f=>f.id.startsWith(id==='spa-dry'?'spa-dry':'spa-steam')).map(f=>rectItem(f.id,f.id.includes('stove')?'oven':'sofa',f.rect)),[.02,.02,.02,.02])
  if(id==='raincorridor')return furniture([20,26.5,-18.25,-14.4],[rectItem(RAIN_BENCH.id,'sofa',RAIN_BENCH.rect,{seats:3}),rectItem('rain-tea','table',RAIN_TABLE.rect)],[.1,.08,.63,.06])
  return null
 }

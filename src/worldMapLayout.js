@@ -1,3 +1,4 @@
+import {SPA_ROOMS} from './forestSpaLayout.js'
 import {CINEMA_ROOM} from './cinemaRoomLayout.js'
 import {alleyZ} from './alleyPlacement.js'
 import {GREENHOUSE_REGIONS} from './greenhouseLayout.js'
@@ -65,12 +66,14 @@ export function floors(){return [
  links:[['atticbed','다락 데이베드'],['mezzanine','2층 갤러리']]},
  {bounds:[2,30,-8,29],rooms:[
   room('basement','지하 숲 라운지',[BASEMENT_BOUNDS[0],BASEMENT_PORTAL.x,BASEMENT_BOUNDS[2],BASEMENT_BOUNDS[3]],[12.7,-1.7]),
-  room('bathroom','숲 온천',[BASEMENT_PORTAL.x,BASEMENT_BOUNDS[1],BASEMENT_BOUNDS[2],6.2],[22,-4.4]),
-  room('springcourt','온천 안뜰',SPRING_COURT,[10.7,12.7],'deck'),
-  room('bathroom','온천 욕조',SPRING_WALK_REGION,null,'deck'),
-  room('bathroom','온천 숲 데크',SPRING_OUTDOOR_REGION,[19,23.3],'deck'),
- ],doors:[opening([COURT_DOOR[0],6.5],[COURT_DOOR[1],6.5]),opening([14,COURT_DECK_OPENING[0]],[14,COURT_DECK_OPENING[1]]),opening([BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]),opening([18.7,6.2],[25.2,6.2])],
- windows:[windowRun([10,6.5],[16.8,6.5]),windowRun([7.4,-2.7],[7.4,2.5]),windowRun([26,-4.3],[26,-1])],
+  room('bathroom','숲 온천',[BASEMENT_PORTAL.x,BASEMENT_BOUNDS[1],BASEMENT_BOUNDS[2],6.2],[22,-6.0]),
+  room('springcourt','사우나 휴게 공간',[7.4,14,6.5,8.5],[10.7,7.9]),
+  room('springcourt','사우나 복도',[10.95,12.85,8.5,19.85],null),
+  ...SPA_ROOMS.map(r=>room('spa-'+r.id,r.name,r.bounds,[9.175,(r.bounds[2]+r.bounds[3])/2])),
+  room('spa-pool','온천 수영장',SPRING_WALK_REGION,[22.1,18.1],'deck'),
+  room('spa-deck','온천 숲 데크',SPRING_OUTDOOR_REGION,[19,23.3],'deck'),
+ ],doors:[...SPA_ROOMS.map(r=>opening([10.95,r.door-.75],[10.95,r.door+.75])),opening([COURT_DOOR[0],6.5],[COURT_DOOR[1],6.5]),opening([14,COURT_DECK_OPENING[0]],[14,COURT_DECK_OPENING[1]]),opening([BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]),opening([18.7,6.2],[25.2,6.2])],
+ windows:[windowRun([26,-6.5],[26,6.2])],
  links:[['basementstairs','1층 중앙 홀']]},
  {bounds:[-39,9,alleyZ(55),alleyZ(119)],rooms:[
   room('alley','작은 골목',ALLEY_LANE,[-8,alleyZ(114.2)],'outdoor'),

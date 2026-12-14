@@ -46,7 +46,7 @@ function labelSize(room,floor){
  if(floor===0)return room.name==='향과 차의 방'?1.8:['북쪽 복도','현관'].includes(room.name)?2.15:2.7
  if(floor===1)return room.id==='mezzanine'?.85:1.3
  if(floor===2)return room.name==='작은 지붕 쉼터'?.53:room.kind==='covered'?.7:.86
- return .9
+ return room.id?.startsWith('spa-')&&room.space[1]-room.space[0]<6?.6:room.id==='springcourt'?.63:.9
 }
 
 export default function FloorPlan({plan,floor,zone='',onTravel,stackLayout,zoom=1,season='none',weather='sunny'}){

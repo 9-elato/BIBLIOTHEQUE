@@ -12,7 +12,7 @@ export default function Weather({weather}){
   g.boundingBox.min.y=Math.min(.1,g.boundingBox.min.y);g.boundingBox.max.y=14
   g.boundingSphere=g.boundingBox.getBoundingSphere(new Sphere())
  },[weather])
- useFrame(({clock},dt)=>{if(weather==='sunny'||!ambientUpdateDue(ref.current,clock.elapsedTime,null))return;const a=ref.current.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-Math.min(dt,.1)*(snow?1.3:12);if(y<.1)y=14;a.setY(i,y)}a.needsUpdate=true})
- if(weather==='sunny')return null
+ useFrame(({clock},dt)=>{if(!['rain','snow'].includes(weather)||!ambientUpdateDue(ref.current,clock.elapsedTime,null))return;const a=ref.current.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-Math.min(dt,.1)*(snow?1.3:12);if(y<.1)y=14;a.setY(i,y)}a.needsUpdate=true})
+ if(!['rain','snow'].includes(weather))return null
  return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[data,3]}/></bufferGeometry><pointsMaterial key={weather} onBeforeCompile={shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nvec2 drop = gl_PointCoord - 0.5;\n'+(snow?'if(length(drop) > 0.48) discard;':'if(abs(drop.x) > 0.10 || abs(drop.y) > 0.48) discard;'))}} color={snow?'#f6f8ff':'#a7c4d3'} size={snow?.10:.19} transparent opacity={snow?.85:.6} depthWrite={false}/></points>
 }

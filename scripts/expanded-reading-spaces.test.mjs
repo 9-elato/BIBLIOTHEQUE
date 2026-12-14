@@ -26,7 +26,11 @@ test('twice-wide terrace opens both extensions while keeping rear and edge guard
 test('spring garden is accessible through open long side and returns without crossing water or glass',()=>{
  assert.ok(SPRING_CANOPY_HEIGHT>6)
  const start={x:18.7,z:7,level:-5.2}
- const end=route(start,[[17,7],[17,19],[17,24],[24,24],[24,19],[18.7,19],[18.7,7]])
+ let end=start
+ for(const [x,z] of [[17.8,7],[17.8,19],[17.1,24],[22,24],[22,19],[18.7,19],[18.7,7]]){
+  const path=findClickPath(end,{x,z,level:-5.2},world);assert.ok(path,'route around loungers and woodland trunks')
+  end=route(end,(path.points||path).map(p=>[p.x,p.z]))
+ }
  assert.equal(end.level,-5.2)
  assert.equal(walkHeight(16,6.55,-5.2,world),null)
  assert.equal(walkHeight(22,8.6,-5.2,world),null)

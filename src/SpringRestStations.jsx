@@ -31,7 +31,7 @@ export default function SpringRestStations(){const clean=useRef(),returned=useRe
   {[-1,1].flatMap(a=>[0,1,2].map(i=><MiniatureSurface key={a+':'+i} p={[.65,.56+i*.10,a*.27]} s={[.55,.055,.03]} c="#514c3d"/>))}
   <BasketLabel text="사용한 수건" p={[.65,.67,.295]} dark/>
  </group>
- <group position={[SPRING_TEA.x,-5.2,SPRING_TEA.z]} onClick={e=>open(e,'quiet-spring-tea')}>
+ <group position={[SPRING_TEA.x,-5.2,SPRING_TEA.z]} onClick={e=>{e.stopPropagation();if(canReachEvent(e))window.dispatchEvent(new CustomEvent('forest-spa-open',{detail:'tea'}))}}>
   <MiniatureSurface p={[0,.86,0]} s={[1,.08,.8]} c="#877258"/>
   {[-.4,.4].map(x=><MiniatureSurface key={x} p={[x,.41,0]} s={[.08,.82,.64]} c="#504b3c"/>)}
   <MiniatureSurface p={[0,.92,0]} s={[.82,.04,.62]} c="#61523f"/>

@@ -1,5 +1,5 @@
 export const SPRING_TEA={x:16.15,z:2.2,rect:[15.65,16.65,1.8,2.6],approach:{x:16.15,z:1,level:-5.2}}
-export const SPRING_TOWELS={x:23,z:-.7,approach:{x:23,z:.35,level:-5.2}}
+export const SPRING_TOWELS={x:15.1,z:-.7,approach:{x:15.1,z:.35,level:-5.2}}
 export const SPRING_HERB={name:'레몬밤 허브차',color:'#b6af6b',note:'은은한 풀 향과 감귤을 떠올리는 향의 따뜻한 차'}
 export const SPRING_CUP_SHELF={position:[16.15,1.08,1.98],size:[.68,.06,.34],cup:[16.15,1.115,1.98]}
 export const SPRING_DROP_TIMES=[0,.05,.12,.22,.36,.53,.75,1.03,1.39,1.85,2.42,3.1]

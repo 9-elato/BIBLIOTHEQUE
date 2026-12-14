@@ -2,6 +2,7 @@ import {interfaceSnapshot} from './interfacePreferences.js'
 import {createAudioActivity} from './audioActivity.js'
 import {useEffect,useRef} from 'react'
 import {environmentMix,nextBirdDelay} from './environmentAudioMix'
+import {spaAudioCaption} from './forestSpaState.js'
 import {windEnvelope,windStrength} from './vegetationWind'
 // One shared context. Independent, unequal-length noise streams avoid aligned loops.
 export function useEnvironmentAudio(position,zone,weather,time){
@@ -38,7 +39,7 @@ export function useEnvironmentAudio(position,zone,weather,time){
      activity.setVolume(document.hidden?0:1)
      if(document.hidden||ctx.state!=='running'||interfaceSnapshot().effectsVolume===0){describe('');return}
      const now=ctx.currentTime,s=state.current,mix=environmentMix(position.current,s.zone,s.weather,s.time),wind=windEnvelope(now,windStrength(s.weather))
-     describe(Object.entries({surf:'잔잔한 파도',leaves:'나뭇잎 바람',water:'물 흐르는 소리',room:'조용한 실내'}).filter(([key])=>mix[key]>.015).map(([,label])=>label).slice(0,2).join(' · '))
+     describe(position.current.level< -3?spaAudioCaption(position.current,s.weather):Object.entries({surf:'잔잔한 파도',leaves:'나뭇잎 바람',water:'물 흐르는 소리',room:'조용한 실내'}).filter(([key])=>mix[key]>.015).map(([,label])=>label).slice(0,2).join(' · '))
      for(const b of bands){
       const pulse=b.key==='surf'||b.key==='rocks'?.25+.75*Math.pow(.5+.5*Math.sin(now*.37+Math.sin(now*.071)*1.7+b.index),b.key==='rocks'?4:1):.8+.2*Math.sin(now*.23+b.index)
       b.gain.gain.setTargetAtTime(mix[b.key]*pulse,now,['surf','water','rocks','room'].includes(b.key)?1.4:.8)

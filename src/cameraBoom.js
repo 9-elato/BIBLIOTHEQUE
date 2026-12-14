@@ -17,7 +17,9 @@ export function createCameraBoom(){
   nearby.length=0;ray.set(eye,direction)
   for(const object of obstacles){
    const geometry=object.geometry
-   if(!geometry||object.isInstancedMesh||object.isSkinnedMesh){nearby.push(object);continue}
+   // A room or seasonal batch may be disposed before the obstacle cache refreshes.
+   if(!geometry)continue
+   if(object.isInstancedMesh||object.isSkinnedMesh){nearby.push(object);continue}
    if(!geometry.boundingSphere)geometry.computeBoundingSphere()
    if(!geometry.boundingSphere){nearby.push(object);continue}
    sphere.copy(geometry.boundingSphere).applyMatrix4(object.matrixWorld);sphere.radius+=.26

@@ -15,7 +15,7 @@ test('storybook directory preserves accessible destinations on all floors',async
  for(let floor=0;floor<5;floor++){
   const html=renderToStaticMarkup(React.createElement(WorldMap,{floor,zone:'저택 정원',stackLayout:{end:45},onFloor(){},onTravel(){},onClose(){}}))
   assert.ok(html.includes('role="tabpanel"'))
-  assert.ok(html.includes('공간 바로 이동'))
+  assert.ok(html.includes('지도 기호'));assert.ok(!html.includes('공간 바로 이동'));assert.ok(!html.includes('공간 목록'))
   assert.ok(html.includes('class="map-art"')||html.includes('class="map-art" transform'))
   assert.ok(!html.includes('NaN'))
   assert.equal((html.match(/data-map-game=/g)||[]).length,[2,2,0,0,0][floor])

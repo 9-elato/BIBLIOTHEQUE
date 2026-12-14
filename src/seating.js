@@ -1,3 +1,4 @@
+import {SPA_SEATS} from './forestSpaLayout.js'
 import {ROOF_SEATS} from './atticAccess.js'
 import {COURT_BENCH} from './basementLayout.js'
 import {TAVERN_SEATS} from './tavernLayout.js'
@@ -25,6 +26,7 @@ function seat(id,label,x,z,turn,level,height,side=0,front=.24,approach=1.12){
 }
 const sofaNames=['버건디 긴 소파','딥그린 소파','가죽 소파','독서 안락의자']
 export const SEATS=[
+ ...SPA_SEATS,
  seat('basement-sofa-west','지하 크림 소파',10.7,4.4,Math.PI,-5.2,.68,0,.14,1.25),
  seat('basement-sofa-east','지하 숲 전망 소파',15,4.4,Math.PI,-5.2,.68,0,.14,1.25),
  seat('forest-sofa-west','숲 전망 소파',9.3,4.05,Math.PI,0,.75,0,.16,1.15),
@@ -50,7 +52,7 @@ export const SEATS=[
  {...seat(RAIN_BENCH.id,RAIN_BENCH.label,RAIN_BENCH.x,RAIN_BENCH.z,0,0,.61,0,.05),entry:RAIN_BENCH.entry},
  ...TAVERN_SEATS,
  ...ROOF_SEATS.map(s=>seat(s.id,s.label,s.x,s.z,s.turn,s.level,s.height,0,.08,1.1)),
- seat(COURT_BENCH.id,COURT_BENCH.label,COURT_BENCH.x,COURT_BENCH.z,COURT_BENCH.turn,COURT_BENCH.level,COURT_BENCH.height,0,.08,1.1),
+ {...seat(COURT_BENCH.id,COURT_BENCH.label,COURT_BENCH.x,COURT_BENCH.z,COURT_BENCH.turn,COURT_BENCH.level,COURT_BENCH.height,0,.08,1.1),spa:true,canLie:true,lieTurn:0},
 ]
 const bed=SEATS.find(s=>s.id==='attic-daybed')
 bed.anchor.x=atticX(bed.anchor.x);bed.entry.x=atticX(bed.entry.x)
@@ -152,7 +154,8 @@ function sampleSeating(sitting,dt){
   const lie=next.recline/(Math.PI/2)
   // Follow the clear floor connector before moving onto the owning cushion.
   // Reversing this route avoids a diagonal shortcut across adjacent furniture.
-  const anchor={x:s.anchor.x-(s.recliner?0:.22*lie),z:s.anchor.z}
+  const lieTurn=s.lieTurn??s.turn
+  const anchor=s.spa?{x:s.anchor.x+Math.sin(lieTurn)*.3*lie,z:s.anchor.z+Math.cos(lieTurn)*.3*lie}:{x:s.anchor.x-(s.recliner?0:.22*lie),z:s.anchor.z}
   const groundDistance=Math.hypot(o.x-s.entry.x,o.z-s.entry.z)
   const cushionDistance=Math.hypot(anchor.x-s.entry.x,anchor.z-s.entry.z)
   const split=groundDistance>.001?Math.min(.65,groundDistance/(groundDistance+cushionDistance||1)):0
@@ -160,7 +163,7 @@ function sampleSeating(sitting,dt){
   const groundProgress=split?Math.min(1,routeAmount/split):1
   const pose={x:routeAmount<split?lerp(o.x,s.entry.x,groundProgress):lerp(s.entry.x,anchor.x,amount),z:routeAmount<split?lerp(o.z,s.entry.z,groundProgress):lerp(s.entry.z,anchor.z,amount),
     y:s.level+(s.id==='attic-daybed'?daybedHeight(next.recline,next.character):s.height)*amount+.10*Math.sin(Math.PI*amount),
-    rotation:angle(o.bodyYaw??-o.yaw,s.turn+Math.PI,amount),amount,recline:next.recline,
+    rotation:angle(o.bodyYaw??-o.yaw,angle(s.turn,lieTurn,lie)+Math.PI,amount),amount,recline:next.recline,
     walking:split>0&&routeAmount<split&&next.phase!=='seated'}
   if(s.bathing&&routeAmount>=split){
    Object.assign(pose,springEntryPose(s,amount))

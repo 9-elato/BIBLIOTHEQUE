@@ -1,6 +1,8 @@
 const clamp=v=>Math.max(0,Math.min(1,v))
 const near=(distance,radius)=>{const t=clamp(1-distance/radius);return t*t*(3-2*t)}
-export function environmentMix({x=0,z=0},zone,weather='sunny',time='afternoon'){
+export function environmentMix({x=0,z=0,level=0},zone,weather='sunny',time='afternoon'){
+ // The private spa owns its own interior and forest soundscape.
+ if(level< -3)return {room:0,wind:0,leaves:0,surf:0,water:0,rocks:0,birds:0}
  const outside=['저택 정원','동쪽 잔디 들판','잔디 동산','숲 온천','별빛 테라스'].includes(zone)
  const forest=Math.max(near(Math.abs(x-35),30)*near(Math.abs(z-22),55),near(Math.abs(z-125),35),zone==='숲 온천'?.95:0)
  const coast=Math.max(near(Math.abs(z+34),55),near(Math.abs(x+39),45))

@@ -1,3 +1,4 @@
+import {spaActionAt} from './forestSpaLayout.js'
 import {canBoardTransport} from './transportState.js'
 import {tavernActionAt} from './tavernState.js'
 import {LOBBY_FIXTURES} from './cinemaLobbyLayout.js'
@@ -41,6 +42,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   if(shop)return {type:'alleyShop',shopId:shop.id,label:shop.name+' 둘러보기'}
   const magazine=cafeBrowseAction(s);if(magazine?.type==='cafeMagazine')return magazine
   const scent=scentRoomAction(s);if(scent)return scent
+  const spa=spaActionAt(s);if(spa)return spa
   const quiet=quietActionAt(s);if(quiet)return quiet
   if(Math.abs(s.level-BOOK_BAR.level)<.1&&near(BOOK_BAR.point.x,BOOK_BAR.point.z,1.1))return {type:'bookbar',label:'북바 음료 고르기'}
   if(s.level===0&&near(cafeX(-17.8),cafeZ(23.6),1))return {type:'cafeMail',label:'1년 뒤의 나에게 편지 보내기'}
@@ -55,7 +57,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   const rest=meadowRest(s)
   if(rest&&Math.abs(s.level-rest.level)<.15)return {type:'seat',seat:rest,label:'잔디에 누워 하늘 보기'}
   const seat=inCafe?cafeSeat:prepareSeat?prepared?.seat:nearbySeat(s,world)
-  if(seat)return {type:'seat',seat,sitting:prepared,label:seat.bathing?'따뜻한 숲 온천에서 반신욕하기':seat.label+(seat.recliner?'에서 영화 감상하기':heldBook?'에 앉아 읽기':'에 앉기')}
+  if(seat)return {type:'seat',seat,sitting:prepared,label:seat.bathing?'따뜻한 숲 온천에서 반신욕하기':seat.label+(seat.canLie?'에서 쉬기':seat.recliner?'에서 영화 감상하기':heldBook?'에 앉아 읽기':'에 앉기')}
   if(Math.abs(s.level-ATTIC_HEIGHT)<.1&&near(ATTIC_TELESCOPE.x,ATTIC_TELESCOPE.z,ATTIC_TELESCOPE.range))return {type:'telescope',label:'망원경으로 달과 별자리 살펴보기'}
   if(Math.abs(s.level-7.2)<.1){const browse=cafeBrowseAction(s);if(browse)return browse}
   if(Math.abs(s.level-7.2)<.1&&world?.glassDoor&&near(0,-6.95,2.65))return {type:'glassDoor',label:!canToggleGlassDoor(world.glassDoor,s)?'유리문 회전 공간을 비워주세요':world.glassDoor.open?'온실 유리문 닫기':'온실 유리문 열기'}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene,Mesh,BoxGeometry,MeshBasicMaterial,Vector3} from 'three'
+import {Scene,Mesh,InstancedMesh,BoxGeometry,MeshBasicMaterial,Vector3} from 'three'
 import {createCameraBoom,thirdPersonElevation} from '../src/cameraBoom.js'
 import {collectCameraObstacles} from '../src/cameraOcclusion.js'
 
@@ -33,5 +33,14 @@ test('distant shelf meshes are culled before footprint raycasts',()=>{
  for(let i=0;i<100;i++){const mesh=new Mesh(geometry,material);mesh.position.set(100+i,2,0);mesh.updateMatrixWorld(true);mesh.raycast=()=>{calls++};objects.push(mesh)}
  const goal=new Vector3(0,2,6);createCameraBoom()(new Vector3(0,1.65,0),goal,objects)
  assert.equal(calls,0);assert.ok(Math.abs(goal.z-6)<1e-10)
+ geometry.dispose();material.dispose()
+})
+
+test('a disposed seasonal batch cannot break the camera before its cache refreshes',()=>{
+ const geometry=new BoxGeometry(1,1,1),material=new MeshBasicMaterial(),batch=new InstancedMesh(geometry,material,1)
+ batch.geometry=null
+ const goal=new Vector3(0,1,5)
+ assert.doesNotThrow(()=>createCameraBoom()(new Vector3(0,1,0),goal,[batch]))
+ assert.equal(goal.z,5)
  geometry.dispose();material.dispose()
 })
