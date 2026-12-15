@@ -4,6 +4,9 @@ import {WORLD_HEIGHT_SCALE} from './worldScale.js'
 const origin=new Vector3(),direction=new Vector3(),ray=new Raycaster()
 let player=null,scene=null
 export function setInteractionWorld(position,worldScene){player=position;scene=worldScene}
+export function playerNear(x,z,level,radius){
+ return !!player&&Math.abs(player.level-level)<.18&&Math.hypot(player.x-x,player.z-z)<radius
+}
 export function withinReach(p,target,range=3.6){return !!p&&Math.hypot(p.x-target.x,p.z-target.z)<=range&&Math.abs(target.y-(p.level*WORLD_HEIGHT_SCALE+1.1))<5.2}
 export function canReachEvent(event,range=3.6){
  if(!player||!scene||!event.point||!withinReach(player,event.point,range))return false

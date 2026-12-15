@@ -27,6 +27,7 @@ const readKit=()=>{try{return readCinemaKit(recordStorage.getItem('mll-cinema-ki
 export default function AvatarCafeAccessories({model,character,player,pose,book}){
  const spaKit=useSyncExternalStore(subscribeSpaVisit,spaVisitSnapshot,spaVisitSnapshot),robe=useRef();
  const towel=useRef(),dryTowel=useRef(),pen=useRef(),popcornBucket=useRef(),ghostHands=useRef({left:null,right:null})
+ const weights=useRef({})
  const [kit,setKit]=useState(readKit)
  useEffect(()=>{const sync=()=>setKit(readKit());window.addEventListener('library-records-dirty',sync);window.addEventListener('library-records-updated',sync);return()=>{window.removeEventListener('library-records-dirty',sync);window.removeEventListener('library-records-updated',sync)}},[])
  const root=useRef(),cup=useRef(),snackRoot=useRef(),kernel=useRef(),soda=useRef(),teaCup=useRef(),feet=useRef([]),drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
@@ -51,6 +52,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   if(!root.current)return
   root.current.updateWorldMatrix(true,false);rig.inverse.copy(root.current.matrixWorld).invert()
   for(const hand of Object.values(ghostHands.current))if(hand)hand.visible=false
+  for(const weight of Object.values(weights.current))if(weight)weight.visible=false
   const ghostHand=(side,target,reach)=>{const hand=ghostHands.current[side];if(!hand)return;hand.visible=isGhostFamily(character)&&reach>.01;hand.position.set(HAND_SIGN[side]*.30,.45,.20).lerp(target,reach)}
   const q=pose?.current?.quiet,writing=q?.kind==='quiet-copy'&&q.stage==='writing'
   const drying=q?.kind==='quiet-spring-dry'
@@ -114,7 +116,9 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    carriedBook?.updateWorldMatrix(true,true)
    for(const side of ['left','right']){
     const swimming=pose?.current?.swimming;const hand=hands[side],barHand=bar&&drink&&side===barSide&&bar.stage!=='parked',active=Boolean(swimming||handlebar||balancing||drying||reading||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
-    if(swimming){const t=Date.now()*.0018+(side==='left'?0:Math.PI);hand.target.set(HAND_SIGN[side]*(.4+.12*Math.sin(t)),.55+.25*Math.cos(t),.2+.35*Math.sin(t))}
+    const arts=pose?.current?.arts
+    if(arts)hand.target.set(HAND_SIGN[side]*arts.reach,arts.raise+HAND_SIGN[side]*.14*arts.step,arts.forward)
+    else if(swimming){const t=Date.now()*.0018+(side==='left'?0:Math.PI);hand.target.set(HAND_SIGN[side]*(.4+.12*Math.sin(t)),.55+.25*Math.cos(t),.2+.35*Math.sin(t))}
     else if(handlebar){hand.target.fromArray(anchorWorld(player.current.ride,transportAnchor(player.current.ride,'grip',-HAND_SIGN[side]))).applyMatrix4(rig.inverse)}
     else if(balancing)hand.target.set(HAND_SIGN[side]*(.45+(player.current.ride.special>0?.09:.035)*Math.sin((player.current.ride.elapsed||0)*3)),.63,.14)
     else if(barHand){cup.current.updateWorldMatrix(true,false);hand.target.fromArray(drinkGripPoint(drink));if(drink.cocktailId&&side==='right')hand.target.x*=-1;hand.target.applyMatrix4(cup.current.matrixWorld).applyMatrix4(rig.inverse)}
@@ -122,10 +126,16 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
     else if(carriedBook)hand.target.set(-HAND_SIGN[side]*.32,-.05,.03).applyMatrix4(carriedBook.matrixWorld).applyMatrix4(rig.inverse)
     else if(climbing)hand.target.set(HAND_SIGN[side]*.28,1.18+.10*Math.sin(Date.now()*.003+(side==='left'?0:Math.PI)),.55)
     else if(active)hand.target.copy(teaCup.current.visible?teaCup.current.position:pen.current.position).add(rig.delta.set(teaCup.current.visible?.14:0,teaCup.current.visible?.14:0,0))
-    hand.reach=MathUtils.damp(hand.reach,active?(handlebar?player.current.ride.mount??1:1):0,12,Math.min(dt,.1))
+    hand.reach=MathUtils.damp(hand.reach,active||arts?(handlebar?player.current.ride.mount??1:1):0,12,Math.min(dt,.1))
     if(hand.reach<.001)hand.reach=0
     ghostHand(side,hand.target,hand.reach)
     rig.target.copy(hand.target).applyMatrix4(root.current.matrixWorld);poseCinemaArm(arms.current[side],rig.target,hand.reach,handlebar||balancing)
+    if(arts?.kind==='weights'&&weights.current[side]){
+     const weight=weights.current[side]
+     weight.visible=true
+     if(arms.current[side])weight.position.copy(arms.current[side].reached).applyMatrix4(rig.inverse)
+     else weight.position.copy(hand.target)
+    }
    }
   }
   if(cup.current&&drink&&!bar){
@@ -140,6 +150,10 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
  },-1)
  return <group name="Avatar accessories" ref={root} userData={{noCameraCollision:true}}>
   <SpringExitDrops player={player}/>
+  {['left','right'].map(side=><group key={side} visible={false} ref={node=>weights.current[side]=node}>
+   <mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.021,.021,.31,10]}/><meshStandardMaterial color="#ae874e"/></mesh>
+   {[-1,1].map(a=><mesh key={a} position={[a*.13,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.089,.089,.067,10]}/><meshStandardMaterial color="#423b37"/></mesh>)}
+  </group>)}
   <group ref={robe} visible={false} name="Spa cotton robe"><mesh position={[0,.58,.02]}><cylinderGeometry args={[.32,.43,.72,16,1,true]}/><meshStandardMaterial color="#e4dcc9" roughness={1} side={2}/></mesh><mesh position={[0,.68,.025]}><torusGeometry args={[.35,.035,6,24]}/><meshStandardMaterial color="#c8bea7" roughness={1}/></mesh></group>
   <mesh ref={dryTowel} visible={false}><BlenderPropGeometry kind="box" args={[.48,.28,.045]}/><primitive object={upholstery('#e9dfca','plush')} attach="material" dispose={null}/></mesh>
   <group ref={towel} visible={false}>{[-.055,.055].map(z=><mesh key={z} position={[0,0,z]} rotation={[0,0,Math.PI/2]}><BlenderPropGeometry kind="cylinder" args={[.045,.045,.30,12]}/><meshStandardMaterial color="#eee7d7" roughness={1}/></mesh>)}</group>

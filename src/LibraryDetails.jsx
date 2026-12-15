@@ -44,9 +44,10 @@ export default function LibraryDetails(){
   {ATTIC_HALL_PANELS.map((panel,i)=><Piece key={i} {...panel} c="#d8c6aa"/>)}
   <Piece p={[7.75,eastHallClosure(GALLERY_HEIGHT).center,.1]} s={[.25,eastHallClosure(GALLERY_HEIGHT).height,14.6]} c="#d8c6aa"/>
   {[-6.95,7.35].map(z=><group key={z}>
-   {z<0?<><Piece p={[-4.65,8.5,z]} s={[6.3,6.4,.23]} c="#d8c6aa"/><Piece p={[4.65,8.5,z]} s={[6.3,6.4,.23]} c="#d8c6aa"/><Piece p={[0,11.2,z]} s={[3,1,.23]} c="#d8c6aa"/><Piece p={[0,6.1,z]} s={[3,2,.23]} c="#d8c6aa"/></>:<Piece p={[0,8.5,z]} s={[15.6,6.4,.23]} c="#d8c6aa"/>}
+   {[-1,1].map(a=><Piece key={a} p={[a*4.65,8.5,z]} s={[6.3,6.4,.23]} c="#d8c6aa"/>)}
+   <Piece p={[0,11.2,z]} s={[3,1,.23]} c="#d8c6aa"/><Piece p={[0,6.1,z]} s={[3,2,.23]} c="#d8c6aa"/>
    {[7.1,11.3,11.5].map(y=><Piece key={y} p={[0,y,z+(z<0?.15:-.15)]} s={[15.5,.16,.25]} c={y<6?'#795334':'#c1a477'}/>)}
-   {(z<0?[-5,-2.5,2.5,5]:[-5,-2.5,0,2.5,5]).map(x=><Piece key={x} p={[x,7.6,z+(z<0?.14:-.14)]} s={[.095,3.9,.12]} c="#bd9a70"/>)}
+   {[-5,-2.5,2.5,5].map(x=><Piece key={x} p={[x,7.6,z+(z<0?.14:-.14)]} s={[.095,3.9,.12]} c="#bd9a70"/>)}
   </group>)}
 
   <Piece p={[0,16.2,.1]} s={[15.7,.2,14.6]} c="#e4d3b8"/>

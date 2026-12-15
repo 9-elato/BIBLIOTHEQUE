@@ -2,6 +2,10 @@
 // distance the free hem extends below the hip in the local seated pose.
 const cut=(color,weave,width,thickness,depth,fall)=>({color,weave,width,thickness,depth,fall})
 export const BLANKETS={
+ salon:cut('#ba7681','velvet',.05,.021,.12,.06),
+ ballet:cut('#cab7ae','linen',.012,.013,.09,.058),
+ movement:cut('#768e78','knit',.046,.023,.14,.087),
+ atelier:cut('#887cb4','plush',.072,.029,.16,.095),
  cinema:cut('#514968','velvet',0,.016,.09,0),
  lounge:cut('#a5594f','knit',0,.022,.09,.045),
  bookbar:cut('#642b3b','plush',.10,.035,.20,0),
@@ -27,6 +31,7 @@ export const BLANKETS={
  reading:cut('#9a795c','knit',.015,.019,.112,.066),
 }
 const areas=[
+ ['arcade','rain'],['salon','salon'],['ballet','ballet'],['movement','movement'],['atelier','atelier'],
  ['cinema','cinema'],['lounge','lounge'],['upper','bookbar'],['reading-sofa','bookbar'],
  ['attic-daybed','bed'],['attic-cushion','cushion'],['attic-writing','study'],['attic','attic'],
  ['roof','roof'],['terrace','terrace'],['dome','dome'],['cloud','cloud'],

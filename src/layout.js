@@ -1,3 +1,4 @@
+import {ARTS_SPOTS} from './arts/plan.js'
 import {cafeWalk,inCafe} from './cafeLayout.js'
 import {STATION} from './transportLayout.js'
 import {cafeX,cafeZ} from './cafeExpansion.js'
@@ -23,6 +24,7 @@ export function genreOf(category) {
 }
 
 export const ROOM_SPOTS = {
+  ...ARTS_SPOTS,
   station:[STATION.boarding.x,STATION.boarding.z,0,Math.PI/2],
   ...ALLEY_ROOM_SPOTS,
   'spa-dry':[10.6,10.4,-5.2,Math.PI/2],'spa-steam':[10.6,14.15,-5.2,Math.PI/2],'spa-clay':[10.5,17.9,-5.2,Math.PI/2],'spa-pool':[25.27,8.6,-5.2,Math.PI/2],'spa-deck':[20.2,22.4,-5.2,0],

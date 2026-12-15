@@ -1,0 +1,57 @@
+import {COURSES,station} from './plan.js'
+import {EXERCISES,artsSnapshot,appendRecord} from './collection.js'
+let live=null
+const subs=new Set()
+export const performanceSnapshot=()=>live
+export const subscribePerformance=fn=>{subs.add(fn);return()=>subs.delete(fn)}
+function update(next){live=next;subs.forEach(fn=>fn());return live}
+export const stopPerformance=()=>update(null)
+export function startPerformance(kind,course=0,now=performance.now()){
+ const at=station(kind)
+ if(!at||!Object.hasOwn(EXERCISES,kind)||!COURSES[course])return
+ const beat=kind==='dance'?artsSnapshot().music==='minuet'?.6:.5:kind==='barre'?.625:kind==='weights'?.55:kind==='stretch'?.9:.75
+ return update({...at,kind,beat,course,start:now,last:now,step:0,score:0,tapped:-1,feedback:'',duration:beat*(kind==='dance'?24:16)})
+}
+export const seconds=(live,now=performance.now())=>Math.max(0,(now-live.start)*.001)
+export function tapBeat(session,now){
+ const beat=seconds(session,now)/session.beat,n=Math.round(beat)
+ if(n<1||n>16||n===session.tapped||Math.abs(n-beat)>.3)return session
+ return {...session,score:session.score+1,tapped:n,feedback:'좋아요'}
+}
+export function playAction(lane,now=performance.now()){
+ if(!live||live.finished)return
+ if(live.kind==='barre')update(tapBeat(live,now))
+ else if(live.kind==='climb'){
+  const correct=COURSES[live.course].route[live.step]===lane
+  update(correct?{...live,step:live.step+1,last:now,feedback:'한 칸 올랐어요'}:{...live,feedback:'빛나는 돌의 위치를 확인하세요'})
+ }
+}
+export function finishIfDue(now=performance.now()){
+ if(!live||live.finished)return
+ const {kind,course,step,score,duration}=live
+ if(kind==='climb'?step!==COURSES[course].route.length||now-live.last<680:seconds(live,now)<duration+.24)return
+ const detail=Math.round(seconds(live,now))+'초'+(kind==='climb'?' · '+COURSES[course].name+' 완등':kind==='barre'?' · '+score+'/16박':'')
+ update({...live,finished:true,feedback:detail})
+ appendRecord('sessions',EXERCISES[kind],detail)
+}
+export function movementPose(session,now){
+ const {kind,beat,course,step,last}=session,elapsed=seconds(session,now)
+ const phase=elapsed/beat*Math.PI,wave=Math.sin(phase),slow=Math.sin(phase/3),lift=(1-Math.cos(phase))/2
+ const p={kind,x:0,y:.064,z:0,turn:0,roll:0,lean:0,amount:0,reach:.52,raise:.88,forward:.22,step:0}
+ if(session.finished&&kind!=='climb')return p
+ if(kind==='dance')Object.assign(p,{x:Math.sin(phase/3)*1.03,z:Math.cos(phase/3)*.85,turn:phase/3,roll:.12*slow,y:.06+.09*lift,step:wave,raise:1.1+.13*slow})
+ if(kind==='barre'){
+  const figure=Math.floor(elapsed/(4*beat))%4
+  Object.assign(p,{amount:figure===0?.45*lift:0,step:figure===1?lift:0,raise:.8+.65*lift,turn:figure===3?phase/2:0,roll:figure===1?-.22*lift:0,y:figure===2?.36*lift:.045})
+ }
+ if(kind==='yoga')Object.assign(p,{turn:Math.PI,lean:.21*slow,raise:1.25+.32*slow,reach:.31,roll:Math.sin(phase/4)*.21})
+ if(kind==='stretch')Object.assign(p,{turn:Math.PI,roll:slow*.47,reach:.64,raise:1.24+.15*slow})
+ if(kind==='pilates')Object.assign(p,{turn:-Math.PI/2,z:1.37,x:.37*slow,y:.59,lean:.52+.38*slow,amount:.74,forward:.59,reach:.32})
+ if(kind==='weights')Object.assign(p,{turn:Math.PI,raise:.89+.55*lift,reach:.47,forward:.37,amount:.13*(1-lift)})
+ if(kind==='climb'){
+  const lane=i=>i<0?0:(COURSES[course].route[i]-1)*1.4
+  const u=Math.min(1,(now-last)/470),t=u*u*(3-2*u)
+  Object.assign(p,{y:.07+Math.max(0,step-1+t)*.51,z:-.32,x:step?lane(step-2)*(1-t)+lane(step-1)*t:0,raise:1.29,forward:.55,reach:.35,step:Math.sin(t*Math.PI)*(step%2?1:-1)})
+ }
+ return p
+}

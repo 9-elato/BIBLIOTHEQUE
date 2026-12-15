@@ -6,7 +6,7 @@ import {walkHeight} from '../src/navigation.js'
 for(const gateReady of [true,false])test(`automated furniture tour completes all seats (secret open: ${gateReady})`,()=>{
  const s={x:0,z:23,level:0,yaw:0,bodyYaw:0,pitch:0,keys:new Set()},t=createFurnitureTour(s)
  const world={end:45,gateReady,entranceOpen:true}
- for(let i=0;i<30000&&t.running;i++){
+ for(let i=0;i<SEATS.length*8*60&&t.running;i++){
   advanceFurnitureTour(t,s,world,1/60)
   if(s.seated){const r=advanceSeating(s.seated,1/60,world);s.seated=r.seating;s.x=r.pose.x;s.z=r.pose.z}
  }

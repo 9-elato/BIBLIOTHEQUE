@@ -1,0 +1,39 @@
+.app .arts-trigger{color:#fff3d2;background:#344e45;border:1px solid #cfb67b;min-height:43px}
+.arts-curtain{position:fixed;inset:0;z-index:1600;display:grid;place-items:center;padding:12px;background:#17261e66;backdrop-filter:blur(3px)}
+.arts-panel,.arts-live{color:#493c2d;background:linear-gradient(130deg,#fffbef,#f7efdc);border:1px solid #c4ac7a;box-shadow:0 12px 44px #1d1a1340;border-radius:19px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;text-align:left;line-height:1.62;word-break:keep-all}
+.arts-panel{width:min(475px,100%);max-height:min(85dvh,745px);padding:0 20px 20px;outline:none;font-size:15px}
+.arts-panel header,.arts-panel footer,.arts-month,.arts-options{display:flex;gap:7px;align-items:center;justify-content:space-between}
+.arts-panel header{position:sticky;top:0;padding:18px 0 13px;background:#fffaed;z-index:1;border-bottom:1px solid #daccae;margin-bottom:17px}
+.arts-panel header small{letter-spacing:.145em;font:bold 10px Georgia;color:#946f43}
+.arts-panel header button{font-size:22px;width:42px;padding:0}
+.arts-panel h2,.arts-panel h3,.arts-book h3{font-family:var(--mini-font,serif);color:#284b3d;margin:3px 0;font-size:21px;line-height:1.4}
+.arts-panel h3,.arts-book h3{font-size:17px;margin:14px 0 5px}
+.arts-panel p{margin:8px 0 14px;color:#624e3e;font-size:14px}
+.arts-panel footer{margin-top:18px;padding-top:14px;border-top:1px solid #d9c8ab}
+.arts-options{flex-wrap:wrap;justify-content:flex-start;margin:10px 0}
+.arts-panel :is(button,input,select),.arts-book button,.arts-live button{font:inherit;font-size:14px;line-height:1.4;min-height:42px;max-width:100%;box-sizing:border-box;border:1px solid #c9b28c;color:#4d4537;border-radius:10px;padding:8px 12px;background:#fffbef;cursor:pointer}
+.arts-panel :is(input,select){width:100%;display:block;margin:4px 0 10px}
+.arts-panel label{display:block;margin-top:10px;color:#624e3e;font-size:14px}
+.arts-panel details,.arts-book details{margin:10px 0;border-top:1px solid #dfcfb3;padding:10px 0 0}
+.arts-panel summary,.arts-book summary{cursor:pointer;font-weight:600;padding:5px 0}
+.arts-panel .arts-note{background:#e4e7d5;border-left:3px solid #53684a;padding:9px 13px}
+.arts-options button{flex:auto}
+.arts-panel .primary,.arts-panel button[aria-pressed=true],.arts-book button[aria-pressed=true],.arts-live button[aria-pressed=true]{background:#355547;color:#fff8df;border-color:#355547}
+.arts-panel button:hover,.arts-book button:hover,.arts-live button:hover{border-color:#7f5c39;box-shadow:0 1px 5px #a0836444}
+.arts-print{overflow:auto;max-height:50dvh;border:4px double #b39760;padding:6px}
+.arts-print button{display:block;padding:0;max-width:none;border:0}
+.arts-print img{display:block;width:100%;height:auto}
+.arts-book .arts-collected{display:block;max-width:100%;max-height:42dvh;margin:8px auto;box-sizing:border-box;border:4px double #b39760}
+.arts-drinks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.arts-drinks button{text-align:left;padding:9px}
+.arts-drinks i{display:inline-block;margin-right:6px;width:.88em;height:.88em;border-radius:50%;border:1px solid #fff9}
+.arts-drinks small{display:block;margin-left:1.48em;color:inherit}
+.arts-live{position:fixed;z-index:1610;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(390px,94vw);padding:13px 18px;text-align:center;max-height:45dvh}
+.arts-live p{margin:3px 0 5px}.arts-live progress{width:100%;display:block;margin:8px 0;accent-color:#4b6c5b}
+.arts-live .arts-tap{margin-right:4px}.arts-live button{margin-top:4px}
+.arts-log{list-style:none;padding:0}.arts-log li{display:grid;gap:2px;padding:12px 2px;border-bottom:1px solid #ddcbab}
+.arts-log time{font-size:.84em;color:#836643}.arts-log span{font-size:.93em}
+.arts-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin:10px 0}
+.arts-calendar button{padding:0;color:#294e41;background:#e4eddc}.arts-calendar button:disabled{color:#796c59;border:0;background:transparent;cursor:default}
+.arts-calendar sup{font-size:7px}.arts-month button{font-size:20px}
+@media(max-width:510px){.arts-panel{padding:0 13px 13px}.arts-options button{padding:8px}.arts-live{bottom:max(8px,env(safe-area-inset-bottom));padding:8px 11px}.arts-panel header{padding:11px 0}.arts-panel input,.arts-panel select{font-size:16px}}

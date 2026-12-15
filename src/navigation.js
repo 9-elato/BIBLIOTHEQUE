@@ -1,3 +1,5 @@
+import {artsHeight,artsFloorName,ART_SOLIDS,TABLE_POSITIONS,LOFT} from './arts/plan.js'
+import {artsSnapshot} from './arts/collection.js'
 import {DREAM_FIXTURES,dreamFloor} from './dream/atlas.js'
 import {SPA_SOLIDS,spaZone} from './forestSpaLayout.js'
 import {onRainPaving} from './quietLayout.js'
@@ -55,10 +57,11 @@ function stairCoordinates(stair,x,z){
     side:((z-stair.from[2])*dx-(x-stair.from[0])*dz)/length}
 }
 const inRect=(x,z,[l,r,b,f])=>x>=l&&x<=r&&z>=b&&z<=f
-const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25,6.7],
+const upperRegions=[...GREENHOUSE_REGIONS,[5,5.52,-10.22,-8.08],[-1.32,1.32,6.4,7.35],[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25,6.7],
   [5.3,7.6,-6.7,6.7],[-7.6,7.6,-6.7,-4.45],[-7.6,7.6,4.9,6.7],[7.3,BOOKBAR_ROOM[1]-.14,BOOKBAR_ROOM[2]+.14,BOOKBAR_ROOM[3]-.14]]
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
+ ...ART_SOLIDS,
  ...SPA_SOLIDS,
  ...DREAM_FIXTURES,
  ...STATION_SOLIDS,
@@ -109,6 +112,10 @@ FURNITURE.forEach(item=>{if(item.floor===ATTIC_HEIGHT){item.rect[0]=atticX(item.
 // Scalar checks avoid creating an expanded rectangle for every obstacle, every step.
 // Read the live list so temporary blockers and furniture relocation remain supported.
 function occupied(x,z,y){
+  if(y===LOFT&&x<8.5&&z>13.2){
+    const [tx,tz]=TABLE_POSITIONS[artsSnapshot().table]
+    if(Math.hypot(x-tx,z-tz)<.66+PLAYER_RADIUS)return true
+  }
   if(parkedTransportBlocks(x,z,y))return true
   for(let i=0;i<FURNITURE.length;i++){
     const item=FURNITURE[i],r=item.rect
@@ -143,6 +150,8 @@ export function walkHeight(x,z,previousY,world,flight=false){
   if(Math.abs(previousY)<.18&&world.ladders?.some(s=>ladderBlocks(s,x,z)))return null
  }
   const candidates=[]
+  const arts=artsHeight(x,z,previousY)
+  if(arts!==null)candidates.push(arts)
   // The gallery connector crosses above the low main-stair treads.
   if(inRect(x,z,ATTIC_GALLERY_LINK.rect)&&!ATTIC_ACCESS_STAIRS.some(stair=>{const p=stairCoordinates(stair,x,z);return p.t>=0&&p.t<=1&&Math.abs(p.side)<=stair.width/2}))candidates.push(ATTIC_GALLERY_LINK.level)
   let onStair=false
@@ -205,6 +214,8 @@ export function movePlayer(position,dx,dz,world,scratch){
   return next
 }
 export function floorName(x,z,y){
+ const arts=artsFloorName(x,z,y)
+ if(arts)return arts
  if(Math.abs(y-ROOF_REST.level)<.15&&ROOF_REGIONS.some(r=>inRect(x,z,r)))return '서쪽 지붕 정원'
  if(Math.abs(y)<.12&&onRainPaving(x,z))return '지붕 있는 회랑'
  if(cinemaInside(x,z)&&y<.6)return 'BOOk 안쪽 영화관'

@@ -71,6 +71,22 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
     v.look.set(atticX(-15.6-2.69),17.54*WORLD_HEIGHT_SCALE,live.current.size.width<640?3.24:2.62)
    }
    if(!special&&s.cinema&&s.seated?.posture==='lying'){v.goal.copy(v.eye);v.look.set(ATTIC_SCREEN_TARGET[0],ATTIC_SCREEN_TARGET[1]*WORLD_HEIGHT_SCALE,ATTIC_SCREEN_TARGET[2])}
+   if(!special&&!manual&&!moving.current&&third&&!s.seated&&Math.abs(s.level-7.2)<.08&&Math.abs(s.x)<4.7&&
+      ((s.z>4.9&&s.z<5.28)||(s.z< -4.5&&s.z> -5.15))){
+    v.goal.set(s.x,9.65,s.z+Math.sign(s.z)*1.05)
+    v.look.set(s.x*.25,1.2,.5)
+   }
+   if(!special&&!manual&&third&&s.seated?.seat.id.startsWith('conservatory-')&&prefs.autoLifestyle){
+    const t=s.seated.seat.turn
+    v.goal.set(s.x+.28,9.02,s.z+.24)
+    v.look.set(s.x+5*Math.sin(t),8.31,s.z+5*Math.cos(t))
+   }
+   if(!special&&p.arts){
+    const {kind}=p.arts,climb=kind==='climb',mirror=kind==='barre'
+    v.eye.copy(avatar.current.position);v.eye.y+=.97
+    v.goal.copy(v.eye).add(v.delta.set(climb?0:mirror?1.6:2,climb?.73:1.13,climb?4.8:mirror?3.6:3.7))
+    v.look.copy(v.eye);if(mirror)v.look.z-=1
+   }
    // Collision remains enabled even when automatic distance adjustment is off.
    d.elapsed+=delta;if(d.elapsed>.10||d.zone!==zone){collectCameraObstacles(scene,d.obstacles);d.elapsed=0;d.zone=zone}
    const ignore=hit=>d.target&&(belongsTo(hit.object,d.target.object)&&!(d.target.instanceId!==undefined&&hit.instanceId!==d.target.instanceId))

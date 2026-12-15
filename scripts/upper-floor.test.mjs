@@ -36,8 +36,9 @@ test('gallery void and outer edges are blocked while stair landings remain usabl
 })
 
 test('gallery guardrails stop body penetration without blocking parallel sliding',()=>{
- for(const [x,z] of [[0,6.47],[0,4.8],[5.45,0],[0,-4.6],[3,-6.47],[-7.24,4.9],[-5.55,4.9]])assert.equal(walkHeight(x,z,level,world),null)
+ for(const [x,z] of [[2,6.47],[-2,6.47],[0,4.8],[5.45,0],[0,-4.6],[3,-6.47],[-7.24,4.9],[-5.55,4.9]])assert.equal(walkHeight(x,z,level,world),null)
+ assert.equal(walkHeight(0,6.47,level,world),level,'the curved stair now opens in the south rail')
  assert.equal(walkHeight(-6.05,5.45,level,world),level,'new attic approach is open through the former rail')
- const p=movePlayer({x:0,z:6.1,level},1,1,world)
- assert.ok(p.z<6.33);assert.ok(Math.abs(p.x-1)<.001)
+ const p=movePlayer({x:2,z:6.1,level},1,1,world)
+ assert.ok(p.z<6.33);assert.ok(Math.abs(p.x-3)<.001)
 })

@@ -11,8 +11,12 @@ function CinemaStraw({tip=CINEMA_STRAW_TIP}){
 }
 export default function CafeDrinkModel({drink}){
  if(drink.cocktailId)return <BookCocktailModel drink={drink}/>
- const iced=drink.vessel==='glass',h=iced?.38:.23,r=iced?.105:.13
+ const iced=drink.vessel==='glass',h=iced?(drink.zeroProof?.32:.38):drink.vessel==='cup'?.182:.23,r=iced?(drink.zeroProof?.123:.105):drink.vessel==='cup'?.146:.13
  return <group>
+ {drink.garnish&&<group position={[0,h*.92,0]}>
+  {drink.garnish==='시나몬'?<mesh rotation={[-Math.PI/2,0,0]}><torusGeometry args={[r*.48,.009,6,20]}/><meshStandardMaterial color="#f5debb"/></mesh>:
+   [0,1,2].map(i=><mesh key={i} position={[(i-1)*.026,.006,r*.79]} rotation={[0,i*.69,.45]} scale={drink.garnish==='민트'?[.023,.011,.057]:[.024,.024,.024]}><sphereGeometry args={[1,10,7]}/><meshStandardMaterial color={drink.garnish==='민트'?'#699952':drink.garnish==='살구'?'#e9a15a':'#463965'}/></mesh>)}
+ </group>}
  {iced?<><mesh position={[0,h/2,0]}><BlenderPropGeometry kind="cylinder" args={[r,r*.82,h,24,1,true]}/><meshStandardMaterial color={iced?'#d4e7e0':'#f1e7d4'} transparent={iced} opacity={iced?.28:1} depthWrite={!iced} roughness={iced?.13:.35} side={2}/></mesh>
  <mesh position={[0,.015,0]}><BlenderPropGeometry kind="cylinder" args={[r*.82,r*.82,.03,24]}/><meshStandardMaterial color={iced?'#c9dcd6':'#e2d6bf'} roughness={.3}/></mesh>
  </>:<CeramicCup height={h} radius={r}/>}

@@ -66,6 +66,9 @@ export default function InteriorDetails(){return <group>
  <BrassChandelier/><Clock/>
  {[-3.1,2.4].map(z=><group key={z}><UpperShelf x={7.55} z={z}/></group>)}
  {[-7.3,7.3].map(x=><group key={x}><WallSconce x={x} y={4.1} z={2.65} rot={x<0?Math.PI/2:-Math.PI/2}/><WallSconce x={x} y={8.25} z={-2.6} rot={x<0?Math.PI/2:-Math.PI/2}/><WallSconce x={x} y={8.25} z={2.7} rot={x<0?Math.PI/2:-Math.PI/2}/></group>)}
- {[[7.3,-3.1,'ARTS'],[7.3,2.4,'LANGUAGES']].map(([x,z,title],i)=><group key={i}><Piece p={[x,GALLERY_HEIGHT+2.75,z]} s={[.08,.36,1.75]} c={mat.walnut}/><Text position={[x+(x>0?-.08:.08),GALLERY_HEIGHT+2.75,z]} rotation={[0,x>0?Math.PI/2:-Math.PI/2,0]} fontSize={.19} color="#f2dcae" anchorX="center">{title}</Text></group>)}
+ {[-3.1,2.4].map((z,i)=><group key={z} position={[7.29,GALLERY_HEIGHT+2.96,z]}>
+  <Piece p={[0,0,0]} s={[.08,.36,1.75]} c={mat.walnut}/>
+  <Text position={[-.048,0,0]} rotation={[0,-Math.PI/2,0]} fontSize={.155} color="#f2dcae" anchorX="center">{i?'II  ·  RÊVERIE':'I  ·  IMPRESSION'}</Text>
+ </group>)}
  <Text position={[0,11.2,-6.78]} fontSize={.21} color="#916748" anchorX="center">THE GRAND LIBRARY</Text>
 </group>}

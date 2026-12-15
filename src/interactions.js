@@ -1,3 +1,5 @@
+import {nearestStation} from './arts/plan.js'
+import {artsSnapshot,plantStops} from './arts/collection.js'
 import {nearbyDreamStop} from './dream/atlas.js'
 import {spaActionAt} from './forestSpaLayout.js'
 import {canBoardTransport} from './transportState.js'
@@ -72,6 +74,16 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   if(Math.abs(s.level-7.2)<.1){const browse=cafeBrowseAction(s);if(browse)return browse}
   if(Math.abs(s.level-7.2)<.1&&world?.glassDoor&&near(0,-6.95,2.65))return {type:'glassDoor',label:!canToggleGlassDoor(world.glassDoor,s)?'유리문 회전 공간을 비워주세요':world.glassDoor.open?'온실 유리문 닫기':'온실 유리문 열기'}
   if(Math.abs(s.level-7.2)<.1&&near(0,-14,2.7))return {type:'gardenWater',label:'분수 물소리 켜고 끄기'}
+  const exhibit=nearestStation(s,{unlocked:artsSnapshot().unlocked,night:world?.time==='night'})
+  if(exhibit)return {type:'arts',station:exhibit.id,label:exhibit.label}
+  if(Math.abs(s.level-7.2)<.1&&s.z< -7.6&&Math.abs(s.x)<5.4){
+   let closest=null,best=1.53
+   for(const plant of plantStops){
+    const d=Math.hypot(s.x-plant.x,s.z-plant.z)
+    if(d<best){closest=plant;best=d}
+   }
+   if(closest)return {type:'arts',station:closest.id,label:'식물 관찰하기'}
+  }
   if(s.level===0&&world?.studyDoor){
    if(Math.abs(s.x)<1.3&&Math.abs(s.z+19)<3)return {type:'studyDoor',label:!canToggleStudyDoor(world.studyDoor,s)?'문 옆에서 한 걸음 물러나세요':world.studyDoor.open?'작업실 나무문 닫기':'작업실 나무문 열기'}
    if(s.x<6.9&&s.z<-19.3&&s.z>-29.3&&near(6.40,-25.9,2.2))return {type:'music',label:'LP 플레이어와 음악 열기'}

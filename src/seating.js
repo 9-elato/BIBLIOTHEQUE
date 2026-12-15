@@ -1,3 +1,4 @@
+import {ART_SEATS} from './arts/plan.js'
 import {DREAM_SEATS,REALMS} from './dream/atlas.js'
 import {SPA_SEATS} from './forestSpaLayout.js'
 import {ROOF_SEATS} from './atticAccess.js'
@@ -53,6 +54,7 @@ export const SEATS=[
  ...CINEMA_CHAIRS.map((p,i)=>({...seat(`cinema-recliner-${i}`,'극장 리클라이너 '+(i+1),p.x,p.z,0,p.level,.65,0,0,1.7),recliner:true})),
  {...seat(RAIN_BENCH.id,RAIN_BENCH.label,RAIN_BENCH.x,RAIN_BENCH.z,0,0,.61,0,.05),entry:RAIN_BENCH.entry},
  ...TAVERN_SEATS,
+ ...ART_SEATS.map(([id,label,x,z,turn,floor])=>seat(id,label,x,z,turn,floor,.62,0,.08,1.17)),
  ...ROOF_SEATS.map(s=>seat(s.id,s.label,s.x,s.z,s.turn,s.level,s.height,0,.08,1.1)),
  {...seat(COURT_BENCH.id,COURT_BENCH.label,COURT_BENCH.x,COURT_BENCH.z,COURT_BENCH.turn,COURT_BENCH.level,COURT_BENCH.height,0,.08,1.1),spa:true,canLie:true,lieTurn:0},
 ]

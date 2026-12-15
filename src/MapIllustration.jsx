@@ -21,6 +21,7 @@ export function Furniture({item:f}){
  else if(type==='oven'||type==='kiln')drawing=<>{box(w,d,{rx:Math.min(w,d)*.1,className:'map-stone'})}{box(w*.65,d*.62,{rx:Math.min(w,d)*.1,fill:type==='kiln'?'#777a73':'#bd9a68'})}<path d={`M${-w*.22} ${d*.28}H${w*.22}`} className="map-brass"/></>
  else if(type==='rug')drawing=<>{box(w,d,{rx:Math.min(w,d)*.22,className:'map-rug'})}{box(w*.87,d*.82,{rx:Math.min(w,d)*.17,fill:'none',className:'map-rug-border'})}</>
  else if(type==='cushion')drawing=<>{box(w,d,{rx:Math.min(w,d)*.22,className:'map-seat'})}<path d={`M${-w*.3} ${-d*.3}l${w*.6} ${d*.6}m${-w*.6} 0l${w*.6} ${-d*.6}`} opacity=".3"/></>
+ else if(type==='round')drawing=<><circle r={w/2} className="map-wood"/><circle r={w*.4} className="map-tabletop"/><circle r={w*.12} className="map-pot"/></>
  else if(['table','desk','counter','display','record'].includes(type)){
   drawing=<>{box(w,d,{rx:Math.min(w,d)*.08,className:type==='display'?'map-display':'map-wood'})}{box(w*.86,d*.76,{rx:Math.min(w,d)*.05,className:'map-tabletop'})}{type==='desk'?<><rect x={-w*.16} y={-d*.2} width={w*.25} height={d*.4} className="map-paper"/><path d={`M${-w*.035} ${-d*.2}v${d*.4}`}/><circle cx={w*.33} cy={-d*.18} r={Math.min(w,d)*.12} className="map-brass"/></>:type==='record'?<circle r={Math.min(w,d)*.32} fill="#797964"/>:Array.from({length:type==='display'?4:type==='counter'?3:1},(_,i)=><circle key={i} cx={w*(i-(type==='display'?1.5:type==='counter'?1:0))*.22} cy="0" r={Math.min(w,d)*.15} className="map-cup"/>)}</>
  }else if(type==='fireplace')drawing=<>{box(w,d,{className:'map-stone'})}{box(w*.65,d*.62,{fill:'#8e7c60'})}<path d={`M${-w*.18} ${d*.22}Q${-w*.32} 0 0 ${-d*.3}Q${-w*.04} 0 ${w*.12} ${-d*.14}Q${w*.35} ${d*.12} ${w*.18} ${d*.22}Z`} fill="#dcb56c" stroke="none"/></>
@@ -44,6 +45,10 @@ export default function MapIllustration({room,stackLayout}){
 export function PlanTree({x,y,size=1,season='none'}){return <g transform={`translate(${x} ${y}) scale(${size})`} className="map-tree"><ellipse cy=".7" rx="1.7" ry=".43" fill="#899568" opacity=".15"/><path d="M-.17.8.02-1.9M0-.2l-1-1.2M.04-.7l1.1-1.3" fill="none" stroke="#8c865b" strokeWidth=".14"/><path d="M-1.8-1.2C-2.7-1.9-2-2.7-1.3-2.8C-1.5-3.7-.4-4 .2-3.5C1-4.1 2-3.3 1.7-2.6C2.6-2.1 2.1-1 1.3-1C.4-.2-.7-.6-1.2-1Z" fill={season==='spring'?'#eab5c9':season==='autumn'?autumnTreeColor(x%3-1):season==='winter'?'#b9cabe':seasonProfile(season).leaf} opacity={season==='winter'&&x%2===0?0:.85}/><path d="M-1.6-2.2Q-.6-3.5.6-2.7T1.5-1.5" fill="none" stroke="#aeba80" strokeWidth=".45" opacity=".4"/></g>}
 
 export function MapLandscape({floor,texture,season,weather}){
+ if(floor===5)return <g className="plan-landscape">
+  <path d="M-7 15Q-5 11 5 13T21 16L25 4Q29 1 33 6T44 15L43 24Q42 28 35 27L-3 27Q-8 26-7 15Z" fill={`url(#${texture}-grass)`} opacity=".46"/>
+  {[[-6,12],[6,10.6],[14.6,11.4],[28,7],[39.5,10.6],[43.1,23]].map(([x,y],i)=><PlanTree key={i} x={x} y={y} size={.62} season={season}/>)}
+ </g>
  if(floor===4)return <g className="plan-landscape"><rect x="-38" y="58" width="45" height="59" rx="5" fill={`url(#${texture}-grass)`}/><path d="M-9 55V115M-13 82.25H-16" stroke="#ede1ca" strokeWidth="6" fill="none"/>{[[-36,70],[-32,111],[6,72],[6,83],[6,94],[6,105]].map(([x,y],i)=><PlanTree key={i} x={x} y={y} size={.65} season={season}/>)}</g>
  if(floor===0)return <g className="plan-landscape">
   <path d="M27 7C39 10 47 3 57 3S74 7 85 5C98 3 98 15 96 23S101 37 96 45L97 70C96 77 96 88 94 97S86 108 73 109C57 113 41 110 29 109S4 109 3 98C0 88 4 82 3 74S1 55 3 46C4 37 8 32 12 23S20 11 27 7Z" fill={`url(#${texture}-grass)`}/>

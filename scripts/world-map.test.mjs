@@ -12,13 +12,14 @@ await build({entryPoints:['src/WorldMap.jsx'],outfile:file,bundle:true,platform:
 const {default:WorldMap,floorForZone}=await import(pathToFileURL(file).href)
 after(()=>rm(dir,{recursive:true,force:true}))
 test('storybook directory preserves accessible destinations on all floors',async()=>{
- for(let floor=0;floor<5;floor++){
+ for(let floor=0;floor<6;floor++){
   const html=renderToStaticMarkup(React.createElement(WorldMap,{floor,zone:'저택 정원',stackLayout:{end:45},onFloor(){},onTravel(){},onClose(){}}))
   assert.ok(html.includes('role="tabpanel"'))
   assert.ok(html.includes('지도 기호'));assert.ok(!html.includes('공간 바로 이동'));assert.ok(!html.includes('공간 목록'))
   assert.ok(html.includes('class="map-art"')||html.includes('class="map-art" transform'))
   assert.ok(!html.includes('NaN'))
-  assert.equal((html.match(/data-map-game=/g)||[]).length,[2,2,0,0,0][floor])
+  assert.equal((html.match(/data-map-game=/g)||[]).length,[2,2,0,0,0,2][floor])
+  if(floor===5){assert.match(html,/데뷔탕트 살롱/);assert.match(html,/발레 연습실/);assert.doesNotMatch(html,/초현실주의 아틀리에/)}
   assert.ok(html.includes('미니게임'))
   if(floor===0){
    for(const name of ['작은 골목으로','서가','동쪽 잔디 들판','바다 마루','정원 산책로'])assert.ok(html.includes(name))

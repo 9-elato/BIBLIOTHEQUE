@@ -46,6 +46,7 @@ export function animateFoxAvatar(model,t,dt,moving,pose={}){
   const sign=foxSide(o.name)
   o.position.copy(p);o.rotation.copy(r);o.scale.copy(s)
   if(o.name.startsWith('Boot')){
+   if(pose.arts){o.position.y+=Math.max(0,pose.arts.step*sign)*.16;o.position.z+=pose.arts.step*sign*.21}
    const feet=pose.bathFeet||0
    o.position.z+=Math.sin(t*10)*.15*walk*sign+a*.3*(1-feet)
    o.position.y+=Math.max(0,Math.cos(t*10)*sign)*.09*walk-.10*feet

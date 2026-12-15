@@ -1,3 +1,7 @@
+import {SeasonContext} from './SeasonContext.js'
+import {plantStops,plantType,PLANTS,artsSnapshot,subscribeArts} from './arts/collection.js'
+import {click,Hoop,Orb,TimeShadows} from './arts/Decor.jsx'
+import {Portal} from './arts/Exhibits.jsx'
 import SeasonalGlass from './SeasonalGlass.jsx'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import {GREENHOUSE_FLOORS,slab} from './floorSurfaces.js'
@@ -25,15 +29,24 @@ function Label({text}){
  const map=useMemo(()=>{const c=document.createElement('canvas');c.width=256;c.height=80;const x=c.getContext('2d');x.fillStyle='#ad955c';x.fillRect(0,0,256,80);x.strokeStyle='#5d583b';x.strokeRect(5,5,246,70);x.font='bold 31px sans-serif';x.textAlign='center';x.fillStyle='#243b2c';x.fillText(text,128,50);return new THREE.CanvasTexture(c)},[text])
  useEffect(()=>()=>map.dispose(),[map]);return <mesh position={[0,.45,.34]} rotation={[-.4,0,0]}><BlenderPropGeometry kind="plane" args={[.52,.16]}/><meshStandardMaterial map={map}/></mesh>
 }
+const leafColors={
+ spring:['#64905a','#9db571'],summer:['#37694d','#609154'],
+ autumn:['#687845','#ae944d'],winter:['#527067','#88a693'],
+}
 function Plant({type='monstera',scale=1,x=0,z=0}){
+ const leaves=leafColors[React.useContext(SeasonContext)]||leafColors.summer
  const ref=useRef(),last=useRef(null);const palm=type==='palm',fern=type==='fern',banana=type==='banana';const height=palm?2.8:banana?2.1:fern?.65:1.15
  const shape=useMemo(()=>{const s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(-.38,.22,-.45,.7,0,1);s.bezierCurveTo(.45,.7,.38,.22,0,0);if(type==='monstera')for(const side of [-1,1])for(let i=0;i<3;i++){const h=new THREE.Path();h.absellipse(side*.13,.32+i*.16,.055,.045,0,Math.PI*2,true);s.holes.push(h)}return s},[type])
  useFrame(({clock})=>{if(ambientUpdateDue(ref.current,clock.elapsedTime,last.current)){last.current=clock.elapsedTime;ref.current.rotation.y=Math.sin(clock.elapsedTime*.35+x*.31+z*.23)*.018}})
  return <group scale={scale}><Tube p={[0,.26,0]} r={.46} top={GARDEN_POT_RADII.tropical} h={.52} c={palm||banana?'#b37c59':'#476550'}/><Tube p={[0,.535,0]} r={.48} h={.025} c="#4e4833"/><group ref={ref} userData={{noBatch:true}}><StaticBatch><Tube p={[0,.5+height/2,0]} r={palm?.075:.035} top={.025} h={height} c="#66714b"/>{Array.from({length:palm||fern?9:8},(_,i)=>{const a=i*2.4;return <group key={i} position={[0,.55+height*(palm?1:(.3+(i%4)*.18)),0]} rotation={[palm?1.35:fern?1.1:.8+(i%3)*.23,a,0]}>
- <B p={[0,.42,0]} s={[.025,.84,.025]} c="#7e8a52"/>{palm||fern?Array.from({length:8},(_,j)=>[-1,1].map(side=><mesh key={j+':'+side} position={[side*.14,.12+j*.12,0]} rotation={[0,0,-side*.7]} scale={[fern?.45:.6,palm?.65:.45,1]}><shapeGeometry args={[shape]}/><meshStandardMaterial color={j%2?'#477650':'#6c9259'} side={THREE.DoubleSide}/></mesh>)):<mesh scale={[banana?1.25:1.2,banana?1.65:1.05,1]}><shapeGeometry args={[shape]}/><meshStandardMaterial color={i%2?'#427655':'#72965e'} side={THREE.DoubleSide} roughness={.8}/></mesh>}
+ <B p={[0,.42,0]} s={[.025,.84,.025]} c="#7e8a52"/>{palm||fern?Array.from({length:8},(_,j)=>[-1,1].map(side=><mesh key={j+':'+side} position={[side*.14,.12+j*.12,0]} rotation={[0,0,-side*.7]} scale={[fern?.45:.6,palm?.65:.45,1]}><shapeGeometry args={[shape]}/><meshStandardMaterial color={leaves[j%2]} side={THREE.DoubleSide}/></mesh>)):<mesh scale={[banana?1.25:1.2,banana?1.65:1.05,1]}><shapeGeometry args={[shape]}/><meshStandardMaterial color={leaves[i%2]} side={THREE.DoubleSide} roughness={.8}/></mesh>}
  </group>})}</StaticBatch></group></group>
 }
-function Flowers({type,herb=false,name}){const colors={rose:'#dab4b1',hydrangea:'#b5b4cf',fuchsia:'#c58da4',begonia:'#e5c8ad',geranium:'#e0b3b1',daisy:'#f4e9ca',lavender:'#b3a2cd'};return <group><Tube p={[0,.23,0]} r={herb?.25:.4} top={herb?GARDEN_POT_RADII.herb:GARDEN_POT_RADII.flower} h={.46} c="#b48263"/><Tube p={[0,.47,0]} r={herb?.28:.41} h={.02} c="#554b36"/>{Array.from({length:herb?7:9},(_,i)=>{const a=i*2.4,x=Math.sin(a)*.22,z=Math.cos(a)*.22,y=.67+(i%3)*.12;return <group key={i}><B p={[x,y-.1,z]} s={[.018,.5,.018]} c="#60825b"/><Ball p={[x,y-.12,z]} s={[.13,.19,.1]} c={i%2?'#799468':'#4b7054'}/>{(!herb||type==='lavender')&&<group position={[x,y+.13,z]}>{[0,1,2,3,4].map(j=><Ball key={j} p={[Math.sin(j*1.257)*.07,0,Math.cos(j*1.257)*.07]} s={[.065,.04,.065]} c={colors[type]||'#ded3b2'}/>)}<Ball p={[0,.02,0]} s={[.04,.035,.04]} c="#c9aa62"/></group>}</group>})}{name&&<Label text={name}/>}</group>}
+function Flowers({type,herb=false,name}){
+ const season=React.useContext(SeasonContext)
+ const leaves=leafColors[season]||leafColors.summer
+ const blooms=season==='winter'?2:season==='autumn'?5:season==='spring'?9:7
+ const colors={rose:'#dab4b1',hydrangea:'#b5b4cf',fuchsia:'#c58da4',begonia:'#e5c8ad',geranium:'#e0b3b1',daisy:'#f4e9ca',lavender:'#b3a2cd'};return <group><Tube p={[0,.23,0]} r={herb?.25:.4} top={herb?GARDEN_POT_RADII.herb:GARDEN_POT_RADII.flower} h={.46} c="#b48263"/><Tube p={[0,.47,0]} r={herb?.28:.41} h={.02} c="#554b36"/>{Array.from({length:herb?7:9},(_,i)=>{const a=i*2.4,x=Math.sin(a)*.22,z=Math.cos(a)*.22,y=.67+(i%3)*.12;return <group key={i}><B p={[x,y-.1,z]} s={[.018,.5,.018]} c="#60825b"/><Ball p={[x,y-.12,z]} s={[.13,.19,.1]} c={leaves[i%2]}/>{i<blooms&&(!herb||type==='lavender')&&<group position={[x,y+.13,z]}>{[0,1,2,3,4].map(j=><Ball key={j} p={[Math.sin(j*1.257)*.07,0,Math.cos(j*1.257)*.07]} s={[.065,.04,.065]} c={colors[type]||'#ded3b2'}/>)}<Ball p={[0,.02,0]} s={[.04,.035,.04]} c="#c9aa62"/></group>}</group>})}{name&&<Label text={name}/>}</group>}
 function Vine({x,z}){return <group position={[x,0,z]}>{Array.from({length:16},(_,i)=><group key={i} position={[Math.sin(i*.8)*.16,1+i*.21,Math.cos(i*.8)*.1]}><B p={[0,0,0]} s={[.018,.3,.018]} c="#66794b" rot={[0,0,.25*Math.cos(i)]}/><Ball p={[.09*(i%2?1:-1),.07,0]} s={[.14,.07,.11]} c={i%2?'#5a8255':'#7e9965'}/></group>)}</group>}
 function Seat({s}){const bench=s.style==='bench',sofa=s.style==='sofa',w=bench?2.2:sofa?2.35:1.05;return <group position={[s.x,0,s.z]} rotation={[0,s.turn,0]}>
  {[-1,1].flatMap(a=>[-1,1].map(b=><B key={a+':'+b} p={[a*(w/2-.1),.27,b*.36]} s={[.06,.54,.06]} c={bench?iron:rattan}/>))}
@@ -54,6 +67,31 @@ function Glazing({x,z,w=2.2,turn=0,time,weather,event,lowSill=false}){const sill
  <mesh position={[0,center,0]}><BlenderPropGeometry kind="plane" args={[w-.04,4.4-sill]}/><meshStandardMaterial color="#d4e8de" transparent opacity={.07} side={THREE.DoubleSide} depthWrite={false}/></mesh>
  {Array.from({length:Math.ceil(w/1.2)+1},(_,i)=>-w/2+i*w/Math.ceil(w/1.2)).map(x=><B key={x} p={[x,center,.04]} s={[.06,4.4-sill,.09]} c={iron}/>)}{[sill,2.3,4.4].map(y=><B key={y} p={[0,y,.05]} s={[w,.06,.1]} c={iron}/>)}<B p={[0,2.7,.06]} s={[w,.025,.025]} c={brass}/>
  </group>}
+function BotanicalCollection({time}){
+ const state=React.useSyncExternalStore(subscribeArts,artsSnapshot,artsSnapshot)
+ const season=React.useContext(SeasonContext)
+ const growth=({spring:1.03,summer:1.17,autumn:.95,winter:.81})[season]||1
+ return <group userData={{noBatch:true}}>
+  {plantStops.map(({id,k,i,x,z})=>{
+   const type=plantType(k,i,state,season,time),specimen=PLANTS[type],rare=!!specimen.when
+   return <group key={id} position={[x,.014,z]} onClick={click(id)} scale={[1,growth,1]} name={specimen.name}>
+    <StaticBatch key={type+season}>
+     {k==='tropical'?<Plant type={type} x={x} z={z} scale={TROPICALS[i].scale}/>:<Flowers type={type} herb={k==='herb'||rare} name={k==='herb'||rare?specimen.name:null}/>}
+     {rare&&<group position={[0,1.29,0]}>
+      {Array.from({length:5},(_,j)=><group key={j} rotation={[0,0,j*2*Math.PI/5]}>
+       <Orb p={[0,.175,0]} s={[.079,.214,.06]} c={({star:'#fff4c6',tide:'#88d6d2',ember:'#ee9b54',rime:'#c6dbee'})[type]} lit={time==='night'}/>
+       <B p={[0,.19,.064]} s={[.009,.32,.009]} c={brass}/>
+      </group>)}
+      {[-1,1].map(a=><Orb key={a} p={[a*.16,-.34,0]} r={[0,0,-a*.71]} s={[.094,.24,.063]} c="#afc6b7"/>)}
+     </group>}
+    </StaticBatch>
+   </group>
+  })}
+  {state.unlocked&&<Portal id="glass" p={[0,0,-30]}/>}
+  {season==='autumn'&&<StaticBatch>{Array.from({length:42},(_,i)=><Orb key={i} p={[Math.sin(i*1.32)*3.91,.032,-8-i*.5]} s={[.109,.012,.055]} r={[0,i,0]} c={i%2?'#ab7534':'#c39f47'}/>)}</StaticBatch>}
+  <TimeShadows time={time} x={0} z={-18.2}/>
+ </group>
+}
 function MeadowStairPortal(){
  const p=GREENHOUSE_MEADOW_PORTAL,top=4.4
  return <group position={[p.x,0,p.z]} rotation={[0,-Math.PI/2,0]}>
@@ -92,7 +130,8 @@ export default function Greenhouse({time,weather,event,door,active,playerPositio
  {GREENHOUSE_FLOORS.map(({id,rect})=><B key={id} {...slab(rect)} c={stone}/>)}
  {Array.from({length:23},(_,j)=>Array.from({length:10},(_,i)=><B key={j+':'+i} p={[-4.78+i*1.06,.005,-7.3-j]} s={[1.03,.015,.97]} c={(i+j)%3?'#d5d5c7':'#bec4bb'}/>))}
  <group scale={[1,GREENHOUSE_HEIGHT_SCALE,1]}>
- {[-1,1].map(a=><group key={a}>{GREENHOUSE_SIDE_PANELS.map(({z,w})=><Glazing key={z} x={a*5.35} z={z} w={w} lowSill={a<0&&z< -20} turn={-a*Math.PI/2} time={time} weather={weather} event={event}/>)}
+ {[-1,1].map(a=><group key={a}>{(a<0?GREENHOUSE_SIDE_PANELS:[{z:-10.61,w:.78},{z:-7.44,w:1.28},GREENHOUSE_SIDE_PANELS[1]]).map(({z,w})=><Glazing key={z} x={a*5.35} z={z} w={w} lowSill={a<0&&z< -20} turn={-a*Math.PI/2} time={time} weather={weather} event={event}/>)}
+ {a>0&&<B p={[5.35,3.23,-9.15]} s={[.066,2.34,2.14]} c="#c9e1d5" opacity={.19}/>}
  {(a<0?GREENHOUSE_ALCOVE_PANELS:GREENHOUSE_EAST_ALCOVE_PANELS).map(({z,w})=><Glazing key={z} x={a*8.5} z={z} w={w} turn={-a*Math.PI/2} time={time} weather={weather} event={event}/>)}
  {[GREENHOUSE_ALCOVE_FRONT,GREENHOUSE_ALCOVE_BACK].map(z=><Glazing key={z} x={a*6.9} z={z} w={3.2} turn={z===GREENHOUSE_ALCOVE_FRONT?Math.PI:0} time={time} weather={weather} event={event}/>)}
  <B p={[a*2.7,5.4,-18.55]} s={[5.82,.045,23.7]} rot={[0,0,-a*.37]} c="#d1e7dc" opacity={.18}/>
@@ -116,12 +155,10 @@ export default function Greenhouse({time,weather,event,door,active,playerPositio
  <group userData={{noBatch:true}}><Water active={active}/><Water pond active={active}/></group>
  {[-1,1].map(a=><group key={'path'+a}>{[-12,-13,-14,-15,-16].map((z,i)=><mesh key={z} position={[a*(2.05+(i%2)*.1),.03,z]} rotation={[-Math.PI/2,0,i*.4]}><BlenderPropGeometry kind="circle" args={[.42,6]}/><meshStandardMaterial color={i%2?'#c4c3b4':'#ded9c8'}/></mesh>)}</group>)}
  {FLOWERS.map(([x,z],i)=><group key={'moss'+i}>{[0,1,2,3].map(j=><Ball key={j} p={[x+Math.sin(j*2)*.48,.045,z+Math.cos(j*2)*.5]} s={[.2,.04,.16]} c={j%2?'#7d8d68':'#adb09a'}/>)}</group>)}
- {TROPICALS.map(p=><group key={p.name} position={[p.x,0,p.z]}><Plant {...p}/></group>)}
- {HERBS.map(p=><group key={p.name} position={[p.x,0,p.z]}><Flowers {...p} herb/></group>)}
- {FLOWERS.map(([x,z,type])=><group key={type} position={[x,0,z]}><Flowers type={type}/></group>)}
+ {[-9,-12,-15,-18,-21,-24,-27,-30].map(z=><group key={z} position={[0,7.62,z]} scale={[1,.7,1]}><Hoop p={[0,0,0]} w={5.3} t={.049} c={brass} arc={Math.PI}/></group>)}
  {GARDEN_SEATING.filter(s=>!s.id.endsWith('right')).map(s=><Seat key={s.id} s={s}/>)}
  <Tube p={[6.7,.025,-13]} r={1.35} h={.03} c="#9aab90"/>
 
 
- </StaticBatch></group>
+ </StaticBatch><BotanicalCollection time={time}/></group>
 }

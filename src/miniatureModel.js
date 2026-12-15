@@ -12,7 +12,7 @@ export function miniatureModel(source,{goods=false}={}){
    if(material.map||material.transparent)return material
    if(/Burgundy plush/i.test(name))return upholstery('#642b3b','plush')
    if(/Burgundy quilt/i.test(name))return upholstery('#642b3b','knit')
-   if(/Burgundy velvet/i.test(name))return upholstery('#642b3b','velvet')
+   if(/Burgundy velvet/i.test(name))return upholstery('#798b72','velvet')
    if(/Sewn piping/i.test(name))return upholstery(/book.?bar/i.test(object.name)?'#7a4050':'#b6a58d')
    if(/Warm cream fabric/i.test(name)){
     if(goods&&/ReadingGhost/i.test(source.name))return miniatureMaterial('#f0e5d1','ceramic')

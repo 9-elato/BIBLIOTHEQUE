@@ -13,7 +13,8 @@ export const GALLERY_RAILS=[
  {axis:'x',constant:4.58,start:-5.2,end:5.2},
  {axis:'x',constant:-6.65,start:-7.5,end:-1.5},
  {axis:'x',constant:-6.65,start:1.5,end:7.5},
- {axis:'x',constant:6.65,start:-7.5,end:7.5},
+ {axis:'x',constant:6.65,start:-7.5,end:-1.4},
+ {axis:'x',constant:6.65,start:1.4,end:7.5},
  {axis:'x',constant:5.28,start:-7.45,end:-7.35},
 ]
 export const GALLERY_RAIL_SOLIDS=GALLERY_RAILS.map((r,i)=>({

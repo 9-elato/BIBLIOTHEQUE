@@ -6,8 +6,8 @@ import {STAIRS} from './navigation.js'
 import {SPRING_POOL} from './basementLayout.js'
 import {mapMiniGames} from './mapMiniGames.js'
 
-const floorNames=['1층','2층','3층','지하','골목']
-const lines={'북쪽 복도':['북쪽','복도'],'작은 지붕 쉼터':['작은 지붕','쉼터']}
+import {floorNames} from './worldMapLayout.js'
+const lines={'북쪽 복도':['북쪽','복도'],'작은 지붕 쉼터':['작은 지붕','쉼터'],'아트 갤러리':['아트','갤','러','리'],'중층 갤러리':['중층','갤러리']}
 const rectProps=([l,r,t,b])=>({x:l,y:t,width:r-l,height:b-t})
 export const currentMapRoom=(r,zone)=>(r.id==='cafe'&&(zone==='북카페'||zone.startsWith('BOOk')))||zone===r.name||(r.id==='estate'&&zone==='저택 정원')
 export const mapDestination=room=>room.id||(['개인 작업실','향과 차의 방'].includes(room.name)?'corridor':null)
@@ -44,7 +44,8 @@ function StairTreads({stair}){
 function labelSize(room,floor){
  if(floor===4)return room.id==='gift-shop'?.65:room.id==='pottery'?.72:room.id==='candy-shop'?.84:room.id==='leaky-cauldron'?1.05:.95
  if(floor===0)return room.name==='향과 차의 방'?1.8:['북쪽 복도','현관'].includes(room.name)?2.15:2.7
- if(floor===1)return room.id==='mezzanine'?.85:1.3
+ if(floor===1)return ['mezzanine','grandStair','paintings'].includes(room.id)?.85:1.25
+ if(floor===5)return room.id==='belvedere'?.92:1.3
  if(floor===2)return room.name==='작은 지붕 쉼터'?.53:room.kind==='covered'?.7:.86
  return room.id?.startsWith('spa-')&&room.space[1]-room.space[0]<6?.6:room.id==='springcourt'?.63:.9
 }

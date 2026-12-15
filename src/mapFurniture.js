@@ -1,3 +1,5 @@
+import {ART_SEATS,ART_SOLIDS,ROOMS,inBounds,LOFT,TABLE_POSITIONS,station} from './arts/plan.js'
+import {artsSnapshot} from './arts/collection.js'
 import {SPA_ROOMS,SPA_ONSEN,SPA_FIXTURES} from './forestSpaLayout.js'
 import {SOFAS,DESKS,makeStacks} from './layout.js'
 import {ALLEY_SHOPS,shopFixtures,shopBounds,shopPoint} from './villageLayout.js'
@@ -26,6 +28,18 @@ const furniture=(bounds,items,inset=[.06,.06,.06,.06])=>({bounds,items,inset})
 // fixed fixtures mirror the meshes in LoungeRoom, CoastalStudy and AtticComfort.
 export function roomFurniture(room,stackLayout={}){
  const id=room.id,name=room.name
+ if(ROOMS[id]&&name===ROOMS[id][0]){
+  const bounds=ROOMS[id][1]
+  const fixtures=ART_SOLIDS.filter(s=>s.floor===LOFT&&inBounds((s.rect[0]+s.rect[1])/2,(s.rect[2]+s.rect[3])/2,bounds))
+  const props=fixtures.map(s=>rectItem(s.id,ART_SEATS.some(([key])=>s.id==='arts-'+key)?'sofa':s.id.includes('scores')?'shelf':s.id.includes('barre')?'counter':'table',s.rect))
+  if(id==='movement')for(const key of ['yoga','stretch','weights','pilates']){
+   const {x,z}=station(key)
+   props.push(item(key,'rug',x,z,2.72,1.51))
+  }
+  if(id==='salon')props.push(item('salon-table','round',...TABLE_POSITIONS[artsSnapshot().table],1.32,1.32))
+  return furniture(bounds,props)
+ }
+ if(id==='arcade'&&name==='온실 회랑')return furniture(room.space,[item('arcade-seat','sofa',12.8,-7.99,2.24,.8,{seats:2})])
  const shop=ALLEY_SHOPS.find(s=>s.id===id)
  if(shop)return furniture(shopBounds(shop),shopFixtures(shop).map(f=>{const [x,z]=shopPoint(shop,f.x,f.z);return item(shop.id+'-'+f.id,f.type,x,z,f.w,f.d,{turn:shop.turn})}),[.08,.08,.22,.06])
  if(name==='북카페 영화관')return furniture([-34,-16,32,43],[item('cinema-screen','screen',-25,33,8,.35),...[-29,-24,-19].flatMap((x,i)=>[36,40].map(z=>item('cinema-'+i+'-'+z,'sofa',x,z,1.4,1.8,{seats:1})))])

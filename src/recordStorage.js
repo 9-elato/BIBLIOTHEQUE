@@ -11,7 +11,7 @@ export function draftStorage(){
   removeItem(key){this.setItem(key,null)}
  }:localStorage
 }
-export const RECORD_KEYS=['mll-camera-v2','mll-editor-drafts','mll-personal-books-v1','mll-environment-v2','mll-journey-introduced','mll-last-visit','mll-walk-mode','mll-interface-v1','mll-quality','mll-dreaming-attic-v1','mll-forest-spa-v1','mll-library-archive-v1','mll-place-passport-v1','mll-scent-notes-v1','mll-book-links-v1','mll-movie-journal-v1','mll-writing-drafts-v1','mll-private-book-notes-v1','mll-cafe-reservations','mll-cinema-kit','mll-content-imports','mll-book-cafe','mll-library-attendance-v1','cafe-membership-v1','mll-future-letters-v1','mll-reading-seconds-v1','mll-world-note','mll-character','mll-study-lamp','mll-welcome-open','mll-book-placements']
+export const RECORD_KEYS=['mll-camera-v2','mll-editor-drafts','mll-personal-books-v1','mll-environment-v2','mll-journey-introduced','mll-last-visit','mll-walk-mode','mll-interface-v1','mll-quality','mll-house-of-arts-v1','mll-dreaming-attic-v1','mll-forest-spa-v1','mll-library-archive-v1','mll-place-passport-v1','mll-scent-notes-v1','mll-book-links-v1','mll-movie-journal-v1','mll-writing-drafts-v1','mll-private-book-notes-v1','mll-cafe-reservations','mll-cinema-kit','mll-content-imports','mll-book-cafe','mll-library-attendance-v1','cafe-membership-v1','mll-future-letters-v1','mll-reading-seconds-v1','mll-world-note','mll-character','mll-study-lamp','mll-welcome-open','mll-book-placements']
 const canonical=k=>k.startsWith('mll-book-placements-v1:')?'mll-book-placements':k
 const physical=k=>account?`library-account:${account}:${canonical(k)}`:k
 export function setRecordAccount(id){vault=null;account=id||''}
