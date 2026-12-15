@@ -1,0 +1,22 @@
+.app .manor-trigger{display:inline-flex;align-items:center;gap:6px;background:#334f45;color:#fff3d9;border:1px solid #b39963}
+.bw-journal,.bw-pages{font-family:inherit;color:#483729;text-align:left;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;box-sizing:border-box}
+.bw-journal{width:min(480px,94vw);max-height:min(78dvh,720px);overflow:auto;padding:0 22px 22px;background:linear-gradient(100deg,#fffaf0,#f7efde);border:1px solid #cdb68d;border-radius:18px;box-shadow:0 16px 52px #271a1547;overscroll-behavior:contain;scrollbar-width:thin}
+.bw-journal header{position:sticky;top:0;padding:16px 0 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c2a877;background:#fcf6e9;z-index:2;margin-bottom:14px}
+.bw-journal header small{font:11px Georgia,serif;color:#796039;letter-spacing:.13em}
+.bw-journal h2{font-size:21px;margin:0;color:#354e42}
+.bw-pages h4{font-size:16px;margin:2px 0;display:flex;gap:8px;align-items:center}
+.bw-journal p,.bw-pages p{white-space:pre-wrap;font-size:14px;margin:8px 0 12px}
+.bw-pages small{font-size:12px;color:#745738}
+.bw-journal blockquote{margin:16px 0;padding:12px 16px;background:#fffaf0;border-left:3px solid #bba173;line-height:1.85}
+.bw-pages article{border-top:1px solid #cab896;padding:12px 0}
+.bw-journal :is(button,input,select,textarea),.bw-pages :is(button,input,select,textarea){min-height:43px;font:inherit;font-size:14px;box-sizing:border-box;padding:8px 12px;max-width:100%;border:1px solid #cbb793;background:#fffaf0;color:#513e2d;border-radius:10px;min-width:0}
+.bw-journal :is(button,select),.bw-pages :is(button,select){cursor:pointer}
+.bw-pages nav,.bw-actions,.bw-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
+.bw-pages nav button{flex:auto;padding:7px 9px}
+.bw-journal button,.bw-pages button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.bw-journal button:is(:hover,[aria-pressed=true],.bw-primary),.bw-pages button:is(:hover,[aria-pressed=true],.bw-primary){background:#39574c;border-color:#39574c;color:#fff8e7}
+.bw-journal label,.bw-pages label{display:grid;font-size:13px;gap:3px;min-width:0;flex:1 1 135px}
+.bw-pages textarea{display:block;resize:vertical;width:100%;margin:12px 0;line-height:1.8}
+.bw-timetable{display:grid;gap:6px}.bw-timetable button{justify-content:space-between;padding:13px}
+.bw-timetable time{font:18px Georgia,serif;letter-spacing:.07em;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.bw-journal{max-height:81dvh;padding:0 12px 18px}.bw-journal :is(input,select,textarea),.bw-pages :is(input,select,textarea){font-size:16px}.bw-pages nav button{padding:6px;font-size:13px}}

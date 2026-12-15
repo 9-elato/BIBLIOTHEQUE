@@ -76,6 +76,11 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
     v.goal.set(s.x,9.65,s.z+Math.sign(s.z)*1.05)
     v.look.set(s.x*.25,1.2,.5)
    }
+   if(!special&&!manual&&third&&s.seated?.seat.id.startsWith('lounge-')&&prefs.autoLifestyle){
+    const mix=p.amount
+    v.goal.lerp(v.point.set(s.x+(s.x+13.8)*.16,2.35,s.z+1.42),mix)
+    v.look.lerp(v.point.set(-13.8,1.35,-5.9),mix)
+   }
    if(!special&&!manual&&third&&s.seated?.seat.id.startsWith('conservatory-')&&prefs.autoLifestyle){
     const t=s.seated.seat.turn
     v.goal.set(s.x+.28,9.02,s.z+.24)

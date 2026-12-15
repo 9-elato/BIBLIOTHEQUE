@@ -1,3 +1,4 @@
+import {BETWEEN_SPOTS,groundZone,worldAt,atShelter,inLane} from './between/plan.js'
 import {ARTS_SPOTS} from './arts/plan.js'
 import {cafeWalk,inCafe} from './cafeLayout.js'
 import {STATION} from './transportLayout.js'
@@ -24,8 +25,9 @@ export function genreOf(category) {
 }
 
 export const ROOM_SPOTS = {
+  ...BETWEEN_SPOTS,
   ...ARTS_SPOTS,
-  station:[STATION.boarding.x,STATION.boarding.z,0,Math.PI/2],
+  station:[STATION.boarding.x,STATION.boarding.z,0,-1.79],
   ...ALLEY_ROOM_SPOTS,
   'spa-dry':[10.6,10.4,-5.2,Math.PI/2],'spa-steam':[10.6,14.15,-5.2,Math.PI/2],'spa-clay':[10.5,17.9,-5.2,Math.PI/2],'spa-pool':[25.27,8.6,-5.2,Math.PI/2],'spa-deck':[20.2,22.4,-5.2,0],
   raincorridor:[24.1,-15.9,0,0],
@@ -38,8 +40,8 @@ export const ROOM_SPOTS = {
 }
 
 export const SOFAS = [
-  {x:-13.6,z:2.8,seats:6,turn:Math.PI,color:'#674044'},
-  {x:-9.2,z:-3.6,seats:3,turn:-Math.PI/2,color:'#425c4d'},
+  {x:-13.6,z:2.8,seats:6,turn:Math.PI,color:'#695443'},
+  {x:-9.2,z:-3.6,seats:3,turn:-Math.PI/2,color:'#556346'},
   {x:-17,z:.3,seats:2,turn:Math.PI/2,color:'#795740'},
   {x:-9.9,z:4.6,seats:1,turn:-Math.PI/2,color:'#76604b'}
 ]
@@ -88,6 +90,8 @@ const SOLIDS = [
 ]
 
 export function canWalk(x,z,{end,gateReady,entranceOpen,verandaDoor}) {
+  if(x<-300)return !!worldAt(x,z)
+  if(atShelter(x,z)||inLane(x,z))return true
   if(onSunkenGardenVoid(x,z))return false
   const scent=scentRoomWalk(x,z,gateReady);if(scent!==null)return scent
   const cafe=cafeWalk(x,z);if(cafe!==null)return cafe
@@ -127,6 +131,8 @@ export function canWalk(x,z,{end,gateReady,entranceOpen,verandaDoor}) {
 }
 
 export function zoneAt(x,z,end) {
+  const special=groundZone(x,z)
+  if(special)return special
   if(inScentRoom(x,z))return '향과 차의 방'
   if(inCafe(x,z))return '북카페'
   const alley=alleyZone(x,z);if(alley)return alley

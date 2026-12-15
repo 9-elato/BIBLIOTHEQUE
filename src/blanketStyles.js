@@ -7,7 +7,7 @@ export const BLANKETS={
  movement:cut('#768e78','knit',.046,.023,.14,.087),
  atelier:cut('#887cb4','plush',.072,.029,.16,.095),
  cinema:cut('#514968','velvet',0,.016,.09,0),
- lounge:cut('#a5594f','knit',0,.022,.09,.045),
+ lounge:cut('#e4c77f','knit',0,.022,.09,.045),
  bookbar:cut('#642b3b','plush',.10,.035,.20,0),
  study:cut('#536556','linen',-.03,.012,.085,.057),
  veranda:cut('#779fa4','linen',.026,.013,.145,.088),

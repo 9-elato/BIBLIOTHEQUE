@@ -1,3 +1,4 @@
+import {BETWEEN_SEATS} from './between/plan.js'
 import {ART_SEATS} from './arts/plan.js'
 import {DREAM_SEATS,REALMS} from './dream/atlas.js'
 import {SPA_SEATS} from './forestSpaLayout.js'
@@ -26,7 +27,7 @@ function point(x,z,turn,side,front){
 function seat(id,label,x,z,turn,level,height,side=0,front=.24,approach=1.12){
   return {id,label,turn,level,height,anchor:point(x,z,turn,side,front),entry:point(x,z,turn,side,approach)}
 }
-const sofaNames=['버건디 긴 소파','딥그린 소파','가죽 소파','독서 안락의자']
+const sofaNames=['월넛 긴 소파','올리브 소파','가죽 소파','독서 안락의자']
 export const SEATS=[
  ...SPA_SEATS,
  ...DREAM_SEATS,
@@ -54,6 +55,7 @@ export const SEATS=[
  ...CINEMA_CHAIRS.map((p,i)=>({...seat(`cinema-recliner-${i}`,'극장 리클라이너 '+(i+1),p.x,p.z,0,p.level,.65,0,0,1.7),recliner:true})),
  {...seat(RAIN_BENCH.id,RAIN_BENCH.label,RAIN_BENCH.x,RAIN_BENCH.z,0,0,.61,0,.05),entry:RAIN_BENCH.entry},
  ...TAVERN_SEATS,
+ ...BETWEEN_SEATS.map(([id,label,x,z,turn,floor])=>seat(id,label,x,z,turn,floor,.62,0,.08,1.17)),
  ...ART_SEATS.map(([id,label,x,z,turn,floor])=>seat(id,label,x,z,turn,floor,.62,0,.08,1.17)),
  ...ROOF_SEATS.map(s=>seat(s.id,s.label,s.x,s.z,s.turn,s.level,s.height,0,.08,1.1)),
  {...seat(COURT_BENCH.id,COURT_BENCH.label,COURT_BENCH.x,COURT_BENCH.z,COURT_BENCH.turn,COURT_BENCH.level,COURT_BENCH.height,0,.08,1.1),spa:true,canLie:true,lieTurn:0},

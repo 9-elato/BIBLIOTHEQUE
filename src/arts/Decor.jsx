@@ -111,7 +111,7 @@ export function Bouquet({p,season}){
  <Orb p={[.24,.72+.08*(i%3),0]} s={[.126,.115,.128]} c={i%3?theme.flower:ivory}/></group>)}</group>
 }
 export function Settle({seat}){
- const [id,,x,z,turn,y]=seat,w=id==='salon-seat'?2.58:id.startsWith('movement')||id.startsWith('arcade')?2.24:.87
+ const [id,,x,z,turn,y]=seat,w=id==='salon-seat'?2.58:id.startsWith('movement')||id.startsWith('arcade')||id.endsWith('-settle')?2.24:.87
  const tone=id.startsWith('salon')?rose:id.startsWith('atelier')?'#8f7b9b':sage
  return <group position={[x,y,z]} rotation={[0,turn,0]}>
   {[-1,1].flatMap(a=>[-1,1].map(b=><Rod key={a+'-'+b} p={[a*w*.4,.25,b*.28]} h={.5} top={.07} c={wood}/>))}

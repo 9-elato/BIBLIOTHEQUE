@@ -1,6 +1,7 @@
 import {SPA_ZONES} from './forestSpaLayout.js'
 import React,{useState,useRef,useEffect} from 'react'
 import FloorPlan,{MiniGameSymbol} from './FloorPlan.jsx'
+import {journal,subscribeJournal} from './between/journal.js'
 import {floors,floorNames} from './worldMapLayout.js'
 import {LOFT_ZONES,UPPER_ZONES} from './arts/plan.js'
 import {subscribeArts,artsSnapshot} from './arts/collection.js'
@@ -21,7 +22,8 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
  const fit=()=>{setZoom(1);viewport.current?.scrollTo?.({left:0,top:0})}
  useEffect(()=>{fit()},[floor])
  const arts=React.useSyncExternalStore(subscribeArts,artsSnapshot,artsSnapshot)
- const plan=floors(stackLayout.end,arts)[floor]
+ const between=React.useSyncExternalStore(subscribeJournal,journal,journal)
+ const plan=floors(stackLayout.end,arts,between)[floor]
  const travel=id=>onTravel(id==='greenhouse'?'conservatory':id)
  return <section className="world-map floating detailed-map" data-movable-panel role="dialog" aria-label="층별 공간 안내도">
   <div className="world-map-head"><strong>공간 안내도</strong><PanelMover name="지도 창" compact foldable={false}/><button onClick={onClose} aria-label="지도 닫기">×</button></div>

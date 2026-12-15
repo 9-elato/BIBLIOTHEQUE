@@ -42,6 +42,8 @@ function StairTreads({stair}){
 }
 
 function labelSize(room,floor){
+ if(room.discovered)return room.space[1]-room.space[0]<20?1.96:2.35
+ if(room.id==='station')return 2.08
  if(floor===4)return room.id==='gift-shop'?.65:room.id==='pottery'?.72:room.id==='candy-shop'?.84:room.id==='leaky-cauldron'?1.05:.95
  if(floor===0)return room.name==='향과 차의 방'?1.8:['북쪽 복도','현관'].includes(room.name)?2.15:2.7
  if(floor===1)return ['mezzanine','grandStair','paintings'].includes(room.id)?.85:1.25
@@ -78,6 +80,7 @@ export default function FloorPlan({plan,floor,zone='',onTravel,stackLayout,zoom=
    {plan.rooms.map((room,i)=><g key={i} clipPath={`url(#${prefix}-room-${i})`}><MapIllustration room={room} stackLayout={stackLayout}/></g>)}
    <path d={walls} className="plan-wall-outline" style={{strokeWidth:unit*.76}}/>
    <path d={walls} className="plan-wall-core" style={{strokeWidth:unit*.43}}/>
+   {floor===0&&plan.rooms.some(r=>r.id==='path')&&<path d="M32 88 Q43 76 29 76 C22 72 23 81 14 76" fill="none" stroke="#997849" strokeDasharray="1.2 1" strokeWidth=".48"/>}
    {plan.windows.map((window,i)=><PlanWindow key={i} window={window} unit={unit}/>)}
    {plan.doors.map((door,i)=><Door key={i} door={door} unit={unit}/>)}
    {floor===3&&<g className="map-spring-pool"><rect x={SPRING_POOL.x-SPRING_POOL.rx} y={SPRING_POOL.z-SPRING_POOL.rz} width={SPRING_POOL.rx*2} height={SPRING_POOL.rz*2} rx={unit*1.1} className="map-pool-rim"/><rect x={SPRING_POOL.x-SPRING_POOL.rx+unit*.6} y={SPRING_POOL.z-SPRING_POOL.rz+unit*.6} width={SPRING_POOL.rx*2-unit*1.2} height={SPRING_POOL.rz*2-unit*1.2} rx={unit*.8} className="map-pool"/>{[5,9,13].map(y=><path key={y} d={`M${SPRING_POOL.x-1.35} ${y}q.6-.35 1.2 0t1.2 0`} className="map-water-line"/>)}</g>}

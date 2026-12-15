@@ -1,3 +1,5 @@
+import {WORLDS,BETWEEN_SEATS,STAND_X,STAND_Z} from './between/plan.js'
+import {journal} from './between/journal.js'
 import {ART_SEATS,ART_SOLIDS,ROOMS,inBounds,LOFT,TABLE_POSITIONS,station} from './arts/plan.js'
 import {artsSnapshot} from './arts/collection.js'
 import {SPA_ROOMS,SPA_ONSEN,SPA_FIXTURES} from './forestSpaLayout.js'
@@ -28,6 +30,18 @@ const furniture=(bounds,items,inset=[.06,.06,.06,.06])=>({bounds,items,inset})
 // fixed fixtures mirror the meshes in LoungeRoom, CoastalStudy and AtticComfort.
 export function roomFurniture(room,stackLayout={}){
  const id=room.id,name=room.name
+ if(room.discovered){
+  const p=WORLDS[id]
+  if(p){
+   const {x,z,w,d}=p,seat=BETWEEN_SEATS.find(([key])=>key==='reading-'+id)
+   const items=seat?[item(id+'-chair','chair',seat[2],seat[3],1,1,{turn:seat[4]}),item(id+'-desk','desk',x,z-d/2+2.5,3.2,1.8)]:[]
+   if(id==='unread'||id==='letters')for(const a of [-1,1])items.push(item(id+'-shelf-'+a,'shelf',x+a*(w/2-.34),z,.68,d-.7))
+   if(id==='passage')for(let i=-3;i<=3;i++)items.push(item('arch-'+i,'rug',x,z+i*4.6,3.42,1.33))
+   return furniture([x-w/2,x+w/2,z-d/2,z+d/2],items)
+  }
+  if(id==='shelter')return furniture([-15.5,-12.35,27.4,32.6],[item('platform-settle','sofa',-14.54,31,2.19,.73,{turn:Math.PI/2,seats:3})],[.03,.56,.31,.13])
+  if(id==='court')return furniture([-27,-15,35,45.5],[item('pond','round',-20.8,39.8,3.68,3.68),item('briar-settle','sofa',-24.8,42.6,2.2,.76,{seats:2,turn:Math.PI/2})])
+ }
  if(ROOMS[id]&&name===ROOMS[id][0]){
   const bounds=ROOMS[id][1]
   const fixtures=ART_SOLIDS.filter(s=>s.floor===LOFT&&inBounds((s.rect[0]+s.rect[1])/2,(s.rect[2]+s.rect[3])/2,bounds))
@@ -75,10 +89,11 @@ export function roomFurniture(room,stackLayout={}){
   item('study-rug','rug',-3.8,-24.3,3.2,3.6),item('study-north-desk','desk',0,-28.45,13.7,1.5),
   item('study-west-desk','desk',-6.15,-25.25,1.5,7),item('study-writing-chair','chair',0,-26.65,1.1,1,{turn:Math.PI}),
   item(STUDY_CHAIR.id,'chair',STUDY_CHAIR.x,STUDY_CHAIR.z,1.2,1.3),
+  item('pen-table','round',STAND_X[journal().stand],STAND_Z,.72,.72),
   item('study-window-bench','sofa',-5.4,-19.85,2.22,.82,{turn:Math.PI,seats:2}),
   rectItem('study-record-console','record',STUDY_RECORD_CONSOLE.rect),rectItem('study-lamp-table','table',STUDY_LAMP_TABLE.rect),
  ],[.06,.06,.25,.07])
- if(name==='향과 차의 방')return furniture(SCENT_ROOM.rect,SCENT_FIXTURES.map(f=>rectItem(f.id,f.kind==='perfume'?'display':'counter',f.rect)),[.09,.09,.49,.08])
+ if(name==='향과 차의 방')return furniture(SCENT_ROOM.rect,[...SCENT_FIXTURES.map(f=>rectItem(f.id,f.kind==='perfume'?'display':'counter',f.rect)),item('tea-circle','round',-4.6,-18.1,.85,.85),item('tea-seat','chair',-2.29,-18.11,.86,.86,{turn:-Math.PI/2})],[.09,.09,.49,.08])
  if(id==='veranda')return furniture([-20.5,-9,-13.7,-7.15],[
   item('veranda-rug','rug',-15,-11,8,4.2),item('veranda-tea','table',-15,-11,2.2,1.6),
   ...[-17.5,-12.5].map(x=>item('veranda-seat-'+x,'cushion',x,-11.8,1.25,1.25)),

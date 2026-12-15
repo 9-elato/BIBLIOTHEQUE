@@ -1,3 +1,5 @@
+import {closestStop} from './between/plan.js'
+import {journal} from './between/journal.js'
 import {nearestStation} from './arts/plan.js'
 import {artsSnapshot,plantStops} from './arts/collection.js'
 import {nearbyDreamStop} from './dream/atlas.js'
@@ -53,6 +55,9 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   if(shop?.kind==='pub'){const sitting=prepareSeat?prepareNearbySitting(s,world):null,seat=prepareSeat?sitting?.seat:nearbySeat(s,world);if(seat?.id.startsWith('tavern-'))return {type:'seat',seat,sitting,label:seat.label+'에 앉기'}}
   if(shop)return {type:'alleyShop',shopId:shop.id,label:shop.name+' 둘러보기'}
   const magazine=cafeBrowseAction(s);if(magazine?.type==='cafeMagazine')return magazine
+  const stop=closestStop(s,world||{},journal().found)
+  const observe=stop&&{type:'between',station:stop.id,label:stop.label}
+  if(stop?.id==='tea'&&world?.gateReady)return observe
   const scent=scentRoomAction(s);if(scent)return scent
   const spa=spaActionAt(s);if(spa)return spa
   const quiet=quietActionAt(s);if(quiet)return quiet
@@ -66,10 +71,11 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   const cafeSeat=inCafe?(prepareSeat?prepared?.seat:nearbySeat(s,world)):null
   if(inCafe&&!cafeSeat){const browse=cafeBrowseAction(s);if(browse)return browse}
   if(s.level===0&&world?.verandaDoor&&near(-10.2,-6.7,2))return {type:'verandaDoor',label:world.verandaDoor.open?'바다 마루 문 닫기':'바다 마루 문 열기'}
-  const rest=meadowRest(s)
-  if(rest&&Math.abs(s.level-rest.level)<.15)return {type:'seat',seat:rest,label:'잔디에 누워 하늘 보기'}
   const seat=inCafe?cafeSeat:prepareSeat?prepared?.seat:nearbySeat(s,world)
   if(seat)return {type:'seat',seat,sitting:prepared,label:seat.bathing?'따뜻한 숲 온천에서 반신욕하기':seat.label+(seat.canLie?'에서 쉬기':seat.recliner?'에서 영화 감상하기':heldBook?'에 앉아 읽기':'에 앉기')}
+  if(observe&&s.z>12.22)return observe
+  const rest=meadowRest(s)
+  if(rest&&Math.abs(s.level-rest.level)<.15)return {type:'seat',seat:rest,label:'잔디에 누워 하늘 보기'}
   if(Math.abs(s.level-ATTIC_HEIGHT)<.1&&near(ATTIC_TELESCOPE.x,ATTIC_TELESCOPE.z,ATTIC_TELESCOPE.range))return {type:'telescope',label:'망원경으로 달과 별자리 살펴보기'}
   if(Math.abs(s.level-7.2)<.1){const browse=cafeBrowseAction(s);if(browse)return browse}
   if(Math.abs(s.level-7.2)<.1&&world?.glassDoor&&near(0,-6.95,2.65))return {type:'glassDoor',label:!canToggleGlassDoor(world.glassDoor,s)?'유리문 회전 공간을 비워주세요':world.glassDoor.open?'온실 유리문 닫기':'온실 유리문 열기'}
@@ -101,6 +107,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
     const shelf=s.level===0?bookcases.find(p=>near(p.x,p.z,2.25)):null
     if(shelf)return {type:'place',label:'이 책장 빈 칸에 꽂기',target:{kind:'shelf',genre:shelf.genre,slot:shelf.slot}}
   }
+  if(observe)return observe
   if (s.level===0) {
     if (Math.abs(s.x)<2.4&&s.z>8.8&&s.z<15.3&&
       !(s.z>10.1&&s.z<12.05&&(entranceOpen?Math.abs(s.x)<1.8:Math.abs(s.x)>.65&&Math.abs(s.x)<1.8)))

@@ -12,7 +12,7 @@ for(const gateReady of [true,false])test(`automated furniture tour completes all
  }
  assert.equal(t.running,false);assert.equal(t.results.length,SEATS.length)
  assert.equal(t.results.filter(r=>r.result.startsWith('실패')).length,0,JSON.stringify(t.results))
- assert.equal(t.results.filter(r=>r.result.startsWith('건너뜀')).length,gateReady?0:3)
+ assert.deepEqual(t.results.filter(r=>r.result.startsWith('건너뜀')).map(r=>r.id).sort(),gateReady?[]:SEATS.filter(seat=>seat.id.startsWith('study-')).map(seat=>seat.id).sort())
 })
 test('tour timeout returns to a verified floor position instead of dropping inside a cushion',()=>{
  const s={x:0,z:23,level:0,yaw:0,bodyYaw:0,pitch:0,keys:new Set()}

@@ -1,3 +1,5 @@
+import {journal} from './between/journal.js'
+import {BETWEEN_SOLIDS,groundZone,STAND_X,STAND_Z} from './between/plan.js'
 import {artsHeight,artsFloorName,ART_SOLIDS,TABLE_POSITIONS,LOFT} from './arts/plan.js'
 import {artsSnapshot} from './arts/collection.js'
 import {DREAM_FIXTURES,dreamFloor} from './dream/atlas.js'
@@ -68,6 +70,7 @@ export const FURNITURE=[
  ...ALLEY_SOLIDS,
  ...GROUND_SHELL_SOLIDS,
  ...OUTDOOR_TRANSITION_SOLIDS,
+ ...BETWEEN_SOLIDS,
  ...STUDY_FURNITURE_SOLIDS,
  ...SCENT_SOLIDS,
  ...ROOF_RAILS,
@@ -112,6 +115,7 @@ FURNITURE.forEach(item=>{if(item.floor===ATTIC_HEIGHT){item.rect[0]=atticX(item.
 // Scalar checks avoid creating an expanded rectangle for every obstacle, every step.
 // Read the live list so temporary blockers and furniture relocation remain supported.
 function occupied(x,z,y){
+  if(y===0&&Math.abs(z-STAND_Z)<.63&&x>1.6&&x<6.2&&Math.hypot(x-STAND_X[journal().stand],z-STAND_Z)<.36+PLAYER_RADIUS)return true
   if(y===LOFT&&x<8.5&&z>13.2){
     const [tx,tz]=TABLE_POSITIONS[artsSnapshot().table]
     if(Math.hypot(x-tx,z-tz)<.66+PLAYER_RADIUS)return true
@@ -214,6 +218,7 @@ export function movePlayer(position,dx,dz,world,scratch){
   return next
 }
 export function floorName(x,z,y){
+ if(Math.abs(y)<.12){const special=groundZone(x,z);if(special)return special}
  const arts=artsFloorName(x,z,y)
  if(arts)return arts
  if(Math.abs(y-ROOF_REST.level)<.15&&ROOF_REGIONS.some(r=>inRect(x,z,r)))return '서쪽 지붕 정원'
@@ -223,6 +228,7 @@ export function floorName(x,z,y){
   if(x>8.4&&Math.abs(z-MEADOW_STAIRS.from[2])<1&&y>.12&&y<GALLERY_HEIGHT-.12)return '온실 계단'
   if(y<-.12&&y>BASEMENT_HEIGHT+.12)return '지하 계단'
   if(y<=BASEMENT_HEIGHT+.12)return spaZone(x,z)
+  if(y>.12&&y<GALLERY_HEIGHT-.12&&inMeadow(x,z)&&Math.abs(y-meadowHeight(x,z))<.1)return '잔디 동산'
   if(y>.12&&y<GALLERY_HEIGHT-.12)return '중앙 계단'
   if(y>GALLERY_HEIGHT+.12&&y<ATTIC_HEIGHT-.12)return '다락 계단'
   if(y>=ATTIC_HEIGHT-.12)return z>6.35&&z<10.9&&Math.abs(x-atticX(-15.6))<4.14?'별빛 텐트 통로':z>6.35?'별빛 테라스':'다락방'

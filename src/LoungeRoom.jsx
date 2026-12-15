@@ -62,6 +62,7 @@ function UpholsteredSeat({item,maps}){
    <Box p={[a*(w/2-.09),.76,.04]} s={[.22,.42,1.03]} c={color} r={.085} map={maps.fabric}/>
    <mesh position={[a*(w/2-.09),.97,.04]} rotation={[Math.PI/2,0,0]} castShadow><BlenderPropGeometry kind="cylinder" args={[.12,.12,.88,18]}/><meshStandardMaterial color={color} map={maps.fabric} roughness={.84}/></mesh>
    {Array.from({length:8},(_,i)=><Ball key={i} p={[a*(w/2+.025),.61,.42-i*.12]} s={[.018,.018,.018]} metal={.6}/>)}
+   {!chair&&<SoftPad p={[a*(w/2-.174),1.152,-.117]} s={[.277,.405,.257]} c={a===1?'#efe0bc':'#e4c375'} seam/>}
    {chair&&<Box p={[a*(w/2-.08),1.32,-.20]} s={[.15,.63,.35]} c={color} map={maps.fabric} r={.07}/>}
   </group>)}
   {Array.from({length:seats},(_,i)=><group key={'tray-'+i} position={[(i-(seats-1)/2)*.72,0,tray.front]}>
@@ -97,6 +98,7 @@ function Fire({time}){
  </group>
 }
 function Fireplace({maps,time}){
+ const season=useContext(SeasonContext)
  return <group position={[-13.8,0,-5.9]}>
   <Box p={[0,1.45,-.53]} s={[4.28,2.9,.4]} c="#8f7862" r={.035}/>
   <Box p={[0,1.06,-.29]} s={[2.85,2.12,.08]} c="#261e1b"/>
@@ -117,7 +119,7 @@ function Fireplace({maps,time}){
    <Box p={[x,3.34,.06]} s={[.09,.22,.09]} c="#dac9a7"/>
    <Ball p={[x,3.48,.06]} s={[.027,.055,.027]} c="#ffd89a"/>
   </group>)}
-  <group userData={{noBatch:true}}><Fire time={time}/></group>
+  <group userData={{noBatch:true}}>{season!=='summer'&&<Fire time={time}/>}</group>
   {[-.9,.9].map(x=><Box key={x} p={[x,.34,.56]} s={[.06,.58,.06]} c="#38322b"/>)}
   <Box p={[0,.34,.56]} s={[1.9,.035,.035]} c="#38322b"/>
  </group>

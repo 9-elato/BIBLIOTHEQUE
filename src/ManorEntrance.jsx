@@ -47,6 +47,10 @@ function FrontDoor({open,onToggle,door,playerPosition}){
    <MeshBox p={[0,2.0,0]} s={[1.30,3.96,.17]} c={P.wood}/>
    <MeshBox p={[0,2.0,.107]} s={[1.10,3.74,.07]} c="#6e4b36"/>
    {[.76,1.63,2.50,3.35].map(y=><group key={y}><MeshBox p={[0,y,.15]} s={[.94,.72,.055]} c="#654533"/><MeshBox p={[0,y,.19]} s={[.84,.59,.04]} c="#77533b"/></group>)}
+   {[-1,1].map(a=><group key={a} position={[0,3.35,a>0?.225:-.096]} rotation={[0,a>0?0:Math.PI,Math.PI/4]}>
+    <MeshBox p={[0,0,0]} s={[.44,.44,.04]} c={P.brass} metalness={.62}/>
+    {[-1,1].flatMap(i=>[-1,1].map(j=><MeshBox key={i+'-'+j} p={[i*.1,j*.1,.024]} s={[.18,.18,.024]} c={i===j?'#91b7aa':'#e3bf7d'} roughness={.16}/>))}
+   </group>)}
    <Column p={[isLeft ? .50 : -.50,2.03,.25]} r={.052} h={.32} c={P.brass}/>
    <Round p={[isLeft ? .50 : -.50,2.03,.34]} r={.09} c={P.brass}/>
    {[-.39,.39].map(x=><MeshBox key={x} p={[x,2.0,.216]} s={[.04,3.7,.04]} c="#9e7752"/>)}
@@ -111,7 +115,7 @@ export default function ManorEntrance({open=false,onToggle=()=>{},season='spring
   <MeshBox p={[10.15,1,17.1]} s={[6.7,.08,.08]} c="#65533b"/>
   {[9,11,13,15,17].map(z=><MeshBox key={'well'+z} p={[6.8,.5,z]} s={[.08,1,.08]} c="#65533b"/>)}
   {[8,10,12,13.5].map(x=><MeshBox key={'edge'+x} p={[x,.5,17.1]} s={[.08,1,.08]} c="#65533b"/>)}
-  <MeshBox p={[0,-.05,20.5]} s={[3.8,.1,17]} c={weather==='rain'?'#929f98':'#c7b7a1'}/>
+  {/* The garden walk follows the stone ribbon in the first-floor grounds. */}
 
   {GARDEN_ROCKS.map(p=><Round key={p.x+':'+p.z} p={[p.x,.24,p.z]} r={.29} c={p.color}/>)}
   {/* The Blender estate supplies the masonry and roofs; keep the live door and lamps. */}
@@ -119,7 +123,7 @@ export default function ManorEntrance({open=false,onToggle=()=>{},season='spring
   {/* Ivy, porch, garden details */}
   <Ivy x={-9.1} z={12.15}/><Ivy x={9.1} z={12.15}/>
   {[-1,1].map(i=><group key={i}><Planter x={i*2.9} z={13.55}/><MeshBox p={[i*2.6,.23,14.75]} s={[.60,.42,2.4]} c="#c9baaa"/></group>)}
-  {/* A single continuous footpath, with grout lines raised above the paving to prevent z-fighting. */}{Array.from({length:24},(_,i)=><MeshBox key={i} p={[0,.008,12.15+i*.70]} s={[3.66,.012,.025]} c="#d8c5aa"/>)}
+
   <MeshBox p={[-5.45,1.12,13.4]} s={[.20,1.65,.22]} c={P.woodTrim}/><MeshBox p={[-5.45,1.88,13.56]} s={[.94,.58,.32]} c="#7b624c"/>
   <MeshBox p={[-5.45,1.87,13.77]} s={[.78,.30,.04]} c={P.brass} metalness={.4}/>
   <Vestibule evening={evening}/><GardenDetails season={season} weather={weather} evening={evening}/>

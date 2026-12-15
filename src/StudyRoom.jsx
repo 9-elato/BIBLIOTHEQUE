@@ -71,7 +71,7 @@ function StudyInterior({open,prepare,door,time,weather,event,onNotes,onMusic,onE
   {/* Finishes and a generous central route; all floor props have matching collision boxes. */}
   <StudyFloor texture={textures.floor}/>
   {[-1,1].map(side=><group key={side}>
-   {(side<0?[[-29.5,-19.1]]:[[-29.5,STUDY_EXIT.z-1],[STUDY_EXIT.z+1,-19.1]]).map(([a,b])=><group key={a}>
+   {(side<0?[[-29.5,-19.1]]:[[-29.5,STUDY_WINDOW[0]],[STUDY_WINDOW[1],STUDY_EXIT.z-1],[STUDY_EXIT.z+1,-19.1]]).map(([a,b])=><group key={a}>
     <B p={[side*7.03,.61,(a+b)/2]} s={[.10,1.2,b-a]} c="#493025"/>
     {side>0&&<mesh position={[side*7.025,4.4,(a+b)/2]} rotation={[0,-side*Math.PI/2,0]}><BlenderPropGeometry kind="plane" args={[b-a,6.2]}/><meshStandardMaterial map={textures.wall} roughness={1}/></mesh>}
    </group>)}
@@ -118,4 +118,4 @@ function StudyInterior({open,prepare,door,time,weather,event,onNotes,onMusic,onE
   {event==='halloween'&&<mesh position={[-3.6,1.24,-28.7]}><BlenderPropGeometry kind="sphere" args={[.24,12,10]}/><meshStandardMaterial color="#9e673d" roughness={1}/></mesh>}
  </StaticBatch><ScentRoom time={time} onOpen={onExperience}/></group>
 }
-import {STUDY_EXIT} from './eastMeadowLayout'
+import {STUDY_EXIT,STUDY_WINDOW} from './eastMeadowLayout'

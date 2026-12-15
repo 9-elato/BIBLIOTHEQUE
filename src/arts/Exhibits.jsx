@@ -8,7 +8,7 @@ import {UPPER,LOFT,ART_SEATS,SLOTS,markerVisible} from './plan.js'
 import {DRINKS,hanging} from './collection.js'
 import {printSource} from './artwork.js'
 const half=Math.PI/2
-function Print({work,w,h}){
+export function Print({work,w,h}){
  const [texture,setTexture]=useState(null),src=printSource(work)
  useEffect(()=>{
   let live=true
@@ -16,7 +16,7 @@ function Print({work,w,h}){
   return()=>{live=false;map.dispose()}
  },[src])
  const aspect=texture?.image?.width/texture?.image?.height||4/3
- return <mesh position={[0,0,.092]}><planeGeometry args={[Math.min(w,h*aspect),Math.min(h,w/aspect)]}/><meshBasicMaterial map={texture} color={texture?'white':ivory} toneMapped={false}/></mesh>
+ return <mesh position={[0,0,.092]}><planeGeometry args={[Math.min(w,h*aspect),Math.min(h,w/aspect)]}/><meshBasicMaterial key={texture?.uuid||'paper'} map={texture} color={texture?'white':ivory} toneMapped={false}/></mesh>
 }
 export function Frames({state,time}){
  return SLOTS.map(([,label,x,z,turn,y=UPPER],i)=>{
