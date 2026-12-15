@@ -30,5 +30,5 @@ export function readingStateEntry(entry={},book,previousStatus,today=new Date().
   const row={...(open?last:{id:crypto.randomUUID(),start:book.status==='완독'?'':today,notes:''}),status:book.status,end:book.status==='완독'?book.completed||today:book.status==='읽기 포기'?today:''}
   if(open)history[history.length-1]=row;else history.push(row)
  }
- return {...entry,history,meta:{...entry.meta,country:book.country||'',language:book.language||'',movement:book.movement||'',publicationYear:book.publicationYear||'',status:book.status}}
+ return {...entry,history,meta:{...entry.meta,...Object.fromEntries(['isbn','edition','originalTitle','series','firstYear'].filter(k=>book[k]!=null).map(k=>[k,book[k]])),country:book.country||'',language:book.language||'',movement:book.movement||'',publicationYear:book.publicationYear||'',status:book.status}}
 }

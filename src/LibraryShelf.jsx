@@ -1,3 +1,5 @@
+import {lazy,Suspense} from 'react'
+const LiteraryIndex=lazy(()=>import('./LiteraryIndex.jsx'))
 import React,{useMemo,useRef,useState,useEffect} from 'react'
 import {GENRES} from './layout.js'
 import {STATUSES} from './data.js'
@@ -29,6 +31,7 @@ export default function LibraryShelf({books,placements,archive,onArchive,onPlace
  const addCollection=()=>{const name=collectionName.trim();if(!name||!selected.length)return;const id=crypto.randomUUID();if(onArchive(s=>({...s,collections:{...s.collections,[id]:{name,ids:[...new Set(selected)]}}}))){setCollection(id);setCollectionName('');setMessage('선택한 책을 컬렉션에 연결했습니다. 원본 책은 한 권씩 유지됩니다.')}}
  return <section className={'library-shelf '+(dragging?'is-dragging':'')} aria-label="서가 탐색">
   <p className="eyebrow">BIBLIOTHÈQUE · MY READING WORLD</p><h2>서가 <small>{filtered.length}권</small></h2>
+  <Suspense fallback={<p>문학 아카이브를 펼치는 중…</p>}><LiteraryIndex books={rows} archive={archive} onArchive={onArchive} owner={owner} onSelect={onSelect}/></Suspense>
   <div className="shelf-tools"><label>검색<input type="search" placeholder="제목·저자·키워드" value={search} onChange={e=>setSearch(e.target.value)}/></label><label>독서 상태<select aria-label="독서 상태" value={status} onChange={e=>setStatus(e.target.value)}><option value="">모든 책</option>{STATUSES.map(s=><option key={s}>{s}</option>)}</select></label><label>서가<select aria-label="서가" value={genre} onChange={e=>setGenre(e.target.value)}><option value="">모든 서가</option>{GENRES.map(g=><option value={g.id} key={g.id}>{g.name}</option>)}</select></label>
   <label>분류 기준<select aria-label="분류 기준" value={facet} onChange={e=>{setFacet(e.target.value);setValue('')}}>{[['author','저자'],['publicationYear','출판 연도'],['country','국가'],['language','원어'],['movement','문학 사조'],['category','장르']].map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label><label>분류 값<select aria-label="분류 값" value={value} onChange={e=>setValue(e.target.value)}><option value="">전체</option>{values.map(v=><option key={v}>{v}</option>)}</select></label><label>컬렉션<select aria-label="컬렉션" value={collection} onChange={e=>setCollection(e.target.value)}><option value="">모든 컬렉션</option>{Object.entries(archive.collections).map(([id,c])=><option value={id} key={id}>{c.name}</option>)}</select></label>
   <label>보기 순서<select aria-label="보기 순서" value={sort} onChange={e=>setSort(e.target.value)}>{[['manual','수동 배치'],['title','제목순'],['author','저자순'],['year','출판 연도순'],['status','독서 상태순']].map(([v,n])=><option value={v} key={v}>{n}</option>)}</select></label></div>
