@@ -1,3 +1,4 @@
+import StoryWindow from './WindowLandscape.jsx'
 import ShelfBookInteraction from './ShelfBookInteraction.jsx'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import StacksSeatModel from './StacksSeatModel.jsx'
@@ -58,9 +59,33 @@ function Floor({x,z,w,d,c=oak,opening=false}) {
     {Array.from({length:Math.ceil(d/.75)-1},(_,i)=><Box key={i} p={[x,.001,z-d/2+(i+1)*.75]} s={[w,.008,.012]} c="#4b3026"/>)}
   </group>
 }
+function Marble({p,s}){
+ const texture=useMemo(()=>{
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=512
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='#d5c8b4';ctx.fillRect(0,0,512,512)
+  for(let i=0;i<70;i++){
+   ctx.strokeStyle=i%3?'#887b6a25':'#fffbee60'
+   ctx.beginPath()
+   for(let x=0;x<=512;x+=3){
+    const y=(i%10)*76-130+.42*x+18*Math.sin(x/38+i)+4*Math.cos(x/9+i)+Math.sin(x*5)
+    ctx.lineTo(x,y)
+   }
+   ctx.stroke()
+  }
+  ctx.strokeStyle='#907c5a';ctx.lineWidth=3;ctx.strokeRect(0,0,512,512)
+  const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(s[0]/1.6)),Math.max(1,Math.round(s[2]/1.6)))
+  return t
+ },[s[0],s[2]])
+ useEffect(()=>()=>texture.dispose(),[texture])
+ return <mesh position={p} receiveShadow><boxGeometry args={s}/><meshStandardMaterial map={texture} roughness={.42}/></mesh>
+}
 function RoomFloor({region,end=30,c=oak}){
  return groundRoomFloors(end).filter(f=>f.region===region).map(({id,rect})=>{
   const {p,s}=slab(rect,0,.27)
+  if(region==='hall')return <Marble key={id} p={p} s={s}/>
   return <Floor key={id} x={p[0]} z={p[2]} w={s[0]} d={s[2]} c={c}/>
  })
 }
@@ -293,6 +318,7 @@ export default function GroundFloor({sceneTime,event,layout,map,weather,time,ope
   return <group>
     {VESTIBULE_FLOORS.map(({id,rect})=><Box key={id} {...slab(rect,0,.27)} c={id.startsWith('sill')||id.startsWith('garden')?'#aa8360':'#76685c'}/>)}
     <RoomFloor region="hall" end={layout.end} c="#8a654a"/>
+    <StoryWindow position={[4.18,3.67,-6.61]} width={2.95} height={4.6} time={sceneTime||time} weather={weather}/>
     <Rug x={0} z={0} w={5.1} d={4.7} c="#684a41"/>
     {[-1,1].map(a=><group key={a}>
       <Wall x={a*4.79} z={-6.8} w={5.44} d={.28} h={7.2}/>

@@ -26,3 +26,39 @@
 .volume-list [aria-current=true]{background:#495e48;color:#fff9e9}
 .volume-panel article p{margin:.35em 0;white-space:pre-line}
 .volume-panel blockquote{margin:0;border-left:3px solid #94723a;padding:.8em;background:#fffaf0}
+
+.shelf-heading,.reader-actions,.analysis-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px}
+.shelf-heading{justify-content:space-between}
+.drawer .reader-actions{padding-right:48px;position:sticky;top:0;z-index:4;background:#fff8e9;padding-block:8px}
+.drawer .analysis-buttons :is(button,a),.drawer .reader-actions button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.5;white-space:normal;word-break:keep-all}
+.drawer .shelf-return{color:#4c5c3d;font-weight:600}
+@media(max-width:600px){.drawer .reader-actions,.drawer .analysis-buttons{display:grid;grid-template-columns:1fr;gap:6px}.drawer .reader-actions{position:static}.drawer .reader-actions button,.drawer .analysis-buttons :is(button,a){width:100%;margin:0}}
+
+.drawer .reader-summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:8px 0;color:#765e43}
+.drawer .reader-summary h2{margin:0;line-height:1.4;font-size:1.26em;color:#422e1f;overflow-wrap:anywhere}
+.drawer .reader-summary .record-save-status{margin:0;padding:2px 7px;line-height:1.45}
+.drawer .analysis-assistant{display:grid;gap:10px;margin:10px 0}
+.drawer .analysis-assistant .analysis-buttons,.drawer .analysis-assistant p{margin:0}
+.drawer .analysis-assistant .analysis-buttons a{background:#526750;color:ivory;text-decoration:none}
+.drawer .analysis-assistant :is(summary,label){line-height:1.6}
+.drawer .analysis-assistant textarea{margin-top:3px}
+.drawer .literary-archive{padding-top:0}
+.drawer .reader-actions button{font-size:14px}
+.drawer .book-detail-tabs{margin:12px 0}
+@media(max-width:600px){
+ .drawer .reader-actions{padding:0;margin-bottom:8px;grid-template-columns:1.1fr 1fr}
+ .drawer .reader-actions button{padding-inline:4px;font-size:13px}
+ .drawer .reader-actions svg{display:none}
+ .drawer .analysis-assistant .analysis-buttons{grid-template-columns:minmax(0,1fr)}
+ .app .drawer .book-detail-tabs{gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .app .drawer .book-detail-tabs button{padding-inline:1px;font-size:13px}
+}
+@media(max-width:355px){.app .drawer .book-detail-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.drawer .reader-actions{grid-template-columns:1fr}}
+
+.app .drawer .book-detail-tabs button{transition:none}
+.app .drawer .book-detail-tabs button[aria-pressed=true]{background:#435740;color:#fff9e9}
+.drawer .book-editor-layout>.shelf-return{grid-column:1/-1;justify-self:start;min-height:44px}
+.drawer .reader-actions{position:sticky;top:0;padding-right:56px}
+.drawer .reader-actions button{min-width:0}
+.drawer[data-panel-kind=reader]{scroll-padding-top:75px}
+@media(max-width:355px){.drawer .reader-actions{position:static;padding:0}}

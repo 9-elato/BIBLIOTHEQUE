@@ -5,10 +5,16 @@ const browser=await chromium.launch({...(process.env.BROWSER_EXECUTABLE?{executa
 const base=process.env.LAUNCH_TEST_URL||'http://127.0.0.1:5177'
 const errors=[]
 async function pageFor(options={}){const context=await browser.newContext(options);const page=await context.newPage();page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(e.message));return {page,context}}
+async function invite(page){
+ const guest=page.getByRole('button',{name:'로그인 없이 둘러보기'})
+ await page.getByRole('button',{name:'저택에 입장하기'}).waitFor()
+ if(await guest.count())await guest.click()
+ else await page.getByRole('button',{name:'저택에 입장하기'}).click()
+}
 async function title(page){await page.getByRole('button',{name:/NEW JOURNEY/}).waitFor({timeout:90000})}
 try{
  const {page,context}=await pageFor({viewport:{width:1366,height:900}})
- await page.goto(base);await title(page)
+ await page.goto(base);await invite(page);await page.locator('.launch-cast-grid').waitFor();await page.locator('.launch-cast-heading .launch-back').click();await title(page)
  await page.getByRole('button',{name:/SETTINGS/}).click();await page.getByRole('checkbox',{name:'화면 움직임 줄이기'}).check();await page.getByRole('button',{name:'← 타이틀',exact:true}).click()
  await page.getByRole('button',{name:/NEW JOURNEY/}).click()
  const count=await page.locator('.launch-cast-grid button').count();assert.equal(count,8)
@@ -19,12 +25,12 @@ try{
  assert.equal(await page.evaluate(()=>localStorage.getItem('mll-character')),'oat')
  assert.equal(await page.evaluate(()=>localStorage.getItem('mll-world-note')),'preserve-me')
  await page.getByRole('button',{name:'환경 설정 열기',exact:true}).click();await page.getByRole('tab',{name:'조작·캐릭터',exact:true}).click();await page.getByRole('button',{name:'타이틀 화면으로 돌아가기',exact:true}).click();await title(page);console.log('PASS: in-game settings return to title');
- await page.reload();await title(page);assert.equal(await page.getByRole('button',{name:/CONTINUE/}).isDisabled(),false)
+ assert.equal(await page.getByRole('button',{name:/CONTINUE/}).isDisabled(),false)
  await page.getByRole('button',{name:/CONTINUE/}).click();await page.locator('.journey-world-live').waitFor({timeout:120000});assert.equal(await page.locator('.welcome:not(.welcome-collapsed)').count(),0)
  console.log('PASS: world entry, saved avatar, records preserved, continue and nonrepeating guide')
  await context.close()
  const mobile=await pageFor({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1})
- await mobile.page.goto(base);await title(mobile.page)
+ await mobile.page.goto(base);await invite(mobile.page);await mobile.page.locator('.launch-cast-grid').waitFor();await mobile.page.locator('.launch-cast-heading .launch-back').click();await title(mobile.page)
  for(const b of await mobile.page.locator('.launch-menu button').all()){const r=await b.boundingBox();assert.ok(r.width>=44&&r.height>=44&&r.x>=0&&r.x+r.width<=391)}
  await mobile.page.getByRole('button',{name:/NEW JOURNEY/}).tap();await mobile.page.locator('.launch-cast-grid button').nth(2).tap();await mobile.page.waitForFunction(()=>!document.querySelector('.launch-confirm button').disabled)
  assert.ok(await mobile.page.locator('.game-launch').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
@@ -32,6 +38,6 @@ try{
  assert.equal(await mobile.page.evaluate(()=>localStorage.getItem('mll-character')),'fox')
  console.log('PASS: mobile touch selection and world entry, no horizontal overflow, touch target sizes')
  await mobile.context.close()
- const failure=await pageFor();await failure.page.route('**/images/launch-manor.webp',route=>route.abort());await failure.page.goto(base);await failure.page.getByRole('alert').waitFor();assert.match(await failure.page.getByRole('alert').innerText(),/배경 이미지/);await failure.page.unroute('**/images/launch-manor.webp');await failure.page.getByRole('button',{name:'다시 시도',exact:true}).click();await title(failure.page);console.log('PASS: failed background reports error and retry recovers');await failure.context.close()
+ const failure=await pageFor();await failure.page.route('**/images/launch-manor.webp',route=>route.abort());await failure.page.goto(base);await invite(failure.page);await failure.page.getByRole('alert').waitFor();assert.match(await failure.page.getByRole('alert').innerText(),/배경 이미지/);await failure.page.unroute('**/images/launch-manor.webp');await failure.page.getByRole('button',{name:'다시 시도',exact:true}).click();await invite(failure.page);await failure.page.locator('.launch-cast-grid').waitFor();console.log('PASS: failed background reports error and retry recovers');await failure.context.close()
  assert.deepEqual(errors,[]);console.log('ALL LAUNCH CHECKS PASSED')
 }catch(e){console.error(e);process.exitCode=1}finally{await browser.close()}

@@ -10,7 +10,7 @@ export default function AccountSettings({db,session,owner}){
   finally{setBusy(false)}
  }
  return <section className="account-settings"><h3>계정 로그인</h3>
- <p>같은 이메일 계정으로 PC·모바일의 개인 기록을 동기화합니다. 책 정보는 공개되며 개인 감상·메모는 본인 계정으로만 동기화합니다.</p>
+ <p>공개 서재의 원본과 기존 공유 목록을 관리하는 계정입니다. 소유자로 로그인해 저장한 책 정보는 공개됩니다. 개인 도서관에 기록하려면 첫 화면에서 접속 번호로 입장하세요.</p>
  {!db&&<p role="status">서버 연결 준비 중입니다. Supabase 프로젝트와 계정을 만든 뒤 배포 설정을 연결하면 아래 입력란을 사용할 수 있습니다. 현재 기록은 이 브라우저에 저장됩니다.</p>}
  {session?.user?<><p>{session.user.email} · {owner?'서재 소유자':'개인 기록 계정'}</p><button disabled={busy} onClick={async()=>{setBusy(true);try{const {error}=await db.auth.signOut();if(error)throw error}catch(error){setMessage(error.message)}finally{setBusy(false)}}}>로그아웃</button></>:<form className="login" onSubmit={login}>
  <label>이메일<input type="email" autoComplete="username" value={email} required disabled={!db||busy} onChange={e=>setEmail(e.target.value)}/></label>

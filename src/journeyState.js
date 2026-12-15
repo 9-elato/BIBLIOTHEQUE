@@ -6,7 +6,7 @@ export const BOOT_TASKS=[
  {id:'manor',label:'저택 외관 모델 준비'},
  {id:'character',label:'캐릭터 모델·애니메이션 준비'},
  {id:'presentation',label:'배경 이미지·화면·소리 설정 준비'},
- {id:'records',label:'사용자 기록 확인'},
+ {id:'records',label:'서가 · 독서 기록 · 문학 분석과 관계도 · 개인 아카이브 확인'},
 ]
 export function bootProgress(done){return Math.round(BOOT_TASKS.filter(task=>done.includes(task.id)).length/BOOT_TASKS.length*100)}
 export function storedJourney(storage){const id=storage.getItem('mll-character');return CHARACTER_PROFILES.some(p=>p.id===id)?id:null}

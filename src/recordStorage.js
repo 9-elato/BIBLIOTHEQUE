@@ -1,15 +1,27 @@
-let account=''
-export const RECORD_KEYS=['mll-dreaming-attic-v1','mll-forest-spa-v1','mll-library-archive-v1','mll-place-passport-v1','mll-scent-notes-v1','mll-book-links-v1','mll-movie-journal-v1','mll-writing-drafts-v1','mll-private-book-notes-v1','mll-cafe-reservations','mll-cinema-kit','mll-content-imports','mll-book-cafe','mll-library-attendance-v1','cafe-membership-v1','mll-future-letters-v1','mll-reading-seconds-v1','mll-world-note','mll-character','mll-study-lamp','mll-welcome-open','mll-book-placements']
+let account='',vault=null
+export function openVault(id,records){
+ account=id
+ vault=new Map(Object.entries(records))
+}
+export function inVault(){return vault!==null}
+export function draftStorage(){
+ return vault?{
+  getItem:key=>JSON.parse(recordStorage.getItem('mll-editor-drafts')||'{}')[key]??null,
+  setItem(key,v){const rows=JSON.parse(recordStorage.getItem('mll-editor-drafts')||'{}');if(v===null)delete rows[key];else rows[key]=v;recordStorage.setItem('mll-editor-drafts',JSON.stringify(rows))},
+  removeItem(key){this.setItem(key,null)}
+ }:localStorage
+}
+export const RECORD_KEYS=['mll-camera-v2','mll-editor-drafts','mll-personal-books-v1','mll-environment-v2','mll-journey-introduced','mll-last-visit','mll-walk-mode','mll-interface-v1','mll-quality','mll-dreaming-attic-v1','mll-forest-spa-v1','mll-library-archive-v1','mll-place-passport-v1','mll-scent-notes-v1','mll-book-links-v1','mll-movie-journal-v1','mll-writing-drafts-v1','mll-private-book-notes-v1','mll-cafe-reservations','mll-cinema-kit','mll-content-imports','mll-book-cafe','mll-library-attendance-v1','cafe-membership-v1','mll-future-letters-v1','mll-reading-seconds-v1','mll-world-note','mll-character','mll-study-lamp','mll-welcome-open','mll-book-placements']
 const canonical=k=>k.startsWith('mll-book-placements-v1:')?'mll-book-placements':k
 const physical=k=>account?`library-account:${account}:${canonical(k)}`:k
-export function setRecordAccount(id){account=id||''}
+export function setRecordAccount(id){vault=null;account=id||''}
 export function recordAccount(){return account}
 export function notifyRecords(){window.dispatchEvent(new Event('library-records-updated'))}
 export const recordStorage={
- getItem(k){return localStorage.getItem(physical(k))},
- setItem(k,v){localStorage.setItem(physical(k),v);window.dispatchEvent(new Event('library-records-dirty'))},
- removeItem(k){localStorage.removeItem(physical(k));window.dispatchEvent(new Event('library-records-dirty'))}
+ getItem(k){return vault?(vault.get(canonical(k))??null):localStorage.getItem(physical(k))},
+ setItem(k,v){if(vault)vault.set(canonical(k),String(v));else localStorage.setItem(physical(k),v);window.dispatchEvent(new Event('library-records-dirty'))},
+ removeItem(k){if(vault)vault.delete(canonical(k));else localStorage.removeItem(physical(k));window.dispatchEvent(new Event('library-records-dirty'))}
 }
-export function recordSnapshot(){return Object.fromEntries(RECORD_KEYS.map(k=>[k,recordStorage.getItem(k)]).filter(([,v])=>v!==null))}
-export function applySnapshot(snapshot){for(const k of RECORD_KEYS){if(typeof snapshot[k]==='string')localStorage.setItem(physical(k),snapshot[k]);else localStorage.removeItem(physical(k))}notifyRecords()}
+export function recordSnapshot(){if(vault)return Object.fromEntries(vault);return Object.fromEntries(RECORD_KEYS.map(k=>[k,recordStorage.getItem(k)]).filter(([,v])=>v!==null))}
+export function applySnapshot(snapshot){if(vault){openVault(account,snapshot);notifyRecords();return}for(const k of RECORD_KEYS){if(typeof snapshot[k]==='string')localStorage.setItem(physical(k),snapshot[k]);else localStorage.removeItem(physical(k))}notifyRecords()}
 export function guestSnapshot(){const result={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(RECORD_KEYS.includes(k)||k.startsWith('mll-book-placements-v1:')){result[canonical(k)]=localStorage.getItem(k)}}return result}

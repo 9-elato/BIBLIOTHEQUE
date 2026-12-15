@@ -27,10 +27,22 @@ try{
   await click('기록 저장')
  }
  await register()
- await click('문학 분석 도우미')
+ await p.getByText('복사한 답변으로 빈칸 채우기').waitFor()
  const result={bookTitle:'해변의 카프카 2',bookAuthor:'무라카미 하루키',synthesis:{volumes:[1,2],text:'통합 검증'},places:[{name:'도쿄',lat:35.68,lon:139.69,type:'배경'}],meta:{birthplace:'교토',country:'일본',language:'일본어',topics:'기억',firstYear:2002},characters:Array.from({length:12},(_,i)=>({name:i?'인물'+i:'카프카'})),relations:[{from:'카프카',to:'인물1',kind:'가족',label:'자매'}],sections:[{key:'period',text:'현대'}]}
- await p.getByLabel('분석 결과 붙여넣기').evaluate((el,v)=>{const data=new DataTransfer();data.setData('text/plain',JSON.stringify(v));el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}))},result)
-
+ const paste=p.getByRole('button',{name:'복사한 답변으로 빈칸 채우기'})
+ assert.equal(await p.getByRole('link',{name:'문학 분석 시작'}).count(),1)
+ if(width===320||width===768){
+  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{readText:async()=>{throw new Error('permission denied')}}}))
+  await paste.click()
+  await p.getByText('클립보드를 열 수 없습니다.',{exact:false}).waitFor()
+  assert.ok(await p.getByLabel('분석 결과 붙여넣기').evaluate(el=>el===document.activeElement))
+  await p.getByLabel('분석 결과 붙여넣기').evaluate((el,v)=>{const data=new DataTransfer();data.setData('text/plain',JSON.stringify(v));el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}))},result)
+ }else{
+  await p.context().grantPermissions(['clipboard-read','clipboard-write'])
+  await p.evaluate(v=>navigator.clipboard.writeText(JSON.stringify(v)),result)
+  await paste.click()
+ }
+ await p.getByRole('button',{name:'검토한 기록 저장'}).waitFor()
  assert.equal(await p.locator('.literary-meta input').first().inputValue(),'일본')
  await click('등장인물·관계도 · 12명')
  assert.equal(await p.locator('.cast-canvas g').count(),12)

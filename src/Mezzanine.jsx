@@ -10,7 +10,7 @@ import {GALLERY_HEIGHT,STAIRS,stairPoint} from './navigation'
 export {GALLERY_HEIGHT,ATTIC_HEIGHT} from './navigation'
 import * as THREE from 'three'
 
-const oak='#815539', trim='#c59b66', rail='#9b6746'
+const oak='#563628', trim='#c59b66', rail='#9b6746'
 function B({p,s,c=oak,rot=[0,0,0],onClick}){return <mesh position={p} rotation={rot} castShadow receiveShadow onClick={onClick}><BlenderPropGeometry kind="box" args={s}/><meshStandardMaterial color={c} roughness={.78}/></mesh>}
 function Plate({title,p,rotation=[0,0,0]}){return <Text position={p} rotation={rotation} color="#f6dfad" fontSize={.21} anchorX="center" maxWidth={3.3}>{title}</Text>}
 function HandRail({axis='z',constant=0,start=-6.5,end=6.5,level=GALLERY_HEIGHT,omit=[]}){const alongZ=axis==='z',length=end-start,amount=Math.max(2,Math.ceil(length/.35));return <group>

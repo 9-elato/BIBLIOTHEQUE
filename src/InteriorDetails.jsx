@@ -8,12 +8,13 @@ const mat={walnut:'#654332',mahogany:'#79513e',gold:'#bb9258',parchment:'#f1e3cd
 function Piece({p,s,c=mat.walnut,rot=[0,0,0]}){return <mesh position={p} rotation={rot} castShadow receiveShadow><BlenderPropGeometry kind="box" args={s}/><meshStandardMaterial color={c} roughness={.78}/></mesh>}
 function Rod({a,b,r=.04,c=mat.gold}){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),v=end.clone().sub(start),point=start.clone().add(end).multiplyScalar(.5);const rot=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());return <mesh position={point} quaternion={rot}><BlenderPropGeometry kind="cylinder" args={[r,r,v.length(),10]}/><meshStandardMaterial color={c} roughness={.5} metalness={.55}/></mesh>}
 function WallPortrait({x,y,z,color='#9b7d62'}){return <group><Piece p={[x,y,z]} s={[.92,1.10,.08]} c={mat.gold}/><Piece p={[x,y,z+.052]} s={[.78,.97,.04]} c="#5c655e"/><Piece p={[x,y-.23,z+.08]} s={[.46,.16,.04]} c={color}/><mesh position={[x,y+.12,z+.10]}><BlenderPropGeometry kind="sphere" args={[.20,10,8]}/><meshStandardMaterial color="#c9b99d"/></mesh></group>}
-function Clock(){return <group position={[-7.30,0,-3.28]}>
+function Clock(){return <group position={[6.74,0,-6.22]}>
  <Piece p={[0,1.22,0]} s={[.55,2.42,.50]}/><Piece p={[0,2.48,0]} s={[.78,.24,.68]} c={mat.mahogany}/>
  <mesh position={[0,1.9,.31]} rotation={[Math.PI/2,0,0]}><BlenderPropGeometry kind="cylinder" args={[.23,.23,.03,22]}/><meshStandardMaterial color={mat.parchment}/></mesh>
  <Rod a={[0,1.9,.36]} b={[0,2.03,.36]} r={.016} c="#413126"/>
  <Rod a={[0,1.9,.36]} b={[-.09,1.85,.36]} r={.018} c="#413126"/>
- <Piece p={[0,.18,0]} s={[.76,.16,.74]} c={mat.mahogany}/>
+ <Piece p={[0,.94,.255]} s={[.35,1.14,.035]} c="#30261c"/><Rod a={[0,1.5,.29]} b={[0,.65,.29]} r={.017}/><mesh position={[0,.65,.3]}><sphereGeometry args={[.125,16,12]}/><meshStandardMaterial color="#d8ab56" metalness={.55}/></mesh>
+ <Piece p={[0,.12,0]} s={[.76,.24,.74]} c={mat.mahogany}/>
  </group>}
 function LibraryLadder(){return <group position={[5.35,.12,-5.75]} rotation={[.12,0,-.18]}>
  {[-.36,.36].map(x=><Piece key={x} p={[x,2.2,0]} s={[.095,4.4,.10]} c={mat.mahogany}/>) }
@@ -62,7 +63,7 @@ function WindowSeat({x,z,rot=0}){return <group position={[x,0,z]} rotation={[0,r
  <Piece p={[-.45,1.0,.02]} s={[.44,.22,.38]} c={mat.green}/><Piece p={[.35,.96,-.06]} s={[.32,.18,.28]} c={mat.burgundy}/>
  </group>}
 export default function InteriorDetails(){return <group>
- <BrassChandelier/>
+ <BrassChandelier/><Clock/>
  {[-3.1,2.4].map(z=><group key={z}><UpperShelf x={7.55} z={z}/></group>)}
  {[-7.3,7.3].map(x=><group key={x}><WallSconce x={x} y={4.1} z={2.65} rot={x<0?Math.PI/2:-Math.PI/2}/><WallSconce x={x} y={8.25} z={-2.6} rot={x<0?Math.PI/2:-Math.PI/2}/><WallSconce x={x} y={8.25} z={2.7} rot={x<0?Math.PI/2:-Math.PI/2}/></group>)}
  {[[7.3,-3.1,'ARTS'],[7.3,2.4,'LANGUAGES']].map(([x,z,title],i)=><group key={i}><Piece p={[x,GALLERY_HEIGHT+2.75,z]} s={[.08,.36,1.75]} c={mat.walnut}/><Text position={[x+(x>0?-.08:.08),GALLERY_HEIGHT+2.75,z]} rotation={[0,x>0?Math.PI/2:-Math.PI/2,0]} fontSize={.19} color="#f2dcae" anchorX="center">{title}</Text></group>)}
