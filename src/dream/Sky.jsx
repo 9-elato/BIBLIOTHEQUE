@@ -1,0 +1,80 @@
+import React,{useMemo,useRef} from 'react'
+import {useFrame} from '@react-three/fiber'
+import {BackSide,Color} from 'three'
+import {Ball,Post,Ring} from './Workshop.jsx'
+import {SKY_LEVEL} from './atlas.js'
+import {natureMood} from '../natureMood.js'
+import StaticBatch from '../StaticBatch.jsx'
+
+const palettes={
+ morning:['#567bad','#f1cfaf'],noon:['#477eb0','#e6ecf4'],
+ evening:['#343466','#f4a886'],night:['#0b1034','#495778']
+}
+export function Stars({radius=45,count=680,galaxy=false}){
+ const root=useRef()
+ const vertices=useMemo(()=>Float32Array.from(Array.from({length:count},(_,i)=>{
+  const a=i*2.3999,h=Math.sin(i*35.163),r=radius*Math.sqrt(1-h*h)
+  if(galaxy){
+   const d=radius*(i/count),t=d*.37+i%3*2.094+.35*Math.sin(i*21)
+   return [d*Math.cos(t),h*(.58+d*.038),d*Math.sin(t)]
+  }
+  return [r*Math.cos(a),radius*h,r*Math.sin(a)]
+ }).flat()),[radius,count,galaxy])
+ useFrame((_,dt)=>{root.current.rotation.y+=dt*(galaxy?.026:.004)})
+ return <points ref={root} userData={{noCameraCollision:true}}><bufferGeometry><bufferAttribute attach="attributes-position" args={[vertices,3]}/></bufferGeometry><pointsMaterial size={galaxy?.095:.132} color={galaxy?'#c2b6ff':'#ffedc7'} fog={false} transparent opacity={.87} depthWrite={false}/></points>
+}
+export function Falling({weather,p=[0,0,0],span=[18,12,18]}){
+ const points=useRef(),rain=weather==='rain'
+ const data=useMemo(()=>Float32Array.from({length:660},(_,i)=>.495*Math.sin(i*4721.543+Math.cos(88*i)*24)),[])
+ useFrame(({clock})=>{
+  if(!points.current)return
+  const a=points.current.geometry.attributes.position
+  for(let i=0;i<a.count;i++)a.setY(i,1-((clock.elapsedTime*(rain?.86:.08)*(1+i%6*.07)+i*.778)%1))
+  a.needsUpdate=true
+ })
+ if(!rain&&weather!=='snow')return null
+ return <points position={p} scale={span} ref={points} frustumCulled={false}><bufferGeometry><bufferAttribute attach="attributes-position" args={[data,3]}/></bufferGeometry><pointsMaterial color={rain?'#a9cdea':'#fffdfa'} size={rain?.053:.105} transparent opacity={.85} depthWrite={false}/></points>
+}
+export function Planet({id,p,r=2}){
+ const rings=id==='rings',moon=id==='luna',root=useRef()
+ useFrame((_,dt)=>root.current.rotation.y+=dt*.072)
+ return <group position={p} scale={r} rotation={[.1,0,-.26]}><group ref={root}>
+ <Ball r={1} c={rings?'#d4ae81':moon?'#d7d3ca':'#ca8860'}/>
+ {moon?Array.from({length:22},(_,i)=><group key={i} rotation={[i*1.86,i*2.41,0]}><Ball p={[0,0,.974]} r={.046+(i%4)*.037} s={[1,1,.17]} c="#9496a5"/></group>):
+ Array.from({length:11},(_,i)=>{const y=(i-5)*.15;return <Ring key={i} p={[0,y,0]} r={Math.sqrt(1-y*y)-.021} w={.044+i%3*.011} c={i%2?'#edcba4':'#ad684c'}/>})}
+ {id==='storm'&&<Ball p={[.26,-.22,.936]} s={[1.7,.75,.32]} r={.126} c="#a84932"/>}
+ </group>{rings&&[1.26,1.42,1.57,1.68].map((v,i)=><Ring key={i} r={v} w={i===1?.094:.04} c={i%2?'#ad8b75':'#f6dfac'}/>)}</group>
+}
+export default function Sky({time,weather,season,space,storm,inside}){
+ const m=natureMood(time,weather,season),clouds=useRef(),night=time==='night',mist=weather==='fog'
+ const [zenith,horizon]=palettes[time]||palettes.noon
+ const cosmicHorizon=({morning:'#403468',noon:'#20406b',evening:'#4e2c53',night:'#080e28'})[time]||'#080e28'
+ const base=space?(mist?'#494969':weather==='cloudy'?'#262b46':cosmicHorizon):storm?'#304359':weather==='sunny'?horizon:m.horizon
+ const uniforms=useMemo(()=>({top:{value:new Color(space?'#060620':weather==='sunny'?zenith:m.sky)},bottom:{value:new Color(base)}}),[base,zenith,space,weather,m.sky])
+ useFrame((_,dt)=>{if(clouds.current)clouds.current.rotation.y+=dt*(storm?.05:.009)})
+ return <>
+ <color attach="background" args={[base]}/>
+ <fog attach="fog" args={[base,mist?4:space?14:11,mist?31:space?78:55]}/>
+ <hemisphereLight args={[night?'#d2d4ff':'#fff0e0','#78697b',night?1.03:1.7]}/>
+ <directionalLight position={[7,44,6]} color={m.sun} intensity={night?.81:1.7}/>
+ <group position={[0,SKY_LEVEL,0]} userData={{noCameraCollision:true}}>
+ <mesh><sphereGeometry args={[74,40,28]}/><shaderMaterial side={BackSide} depthWrite={false} uniforms={uniforms}
+ vertexShader="varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
+ fragmentShader={`uniform vec3 top,bottom;varying vec3 v;void main(){
+ float band=exp(-3.*abs(v.y-.32*v.x-.13));
+ gl_FragColor=vec4(mix(bottom,top,smoothstep(-.12,.76,v.y))+vec3(.035,.019,.055)*band,1.);
+ #include <colorspace_fragment>
+ }`}/></mesh>
+ {(space||m.evening&&weather==='sunny')&&<><Stars/><group position={[0,-6,0]} rotation={[.45,0,.21]}><Stars galaxy count={1400}/></group></>}
+ {!space&&<>
+ <Ball p={[-17,17,-34]} r={night?2.58:3.2} c={night?'#fff2d0':'#ffdfad'} m="lit"/>
+ <group ref={clouds}><StaticBatch revision={time+weather}>
+ {Array.from({length:42},(_,i)=><group key={i} rotation={[0,i*2.4,0]}>
+ <Ball p={[0,-5.6+Math.cos(i*8)*2.6,8+i%7*3]} r={1} s={[6.8,1.72+i%3*.42,4.37]} c={night?'#817f9e':i%2?'#f2e8e0':'#d0dce3'}/>
+ <Ball p={[1.5,3+i%7,31+i%4*2]} r={1} s={[6,1.7,4]} c={night?'#646587':'#eee6e3'}/>
+ <Post p={[0,-19,18+i%5*5]} h={24+i%6*2.54} b={10} r={.8} c={storm?'#294855':'#436258'} n={7}/>
+ </group>)}
+ </StaticBatch></group></>}
+ {inside?[-1,1].map(k=><Falling key={k} p={[0,0,k*(space?11:8)]} span={[17,11,2]} weather={weather}/>):<Falling weather={weather}/>}
+ </group></>
+}

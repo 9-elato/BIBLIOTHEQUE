@@ -1,3 +1,4 @@
+import {DREAM_FIXTURES,dreamFloor} from './dream/atlas.js'
 import {SPA_SOLIDS,spaZone} from './forestSpaLayout.js'
 import {onRainPaving} from './quietLayout.js'
 import {STATION_SOLIDS} from './transportLayout.js'
@@ -59,6 +60,7 @@ const upperRegions=[...GREENHOUSE_REGIONS,[-7.6,-5.3,-6.7,-4.85],[-7.6,-5.3,5.25
 // Bounds match the actual furniture footprints. Each box has its floor's height.
 export const FURNITURE=[
  ...SPA_SOLIDS,
+ ...DREAM_FIXTURES,
  ...STATION_SOLIDS,
  ...ALLEY_SOLIDS,
  ...GROUND_SHELL_SOLIDS,
@@ -124,6 +126,7 @@ function supported(regions,x,z){
 }
 
 export function walkHeight(x,z,previousY,world,flight=false){
+ if(world.realm)return dreamFloor(world.realm,x,z,previousY)
  if(!flight){
  if(Math.abs(previousY)<.18&&studyGardenDoorBlocks(x,z,world.gardenDoor))return null
  if(cafeWallBlocks(x,z,previousY))return null
@@ -210,7 +213,7 @@ export function floorName(x,z,y){
   if(y<=BASEMENT_HEIGHT+.12)return spaZone(x,z)
   if(y>.12&&y<GALLERY_HEIGHT-.12)return '중앙 계단'
   if(y>GALLERY_HEIGHT+.12&&y<ATTIC_HEIGHT-.12)return '다락 계단'
-  if(y>=ATTIC_HEIGHT-.12)return z>6.7?'별빛 테라스':'다락방'
+  if(y>=ATTIC_HEIGHT-.12)return z>6.35&&z<10.9&&Math.abs(x-atticX(-15.6))<4.14?'별빛 텐트 통로':z>6.35?'별빛 테라스':'다락방'
   if(y>=GALLERY_HEIGHT-.12&&z<-6.7)return '실내 온실'
   if(y>=GALLERY_HEIGHT-.12)return x>7.55?'북바':'2층 갤러리'
   return null

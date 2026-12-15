@@ -60,7 +60,7 @@ export function MapLandscape({floor,texture,season,weather}){
 }
 
 export function CoveredRoof({room,unit}){
- const [l,r,t,b]=room.space,w=r-l,rise=Math.min((b-t)*.3,unit*2.6),tent=room.id==='terrace'
+ const [l,r,t,b]=room.space,w=r-l,rise=Math.min((b-t)*.3,unit*2.6),tent=room.id==='tent'
  return <g className={'plan-roof'+(tent?' is-tent':'')}>
   <rect x={l} y={t} width={w} height={b-t} className="map-covered-floor"/>
   {Array.from({length:5},(_,i)=>{const x=l+w*(i+.15)/4.3;return <g key={i}><path d={`M${x} ${t+rise}V${b-unit*.5}`} className="map-roof-post"/><path d={`M${x} ${t+rise+unit*.9}l${unit*.6} ${-unit*.9}`} fill="none"/></g>})}

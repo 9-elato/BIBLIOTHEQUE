@@ -1,3 +1,4 @@
+import {BLANKETS} from './blanketStyles.js'
 import {isFoxFamily,isDogFamily,isGhostFamily} from './avatarCharacters.js'
 import {BufferGeometry,Float32BufferAttribute,Matrix4,Vector3} from 'three'
 import {clothThickness} from './clothThickness.js'
@@ -5,9 +6,17 @@ import bookbarQuilt from './generated/bookbarQuilt.json' with {type:'json'}
 // Fit once in avatar space. Conservatively rasterize the body's front surface;
 // the fitted cloth follows the same recline transform as the body afterwards.
 export function fitCinemaBlanket(model,inverse,character,profile='cinema'){
- const padded=profile==='bookbar',nx=padded?bookbarQuilt.nx:24,ny=padded?bookbarQuilt.ny:18,half=(isGhostFamily(character)?.65:isFoxFamily(character)?.53:.57)+(padded?.10:0),top=profile==='cinema-snack'?.32:isDogFamily(character)?.67:padded&&isGhostFamily(character)?.56:.61,bottom=padded?-.20:-.09
+ const padded=profile==='bookbar',lying=profile==='lying',cut=BLANKETS[profile]||BLANKETS.cinema
+ const nx=padded?bookbarQuilt.nx:24,ny=padded?bookbarQuilt.ny:18
+ const half=(isGhostFamily(character)?.65:isFoxFamily(character)?.53:.57)+cut.width
+ const top=profile==='cinema-snack'?.32:isDogFamily(character)?.67:padded&&isGhostFamily(character)?.56:.61,bottom=-cut.depth
  const z=new Float32Array((nx+1)*(ny+1)),positions=[],indices=[],uv=[]
- for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)z[j*(nx+1)+i]=.16+.49*(j/ny)**2
+ // Anchor the centre over the knees and let the edges hang. The mattress
+ // supports the long sleeping quilt once the body turns horizontal.
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+  const u=Math.abs(i*2/nx-1),t=j/ny
+  z[j*(nx+1)+i]=(lying?.29+.13*Math.sin(t*Math.PI)-.17*t:.16+.49*t*t)-cut.fall*u**3
+ }
  const matrix=new Matrix4(),v=new Vector3()
  model.updateWorldMatrix(true,true)
  model.traverse(mesh=>{
@@ -34,11 +43,12 @@ export function fitCinemaBlanket(model,inverse,character,profile='cinema'){
   let front=z[j*(nx+1)+i]
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(j+dj>=0&&j+dj<=ny&&i+di>=0&&i+di<=nx)front=Math.max(front,z[(j+dj)*(nx+1)+i+di])
   // On the fireplace sofas, drape in front of the rolled arms, not through them.
-  const fold=padded?bookbarQuilt.folds[j*(nx+1)+i]:.008*Math.sin(i*1.6+j*.3)**2
+  const edge=Math.abs(i*2/nx-1)
+  const fold=padded?bookbarQuilt.folds[j*(nx+1)+i]:(.008+cut.fall*.143*edge)*Math.sin(i*1.6+j*.3)**2
   positions.push(-half+2*half*i/nx,top-(top-bottom)*j/ny,Math.max(profile==='lounge'||padded?.42:0,front+(padded?.075:.05)+fold))
   uv.push(i/nx,j/ny)
   if(i<nx&&j<ny){const a=j*(nx+1)+i;indices.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}
  }
  const source=new BufferGeometry();source.setAttribute('position',new Float32BufferAttribute(positions,3));source.setAttribute('uv',new Float32BufferAttribute(uv,2));source.setIndex(indices);source.computeVertexNormals()
- const result=clothThickness(source,padded?bookbarQuilt.thickness:.016);source.dispose();return result
+ const result=clothThickness(source,padded?bookbarQuilt.thickness:cut.thickness);source.dispose();return result
 }

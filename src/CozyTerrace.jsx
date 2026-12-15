@@ -8,7 +8,7 @@ import StaticBatch from './StaticBatch'
 function Cushion({p,s,color='#cec0a4',rotation=[0,0,0]}){return <mesh position={p} rotation={rotation} scale={s}><BlenderPropGeometry kind="sphere" args={[1,20,12]}/><meshStandardMaterial color={color} roughness={.97}/></mesh>}
 function Plant({x,z,y=0}){return <group position={[x,y,z]}><mesh position={[0,.25,0]}><BlenderPropGeometry kind="cylinder" args={[.23,.17,.5,12]}/><meshStandardMaterial color="#82704b" roughness={.83}/></mesh>{[0,1,2,3,4].map(i=><mesh key={i} position={[Math.sin(i*2.4)*.16,.6+i*.06,Math.cos(i*2.4)*.16]} rotation={[.3,i,.3]} scale={[.14,.38,.09]}><BlenderPropGeometry kind="sphere" args={[1,8,6]}/><meshStandardMaterial color={i%2?'#5e7150':'#394e37'} roughness={1}/></mesh>)}</group>}
 export default function CozyTerrace({time}){
- const evening=time==='evening'
+ const evening=['evening','night'].includes(time)
  return <group><Suspense fallback={null}><TerraceFurnitureModel/></Suspense><StaticBatch revision={time}>
   <B p={[-5.5,.055,12.25]} s={[2.65,.06,3.7]} c="#a79777"/>
   <Plant x={7.05} y={1} z={10.75}/><Plant x={-7.1} z={13.5}/>

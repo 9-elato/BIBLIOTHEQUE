@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {SEATS,nearbySeat,startSitting,startStanding,advanceSeating,exitForSeat,seatGroundPathClear} from '../src/seating.js'
 import {walkHeight,movePlayer,FURNITURE} from '../src/navigation.js'
 import {interactionAt} from '../src/interactions.js'
+import {DREAM_SEATS} from '../src/dream/atlas.js'
 import {SPA_SEATS} from '../src/forestSpaLayout.js'
 const world={end:45,gateReady:true,entranceOpen:true}
 const origin=s=>({...s.entry,level:s.level,yaw:.6})
@@ -36,7 +37,7 @@ test('both garden benches are reachable from the path and allow walking after st
 })
 function finish(state){let result;for(let i=0;i<240;i++){result=advanceSeating(state,1/60);state=result.seating;if(!state||state.phase==='seated')return result}throw Error('transition did not finish')}
 test('all seat and bath approaches are reachable and select the correct seat',()=>{
- assert.equal(SEATS.length,61+SPA_SEATS.length)
+ assert.equal(SEATS.length,61+SPA_SEATS.length+DREAM_SEATS.length)
  assert.equal(new Set(SEATS.map(s=>s.id)).size,SEATS.length)
  for(const s of SEATS){assert.equal(walkHeight(s.entry.x,s.entry.z,s.level,world),s.level,s.id);assert.equal(nearbySeat(origin(s),world)?.id,s.id)}
 })

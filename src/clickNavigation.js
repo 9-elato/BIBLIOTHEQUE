@@ -1,5 +1,6 @@
 import {cafeLocal,cafeX,cafeZ,cinemaInside} from './cafeExpansion.js'
-import {movePlayer,walkHeight} from './navigation.js'
+import {ATTIC_DOOR_Z,ATTIC_MID_LANDING,ROOF_REST} from './atticAccess.js'
+import {ATTIC_HEIGHT,movePlayer,walkHeight} from './navigation.js'
 function* clearSegmentSteps(a,b,world){
  const length=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.max(1,Math.ceil(length/.12));let p={...a}
  for(let i=1;i<=steps;i++){if(i%32===0)yield;const x=a.x+(b.x-a.x)*i/steps,z=a.z+(b.z-a.z)*i/steps;const next=movePlayer(p,x-p.x,z-p.z,world);if(Math.hypot(next.x-x,next.z-z)>.015)return false;p=next}
@@ -13,6 +14,22 @@ function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.lev
  world={...world,cafeDoor:world.cafeDoor?{open:true,amount:1}:undefined,gardenDoor:world.gardenDoor&&world.gateReady?{open:true,amount:1}:world.gardenDoor}
  if(Math.hypot(goal.x-start.x,goal.z-start.z)>220||walkHeight(goal.x,goal.z,goal.level,world)===null)return null
  if(yield* clearSegmentSteps(start,goal,world))return [goal]
+ // A grid point on the jamb can pass a planning probe yet miss the top
+ // tread when replayed in smaller steps. Centre both turns on the landing.
+ const down=start.level===ATTIC_HEIGHT&&goal.level===ROOF_REST.level
+ if(usePortal&&(down||start.level===ROOF_REST.level&&goal.level===ATTIC_HEIGHT)){
+  const turns=[{x:-12.18,z:ATTIC_DOOR_Z,level:ATTIC_HEIGHT},{x:-9,z:ATTIC_DOOR_Z,level:ATTIC_MID_LANDING.level},{x:-9,z:.15,level:ROOF_REST.level}]
+  if(!down)turns.reverse()
+  const route=[]
+  let point=start
+  for(const endpoint of [...turns,goal]){
+   const segment=yield* clickPathSteps(point,endpoint,world,maxNodes,false)
+   if(!segment)return null
+   route.push(...segment)
+   point=endpoint
+  }
+  return route
+ }
  // Restart the search grid at the actual dogleg passage when crossing into
  // the cinema. A grid anchored in the cafe can miss the narrow seat aisles.
  // Both legs still use live wall, furniture and curtain collision checks.

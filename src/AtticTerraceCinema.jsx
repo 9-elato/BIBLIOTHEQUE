@@ -14,6 +14,7 @@ import {Box as B} from './GroundFloor'
 import CozyTerrace from './CozyTerrace'
 import StaticBatch from './StaticBatch'
 export default function AtticTerraceCinema({time,weather}){
+ const dusk=['evening','night'].includes(time)
  const season=useContext(SeasonContext),snow=hasSnowCover(season,weather)
  const earth=useTexture(import.meta.env.BASE_URL+'screens/attic-earth.webp')
  const [video,setVideo]=useState(''),[near,setNear]=useState(false),screen=useRef(),last=useRef(false),poll=useRef(0),point=useMemo(()=>new THREE.Vector3(),[])
@@ -34,9 +35,9 @@ export default function AtticTerraceCinema({time,weather}){
   {[-5.9,5.9].map(x=><B key={'rear-guard'+x} p={[x,.6,6.65]} s={[4,1.2,.10]} c="#775944"/>)}
   <B p={[0,.60,renovation.deckFront-.05]} s={[15.8,1.15,.025]} c="#cfdee0" opacity={GUARD.glassOpacity}/>
 
-  {[-4.5,3.5].map(x=><mesh key={x} position={[x,.12,renovation.deckFront-.55]}><BlenderPropGeometry kind="box" args={[.22,.18,.22]}/><meshStandardMaterial color="#e9c58b" emissive="#ffc778" emissiveIntensity={time==='evening'?1.5:.15}/></mesh>)}
+  {[-4.5,3.5].map(x=><mesh key={x} position={[x,.12,renovation.deckFront-.55]}><BlenderPropGeometry kind="box" args={[.22,.18,.22]}/><meshStandardMaterial color="#e9c58b" emissive="#ffc778" emissiveIntensity={dusk?1.5:.15}/></mesh>)}
   </StaticBatch>
-  {time==='evening'&&weather!=='rain'&&weather!=='snow'&&<points><bufferGeometry><bufferAttribute attach="attributes-position" args={[stars,3]}/></bufferGeometry><pointsMaterial size={.085} color="#fff0d1" sizeAttenuation/></points>}
+  {dusk&&weather==='sunny'&&<points><bufferGeometry><bufferAttribute attach="attributes-position" args={[stars,3]}/></bufferGeometry><pointsMaterial size={.085} color="#fff0d1" sizeAttenuation/></points>}
   {/* Suspended frame follows the roof slope and stays above the circulation aisle. */}
   {[-1.85,1.85].map(z=>{const top=atticRoofY(ATTIC_SCREEN[0])-.06,h=top-ATTIC_SCREEN[1];return <B key={'hanger'+z} p={[ATTIC_SCREEN[0],(top+ATTIC_SCREEN[1])/2,ATTIC_SCREEN[2]+z]} s={[.025,h,.025]} c="#8a7755"/>})}
   <group ref={screen} position={ATTIC_SCREEN} quaternion={q}>

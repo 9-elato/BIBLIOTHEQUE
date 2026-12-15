@@ -1,3 +1,4 @@
+import {nearbyDreamStop} from './dream/atlas.js'
 import {spaActionAt} from './forestSpaLayout.js'
 import {canBoardTransport} from './transportState.js'
 import {tavernActionAt} from './tavernState.js'
@@ -28,11 +29,20 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
     const action=interactionAt({...s,ride:null,level:s.ride.ground},{entranceOpen,gateReady,gateOpening,bookcases,heldBook,canPlace,world},false)
     return action&&['seat','ladder','quiet','meadowRest','verandaTea','verandaMeditation'].includes(action.type)?{type:'wait',label:'지상으로 내려온 뒤 이용할 수 있어요'}:action
   }
-  if(transportFor(s.character)!=='hover'&&canBoardTransport(s))return {type:'transport',label:'이동수단 탑승'}
+  if(!world?.realm&&transportFor(s.character)!=='hover'&&canBoardTransport(s))return {type:'transport',label:'이동수단 탑승'}
   if(s.ladder)return {type:'ladderExit',label:s.ladder.blocked?(s.ladder.phase==='boarding'?'탑승 경로 대기 중 · E 취소':'하차 공간 대기 중'):'W/S 오르내리기 · A/D 레일 사다리 이동 · E 내려오기'}
   if (s.seated) {
     if(s.seated.transitionBlocked)return {type:'wait',label:'이동 공간이 막혀 잠시 멈췄습니다 · 공간이 비면 이어집니다'}
     return s.seated.phase&&s.seated.phase!=='seated'?null:{type:'stand',label:s.seated.exitBlocked?'하차 공간이 막혀 있습니다 · 공간을 비운 뒤 다시 시도':s.seated.seat?.bathing?'온천에서 천천히 나오기':heldBook?'책을 들고 일어나기':'일어나기'}
+  }
+  if(world?.realm||Math.abs(s.level-10.6)<.1||Math.abs(s.level-7.8)<.1){
+    const stop=nearbyDreamStop(s,world?.realm)
+    const sitting=prepareSeat?prepareNearbySitting(s,world):null
+    const seat=prepareSeat?sitting?.seat:nearbySeat(s,world)
+    if(stop&&(!seat||Math.hypot(s.x-stop.at.x,s.z-stop.at.z)<Math.hypot(s.x-seat.entry.x,s.z-seat.entry.z)))
+      return {type:'dream',station:stop.id,label:stop.kind==='stairs'||/으로$|로$|돌아가기$/.test(stop.name)?stop.name:stop.name+(['door','portal','starDoor'].includes(stop.kind)?' 열기':' 살펴보기')}
+    if(seat)return {type:'seat',seat,sitting,label:seat.label+'에 앉기'}
+    if(world?.realm)return heldBook?{type:'read',label:'들고 있는 책 읽기'}:null
   }
   const factory=nearbyCandyStation(s);if(factory)return {type:'candyFactory',station:factory.id,label:factory.title}
   const tavern=tavernActionAt(s);if(tavern)return tavern

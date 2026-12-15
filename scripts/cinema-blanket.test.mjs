@@ -6,6 +6,7 @@ import {Box3,Texture,Matrix4,Mesh,MeshBasicMaterial,DoubleSide,Raycaster,Vector3
 import {prepareLabrador,animateLabrador,disposeLabrador} from '../src/labradorMotion.js'
 import {prepareFoxAvatar,animateFoxAvatar,disposeFoxAvatar} from '../src/foxAvatarMotion.js'
 import {isFoxFamily} from '../src/avatarCharacters.js'
+import {BLANKETS,blanketProfile} from '../src/blanketStyles.js'
 import {fitCinemaBlanket} from '../src/cinemaBlanket.js'
 import {positionCinemaCup} from '../src/cinemaActions.js'
 import {SOFAS} from '../src/layout.js'
@@ -13,6 +14,13 @@ import {LOUNGE_TRAY} from '../src/loungeRestLayout.js'
 import {BOOK_COCKTAILS,bookCocktail} from '../src/bookBarMenu.js'
 import {createSeatDrinkPose,poseSeatDrinkCup} from '../src/seatDrinkPose.js'
 import {avatarMouthPoint,createMouthProbe} from '../src/avatarHandPose.js'
+test('room throws vary by upholstery, thickness and fit',()=>{
+ const profiles=['attic-daybed','roof-reading-0','terrace-sofa','attic-settee','study-desk','cloud-bench','spa-rest-bench'].map(id=>BLANKETS[blanketProfile(id)])
+ assert.equal(new Set(profiles.map(p=>p.color)).size,profiles.length)
+ assert.equal(new Set(profiles.map(p=>p.weave)).size,4)
+ assert.ok(new Set(profiles.map(p=>p.width)).size>4)
+ assert.ok(new Set(profiles.map(p=>p.thickness)).size>4)
+})
 const loader=new GLTFLoader().register(()=>({name:'node-test-texture',loadTexture:()=>Promise.resolve(new Texture())}))
 for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_librarian'],['rabbit','rabbit_librarian'],['ghost','ghost_avatar']]){
  test(`${character}: fitted blanket clears seated body, has thickness and a bounded mesh cost`,async()=>{
@@ -34,6 +42,24 @@ for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_libra
    if(surface&&cover){assert.ok(cover.point.z>surface.point.z+.025,`${character}: cloth penetrates body at ${x},${y}`);checks++}
   }
   assert.ok(checks>60)
+  // The sleeping quilt must widen, stay above the character and keep
+  // matching vertex counts during the transition from sitting to lying.
+  const bed=fitCinemaBlanket(scene,new Matrix4(),character,'bed')
+  const quilt=fitCinemaBlanket(scene,new Matrix4(),character,'lying')
+  assert.equal(quilt.attributes.position.count,bed.attributes.position.count)
+  assert.ok(quilt.boundingBox.max.x>bed.boundingBox.max.x+.10)
+  assert.ok(quilt.boundingBox.min.y<bed.boundingBox.min.y-.21)
+  for(const style of ['bed','lying','study','cloud','roof']){
+   const fit=style==='bed'?bed:style==='lying'?quilt:fitCinemaBlanket(scene,new Matrix4(),character,style)
+   cloth.geometry=fit
+   for(let y=.035;y<.59;y+=.061)for(let x=-.38;x<.39;x+=.067){
+    ray.set(origin.set(x,y,2),direction)
+    const surface=ray.intersectObjects(body,false)[0],cover=ray.intersectObject(cloth,false)[0]
+    if(surface)assert.ok(cover&&cover.point.z>surface.point.z+.02,character+' '+style+' drape '+x+','+y)
+   }
+   fit.dispose()
+  }
+  cloth.geometry=g
   // The lower half of the glass must not cut through the fitted lap fabric.
   const mouth=new Vector3(0,isFoxFamily(character)?.73:.82,character==='labrador'?.527:.58),cup=new Vector3(),p=g.attributes.position
   for(let lift=0;lift<=1;lift+=.05){positionCinemaCup(cup,mouth,lift);for(let i=0;i<p.count;i++){

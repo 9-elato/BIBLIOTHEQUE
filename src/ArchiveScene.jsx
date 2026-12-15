@@ -1,3 +1,5 @@
+import {subscribeDream,dreamSnapshot,dreamClimate} from './dream/discoveries.js'
+import {REALMS,nearbyDreamStop,stopById} from './dream/atlas.js'
 import {visibleRaycastMeshes} from './visibleRaycast.js'
 import WorldEntryReady from './WorldEntryReady.jsx'
 import {createFlightCollision} from './flightCollision.js'
@@ -96,8 +98,11 @@ import {HallDetails} from './RoomDetails'
 import {SEATS,startSitting,startStanding,advanceSeating} from './seating'
 
 const MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
+const DreamStage=lazy(()=>import('./dream/DreamStage.jsx'))
+const AtticDiscoveries=lazy(()=>import('./dream/AtticDiscoveries.jsx'))
 const AtticGLB=lazy(()=>import('./AtticGLB'))
 function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,glassDoor,studyDoor,onMusic,ladders,onExperience,onCloseSecret,mode,blocked,joy,books,onZone,teleport,character,heldBook,layout,entranceOpen,gateReady,gateOpening,onKey,onInteraction,onToggleEntrance,onOpenNotes,onGenre,onTravel,onRead,canPlace,onPlaceNearby,onSeatStatus}) {
+  const realm=teleport?.realm
   const {gl,scene,camera,invalidate,size}=useThree()
   const clearArea=useRef(null)
   const ray=useMemo(()=>new THREE.Raycaster(),[])
@@ -134,17 +139,17 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     return()=>{clearInterval(timer);window.removeEventListener('library-tour-start',start);window.removeEventListener('library-tour-stop',stop);window.removeEventListener('keydown',key)}
   },[])
   const bookcases=useMemo(()=>layout.sections.flatMap(section=>section.cases.map(c=>({x:c.x,z:c.z,genre:section.genre.id,slot:(c.number-1)*24}))),[layout])
-  status.current={joy,blanket,onMusic,onExperience,onBlanket,gateOpening,blocked,mode,onKey,gateReady,onToggleEntrance,onOpenNotes,onGenre,entranceOpen,onTravel,onRead,bookcases,heldBook,canPlace,onPlaceNearby,world:{end:layout.end,gateReady,entranceOpen,entranceDoor,ladders,studyDoor,glassDoor,verandaDoor,cafeDoor,gardenDoor}}
+  status.current={joy,blanket,onMusic,onExperience,onBlanket,gateOpening,blocked,mode,onKey,gateReady,onToggleEntrance,onOpenNotes,onGenre,entranceOpen,onTravel,onRead,bookcases,heldBook,canPlace,onPlaceNearby,world:{realm,end:layout.end,gateReady,entranceOpen,entranceDoor,ladders,studyDoor,glassDoor,verandaDoor,cafeDoor,gardenDoor}}
   useEffect(()=>{
     const room=teleport?.room||teleport
     if(room==='secret')return
-    const spot=ROOM_SPOTS[room]
+    const spot=teleport?.spot||ROOM_SPOTS[room]
     if(spot) {
       const [x,z,level,yaw]=spot
       const s=state.current
       if(s.ride&&s.ride.kind!=='hover')parkTransport(s.ride.kind,{x:s.ride.x,z:s.ride.z,level:s.ride.ground,yaw:s.ride.yaw});s.ride=null;publishTransport({riding:false,message:''})
-      Object.assign(s,{x,z,level,yaw,bodyYaw:-yaw,pitch:0,manualOrbit:false,cameraSnap:true})
-      cameraYaw.current=yaw
+      Object.assign(s,{x,z,level,yaw,bodyYaw:-yaw,pitch:realm==='bridge'?-.38:realm?-.22:0,manualOrbit:false,cameraSnap:true,skyGaze:false,cinema:false})
+      cameraYaw.current=yaw;hintScheduler.invalidate();s.lastCafePoint=null
       autoWalk.current=null;s.keys.clear();s.seated=null;s.verandaPending=null;s.ritual=null;if(s.ladder)s.ladder.item.occupied=false;s.ladder=null;pose.current={amount:0}
     }
   },[teleport])
@@ -157,7 +162,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     const canvas=gl.domElement
     const brakeTransport=()=>{if(s.ride){s.ride.braking=true}s.keys.clear();autoWalk.current=null}
     const toggleTransport=()=>{
-      if(status.current.blocked||status.current.mode==='overview'||tour.current?.running||!s.ride&&!canBoardTransport(s))return
+      if(status.current.world.realm||status.current.blocked||status.current.mode==='overview'||tour.current?.running||!s.ride&&!canBoardTransport(s))return
       const wasRiding=!!s.ride,ok=wasRiding?dismountTransport(s,status.current.world):boardTransport(s,status.current.world)
       autoWalk.current=null;s.keys.clear();hintScheduler.invalidate()
       publishTransport({riding:!!s.ride,kind:s.ride?.kind||transportFor(s.character),message:ok?'':wasRiding?'내릴 빈자리가 없습니다. 주변 공간을 비워주세요.':'작은 정거장 앞의 빈 공간에서 탑승해주세요.'})
@@ -180,11 +185,12 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
       s.keys.clear()
       if(action.type==='transport')toggleTransport()
       else if(action.type==='scentRoom')ui.onExperience('scent-'+action.kind)
+      else if(action.type==='dream')ui.onExperience('dream:'+action.station)
       else if(action.type==='telescope')ui.onExperience('telescope')
       else if(action.type==='forestSpa')ui.onExperience('forest-spa-'+action.station)
       else if(action.type==='quiet')ui.onExperience(action.kind)
       else if(action.type==='place')ui.onPlaceNearby?.(action.target)
-      else if(action.type==='stand'){s.verandaPending=null;if(requestSpaReturn(s.seated,true)){}else if(requestBookBarStand(s.seated)){}else if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
+      else if(action.type==='stand'){s.skyGaze=false;s.cinema=false;s.verandaPending=null;if(requestSpaReturn(s.seated,true)){}else if(requestBookBarStand(s.seated)){}else if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
       else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;if(cameraSettings().autoLifestyle){s.walkingCamera={yaw:s.yaw,pitch:s.pitch,zoom:zoom.current};s.yaw=action.seat.id.startsWith('veranda-')?0:-action.seat.turn-.4;s.pitch=0}}}
       else if(action.type==='door'){
         // Do not swing the door through a visitor standing in its sweep.
@@ -246,6 +252,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
       if(command==='posture'&&s.seated?.phase==='seated'&&(s.seated.seat.canLie||s.seated.seat.id==='spring-court-bench')){e.preventDefault();spaCommand({detail:'posture'})}
       if(command==='posture'&&s.seated?.phase==='seated'&&s.seated.seat.id==='attic-daybed'){e.preventDefault();posture({detail:s.seated.posture==='lying'?'sitting':'lying'})}
       if(MOVE.includes(e.code)||e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();autoWalk.current=null;s.keys.add(e.code)}
+      if(command==='sky'&&s.seated?.seat.id==='attic-daybed'&&s.seated.posture==='lying')s.skyGaze=!s.skyGaze
       if(command==='sky'&&['meadow-rest','terrace-sofa'].includes(s.seated?.seat.id)){s.skyGaze=!s.skyGaze;if(s.skyGaze&&s.seated.seat.id==='terrace-sofa')stampPassport('terrace:sky')}
       if(['posture','popcorn','cola'].includes(command)&&s.seated?.seat.recliner){e.preventDefault();cinemaAction({detail:{posture:'recline',popcorn:'popcorn',cola:'cola'}[command]})}
       if(['posture','cola','sky'].includes(command)&&isDrinkRestSeat(s.seated?.seat.id)){e.preventDefault();bookbarAction({detail:{posture:'rest',cola:'sip',sky:'glass'}[command]})}
@@ -261,6 +268,37 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     }
     const keyUp=e=>s.keys.delete(e.code)
     const reset=()=>{transportInput.current={vertical:0,boost:0};brakeTransport();tap.current=null;s.pointer=null;touch.current.clear();input.current?.reset()}
+    const walkTo=goal=>{
+      const request={planning:true,goal};autoWalk.current=request;setWalkFeedback('planning')
+      findClickPathAsync({x:s.x,z:s.z,level:s.level},goal,status.current.world,()=>autoWalk.current===request).then(path=>{
+        if(autoWalk.current!==request)return
+        autoWalk.current=path;setWalkFeedback(path?.length?'moving':path?'arrived':'unreachable',null)
+      }).catch(()=>{if(autoWalk.current===request){autoWalk.current=null;setWalkFeedback('unreachable')}})
+    }
+    const dreamClick=e=>{
+      const ui=status.current
+      if(ui.blocked||s.ride||s.seated||s.ladder||observerMode(ui.mode)||ui.mode==='overview')return
+      const station=stopById(ui.world.realm,e.detail)
+      if(!station||Math.abs(station.level-s.level)>.12)return
+      s.keys.clear();autoWalk.current=null
+      if(nearbyDreamStop(s,ui.world.realm,e.detail))ui.onExperience('dream:'+station.id)
+      else walkTo({...station.at,level:station.level,lookAt:station})
+    }
+    const dreamWalk=e=>{
+      if(s.seated||s.ladder||s.ride||tour.current?.running)return
+      const goal=e.detail
+      if(!goal)return
+      const viaLanding=!status.current.world.realm&&[7.8,10.6].includes(s.level)&&[7.8,10.6].includes(goal.level)
+      if(!viaLanding&&Math.abs(s.level-goal.level)>.15)return
+      s.keys.clear();walkTo(goal)
+    }
+    const dreamDrink=()=>{
+      if(s.seated?.phase==='seated'&&s.level>=7.8&&s.seated.posture!=='lying'&&drinkSnapshot())
+        s.seated.spaDrink={...createBookBarRest(true),stage:'sipping'}
+    }
+    window.addEventListener('dream-object',dreamClick)
+    window.addEventListener('dream-walk',dreamWalk)
+    window.addEventListener('dream-sip',dreamDrink)
     const floorTap=e=>{
       if(cameraDriver.pick(e)||document.pointerLockElement===canvas||observerMode(status.current.mode)||status.current.blocked||s.seated||s.ladder||tour.current?.running||s.keys.size||Math.hypot(status.current.joy?.x||0,status.current.joy?.y||0)>.1)return
       const rect=canvas.getBoundingClientRect()
@@ -268,8 +306,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
       const goal=clickFloorTarget(ray.intersectObjects(visibleRaycastMeshes(scene),false),status.current.world)
       if(!goal)return
       if(s.ride){dismountTransport(s,status.current.world);setWalkFeedback('idle');return}
-      const request={planning:true,goal};autoWalk.current=request;setWalkFeedback('planning')
-      findClickPathAsync({x:s.x,z:s.z,level:s.level},goal,status.current.world,()=>autoWalk.current===request).then(path=>{if(autoWalk.current!==request)return;autoWalk.current=path;setWalkFeedback(path?.length?'moving':path?'arrived':'unreachable',null)}).catch(()=>{if(autoWalk.current===request){autoWalk.current=null;setWalkFeedback('unreachable')}})
+      walkTo(goal)
     }
     input.current=createCameraGestures({canvas,enabled:()=>!status.current.blocked&&status.current.mode!=='overview',mode:()=>status.current.mode,settings:cameraSettings,orbit:cameraDriver.rotate,zoom:cameraDriver.zoom,tap:floorTap,locked:()=>document.pointerLockElement===canvas})
     const {down,move,up,wheel}=input.current
@@ -318,7 +355,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     window.addEventListener('veranda-start',verandaStart)
     window.addEventListener('veranda-ritual-state',ritualState)
     window.addEventListener('library-meadow-sky',skyView)
-    const posture=e=>{if(s.seated?.phase==='seated'&&s.seated.seat.id==='attic-daybed'){s.seated={...s.seated,posture:['lying','cinema'].includes(e.detail)?'lying':'sitting'};s.cinema=e.detail==='cinema';s.yaw=e.detail==='lying'?0:-s.seated.seat.turn-.4;s.pitch=0}}
+    const posture=e=>{if(s.seated?.phase==='seated'&&s.seated.seat.id==='attic-daybed'){s.seated={...s.seated,posture:['lying','reading','cinema'].includes(e.detail)?'lying':'sitting'};s.cinema=e.detail==='cinema';s.skyGaze=e.detail==='lying';s.yaw=e.detail==='lying'?0:-s.seated.seat.turn-.4;s.pitch=0}}
     window.addEventListener('library-seat-pose',posture)
     window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp)
     window.addEventListener('blur',reset)
@@ -343,6 +380,9 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     canvas.addEventListener('gesturechange',gestureChange,{passive:false})
     window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)
     return ()=>{
+      window.removeEventListener('dream-object',dreamClick)
+      window.removeEventListener('dream-walk',dreamWalk)
+      window.removeEventListener('dream-sip',dreamDrink)
       window.removeEventListener('forest-spa-open',spaOpen)
       window.removeEventListener('forest-spa-action',spaCommand)
       window.removeEventListener('quiet-open',quietOpen)
@@ -393,11 +433,11 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     const direction=(positive,negative)=>Number(positive.some(key=>keys.has(key)))-Number(negative.some(key=>keys.has(key)))
     const front=active&&!blocked?direction(['KeyW','ArrowUp'],['KeyS','ArrowDown'])+(joy.y||0):0
     const side=active&&!blocked?direction(['KeyD','ArrowRight'],['KeyA','ArrowLeft'])+(joy.x||0):0
-    if(s.ride?.kind==='hover')flightCollision.refresh(dt);const world={time,flightClear:flightCollision.clear,end:layout.end,gateReady,entranceOpen,entranceDoor,ladders,studyDoor,glassDoor,verandaDoor,cafeDoor,gardenDoor}
+    if(s.ride?.kind==='hover')flightCollision.refresh(dt);const world={realm,time,flightClear:flightCollision.clear,end:layout.end,gateReady,entranceOpen,entranceDoor,ladders,studyDoor,glassDoor,verandaDoor,cafeDoor,gardenDoor}
     if(s.ride&&s.ride.character!==character)dismountTransport(s,world)
     if(s.ride){const vec=movementVector(s.yaw,front,side),input=s.ride.kind==='hover'?{...vec,vertical:Number(keys.has('Space'))-Number(keys.has('ControlLeft')||keys.has('ControlRight'))+(transportInput.current.vertical||0)}:{throttle:Math.max(0,front),brake:front<-.05,steer:side};input.boost=keys.has('ShiftLeft')||keys.has('ShiftRight')||transportInput.current.boost;advanceTransport(s,input,dt,world,blocked||!active);if(s.ride?.distance>=8&&!s.ride.stamped){s.ride.stamped=true;stampPassport('transport:'+s.ride.kind)}}
     transportTick.current+=dt
-    if(transportTick.current>.2){transportTick.current=0;publishTransport({...transportHud(s),available:active&&!blocked&&canBoardTransport(s),message:''})}
+    if(transportTick.current>.2){transportTick.current=0;publishTransport({...transportHud(s),available:!realm&&active&&!blocked&&canBoardTransport(s),message:''})}
     if(tour.current?.running&&!blocked&&active){
       advanceFurnitureTour(tour.current,s,world,dt)
       if(!tour.current.running&&!tour.current.preservePosition)Object.assign(s,tour.current.saved,{seated:null})
@@ -411,14 +451,17 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     const sin=Math.sin(viewYaw),cos=Math.cos(viewYaw)
     moving.current=s.ride?.phase==='approaching'||Boolean(s.ladder&&(Math.abs(front)+Math.abs(side)>.1||s.ladder.phase!=='climbing'))||len>.1||(tour.current?.running&&tour.current.phase==='approach')
     if(len>.1) {
-      const step=(s.z>32&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joy.x||0,joy.y||0)>.9)?6.4:3.6)*Math.min(dt,.05),direction=movementVector(viewYaw,front,side)
+      const step=((realm||s.level>=7.8||s.z>32)&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joy.x||0,joy.y||0)>.9)?6.4:3.6)*Math.min(dt,.05),direction=movementVector(viewYaw,front,side)
       const beforeX=s.x,beforeZ=s.z
       Object.assign(s,movePlayer(s,direction.x*step,direction.z*step,world))
       s.bodyYaw=facingForMovement(s.bodyYaw,s.x-beforeX,s.z-beforeZ,dt)
     }
     if(front||side||blocked||s.ride||s.seated||s.ladder||!active)autoWalk.current=null
-    if(autoWalk.current?.length){const goal=autoWalk.current[0],d=Math.hypot(goal.x-s.x,goal.z-s.z);if(d<.08)autoWalk.current.shift();else{const step=Math.min(d,3.6*Math.min(dt,.05)),before={x:s.x,z:s.z,level:s.level};Object.assign(s,movePlayer(s,(goal.x-s.x)/d*step,(goal.z-s.z)/d*step,world));if(Math.hypot(s.x-before.x,s.z-before.z)<step*.5){if(!((cafeDoor.open&&cafeDoor.amount<1&&cafeEntranceBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,cafeDoor))||(gardenDoor.open&&gardenDoor.amount<1&&studyGardenDoorBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,gardenDoor)))){autoWalk.current=null;setWalkFeedback('blocked')}}else{moving.current=true;s.bodyYaw=facingForMovement(s.bodyYaw,s.x-before.x,s.z-before.z,dt)}}}
-    if(!s.ride&&!blocked){const transfer=alleyPortalTransition(portalBefore,s);if(transfer){Object.assign(s,transfer);autoWalk.current=null;s.lastCafePoint=null;s.cameraSnap=true;setWalkFeedback('idle')}}
+    if(autoWalk.current?.length){const goal=autoWalk.current[0],d=Math.hypot(goal.x-s.x,goal.z-s.z);if(d<.08){
+      if(goal.lookAt){s.yaw=Math.atan2(goal.lookAt.x-s.x,s.z-goal.lookAt.z);s.bodyYaw=-s.yaw;s.manualOrbit=false}
+      autoWalk.current.shift()
+    }else{const step=Math.min(d,3.6*Math.min(dt,realm?.13:.05)),before={x:s.x,z:s.z,level:s.level};Object.assign(s,movePlayer(s,(goal.x-s.x)/d*step,(goal.z-s.z)/d*step,world));if(Math.hypot(s.x-before.x,s.z-before.z)<step*.5){if(!((cafeDoor.open&&cafeDoor.amount<1&&cafeEntranceBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,cafeDoor))||(gardenDoor.open&&gardenDoor.amount<1&&studyGardenDoorBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,gardenDoor)))){autoWalk.current=null;setWalkFeedback('blocked')}}else{moving.current=true;s.bodyYaw=facingForMovement(s.bodyYaw,s.x-before.x,s.z-before.z,dt)}}}
+    if(!realm&&!s.ride&&!blocked){const transfer=alleyPortalTransition(portalBefore,s);if(transfer){Object.assign(s,transfer);autoWalk.current=null;s.lastCafePoint=null;s.cameraSnap=true;setWalkFeedback('idle')}}
     if(s.lastCafePoint&&enteringCafe(s.lastCafePoint,s))window.dispatchEvent(new Event('cafe-door-bell'))
     s.lastCafePoint={x:s.x,z:s.z,level:s.level}
     const route=autoWalk.current
@@ -477,7 +520,7 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     const previousPrivateLean=privateLean.current
     privateLean.current=THREE.MathUtils.damp(privateLean.current,privateId&&s.seated.phase==='seated'&&privateSnapshot().relaxed?1:0,7,dt)
     if(privateId&&previousPrivateLean<.95&&privateLean.current>=.95)stampPassport('private:rest')
-    pose.current.privateRoom=privateId;pose.current.privateRelax=privateLean.current
+    pose.current.blanket=blanket;pose.current.privateRoom=privateId;pose.current.privateRelax=privateLean.current
     if(privateId)pose.current.recline=(pose.current.recline||0)+privateLean.current*.09
     pose.current.quiet=quietMotion.kind?quietMotion:null
     const drying=springDryProgress()
@@ -491,15 +534,14 @@ function WalkControl({time,gardenDoor,cafeDoor,entranceDoor,playerPosition,veran
     visualY+=bookBarFloorLift(s.x,s.z,s.level,pose.current.amount||0)+alleyFloorLift(s.x,s.z)
     avatar.current.position.set(s.x,visualY*WORLD_HEIGHT_SCALE,s.z)
     Object.assign(playerPosition.current,{x:s.x,z:s.z,level:s.level});setInteractionWorld(playerPosition.current,scene)
-    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'?(pose.current.bathStage==='edge'?'가장자리에 앉는 중':pose.current.bathStage==='feet'?'발부터 천천히 담그는 중':pose.current.bathStage==='lower'?'몸을 천천히 낮추는 중':'앉는 중'):s.seated.phase==='leaving'?(s.seated.seat.bathing?'가장자리에 앉아 발을 빼는 중':'일어나는 중'):s.seated.bookbar?bookBarRestLabel(s.seated.bookbar):s.seated.spaWater?(s.seated.spaWater.returning?'가장자리로 돌아오는 중':s.seated.spaWater.mode==='swim'?'천천히 수영 중':'물속에서 걷는 중'):s.seated.seat.bathing?'따뜻한 물에서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='lying'?'누워 읽기':heldBook?'독서 중':'휴식 중'}`:''
-    if(seatText!==lastSeatStatus.current){lastSeatStatus.current=seatText;onSeatStatus?.(seatText)}
-    const zone=s.ride&&s.ride.kind!=='hover'?(alleyZone(s.x,s.z)||(s.z>32?'잔디 동산':s.z>12?'저택 정원':'동쪽 잔디 들판')):s.ladder?'서가':floorName(s.x,s.z,s.level)||alleyZone(s.x,s.z)||zoneAt(s.x,s.z,layout.end)
+    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'?(pose.current.bathStage==='edge'?'가장자리에 앉는 중':pose.current.bathStage==='feet'?'발부터 천천히 담그는 중':pose.current.bathStage==='lower'?'몸을 천천히 낮추는 중':'앉는 중'):s.seated.phase==='leaving'?(s.seated.seat.bathing?'가장자리에 앉아 발을 빼는 중':'일어나는 중'):s.seated.bookbar?bookBarRestLabel(s.seated.bookbar):s.seated.spaWater?(s.seated.spaWater.returning?'가장자리로 돌아오는 중':s.seated.spaWater.mode==='swim'?'천천히 수영 중':'물속에서 걷는 중'):s.seated.seat.bathing?'따뜻한 물에서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='lying'?(s.skyGaze&&s.seated.seat.id==='attic-daybed'?'천창 바라보는 중':'누워 읽기'):heldBook?'독서 중':'휴식 중'}`:''
+    if(seatText!==lastSeatStatus.current){lastSeatStatus.current=seatText;onSeatStatus?.(seatText,s.seated?.seat)}
+    const zone=realm?REALMS[realm].name:s.ride&&s.ride.kind!=='hover'?(alleyZone(s.x,s.z)||(s.z>32?'잔디 동산':s.z>12?'저택 정원':'동쪽 잔디 들판')):s.ladder?'서가':floorName(s.x,s.z,s.level)||alleyZone(s.x,s.z)||zoneAt(s.x,s.z,layout.end)
     if(zone!==currentZone.current){currentZone.current=zone;onZone(zone)}
     if(mode==='overview'){avatar.current.visible=false;s.firstCameraVisible=false;return}
     cameraDriver.update({dt,zone,visualY,front,side})
   },-3)
   return <><mesh ref={destination} visible={false} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><ringGeometry args={[.26,.35,40]}/><meshBasicMaterial color="#f4dfad" transparent opacity={.85} depthWrite={false}/></mesh><group ref={avatar} userData={{player:true}} visible={mode==='third'}>
-    <LoungeBlanket lap pose={pose} enabled={blanket}/><LoungeBlanket lap privateOnly pose={pose}/>
     <CinemaKit player={state} pose={pose} character={character}/>
     <Suspense fallback={null}><AvatarModels player={state} character={character} moving={moving} pose={pose} book={books.find(b=>b.id===heldBook) || null}/></Suspense>
   </group><FirstPersonArms player={state} pose={pose} moving={moving} character={character} book={books.find(b=>b.id===heldBook)||null}/><RidingTransport player={state} world={status}/></>
@@ -514,7 +556,8 @@ function Overhead({end}) {
   const zoom=Math.min(size.width/(end+23),size.height/41)
   return <OrthographicCamera ref={ref} makeDefault position={[(end-19)/2,65,-6]} zoom={zoom} near={.1} far={180}/>
 }
-function ArchiveScene({onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[],placements={},decorations={},canPlace=false,onPlaceNearby,onPick,onGenre,mode='third',weather,time,blocked,joy,onZone,teleport,onDoor,character,heldBook,season,onOpenNotes,onInteraction,onRead,onSeatStatus}) {
+function ArchiveScene({dragonFlight=false,onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[],placements={},decorations={},canPlace=false,onPlaceNearby,onPick,onGenre,mode='third',weather,time,blocked,joy,onZone,teleport,onDoor,character,heldBook,season,onOpenNotes,onInteraction,onRead,onSeatStatus}) {
+  const realm=teleport?.realm
   const playerPosition=useRef({x:0,z:23,level:0})
   const entranceDoor=useMemo(()=>({open:false,amount:0}),[])
   const gardenDoor=useMemo(()=>({open:false,amount:0,hold:0}),[])
@@ -524,15 +567,17 @@ function ArchiveScene({onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,on
   const studyDoor=useMemo(()=>({open:false,amount:0}),[])
   const [localZone,setLocalZone]=useState('저택 정원')
   useForestSpaAudio(playerPosition,weather,resolvedSeason(season),time)
-  useEnvironmentAudio(playerPosition,localZone,weather,time)
-  useRainCorridorAudio(playerPosition,weather)
+  const dreamState=React.useSyncExternalStore(subscribeDream,dreamSnapshot,dreamSnapshot)
+  const climate=dreamClimate(realm,time,weather,dreamState)
+  useEnvironmentAudio(playerPosition,localZone,climate.weather,climate.time)
+  useRainCorridorAudio(playerPosition,climate.weather)
 
   const reportZone=zone=>{setLocalZone(zone);onZone(zone)}
   const outside=['저택 정원','현관','잔디 동산','작은 골목','골목 산책길'].includes(localZone)
   const inGreenhouse=localZone==='실내 온실'
   const inLounge=['지하 숲 라운지','숲 온천','지하 계단','벽난로 라운지','북바','다락방'].includes(localZone)
   const upperVisible=['중앙 계단','2층 갤러리','북바','실내 온실','다락 계단','동쪽 잔디 들판','온실 계단'].includes(localZone)
-  const nearAttic=['중앙 계단','2층 갤러리','북바','실내 온실','다락 계단','다락방','별빛 테라스','서쪽 지붕 정원'].includes(localZone)
+  const nearAttic=['중앙 계단','2층 갤러리','북바','실내 온실','다락 계단','다락방','별빛 텐트 통로','별빛 테라스','서쪽 지붕 정원'].includes(localZone)
   const [atticLoaded,setAtticLoaded]=useState(false)
   useEffect(()=>{if(nearAttic)setAtticLoaded(true)},[nearAttic])
   const [open,setOpen]=useState(false)
@@ -548,7 +593,8 @@ function ArchiveScene({onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,on
   useEffect(()=>{if(showInterior)setInteriorLoaded(true)},[showInterior])
   const unlock=()=>{if(!open)setOpen(true)}
   const event=seasonEvent(season),light=sceneLighting({time,weather,season,outside,greenhouse:inGreenhouse,cozy:inLounge})
-  return <Canvas frameloop={blocked?'demand':'always'} camera={{fov:69,near:.065,far:190,position:[0,2,25]}} shadows dpr={1} gl={{powerPreference:'high-performance'}}>
+  return <Canvas frameloop={blocked&&!dragonFlight?'demand':'always'} camera={{fov:69,near:.065,far:190,position:[0,2,25]}} shadows dpr={1} gl={{powerPreference:'high-performance'}}>
+    {realm?<Suspense fallback={null}><DreamStage key={realm} dragonFlight={dragonFlight} realm={realm} time={time} weather={weather} season={resolvedSeason(season)} player={playerPosition}/></Suspense>:<>
     <color attach="background" args={[light.sky]}/><DriftingClouds time={time} weather={weather}/>
     {!map&&<fog attach="fog" args={[light.fog,light.fogNear,light.fogFar]}/>}
     <ambientLight color={light.ambientColor} intensity={light.ambient}/>
@@ -568,9 +614,10 @@ function ArchiveScene({onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,on
       <SeasonalInteriors weather={weather} time={time} zone={localZone} studyOpen={open}/><StaticBatch><InteriorDetails/></StaticBatch><AtmosphereDetails time={time} weather={weather} event={event} secretOpen={open}/>
       <StaticBatch><LibraryDetails/></StaticBatch><MainRoomDetails layout={layout} time={decorTime} zone={localZone}/><StaticBatch revision={decorTime}><HallDetails time={decorTime}/></StaticBatch>
       <SecretDetails open={open} prepare={localZone==='북쪽 복도'} time={decorTime}/><StudyRoom onExperience={onExperience} playerPosition={playerPosition} open={open} prepare={localZone==='북쪽 복도'} door={studyDoor} time={time} weather={weather} event={event} onNotes={onOpenNotes} onMusic={onMusic}/><PlacedBooks books={books} placements={placements} heldBook={heldBook} onPick={onPick}/>
+      {nearAttic&&<Suspense fallback={null}><AtticDiscoveries season={resolvedSeason(season)} time={time} weather={weather} player={playerPosition}/></Suspense>}
       {(nearAttic||atticLoaded)&&<group visible={nearAttic} position={[-11.45,0,0]} scale={[ATTIC_EXPANSION,1,1]}><group position={[11.45,0,0]}><Suspense fallback={null}><AtticGLB onExperience={onExperience} time={time} weather={weather} event={event}/></Suspense></group></group>}<PaperSpirits playerPosition={playerPosition}/>
     </>}
-    </group>}</group></group></SeasonContext.Provider><Weather weather={weather}/>
+    </group>}</group></group></SeasonContext.Provider><Weather weather={weather}/></>}
     <WalkControl time={time} gardenDoor={gardenDoor} cafeDoor={cafeDoor} entranceDoor={entranceDoor} playerPosition={playerPosition} verandaDoor={verandaDoor} blanket={blanket} onBlanket={onBlanket} glassDoor={glassDoor} studyDoor={studyDoor} onMusic={onMusic} ladders={ladders} onExperience={onExperience} onCloseSecret={()=>{setOpen(false);setGateReady(false);studyDoor.open=false}} mode={mode} blocked={blocked} joy={joy} books={books} onZone={reportZone} teleport={teleport} character={character} heldBook={heldBook} layout={layout} entranceOpen={entranceOpen} gateReady={gateReady} gateOpening={open&&!gateReady} onKey={unlock} onInteraction={onInteraction} onToggleEntrance={setEntranceOpen} onOpenNotes={onOpenNotes} onGenre={onGenre} onTravel={onDoor} onRead={onRead} canPlace={canPlace} onPlaceNearby={onPlaceNearby} onSeatStatus={onSeatStatus}/>
     <WorldEntryReady onReady={onWorldReady} onError={onWorldError}/><SceneBudget/>
     {profiling&&<FrameProfiler/>}

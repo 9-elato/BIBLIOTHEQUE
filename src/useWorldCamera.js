@@ -1,3 +1,4 @@
+import {SKY_LEVEL} from './dream/atlas.js'
 import {createCameraBoom,thirdPersonElevation} from './cameraBoom.js'
 import {transportCamera} from './transportPose.js'
 import {useEffect,useMemo,useRef} from 'react'
@@ -10,7 +11,7 @@ import {inspectionMeshes,inspectionTarget,belongsTo} from './cameraInspection.js
 import {behindViewYaw} from './cameraMovement.js'
 import {WORLD_HEIGHT_SCALE} from './worldScale.js'
 import {verandaRestView} from './verandaView.js'
-import {ATTIC_SCREEN_TARGET} from './atticLayout.js'
+import {atticX,ATTIC_SCREEN_TARGET} from './atticLayout.js'
 import {createInspectionStage,inspectionFitDistance} from './inspectionStage.js'
 
 export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,zoom,cameraYaw,clearArea,character,input}){
@@ -64,6 +65,11 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    if(d.stage&&d.orbit){const fit=inspectionFitDistance(d.target.radius,camera);d.orbit.distance*=fit/d.orbit.fit;d.orbit.fit=fit}
    if(special&&d.orbit&&(current!=='inspect'||d.target)){const o=d.orbit,preset=current==='cinematic'?cinematicView(zone,reduced?0:d.time):null,angle=o.yaw+(preset?.yaw||0),pitch=o.pitch+(preset?preset.pitch-.3:0),r=o.distance;v.eye.copy(o.center);if(preset)v.eye.y+=preset.lift;v.goal.copy(v.eye).add(v.delta.set(-Math.sin(angle)*Math.cos(pitch),Math.sin(pitch),Math.cos(angle)*Math.cos(pitch)).multiplyScalar(r));v.look.copy(v.eye)}
    if(!special&&s.skyGaze&&['meadow-rest','terrace-sofa'].includes(s.seated?.seat.id)&&s.seated.phase==='seated'){v.goal.set(s.x,visualY*WORLD_HEIGHT_SCALE+.35,s.z);v.look.set(s.x+Math.sin(s.yaw)*4,visualY*WORLD_HEIGHT_SCALE+8,s.z-Math.cos(s.yaw)*4)}
+   if(!special&&s.skyGaze&&s.seated?.seat.id==='attic-daybed'&&s.seated.posture==='lying'){
+    v.goal.set(s.x-.65,v.eye.y+.1,s.z)
+    // Look just below the beacon so the sky remains clear of the bed controls.
+    v.look.set(atticX(-15.6-2.69),17.54*WORLD_HEIGHT_SCALE,live.current.size.width<640?3.24:2.62)
+   }
    if(!special&&s.cinema&&s.seated?.posture==='lying'){v.goal.copy(v.eye);v.look.set(ATTIC_SCREEN_TARGET[0],ATTIC_SCREEN_TARGET[1]*WORLD_HEIGHT_SCALE,ATTIC_SCREEN_TARGET[2])}
    // Collision remains enabled even when automatic distance adjustment is off.
    d.elapsed+=delta;if(d.elapsed>.10||d.zone!==zone){collectCameraObstacles(scene,d.obstacles);d.elapsed=0;d.zone=zone}
@@ -73,7 +79,7 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
     const clearance=clip(v.goal)
     // Keep a ride readable beneath trees/low roofs instead of collapsing the
     // camera into the rider. Every candidate is collision checked as well.
-    if(s.ride&&prefs.autoDistance&&!special&&!manual&&clearance<Math.min(3.5,distance*.5)){
+    if((s.ride&&prefs.autoDistance||s.level===SKY_LEVEL)&&!special&&!manual&&!s.seated&&clearance<Math.min(3.5,distance*.5)){
      let best=clearance;v.best.copy(v.goal)
      for(const [turn,elevation] of [[0,.18],[0,.38],[-.35,.18],[.35,.18]]){
       const a=cameraYaw.current+turn
@@ -93,7 +99,7 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    d.initialized=true;s.cameraSnap=false
    const baseFov=prefs.fov+(third?3:0),desiredFov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov/2))/(third||special&&!walkingFirst?1:zoom.current)))
    if(Math.abs(camera.fov-desiredFov)>.03){camera.fov=reduced?desiredFov:THREE.MathUtils.damp(camera.fov,desiredFov,9*prefs.transitionSpeed,delta);camera.updateProjectionMatrix();invalidate()}
-   avatar.current.visible=(third||special)&&camera.position.distanceTo(v.point.set(s.x,v.eye.y,s.z))>.85&&(!s.skyGaze||special)
+   avatar.current.visible=(third||special)&&camera.position.distanceTo(v.point.set(s.x,v.eye.y,s.z))>(s.level===SKY_LEVEL?1.64:.85)&&(!s.skyGaze||special)
    s.firstCameraVisible=current==='first'&&!s.ride&&!s.skyGaze&&!s.cinema
    if(camera.view?.enabled)camera.clearViewOffset();if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
    if(!special)publishCameraView({label:lifestyle?'생활 시점':current==='first'?'1인칭':'3인칭'})

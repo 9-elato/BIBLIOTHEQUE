@@ -28,7 +28,7 @@ export const ROOM_SPOTS = {
   'spa-dry':[10.6,10.4,-5.2,Math.PI/2],'spa-steam':[10.6,14.15,-5.2,Math.PI/2],'spa-clay':[10.5,17.9,-5.2,Math.PI/2],'spa-pool':[25.27,8.6,-5.2,Math.PI/2],'spa-deck':[20.2,22.4,-5.2,0],
   raincorridor:[24.1,-15.9,0,0],
   eastmeadow:[21,-19,0,Math.PI/2],
-  roofrest:[-10,-5,7.8,Math.PI],springcourt:[11.9,9.8,-5.2,Math.PI/2],terrace:[-13.2,8,10.6,0],basement:[14,-2.9,-5.2,-2.75],bathroom:[19.35,-3.45,-5.2,Math.PI/2],basementstairs:[3,-4.8,0,-Math.PI/2],
+  roofrest:[-9.42,-6.85,7.8,-.29],tent:[atticX(-15.6),8,10.6,Math.PI],springcourt:[11.9,9.8,-5.2,Math.PI/2],terrace:[atticX(-14.3),11.72,10.6,Math.PI],basement:[14,-2.9,-5.2,-2.75],bathroom:[19.35,-3.45,-5.2,Math.PI/2],basementstairs:[3,-4.8,0,-Math.PI/2],
   veranda:[-10.2,-8.5,0,0], greenhouse:[0,-6,7.2,0], vestibule:[0,9.3,0,0], 'garden-west':[-5.6,17.75,0,Math.PI], 'garden-east':[5.6,23.75,0,Math.PI],
   cafe:[cafeX(-17.5),cafeZ(22.25),0,-Math.PI/2], meadow:[0,48,meadowHeight(0,48),Math.PI], estate:[0,23,0,0], main:[0,5.5,0,0], lounge:[-8.8,0,0,-Math.PI/2],
   stacks:[8.4,0,0,Math.PI/2], corridor:[0,-9,0,0], secret:[0,-20,0,0],

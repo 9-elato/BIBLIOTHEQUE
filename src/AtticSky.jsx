@@ -1,9 +1,11 @@
+import {brightNight} from './dream/discoveries.js'
+import {SeasonContext} from './SeasonContext.js'
 import {atticWindowGeometry,ATTIC_WINDOW} from './atticWindow.js'
 import React,{useMemo,useRef,useEffect} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 const fragment=`
- varying vec2 vUv;uniform float clock;uniform float night;uniform float rain;uniform float snow;
+ varying vec2 vUv;uniform float clock;uniform float night;uniform float beacon;uniform float frost;uniform float cloudCover;uniform float rain;uniform float snow;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  void main(){
  vec2 uv=vUv;float t=clock;
@@ -23,14 +25,28 @@ const fragment=`
  vec2 drops=fract(uv*vec2(22.,14.)+vec2(0.,t*.35));float streak=step(.97,drops.x)*step(.65,drops.y);
  sky+=vec3(.23,.32,.4)*streak*rain;
  vec2 flakes=fract(uv*vec2(16.,12.)+vec2(sin(t*.3)*.12,t*.08));sky+=vec3(.7)* (1.-smoothstep(.02,.065,length(flakes-.5)))*snow;
+ sky=mix(sky,night>.5?vec3(.18,.21,.31):vec3(.59,.65,.68),cloudCover*.68);
+ float snowRim=1.-smoothstep(.0,.054+.012*sin(uv.y*46.),min(min(uv.y,1.-uv.y),1.-uv.x));
+ sky=mix(sky,vec3(.88,.9,.95),snowRim*frost*.82);
+ vec2 pin=abs(uv-vec2(.63,.38))*vec2(1.4,1.);
+ float phase=mod(t,4.4);
+ float pulse=.31+.72*(exp(-pow(abs(phase-.45)*8.,2.))+exp(-pow(abs(phase-.98)*8.,2.))+exp(-pow(abs(phase-2.07)*2.9,2.)));
+ float flare=exp(-length(pin)*36.)+.95*exp(-min(pin.x,pin.y)*490.)*exp(-max(pin.x,pin.y)*19.);
+ sky+=vec3(1.,.83,.46)*beacon*(pulse*1.95*flare+exp(-length(pin)*265.));
  gl_FragColor=vec4(sky,1.);
  }`
 export default function AtticSky({time,weather}){
+ const season=React.useContext(SeasonContext)
  const material=useRef(),geometry=useMemo(()=>atticWindowGeometry(),[])
- const uniforms=useMemo(()=>({clock:{value:0},night:{value:0},rain:{value:0},snow:{value:0}}),[])
- useFrame(()=>{const u=material.current.uniforms;u.clock.value=performance.now()/1000;u.night.value=['night','evening'].includes(time)?1:0;u.rain.value=weather==='rain'?1:0;u.snow.value=weather==='snow'?1:0})
+ const uniforms=useMemo(()=>({clock:{value:0},night:{value:0},beacon:{value:0},frost:{value:0},cloudCover:{value:0},rain:{value:0},snow:{value:0}}),[])
+ useFrame(()=>{const u=material.current.uniforms;u.clock.value=performance.now()/1000;u.beacon.value=brightNight(time,weather)?1:0;u.frost.value=season==='winter'||weather==='snow'?1:0;u.cloudCover.value=['cloudy','fog'].includes(weather)?1:0;u.night.value=['night','evening'].includes(time)?1:0;u.rain.value=weather==='rain'?1:0;u.snow.value=weather==='snow'?1:0})
  useEffect(()=>()=>geometry.dispose(),[geometry])
- return <mesh geometry={geometry} position={[0,0,0]}><shaderMaterial ref={material} uniforms={uniforms} vertexShader="varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader={fragment} side={THREE.DoubleSide} toneMapped={false}/></mesh>
+ return <mesh geometry={geometry} position={[0,0,0]} onClick={event=>{
+  if(brightNight(time,weather)&&event.uv&&Math.hypot(event.uv.x-.63,event.uv.y-.38)<.07){
+   event.stopPropagation()
+   window.dispatchEvent(new Event('dream-star'))
+  }
+ }}><shaderMaterial ref={material} uniforms={uniforms} vertexShader="varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader={fragment} side={THREE.DoubleSide} toneMapped={false}/></mesh>
 }
 
 function RoofPatch({x0,x1,z0,z1,map}){

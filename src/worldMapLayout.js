@@ -57,10 +57,10 @@ export function floors(){return [
  windows:[windowRun([-4.5,-30],[4.5,-30]),...[-27,-23,-19,-10].flatMap(z=>[windowRun([-5.25,z],[-5.25,z+2]),windowRun([5.25,z],[5.25,z+2])]),windowRun([18.5,-4.4],[18.5,3.7]),windowRun([9,6.4],[16.8,6.4])],
  links:[['stairs','중앙 계단'],['attic','다락 계단'],['eastmeadow','동쪽 잔디 들판']]},
  {bounds:[-26,-5,-11,16],rooms:[
-  ...ROOF_REGIONS.map((rect,i)=>room('roofrest','서쪽 지붕 정원',rect,i===0?[-9.7,-3]:[-14.4,-8.5],'deck')),
+  ...ROOF_REGIONS.map((rect,i)=>room('roofrest','서쪽 지붕 정원',rect,i===0?null:[-14.4,-8.5],'deck')),
   room('attic','다락방',[atticX(-19.8),-11.45,-6.62,6.35],[-16.1,-5.1]),
   room('terrace','별빛 테라스',ATTIC_TERRACE_BOUNDS,[-15.9,13.75],'deck'),
-  room('terrace','별빛 텐트 통로',[atticX(-19.3),atticX(-11.9),6.35,10.9],[-15.8,8.5],'covered'),
+  room('tent','별빛 텐트 통로',[atticX(-19.3),atticX(-11.9),6.35,10.9],[-15.8,8.5],'covered'),
  ],doors:[opening([atticX(-19.3),6.35],[atticX(-11.9),6.35]),opening([-11.45,ATTIC_DOOR_Z-.84],[-11.45,ATTIC_DOOR_Z+.84],'swing',-1)],
  windows:[windowRun([atticX(-18.7),-6.62],[-12.5,-6.62]),windowRun([atticX(-19.8),-4.8],[atticX(-19.8),-1.3]),windowRun([atticX(-19.8),1.2],[atticX(-19.8),4.8])],
  links:[['atticbed','다락 데이베드'],['mezzanine','2층 갤러리']]},

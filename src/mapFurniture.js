@@ -94,10 +94,27 @@ export function roomFurniture(room,stackLayout={}){
   item('attic-rug','rug',atticX(-15.2),-.4,5.5,5.9),
   item('attic-daybed','bed',atticX(-17.55),-.4,2.75,3.05),
   ...READING_CHAIRS.map(c=>item(c.id,'chair',c.x,c.z,1.3,1.25,{turn:c.turn})),
-  item('attic-tea','table',atticX(-13.6),-.2,1.35,.9),
+  item('attic-tea','table',atticX(-15.93),2.46,1.04,.91),
+  item('attic-settee','sofa',atticX(-18.16),2.52,1.98,1.06,{seats:3,turn:Math.PI/2,tone:'#808253'}),
+  item('attic-cushion','cushion',atticX(-15.36),1.06,.86,.86),
+  item('attic-writing','table',atticX(-12.04),.8,.62,3.2),
+  item('attic-shelves','shelf',atticX(-15.9),-5.73,3.52,.74),
+  item('attic-case','shelf',atticX(-12.88),-5.35,1.96,.9),
   item('attic-telescope','telescope',atticX(-17.25),4.2,1,1.25),item('attic-screen','screen',-11.75,-.4,.22,3.3),
  ],[.04,.04,.14,.06])
- if(id==='terrace'&&room.kind==='deck')return furniture(ATTIC_TERRACE_BOUNDS,TERRACE_MODEL_SOLIDS.map(f=>rectItem(f.id,f.id.includes('sofa')?'sofa':f.id.includes('pouf')?'cushion':f.id.includes('console')?'shelf':'table',[atticX(f.rect[0]),atticX(f.rect[1]),f.rect[2],f.rect[3]],{seats:2})),[0,0,0,0])
+ if(id==='roofrest')return furniture(room.space,room.space[0]<-12?[
+  item('roof-bench','sofa',-14.6,-7.4,4.8,.9,{seats:2,turn:Math.PI}),
+  item('roof-portal','screen',-17.14,-8.78,.27,1.7)
+ ]:[
+  item('roof-scope','telescope',-10.45,-6.85,.9,1.1),
+  item('roof-tea','table',-10.55,-3.25,.81,.81),
+  item('roof-spring','fountain',-10.54,-1.03,1.12,1.12),
+  ...[-4.13,-2.38].map((z,i)=>item('roof-tea-'+i,'chair',-10.55,z,.7,.7,{turn:i*Math.PI}))
+ ])
+ if(id==='terrace'&&room.kind==='deck')return furniture(ATTIC_TERRACE_BOUNDS,[
+  item('field-scope','telescope',atticX(-10.33),7.67,.93,1.09),
+  item('star-dial','table',atticX(-12.78),12.61,.7,.7),
+  ...TERRACE_MODEL_SOLIDS.map(f=>rectItem(f.id,f.id.includes('sofa')?'sofa':f.id.includes('pouf')?'cushion':f.id.includes('console')?'shelf':'table',[atticX(f.rect[0]),atticX(f.rect[1]),f.rect[2],f.rect[3]],{seats:2}))],[0,0,0,0])
  if(id==='basement')return furniture([BASEMENT_BOUNDS[0],BASEMENT_PORTAL.x,BASEMENT_BOUNDS[2],BASEMENT_BOUNDS[3]],[
   item('forest-rug','rug',13,2.3,7.4,5.5),item('basement-sofa','sofa',13,4.4,6,1.5,{seats:4,turn:Math.PI}),
   item('basement-table','table',13,2.5,3.3,1.2),item('basement-fireplace','fireplace',7.9,2.1,.9,3.7),

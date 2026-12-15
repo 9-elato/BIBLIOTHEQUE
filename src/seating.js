@@ -1,3 +1,4 @@
+import {DREAM_SEATS,REALMS} from './dream/atlas.js'
 import {SPA_SEATS} from './forestSpaLayout.js'
 import {ROOF_SEATS} from './atticAccess.js'
 import {COURT_BENCH} from './basementLayout.js'
@@ -27,6 +28,7 @@ function seat(id,label,x,z,turn,level,height,side=0,front=.24,approach=1.12){
 const sofaNames=['버건디 긴 소파','딥그린 소파','가죽 소파','독서 안락의자']
 export const SEATS=[
  ...SPA_SEATS,
+ ...DREAM_SEATS,
  seat('basement-sofa-west','지하 크림 소파',10.7,4.4,Math.PI,-5.2,.68,0,.14,1.25),
  seat('basement-sofa-east','지하 숲 전망 소파',15,4.4,Math.PI,-5.2,.68,0,.14,1.25),
  seat('forest-sofa-west','숲 전망 소파',9.3,4.05,Math.PI,0,.75,0,.16,1.15),
@@ -79,6 +81,7 @@ export function seatGroundPathClear(from,to,level,world,knownStartHeight){
 }
 let wingEnd,wingSeats=[]
 export function seatsForWorld(world){
+ if(world?.realm)return REALMS[world.realm].seats||[]
  if(!Number.isFinite(world?.end))return SEATS
  if(wingEnd!==world.end){wingEnd=world.end;wingSeats=[...WING_FURNITURE.map(f=>seat(f.id,f.label,world.end+f.x,f.z,f.turn,0,f.height,0,.1,f.d/2+.65))]}
  return [...SEATS,...wingSeats]

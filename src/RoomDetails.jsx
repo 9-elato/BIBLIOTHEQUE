@@ -41,7 +41,7 @@ export function UpperDetails({time}){const y=GALLERY_HEIGHT;return <group>
  <pointLight position={[11.4,y+2.6,0]} color="#ffe4b6" intensity={time==='evening'?7:5} distance={8}/>
  </group>}
 
-export function AtticDetails({time}){return <group>
+export function AtticDetails({time}){if(time==='night')time='evening';return <group>
  <group position={ATTIC_ORIGIN}>
   <pointLight position={[-2.45,1.75,-2.3]} color="#ffd29b" intensity={time==='evening'?3:1.5} distance={5}/>
   <pointLight position={[2.24,2.15,-5.47]} color="#ffdeb0" intensity={time==='evening'?3:1.5} distance={5}/>
