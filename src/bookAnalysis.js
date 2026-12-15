@@ -10,6 +10,7 @@ export function applyAnalysisDraft(entry,result,selected){
   if(!keys.includes(row.key)||!selected.includes(row.key)||sections[row.key]?.ai?.trim())continue
   sections[row.key]={...sections[row.key],ai:row.text,sources:[sections[row.key]?.sources,...row.sources.map(s=>s.title+' '+s.url)].filter(Boolean).join('\n'),aiGeneratedAt:result.generatedAt,aiReviewed:false,scope:result.scope,page:result.page}
  }
+ if(result.newSynthesis&&selected.includes('synthesis'))entry={...entry,newSynthesis:result.newSynthesis}
  return selected.includes('extras')?mergeExtras({...entry,sections},result):{...entry,sections}
 }
 export async function requestBookAnalysis(db,book,sections,spoilers,access={},signal){
@@ -28,7 +29,16 @@ export function freeAnalysisPrompt(book,sections,spoilers='none',page='',entry={
  const missing=Object.keys(fields).filter(k=>!entry.meta?.[k])
  const schema={bookTitle:book.title,bookAuthor:book.author||'',meta:Object.fromEntries(missing.map(k=>[k,''])),sections:sections.map(key=>({key,text:'',sources:[]})),characters:[{name:'',alias:'',role:'',intro:'',importance:'주요',group:''}],relations:[{from:'이름',to:'이름',kind:'',label:'',evidence:'명시',event:''}],places:[{name:'',type:'배경',role:'',people:'',lat:'',lon:'',url:''}],references:[{title:'',url:''}]}
  const edition=Object.fromEntries(['publisher','translator','isbn','edition','publicationYear','originalTitle'].map(k=>[k,entry.meta?.[k]||book[k]||'']).filter(([,v])=>v))
- return '한국어 문학 조사. 판본 단서 '+JSON.stringify(edition)+' 기재한 책과 판본을 구별하고 원문 식별 정보를 그대로 유지하세요. '+(spoilers==='none'?'읽기 전. 모든 필드에서 주요 사건·결말·반전·숨은 관계 제외. 소개에 공개된 인물만.':spoilers==='reading'?'해당 판본 '+page+'쪽까지 확인 가능한 내용만. 쪽수 불확실 시 도입부만.':'완독. 결말 포함 가능.')+' 확인한 사실과 해석을 구분하고 출처 없는 정보는 비우세요. 개인 감상 금지. 작품 국가와 작가 국적, 확립된 사조와 비평적 연관성, 작품 시대와 출간 연도를 구분하세요. 여러 값은 쉼표로 구분. '+missing.map(k=>k+'='+fields[k]).join(', ')+' . overview 개요와 서사, period 시대·사회·문화, setting 실제 장소와 상징, events 사건, themes 주제·상징·질문, author 작가. 각 sources 및 분류의 references는 실제 확인한 {title,url} 목록. 인물 중요도 중심/주요/주변, 관계 from/to는 이름, kind는 '+kinds.join('/')+', evidence는 명시/해석/검토 필요. 장소 type은 배경/상징/작가 출생지/작가 국적. 좌표는 근거 URL이 있을 때만. 빈 예시는 제외하고 아래 JSON 하나만 반환하세요.\n'+JSON.stringify(schema)
+ const v=book.volumeContext
+ let instruction=''
+ if(v){
+  instruction=(v.type==='split'?'분권 장편의 ':'독립 작품 시리즈의 ')+v.no+'권. 본문과 인물·관계·사건·상징은 오직 현재 권에 한정하고 이후 권은 절대 언급하지 마세요. '
+  if(spoilers==='full'&&v.prior.length){
+   schema.synthesis={volumes:[...v.prior.map(m=>m.no),v.no],text:''}
+   instruction+='이전 완독 자료 '+JSON.stringify(v.prior.map(m=>[m.no,m.title]))+'와 현재 권만 비교해 synthesis에 '+(v.type==='split'?'한 작품으로 발전하는 주제와 인물의 변화를 종합':'독립 작품들의 공통점과 차이, 인물 및 배경의 연속성을 설명')+'하세요. 근거가 부족하면 생략하세요. '
+  }
+ }
+ return instruction+'한국어 문학 조사. 판본 단서 '+JSON.stringify(edition)+' 기재한 책과 판본을 구별하고 원문 식별 정보를 그대로 유지하세요. '+(spoilers==='none'?'읽기 전. 모든 필드에서 주요 사건·결말·반전·숨은 관계 제외. 소개에 공개된 인물만.':spoilers==='reading'?'해당 판본 '+page+'쪽까지 확인 가능한 내용만. 쪽수 불확실 시 도입부만.':'완독. 결말 포함 가능.')+' 확인한 사실과 해석을 구분하고 출처 없는 정보는 비우세요. 개인 감상 금지. 작품 국가와 작가 국적, 확립된 사조와 비평적 연관성, 작품 시대와 출간 연도를 구분하세요. 여러 값은 쉼표로 구분. '+missing.map(k=>k+'='+fields[k]).join(', ')+' . overview 개요와 서사, period 시대·사회·문화, setting 실제 장소와 상징, events 사건은 하나씩 줄바꿈, themes 주제·상징·질문, author 작가. 각 sources 및 분류의 references는 실제 확인한 {title,url} 목록. 인물 중요도 중심/주요/주변, 관계 from/to는 이름, kind는 '+kinds.join('/')+', evidence는 명시/해석/검토 필요. 장소 type은 배경/상징/작가 출생지/작가 국적. 좌표는 근거 URL이 있을 때만. 빈 예시는 제외하고 아래 JSON 하나만 반환하세요.\n'+JSON.stringify(schema)
 }
 export function parseFreeAnalysis(raw,book,eligible=keys,scope='none',page=''){
  if(typeof raw!=='string'||raw.length>90000)throw Error('90,000자 이하의 JSON 분석을 붙여넣어 주세요.');
@@ -46,6 +56,12 @@ export function parseFreeAnalysis(raw,book,eligible=keys,scope='none',page=''){
  }
  const extra=extras(value,scope,page)
  const references=(Array.isArray(value.references)?value.references:[]).slice(0,16).flatMap(s=>{try{const u=new URL(s.url);return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?[{title:String(s.title||u.hostname).slice(0,200),url:u.href}]:[]}catch{return []}})
- if(!sections.length&&!Object.keys(extra.meta).length&&!extra.characters.length&&!extra.relations.length&&!extra.places.length)throw Error('현재 범위에서 가져올 수 있는 빈 분석 항목이 없습니다.');
- return {...extra,references,scope,page,sections,generatedAt:new Date().toISOString(),warning:'외부 답변을 가져온 초안입니다. 사실·출처·스포일러를 직접 확인한 뒤 저장하세요.'};
+ let newSynthesis
+ const v=book.volumeContext
+ if(scope==='full'&&v?.prior.length&&typeof value.synthesis?.text==='string'&&value.synthesis.text.trim()){
+  const sources=[...v.prior.map(({id,no})=>({id,no})),{id:book.id,no:v.no}]
+  if(JSON.stringify(value.synthesis.volumes)===JSON.stringify(sources.map(m=>m.no)))newSynthesis={sources,text:value.synthesis.text.trim().slice(0,12000)}
+ }
+ if(!newSynthesis&&!sections.length&&!Object.keys(extra.meta).length&&!extra.characters.length&&!extra.relations.length&&!extra.places.length)throw Error('현재 범위에서 가져올 수 있는 빈 분석 항목이 없습니다.');
+ return {...extra,newSynthesis,references,scope,page,sections,generatedAt:new Date().toISOString(),warning:'외부 답변을 가져온 초안입니다. 사실·출처·스포일러를 직접 확인한 뒤 저장하세요.'};
 }

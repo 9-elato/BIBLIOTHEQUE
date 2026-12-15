@@ -3,8 +3,14 @@ import path from 'node:path'
 import {createServer} from 'vite'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const id=path.resolve('__literary-fixture.jsx').replaceAll('\\','/')
-const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import Archive from '/src/BookLiteraryArchive.jsx';import Index from '/src/LiteraryIndex.jsx';import '/src/libraryShelf.css';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';
-function Fixture(){const [entry,set]=React.useState(()=>JSON.parse(localStorage.getItem('sample')||'{}')),book={id:'1',title:'책',author:'작가',...entry.meta};return <><Index books={[book,{id:'2',title:'책 둘',author:'작가',topics:'기억'}]} archive={{books:{1:entry}}} owner onSelect={()=>{}}/><Archive book={book} entry={entry} editable view="analysis" onSave={v=>{localStorage.setItem('sample',JSON.stringify(v));set(v)}}/></>}
+const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import Editor from '/src/BookEditor.jsx';import {saveVolume} from '/src/workGroups.js';import Archive from '/src/BookLiteraryArchive.jsx';import Index from '/src/LiteraryIndex.jsx';import '/src/libraryShelf.css';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';
+function Fixture(){
+ const initial=saveVolume({books:{}},'1',{meta:{status:'완독'},characters:[{id:'one',name:'카프카'}],sections:{overview:{ai:'첫 권'}}},{id:'work',type:'split',no:1,name:'해변의 카프카'})
+ const [archive,set]=React.useState(()=>JSON.parse(localStorage.getItem('sample')||'null')||saveVolume(initial,'2',{meta:{status:'완독'}},{id:'work',type:'split',no:2,name:'해변의 카프카'}))
+ const entry=archive.books['2'],books=['1','2'].map(id=>({id,title:'해변의 카프카 '+id,author:'무라카미 하루키',...archive.books[id].meta}))
+ const [adding,add]=React.useState(true)
+ if(adding)return <Editor archive={archive} library={books} onSave={v=>{if(v.link?.id==='work'&&+v.link.no===3)add(false)}}/>
+ return <><Index books={books} archive={archive} owner onSelect={()=>{}}/><Archive book={books[1]} library={books} archive={archive} entry={entry} editable view="analysis" onSave={v=>{const next=saveVolume(archive,'2',v,entry.volume);localStorage.setItem('sample',JSON.stringify(next));set(next)}}/></>}
 createRoot(document.getElementById('root')).render(<div className="app"><div className="experience-backdrop"><div className="experience-dialog"><PanelMover name="문학 분석"/><Fixture/></div></div></div>);`
 const server=await createServer({plugins:[{name:'literary-verification',enforce:'pre',resolveId:x=>x==='/__literary-fixture.jsx'?id:null,load:x=>x===id?fixture:null,configureServer(s){s.middlewares.use(async(req,res,next)=>{if(req.url!=='/__literary-test')return next();res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml(req.url,'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/__literary-fixture.jsx"></script></body></html>'))})}}],server:{host:'127.0.0.1',port:5198,strictPort:true,watch:{ignored:['**/outputs/**']}}})
 await server.listen();const browser=await chromium.launch({channel:'msedge',headless:true})
@@ -14,8 +20,15 @@ try{
  const p=await browser.newPage({viewport:{width,height:844}}),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});p.setDefaultTimeout(12000);await p.route("https://**",route=>route.abort())
  await p.goto('http://127.0.0.1:5198/__literary-test')
  const click=name=>p.getByText(name,{exact:true}).first().click()
+ const register=async()=>{
+  await p.getByLabel('책 제목',{exact:true}).fill('해변의 카프카 3')
+  await p.getByLabel('저자',{exact:true}).fill('무라카미 하루키')
+  await click('이 작품군에 연결')
+  await click('기록 저장')
+ }
+ await register()
  await click('문학 분석 도우미')
- const result={bookTitle:'책',bookAuthor:'작가',meta:{country:'일본',language:'일본어',topics:'기억',firstYear:2002},characters:Array.from({length:12},(_,i)=>({name:'인물'+i})),relations:[{from:'인물0',to:'인물1',kind:'가족',label:'자매'}],sections:[{key:'period',text:'현대'}]}
+ const result={bookTitle:'해변의 카프카 2',bookAuthor:'무라카미 하루키',synthesis:{volumes:[1,2],text:'통합 검증'},places:[{name:'도쿄',lat:35.68,lon:139.69,type:'배경'}],meta:{birthplace:'교토',country:'일본',language:'일본어',topics:'기억',firstYear:2002},characters:Array.from({length:12},(_,i)=>({name:i?'인물'+i:'카프카'})),relations:[{from:'카프카',to:'인물1',kind:'가족',label:'자매'}],sections:[{key:'period',text:'현대'}]}
  await p.getByLabel('분석 결과 붙여넣기').evaluate((el,v)=>{const data=new DataTransfer();data.setData('text/plain',JSON.stringify(v));el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}))},result)
 
  assert.equal(await p.locator('.literary-meta input').first().inputValue(),'일본')
@@ -26,8 +39,11 @@ try{
  const node=p.locator('.cast-canvas g').first();await node.scrollIntoViewIfNeeded()
  const box=await node.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2
  await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+38,y+26,{steps:5});await p.mouse.up()
- await click('문학 기록 저장');assert.ok(await p.evaluate(()=>JSON.parse(localStorage.sample).characters[0].position.x>0));await p.reload();await click('문학 아카이브 · 작가와 작품 탐색')
- await click('연대표');await p.getByText('2002',{exact:true}).waitFor();await click('세계 지도');await p.locator('.lit-scroll path').waitFor();await click('문학의 우주');assert.equal(await p.locator('.lit-scroll g[role=button]').count(),2)
+ await click('문학 기록 저장');assert.ok(await p.evaluate(()=>JSON.parse(localStorage.sample).books['2'].characters[0].position.x>0));await p.reload();await register();await click('작품 통합 분석')
+ await p.getByText('통합 검증',{exact:true}).waitFor()
+ assert.equal(await p.locator('.volume-panel .cast-canvas g').count(),12)
+ await click('개별 권으로 돌아가기');await click('문학 아카이브 · 작가와 작품 탐색')
+ await p.getByText(/교토/).first().waitFor();await click('연대표');await p.getByText('2002',{exact:true}).waitFor();await click('세계 지도');await p.locator('.lit-scroll path').waitFor();await p.locator('svg [aria-label=도쿄]').waitFor();await click('문학의 우주');assert.equal(await p.locator('.lit-scroll g[role=button]').count(),2)
  const overflow=await p.locator('.experience-dialog').evaluate(el=>el.scrollWidth-el.clientWidth);assert.ok(overflow<3,'overflow '+overflow);assert.deepEqual(errors,[]);console.log('PASS',width);await p.close()
  }
 }finally{await browser.close();await server.close()}
