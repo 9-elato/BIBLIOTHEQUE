@@ -3,7 +3,7 @@ import path from 'node:path'
 import {createServer} from 'vite'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const id=path.resolve('__literary-fixture.jsx').replaceAll('\\','/')
-const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import Editor from '/src/BookEditor.jsx';import {saveVolume} from '/src/workGroups.js';import Archive from '/src/BookLiteraryArchive.jsx';import Index from '/src/LiteraryIndex.jsx';import '/src/libraryShelf.css';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';
+const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import Editor from '/src/BookEditor.jsx';import {saveVolume} from '/src/workGroups.js';import Archive from '/src/BookLiteraryArchive.jsx';import Index from '/src/LiteraryIndex.jsx';import '/src/libraryShelf.css';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';import '/src/recordExperience.css';import '/src/inkPaper.css';
 function Fixture(){
  const initial=saveVolume({books:{}},'1',{meta:{status:'완독'},characters:[{id:'one',name:'카프카'}],sections:{overview:{ai:'첫 권'}}},{id:'work',type:'split',no:1,name:'해변의 카프카'})
  const [archive,set]=React.useState(()=>JSON.parse(localStorage.getItem('sample')||'null')||saveVolume(initial,'2',{meta:{status:'완독'}},{id:'work',type:'split',no:2,name:'해변의 카프카'}))
@@ -28,7 +28,7 @@ try{
  }
  await register()
  await p.getByText('복사한 답변으로 빈칸 채우기').waitFor()
- const result={bookTitle:'해변의 카프카 2',bookAuthor:'무라카미 하루키',synthesis:{volumes:[1,2],text:'통합 검증'},places:[{name:'도쿄',lat:35.68,lon:139.69,type:'배경'}],meta:{birthplace:'교토',country:'일본',language:'일본어',topics:'기억',firstYear:2002},characters:Array.from({length:12},(_,i)=>({name:i?'인물'+i:'카프카'})),relations:[{from:'카프카',to:'인물1',kind:'가족',label:'자매'}],sections:[{key:'period',text:'현대'}]}
+ const result={bookTitle:'해변의 카프카 2',bookAuthor:'무라카미 하루키',synthesis:{volumes:[1,2],text:'통합 검증'},places:[{name:'도쿄',lat:35.68,lon:139.69,type:'배경'}],meta:{birthplace:'교토',country:'일본',language:'일본어',topics:'기억',firstYear:2002},characters:Array.from({length:12},(_,i)=>({name:i?'인물'+i:'카프카'})),relations:[{from:'카프카',to:'인물1',kind:'가족',label:'자매'}],sections:[{key:'period',text:'현대',sources:[{title:'검증용 자료',url:'https://example.org/literature'}]}]}
  const paste=p.getByRole('button',{name:'복사한 답변으로 빈칸 채우기'})
  assert.equal(await p.getByRole('link',{name:'문학 분석 시작'}).count(),1)
  if(width===320||width===768){
@@ -44,6 +44,9 @@ try{
  }
  await p.getByRole('button',{name:'검토한 기록 저장'}).waitFor()
  assert.equal(await p.locator('.literary-meta input').first().inputValue(),'일본')
+ const references=p.locator('.lit-sources').filter({hasText:'출처와 메모'}).filter({has:p.locator('a[href*="example.org"]')})
+ assert.equal(await references.count(),1)
+ assert.equal(await references.locator('a').isVisible(),false)
  await click('등장인물·관계도 · 12명')
  assert.equal(await p.locator('.cast-canvas g').count(),12)
  await p.locator('.cast-canvas g').first().click()
@@ -51,9 +54,44 @@ try{
  const node=p.locator('.cast-canvas g').first();await node.scrollIntoViewIfNeeded()
  const box=await node.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2
  await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+38,y+26,{steps:5});await p.mouse.up()
- await click('문학 기록 저장');assert.ok(await p.evaluate(()=>JSON.parse(localStorage.sample).books['2'].characters[0].position.x>0));await p.reload();await register();await click('작품 통합 분석')
+ const map=p.locator('.cast-map').last()
+ const action=async name=>map.getByRole('button',{name,exact:true}).click()
+ await action('얼굴 고르기')
+ let count=0
+ for(const category of ['인물','시대극','동물','상상']){
+  await map.locator('.cast-picker').getByRole('button',{name:category,exact:true}).click()
+  count+=await map.locator('.cast-faces button').count()
+  await map.locator('.cast-picker').scrollIntoViewIfNeeded()
+  const fits=await map.locator('.cast-picker').evaluate(el=>el.scrollWidth<=el.clientWidth+1)
+  assert.ok(fits,'portrait overflow '+width)
+  if(width===390&&process.env.MANOR_SCREENSHOTS){
+   await p.waitForTimeout(240)
+   await p.screenshot({path:path.join(process.env.MANOR_SCREENSHOTS,'faces-'+category+'.png')})
+  }
+ }
+ assert.equal(count,60)
+ await action('유령')
+ await map.locator('.cast-canvas .cast-face').waitFor()
+ await action('그룹 묶기')
+ await map.locator('.cast-members button').nth(1).click()
+ await map.getByLabel('그룹 이름',{exact:true}).fill('도서관 친구들')
+ await action('그룹 적용')
+ await action('도서관 친구들 · 2')
+ assert.equal(await map.locator('.cast-canvas g').count(),2)
+ await map.locator('.cast-canvas').scrollIntoViewIfNeeded()
+ await p.waitForTimeout(250)
+ if(process.env.MANOR_SCREENSHOTS)await p.screenshot({path:path.join(process.env.MANOR_SCREENSHOTS,'cast-'+width+'.png')})
+ await action('전체 · 12')
+ assert.equal(await map.locator('.cast-canvas g').count(),12)
+ await action('자유 배치')
+ await click('문학 기록 저장');assert.ok(await p.evaluate(()=>JSON.parse(localStorage.sample).books['2'].characters[0].position.x>0));const people=await p.evaluate(()=>JSON.parse(localStorage.sample).books['2'].characters)
+ assert.equal(people[0].portrait,'friends-28')
+ assert.equal(people.filter(c=>c.group==='도서관 친구들').length,2)
+ await p.reload();await register();await click('작품 통합 분석')
  await p.getByText('통합 검증',{exact:true}).waitFor()
  assert.equal(await p.locator('.volume-panel .cast-canvas g').count(),12)
+ assert.equal(await p.locator('.volume-panel .cast-canvas .cast-face').count(),1)
+ assert.equal(await p.locator('.volume-panel .cast-filters button').count(),3)
  await click('개별 권으로 돌아가기');await click('문학 아카이브 · 작가와 작품 탐색')
  await p.getByText(/교토/).first().waitFor();await click('연대표');await p.getByText('2002',{exact:true}).waitFor();await click('세계 지도');await p.locator('.lit-scroll path').waitFor();await p.locator('svg [aria-label=도쿄]').waitFor();await click('문학의 우주');assert.equal(await p.locator('.lit-scroll g[role=button]').count(),2)
  const overflow=await p.locator('.experience-dialog').evaluate(el=>el.scrollWidth-el.clientWidth);assert.ok(overflow<3,'overflow '+overflow);assert.deepEqual(errors,[]);console.log('PASS',width);await p.close()

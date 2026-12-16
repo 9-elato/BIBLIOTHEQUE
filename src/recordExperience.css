@@ -1,0 +1,51 @@
+/* Shared reading and viewing journals */
+.app .drawer [hidden],.movie-journal [hidden] {display:none!important}
+.app .reading-record,.app .reading-record fieldset,.app .movie-journal form.movie-editor {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;
+}
+.app .reading-record fieldset {border:0;padding:0;margin:0}
+.app .reading-record label,.app .movie-editor label,.app .record-find label {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;margin:0;font-weight:600;
+}
+.app .reading-record :is(input,select,textarea),.app .movie-editor :is(input,select,textarea) {
+ width:100%;min-width:0;min-height:44px;box-sizing:border-box;margin:0;font-weight:400;
+}
+.app .reading-record textarea,.app .movie-editor textarea {resize:vertical;line-height:1.65}
+.app .reading-record-line {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0}
+.app .movie-editor .reading-record-line {grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+.app .reading-progress {display:flex;align-items:center;gap:8px;font-size:.88em;color:#475b46}
+.app .reading-progress progress {flex:1;min-width:20px;accent-color:#506948;height:10px}
+.app .reading-record details>label {margin-top:10px}
+.app .record-submit {
+ display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;
+ border-top:1px solid #d6c2a1;padding:10px 0;background:#fff8eb;box-shadow:0 -6px 10px #fff8ebcc;
+}
+.app .record-submit span {flex:1 1 110px;min-width:0;color:#526149;font-size:.88em}
+.app .record-submit button,.app .journal-actions button {min-height:44px;white-space:normal;word-break:keep-all}
+.app .reading-conflict {border:1px solid #bc9064;border-radius:12px;padding:12px;background:#fff1d9}
+.app .reading-conflict p {white-space:pre-wrap;overflow-wrap:anywhere}
+.app .reading-conflict button {margin:3px}
+.app .record-find {display:grid;gap:6px;margin:15px 0}
+.app .record-find p,.app .record-find label {margin:0}
+.app .record-find p {font-size:.9em;color:#735941}
+.app .library-activity .activity-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.app .library-activity .activity-tabs button {min-width:0;word-break:keep-all;white-space:normal;min-height:44px;line-height:1.35}
+.app .library-activity .activity-ledger button {display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-width:0;text-align:left}
+.app .activity-ledger strong {min-width:0;overflow-wrap:anywhere}
+.app .activity-ledger small {display:block;font-weight:400;margin-top:2px}
+.app .record-filters {grid-column:1/-1;min-width:0}
+.app .record-filters summary,.app .reading-record summary {cursor:pointer;line-height:1.5;padding:10px 0;color:#664a32}
+.app .record-clear {justify-self:start}
+.app .movie-record-detail {scroll-margin-top:54px;overflow-wrap:anywhere}
+.app .movie-record-detail .journal-actions {display:flex;gap:8px;flex-wrap:wrap}
+.app .movie-journal .movie-editor>.movie-poster-fields {min-width:0;margin:0}
+@media (max-width:600px) {
+ .app .reading-record-line {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .reading-record .reading-record-line>label:first-child {grid-column:1/-1}
+ .app .reading-record :is(input,textarea,select),.app .movie-editor :is(input,textarea,select) {font-size:max(16px,1em)}
+ .app .library-activity .activity-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .library-activity .activity-ledger button {grid-template-columns:1fr auto;gap:5px}
+ .app .library-activity .activity-ledger button>span:first-child {display:none}
+ .app .movie-record-detail .journal-actions button {flex:1 1 110px}
+}
+@media (max-height:500px){.app .record-submit{position:static}}

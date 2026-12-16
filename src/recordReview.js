@@ -4,6 +4,7 @@ import {mergeRecords} from './recordMerge.js'
 export const recordNames={
  'mll-personal-books-v1':'개인 서가','mll-private-book-notes-v1':'감상과 인용문',
  'mll-library-archive-v1':'문학 분석과 독서 이력','mll-movie-journal-v1':'영화 기록',
+ 'mll-between-worlds-v1':'저택 수첩',
  'mll-world-note':'개인 메모','mll-scent-notes-v1':'차와 향수','mll-writing-drafts-v1':'필사와 편지'
 }
 const decode=(key,value)=>key==='mll-world-note'||value===undefined?value:JSON.parse(value)
@@ -27,14 +28,21 @@ export function recordReviewer(){
   const result=mergeRecords(base,mine,server),conflicts=[]
   for(const key of Object.keys(recordNames)){
    if(mine[key]===base[key]||server[key]===base[key]||mine[key]===server[key])continue
-   const wrap=row=>({[key]:decode(key,row[key])})
+   // Only the hand-written notes need conflict resolution. Keep incidental
+   // exploration progress and room settings on their normal merge path.
+   const journal=key==='mll-between-worlds-v1'
+   const wrap=row=>{
+    const value=decode(key,row[key])
+    return {[key]:journal?value?.notes||[]:value}
+   }
    const review=reconcileSharedRecords(wrap(base),wrap(mine),wrap(server),answers)
    for(const c of review.conflicts){
     if(c.path.at(-1)==='updatedAt')continue
     conflicts.push(c)
    }
    const value=review.value[key]
-   if(value===undefined)delete result[key]
+   if(journal)result[key]=encode(key,{...decode(key,result[key]),notes:value})
+   else if(value===undefined)delete result[key]
    else result[key]=encode(key,value)
   }
   if(conflicts.length){

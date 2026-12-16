@@ -1,0 +1,45 @@
+.app .cast-map {min-width:0;container-type:inline-size}
+.app .cast-map :is(.cast-tools,.cast-add,.cast-link,.cast-person-title){
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;
+}
+.app .cast-map :is(.cast-tools,.cast-members,.cast-link,.cast-group-editor,.cast-add,.cast-person-title,.cast-picker) button {
+ min-width:0;min-height:44px;margin:0;padding:8px 12px;font-size:calc(13px * var(--font-scale,1));
+ line-height:1.35;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+.app .cast-map .cast-tools button {flex:1 1 auto;min-width:44px}
+.app .cast-map .cast-add input {flex:1 1 122px;width:0;margin:0}
+.app .cast-map :is(.cast-link,.cast-members,.cast-person-title) button {max-width:100%}
+.app .cast-map .cast-canvas {
+ width:100%;height:clamp(255px,44vh,486px);box-sizing:border-box;display:block;
+ background:radial-gradient(#312f2517 1px,transparent 1px) 0 0/15px 15px,#f5eedf;
+ border:1px solid #cabfa9;border-radius:12px;margin-block:8px;
+}
+.app .cast-map .cast-key {font-size:.9em;gap:12px}
+.app .cast-map .cast-face {flex:none;display:block;pointer-events:none;max-width:none;max-height:none}
+.app .cast-map .cast-face svg {overflow:hidden}
+.app .cast-map .cast-face image {pointer-events:none}
+.app .cast-map .cast-canvas g[role=button]:focus-visible rect {stroke:#987535;stroke-width:4}
+.app .cast-map .cast-canvas text {font-family:var(--ui-body);pointer-events:none}
+.app .cast-map .cast-tip {font-size:.92em;line-height:1.55;color:#645e54;margin:6px 0}
+.app .cast-map .cast-person-title>div {flex:1 1 90px;min-width:0;overflow-wrap:anywhere}
+.app .cast-map .cast-person-title h4 {margin:0;font-size:1.15em}
+.app .cast-map .cast-person-title>span {display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#26241e;color:#fff9eb;font:600 19px var(--ui-heading)}
+.app .cast-map .cast-person-title small,.app .cast-map .cast-members small{display:block;font-size:.88em;color:inherit}
+.app .cast-map .person-record {padding:12px;margin:12px 0;background:#faf3e4;border:1px solid #d5cbb8;border-radius:12px;min-width:0}
+.app .cast-map :is(.cast-faces,.cast-members) {display:grid;gap:7px;margin:12px 0;max-height:min(37vh,330px);overflow:auto;overscroll-behavior:contain;padding:4px;scroll-padding:4px}
+.app .cast-map .cast-faces {grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+.app .cast-map .cast-faces button {padding:4px;margin:0;min-height:54px;display:grid;place-content:center;border:1px solid #ddd1bf;background:#fffbf2;border-radius:12px}
+.app .cast-map .cast-faces button[aria-pressed=true]{background:#23221f}
+.app .cast-map .cast-members {grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
+.app .cast-map .cast-members button {display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:6px}
+.app .cast-map .cast-members button span {min-width:0}
+.app .cast-map .cast-connection fieldset>button {margin:8px 8px 0 0}
+.app .cast-map .cast-group-editor>button {width:100%}
+.app .cast-map .cast-bio,.app .cast-map .cast-connection {margin:10px 0}
+@container (max-width:340px){
+ .app .cast-map .cast-person-title button {flex-basis:100%}
+ .app .cast-map .cast-members {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .cast-map .cast-members button {flex-direction:column;text-align:center;padding:6px}
+ .app .cast-map .person-record {padding:8px}
+ .app .cast-map .cast-picker .cast-tools button {padding:6px}
+}

@@ -1,3 +1,6 @@
+import useEditorDraft from '../useEditorDraft.js'
+import {draftStorage,recordAccount} from '../recordStorage.js'
+import {draftKey} from '../editorDrafts.js'
 import React,{useEffect,useState,useSyncExternalStore} from 'react'
 import {BookOpen,Feather,X,ArrowUpRight,Flower2,NotebookPen} from 'lucide-react'
 import {PLANTS,artsSnapshot,subscribeArts} from '../arts/collection.js'
@@ -19,21 +22,24 @@ const jumpFor={shelter:'shelter',lane:'lane',court:'court',arrow:'path',tiny:'he
 function Choices({title,value,set,list}){
  return <label>{title}<select value={value} onChange={e=>set(Number(e.target.value))}>{list.map((label,i)=><option key={i} value={i}>{label}</option>)}</select></label>
 }
-function Entry({note,links,books,onDone}){
- const [draft,set]=useState(note)
+function Entry({note,links,books,onDone,draftId}){
+ const editor=useEditorDraft(draftId,note)
+ const {value:draft,set}=editor
  const put=change=>set({...draft,...change})
  const save=e=>{
   e.preventDefault()
   if(!draft.text.trim())return
   const next={...draft,text:draft.text.trim()}
-  if(writeJournal({notes:[next,...journal().notes.filter(v=>v.id!==draft.id)]}))onDone()
+  if(writeJournal({notes:[next,...journal().notes.filter(v=>v.id!==draft.id)]})){editor.clear();onDone(true)}
  }
  return <form onSubmit={save}>
   <div className="bw-row"><Choices title="서랍" list={categories} value={draft.kind} set={kind=>put({kind})}/><label>기록한 날<input type="date" value={draft.date} onChange={e=>put({date:e.target.value})} required/></label></div>
   <textarea aria-label="기록 내용" maxLength={12000} autoFocus rows={7} placeholder={draft.kind===5?'나에게 보내는 편지':'오늘 남기고 싶은 이야기'} value={draft.text} onChange={e=>put({text:e.target.value})}/>
   <div className="bw-row"><label>서가의 책<select value={draft.book} onChange={e=>put({book:e.target.value})}><option value="">연결하지 않음</option>{books.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
   <label>꽃과 발견<select value={draft.link} onChange={e=>put({link:e.target.value})}><option value="">연결하지 않음</option>{Object.entries(links).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label></div>
-  <div className="bw-actions"><button type="submit" className="bw-primary" disabled={!draft.text.trim()}>서랍에 보관</button><button type="button" onClick={onDone}>취소</button></div>
+  <div className="bw-actions"><button type="submit" className="bw-primary" disabled={!draft.text.trim()}>서랍에 보관</button><button type="button" onClick={()=>{editor.flush();onDone(false)}}>{editor.pending?'나중에 이어 쓰기':'취소'}</button>
+   {editor.pending&&<button type="button" onClick={()=>{if(confirm('저장 전 초안을 지울까요?')){editor.clear();onDone(false)}}}>초안 지우기</button>}</div>
+  <small role="status">{editor.status}</small>
  </form>
 }
 export function JournalPages({books,read,jump,initial='finds',letter=false,source}){
@@ -49,20 +55,26 @@ export function JournalPages({books,read,jump,initial='finds',letter=false,sourc
  })
  const links=Object.fromEntries([...Object.keys(d.found).map(k=>[k,finds[k][0]]),...Object.keys(arts.plants).map(k=>['plant-'+k,'온실 · '+PLANTS[k].name])])
  const entries=Object.keys(d.found).reverse().filter(k=>page!=='flowers'||BOTANY[k])
- const notes=d.notes.filter(n=>filter===-1||n.kind===filter)
+ const [search,setSearch]=useState('')
+ const notes=d.notes.filter(n=>(filter===-1||n.kind===filter)&&[n.text,n.date,byBook(books,n.book)?.title,links[n.link]].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
+ const newId='manor-new:'+(source||(letter?'letter':'journal'))
+ const draftId=draft&&d.notes.some(n=>n.id===draft.id)?'manor-note:'+draft.id:newId
+ const stored=id=>draftKey(recordAccount(),id)
+ const pending=id=>{try{return Boolean(draftStorage().getItem(stored(id)))}catch{return false}}
  return <div className="bw-pages">
   {d.error&&<p role="alert">{d.error}</p>}
   {!draft&&<nav>{[['finds','탐험'],['notes','기록 서랍'],['flowers','식물 도감'],['teas','찻자리']].map(([k,label])=><button key={k} aria-pressed={page===k} onClick={()=>change(k)}>{label}</button>)}</nav>}
-  {draft?<Entry note={draft} books={books} links={links} onDone={()=>{edit(null);choose(-1);change('notes')}}/>:page==='notes'?<>
+  {draft?<Entry key={draftId} draftId={draftId} note={draft} books={books} links={links} onDone={saved=>{edit(null);if(saved){choose(-1);setSearch('')}change('notes')}}/>:page==='notes'?<>
    <div className="bw-actions"><select aria-label="기록 종류" value={filter} onChange={e=>choose(+e.target.value)}><option value="-1">전체 서랍</option>{categories.map((k,i)=><option key={k} value={i}>{k}</option>)}</select>
-   <button className="bw-primary" onClick={()=>edit(blank())}><NotebookPen size={16}/> 새 기록</button></div>
+   <button className="bw-primary" onClick={()=>edit(blank())}><NotebookPen size={16}/> {pending(newId)?'이어서 쓰기':'새 기록'}</button></div>
+   <input type="search" aria-label="수첩 기록 찾기" placeholder="기록 내용, 날짜, 연결한 책" value={search} onChange={e=>setSearch(e.target.value)}/>
    {!notes.length&&<p>아직 이 서랍에 넣은 기록이 없어요.</p>}
    {notes.map(n=>{
     const b=byBook(books,n.book)
     return <article key={n.id}><small>{n.date}　{categories[n.kind]}</small><p>{n.text}</p>
      {n.link&&<small>{links[n.link]||'연결한 기록 없음'}</small>}
      <div className="bw-actions">{b&&<button onClick={()=>read(b.id)}><BookOpen size={15}/>{b.title}</button>}
-      <button onClick={()=>edit(n)}>수정</button><button onClick={()=>{if(window.confirm('이 기록을 삭제할까요?'))writeJournal({notes:d.notes.filter(v=>v.id!==n.id)})}}>삭제</button></div>
+      <button onClick={()=>edit(n)}>{pending('manor-note:'+n.id)?'이어서 쓰기':'수정'}</button><button onClick={()=>{if(window.confirm('이 기록과 초안을 삭제할까요?')&&writeJournal({notes:d.notes.filter(v=>v.id!==n.id)}))draftStorage().removeItem(stored('manor-note:'+n.id))}}>삭제</button></div>
     </article>
    })}
   </>:page==='teas'?<>

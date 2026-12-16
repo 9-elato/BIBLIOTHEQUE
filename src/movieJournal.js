@@ -7,7 +7,7 @@ export function saveMovie(input){
  if(!input.title?.trim())throw Error('영화 제목을 입력하세요.')
  if(!Number.isFinite(Number(input.rating))||Number(input.rating)<0||Number(input.rating)>5||Number(input.rating)*2%1)throw Error('별점은 0~5점 사이에서 0.5점 단위로 입력하세요.')
  const records=readMovieJournal(),id=input.id||crypto.randomUUID()
- records[id]={...movieDetails({...records[id],...input}),id,title:input.title.trim(),director:input.director||'',date:input.date||'',rating:Number(input.rating),status:input.status==='보고 싶음'?'보고 싶음':'관람',notes:input.notes||'',updatedAt:new Date().toISOString()}
+ records[id]={...movieDetails({...records[id],...input}),id,title:input.title.trim(),director:input.director||'',date:input.status==='보고 싶음'?'':input.date||'',rating:Number(input.rating),status:input.status==='보고 싶음'?'보고 싶음':'관람',notes:input.notes||'',updatedAt:new Date().toISOString()}
  recordStorage.setItem(MOVIE_JOURNAL_KEY,JSON.stringify(records));notifyRecords();return records[id]
 }
 export function deleteMovie(id){const records=readMovieJournal();records[id]={id,deleted:true,updatedAt:new Date().toISOString()};recordStorage.setItem(MOVIE_JOURNAL_KEY,JSON.stringify(records));notifyRecords()}

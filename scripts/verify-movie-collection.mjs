@@ -3,7 +3,7 @@ import path from 'node:path'
 import {createServer} from 'vite'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const id=path.resolve('__movie-fixture.jsx').replaceAll('\\','/')
-const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import MovieJournal from '/src/MovieJournal.jsx';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';
+const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import MovieJournal from '/src/MovieJournal.jsx';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';import '/src/inkPaper.css';
 createRoot(document.getElementById('root')).render(<div className="app"><div className="experience-backdrop"><div className="experience-dialog"><PanelMover name="영화 감상 수첩"/><MovieJournal/></div></div></div>);`
 const server=await createServer({plugins:[{name:'movie-verification',enforce:'pre',resolveId:x=>x==='/__movie-fixture.jsx'?id:null,load:x=>x===id?fixture:null,configureServer(s){s.middlewares.use(async(req,res,next)=>{if(req.url!=='/__movie-test')return next();res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml(req.url,'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/__movie-fixture.jsx"></script></body></html>'))})}}],server:{host:'127.0.0.1',port:5196,strictPort:true,watch:{ignored:['**/outputs/**']}}})
 await server.listen();const browser=await chromium.launch({channel:'msedge',headless:true})
@@ -15,6 +15,23 @@ try{
   const columns=await page.locator('.movie-cabinet').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);assert.equal(columns,width===1366?5:3);if(width===390||width===1366){await page.locator('.movie-case img').first().evaluate(e=>e.decode());await page.screenshot({path:path.join(process.env.MANOR_SCREENSHOTS||'outputs','movie-posters-'+width+'.png')})}
   assert.equal(await page.getByRole('textbox',{name:'영화 제목',exact:true}).count(),0)
   await page.getByRole('searchbox',{name:'영화 찾기'}).fill('감독 하나');assert.equal(await page.locator('.movie-case').count(),4);await page.getByRole('searchbox').fill('')
+  const press=name=>page.getByRole('button',{name,exact:true}).click()
+  const personal=page.getByRole('textbox',{name:'개인 감상',exact:true})
+  await press('새 영화 기록')
+  await page.getByRole('textbox',{name:'영화 제목',exact:true}).fill('나중에 볼 영화')
+  await page.getByRole('combobox',{name:'상태',exact:true}).selectOption('보고 싶음')
+  assert.equal(await page.getByLabel('관람일',{exact:true}).count(),0)
+  await press('← 영화 컬렉션')
+  await page.locator('.movie-case').nth(1).click();await press('기록 수정');await personal.fill('둘째 영화의 초안')
+  await press('← 영화 컬렉션');await press('← 영화 목록으로')
+  await page.locator('.movie-case').nth(2).click();await press('기록 수정')
+  assert.equal(await personal.inputValue(),'소중한 감상 2')
+  await press('← 영화 컬렉션');await press('작성 중인 기록')
+  assert.equal(await page.getByRole('textbox',{name:'영화 제목',exact:true}).inputValue(),'나중에 볼 영화')
+  await press('← 영화 컬렉션')
+  await page.locator('.movie-case').nth(1).click();await press('이어서 쓰기')
+  assert.equal(await personal.inputValue(),'둘째 영화의 초안')
+  await press('← 영화 컬렉션');await press('← 영화 목록으로')
   await page.getByRole('button',{name:'DVD 책등 진열',exact:true}).click();await page.locator('.movie-cabinet--spines').waitFor();assert.ok(await page.locator('.movie-cabinet').evaluate(e=>e.scrollWidth>e.clientWidth||e.clientWidth>600))
   await page.locator('.movie-case').first().click();await page.getByRole('button',{name:'기록 수정',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:'개인 감상',exact:true}).inputValue(),'소중한 감상 0');assert.equal(await page.locator('input[type=url]').count(),0);assert.equal(await page.locator('.reading-preferences').count(),0)
   await page.getByRole('textbox',{name:'개인 감상',exact:true}).fill('이어 쓴 감상')

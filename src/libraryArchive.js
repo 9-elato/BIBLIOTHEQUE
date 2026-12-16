@@ -29,6 +29,8 @@ export function readingStateEntry(entry={},book,previousStatus,today=new Date().
   const last=history.at(-1),open=last&&!last.end&&last.status!=='완독'&&last.status!=='읽기 포기'
   const row={...(open?last:{id:crypto.randomUUID(),start:book.status==='완독'?'':today,notes:''}),status:book.status,end:book.status==='완독'?book.completed||today:book.status==='읽기 포기'?today:''}
   if(open)history[history.length-1]=row;else history.push(row)
+ }else if(!changed&&book.status==='완독'&&book.completed&&history.at(-1)?.status==='완독'&&history.at(-1).end===entry.meta?.completed){
+  history[history.length-1]={...history.at(-1),end:book.completed}
  }
- return {...entry,history,meta:{...entry.meta,...Object.fromEntries(['isbn','edition','originalTitle','series','firstYear'].filter(k=>book[k]!=null).map(k=>[k,book[k]])),country:book.country||'',language:book.language||'',movement:book.movement||'',publicationYear:book.publicationYear||'',status:book.status}}
+ return {...entry,history,meta:{...entry.meta,...Object.fromEntries(['isbn','edition','originalTitle','series','firstYear'].filter(k=>book[k]!=null).map(k=>[k,book[k]])),country:book.country||'',language:book.language||'',movement:book.movement||'',publicationYear:book.publicationYear||'',status:book.status,completed:book.completed||''}}
 }

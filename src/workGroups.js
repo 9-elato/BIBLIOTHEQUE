@@ -58,7 +58,7 @@ export function compile(members,books){
   for(const s of split(e.meta?.motifs))add(symbols,s,no,'상징')
   for(const c of e.characters||[]){
    const prev=people.get(c.id)
-   people.set(c.id,{...c,position:null,volumes:[...prev?.volumes||[],no],intro:[prev?.intro,c.intro&&no+'권 · '+c.intro].filter(Boolean).join('\n')})
+   people.set(c.id,{...c,...(prev?.portrait&&c.portrait===undefined?{portrait:prev.portrait}:{}),...(prev?.group&&c.group===undefined?{group:prev.group}:{}),position:null,volumes:[...prev?.volumes||[],no],intro:[prev?.intro,c.intro&&no+'권 · '+c.intro].filter(Boolean).join('\n')})
   }
   for(const r of e.relations||[]){
    const key=JSON.stringify([r.from,r.to,r.kind,norm(r.label),norm(r.event)])

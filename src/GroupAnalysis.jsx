@@ -29,8 +29,8 @@ export default function GroupAnalysis({group,volume}){
  {ARCHIVE_SECTIONS.map(([k,l])=>a.sections[k]?.length?<details key={k}><summary>{l}</summary>{a.sections[k].map((s,i)=><p key={i}><b>{refs(s.volumes)} · {s.origin}</b><br/>{s.text}</p>)}</details>:null)}
  {a.symbols.map(s=><p key={s.text}>상징 · {s.text}　{refs(s.volumes)}</p>)}
  {a.characters.length>0&&<><CastMap data={a} editable={false} scope="full"/>
- {a.characters.map(c=><p key={c.id}>{c.name} · {refs(c.volumes)}　{c.volumes.length>1?'재등장':c.volumes[0]===volume.no?'이 권에서 첫 기록':'첫 기록'}</p>)}
- {a.relations.map(r=><p key={r.id}><b>{refs(r.volumes)}</b>　{names.get(r.from)} → {names.get(r.to)} · {r.label} {r.event}</p>)}</>}
+ <details><summary>인물과 관계의 첫 등장</summary>{a.characters.map(c=><p key={c.id}>{c.name} · {refs(c.volumes)}　{c.volumes.length>1?'재등장':c.volumes[0]===volume.no?'이 권에서 첫 기록':'첫 기록'}</p>)}
+ {a.relations.map(r=><p key={r.id}><b>{refs(r.volumes)}</b>　{names.get(r.from)} → {names.get(r.to)} · {r.label} {r.event}</p>)}</details></>}
  </article>}
  </section>
 }
