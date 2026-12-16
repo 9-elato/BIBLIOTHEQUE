@@ -68,3 +68,17 @@
 .manor-lamp{opacity:.6;animation:manor-candle 9s alternate infinite ease-in-out;mix-blend-mode:screen}
 .door-sky.day .manor-lamp{filter:saturate(.7)}
 @keyframes manor-candle{0%,30%{opacity:.18}70%,100%{opacity:.9}}
+
+.door-options,.recovery-input{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.game-launch .door-option{display:grid;text-align:left;padding:12px 16px;background:#1b241f;gap:3px;width:100%;border-radius:7px;box-shadow:none}
+.door-option strong{font-size:1em;color:#ffe3ae}
+.door-option span,.door-availability,.manor-card form p{font-size:.88em;color:#eadcc2;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.door-availability{margin:0 0 10px}
+.door-options summary{cursor:pointer;padding:8px 0}
+.door-options details button{margin-top:8px}
+.recovery-input input{width:100%;max-width:100%;min-width:0}
+.recovery-input label{min-width:0}
+.shared-entrance{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at top,#384137,#141b17);padding:12px;overflow:auto;box-sizing:border-box}
+.shared-entrance .drawer{position:relative;inset:auto;transform:none;box-sizing:border-box;width:min(800px,100%);height:auto;max-height:calc(100dvh - 24px);min-width:0;overflow:auto;border-radius:14px;padding:clamp(16px,3vw,30px);line-height:1.65}
+.shared-entrance .share-access{margin-top:16px}
+.shared-entrance .share-access form{grid-template-columns:minmax(0,1fr)}

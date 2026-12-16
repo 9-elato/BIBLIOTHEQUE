@@ -52,6 +52,7 @@ declare
  invalid constant jsonb:='{"error":"invalid"}';
 begin
  if jsonb_typeof(args) is distinct from 'object' or op is null then return invalid; end if;
+ if op='status' then return '{"version":1}'::jsonb; end if;
  if op in ('create','link','reset','pair','login','relink') then
   if coalesce(proof,'') !~ '^[a-f0-9]{64}$' or coalesce(args->>'device','') !~ '^[a-f0-9]{64}$' then return invalid; end if;
   select pepper into strict secret from library_access.salt;
@@ -85,6 +86,10 @@ begin
     or (op='relink' and l.legacy=uid) for update;
    if not found then return invalid; end if;
    if op in ('reset','relink') then
+    if args ? 'ticket' and not exists (
+     select 1 from library_access.sessions s join library_access.devices d on d.id=s.device
+     where s.ticket=session_hash and s.expires>now() and d.library=lib.id
+    ) then return invalid; end if;
     -- New recovery secret and device. Invalidate every earlier device/session atomically.
     update library_access.libraries set verifier=extensions.crypt(proof,extensions.gen_salt('bf',10)),
      recovery_hash=newkey,failures=0,locked_until=null where id=lib.id;
@@ -109,7 +114,7 @@ begin
   issued_token:=encode(extensions.gen_random_bytes(32),'hex');
   insert into library_access.sessions(ticket,device) values(encode(extensions.digest(issued_token,'sha256'),'hex'),dev.id);
   return jsonb_build_object('id',lib.id,'name',lib.name,'linked',lib.legacy is not null,
-   'catalog',coalesce(lib.legacy='ec541f57-8993-4486-a284-89c53bf483a2'::uuid,false),
+   'catalog',lib.legacy is not null,
    'deviceId',dev.id,'ticket',issued_token,'vaultKey',lib.vault_key);
  end if;
 

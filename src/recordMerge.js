@@ -5,13 +5,28 @@ const object=v=>v&&typeof v==='object'&&!Array.isArray(v)
 function mergeFields(base,local,remote){
  if(equal(local,base))return remote
  if(equal(remote,base)||equal(local,remote))return local
- if(object(local)&&object(remote)){const result={};for(const k of new Set([...Object.keys(base||{}),...Object.keys(local),...Object.keys(remote)])){const value=mergeFields(base?.[k],local[k],remote[k]);if(value!==undefined)result[k]=value}return result}
+ if(Array.isArray(local)&&Array.isArray(remote)&&(!base||Array.isArray(base))){
+  // Reading rounds, characters and relations keep their identity across devices.
+  const rows=[...(base||[]),...local,...remote]
+  if(rows.length&&rows.every(row=>object(row)&&typeof row.id==='string'&&row.id)){
+   const index=list=>Object.fromEntries((list||[]).map(row=>[row.id,row]))
+   const result=mergeFields(index(base),index(local),index(remote))
+   return [...new Set([...local,...remote].map(row=>row.id))].map(id=>result[id]).filter(Boolean)
+  }
+ }
+ if(object(local)&&object(remote)){const result=Object.create(null);for(const k of new Set([...Object.keys(base||{}),...Object.keys(local),...Object.keys(remote)])){const value=mergeFields(base?.[k],local[k],remote[k]);if(value!==undefined)result[k]=value}return result}
  return local
 }
 function parse(v){if(v===undefined)return undefined;try{return JSON.parse(v)}catch{return v}}
 export function mergeRecords(base,local,remote){
  const result={}
  for(const key of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)])){
+  if(local[key]===base[key]||remote[key]===base[key]){
+   const value=local[key]===base[key]?remote[key]:local[key]
+   if(value!==undefined)result[key]=value
+   continue
+  }
+  if(key==='mll-world-note'){if(local[key]!==undefined)result[key]=local[key];continue}
   const b=parse(base[key]),l=parse(local[key]),r=parse(remote[key]);let value
   if(key==='mll-place-passport-v1')value=mergePassport(l,r)
   else if(key==='mll-library-attendance-v1')value=[...new Set([...(l||[]),...(r||[])])].sort()

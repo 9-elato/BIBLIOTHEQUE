@@ -1,9 +1,11 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {PinFields,RecoveryCard} from './ManorDoor.jsx'
+import RecordReview from './RecordReview.jsx'
+import BrowserRecordImport from './BrowserRecordImport.jsx'
+import {PinFields,RecoveryCard,RecoveryInput} from './ManorDoor.jsx'
 import {randomKey,cleanKey,validKey,remember,pinProof} from './manorAccess.js'
 import {RecordSaveStatus} from './AccountSync.jsx'
 
-export default function ManorSettings({manor}){
+export default function ManorSettings({manor,db}){
  const [key,setKey]=useState(''),[pin,setPin]=useState(''),[again,setAgain]=useState(''),[next,setNext]=useState('')
  const [devices,setDevices]=useState([]),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[file,setFile]=useState()
  const resetDialog=useRef()
@@ -26,19 +28,22 @@ export default function ManorSettings({manor}){
  }
  return <section className="manor-settings"><h3>{manor.name}</h3>
  <p>{manor.linked?'기존 계정의 원본 기록에 연결됨':'개인 도서관 · 이 기기 연결됨'}</p>
+ <p>다른 PC나 모바일에서는 ‘이전 기록 이어가기 → 다른 기기 연결’에서 복구 키와 접속 번호를 한 번 입력하세요.</p>
  <RecordSaveStatus/>
+ <RecordReview sync={manor.sync}/>
  <fieldset disabled={busy||!!next}><button onClick={()=>run(()=>manor.sync())}>지금 동기화</button>
+ <BrowserRecordImport sync={manor.sync} manor={manor} db={db}/>
  <button onClick={()=>run(()=>manor.backup())}>암호화 백업 저장</button>
  <button onClick={()=>run(()=>manor.logout())}>로그아웃</button>
  <p>접속 번호 변경, 기록 복원, 기기 해제에는 복구 키가 필요합니다.</p>
- <label>복구 키<input type="password" autoComplete="off" value={key} onChange={e=>setKey(e.target.value)}/></label>
+ <RecoveryInput value={key} setValue={setKey}/>
  <details><summary>4자리 접속 번호 변경</summary>
  <PinFields pin={pin} setPin={setPin} confirm={again} setConfirm={setAgain}/>
  <button onClick={()=>run(reset)}>번호 변경 및 복구 키 교체</button></details>
  <details><summary>백업에서 복원</summary><input type="file" accept=".json" onChange={e=>setFile(e.target.files[0])}/>
  <button disabled={!file||!validKey(recovery)} onClick={()=>run(()=>manor.restore(file,recovery))}>검증 후 복원</button></details>
  <button onClick={()=>run(list)}>연결된 기기 확인</button>
- {devices.map(d=><p key={d.id}>{d.label} · {new Date(d.seen).toLocaleString('ko-KR')} {d.id===manor.deviceId?'이 기기':<button onClick={()=>run(async()=>{await manor.api('revoke',{id:d.id,recovery});await list()})}>연결 해제</button>}</p>)}
+ {devices.map(d=><p key={d.id}>{d.label} · {new Date(d.seen).toLocaleString('ko-KR')} {d.id===manor.deviceId?'이 기기':<button onClick={()=>run(async()=>{if(!validKey(recovery))throw Error('기기 해제에는 복구 키를 입력하세요.');if(!confirm('선택한 기기의 접속을 해제할까요?'))return;await manor.api('revoke',{id:d.id,recovery});await list()})}>연결 해제</button>}</p>)}
  </fieldset>{status&&<p role="alert">{status}</p>}
  {next&&<dialog ref={resetDialog} className="manor-reset" onCancel={e=>e.preventDefault()} onKeyDown={e=>e.stopPropagation()}><RecoveryCard value={next} done={()=>location.reload()}/></dialog>}
  </section>

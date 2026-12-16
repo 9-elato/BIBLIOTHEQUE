@@ -23,5 +23,37 @@ export const recordStorage={
  removeItem(k){if(vault)vault.delete(canonical(k));else localStorage.removeItem(physical(k));window.dispatchEvent(new Event('library-records-dirty'))}
 }
 export function recordSnapshot(){if(vault)return Object.fromEntries(vault);return Object.fromEntries(RECORD_KEYS.map(k=>[k,recordStorage.getItem(k)]).filter(([,v])=>v!==null))}
-export function applySnapshot(snapshot){if(vault){openVault(account,snapshot);notifyRecords();return}for(const k of RECORD_KEYS){if(typeof snapshot[k]==='string')localStorage.setItem(physical(k),snapshot[k]);else localStorage.removeItem(physical(k))}notifyRecords()}
-export function guestSnapshot(){const result={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(RECORD_KEYS.includes(k)||k.startsWith('mll-book-placements-v1:')){result[canonical(k)]=localStorage.getItem(k)}}return result}
+export function applySnapshot(snapshot){
+ if(vault){openVault(account,snapshot);notifyRecords();return}
+ const previous=recordSnapshot(),written=[]
+ function write(key,value){
+  if(typeof value==='string')localStorage.setItem(physical(key),value)
+  else localStorage.removeItem(physical(key))
+ }
+ try{
+  for(const key of RECORD_KEYS){
+   if(previous[key]===snapshot[key])continue
+   write(key,snapshot[key]);written.push(key)
+  }
+ }catch(error){
+  // Undo in reverse order if a large poster or archive exceeded browser storage.
+  for(const key of written.reverse())write(key,previous[key])
+  throw error
+ }
+ notifyRecords()
+}
+export function guestSnapshot(){
+ const result={}
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i)
+  if(!RECORD_KEYS.includes(k)&&!k.startsWith('mll-book-placements-v1:'))continue
+  if(canonical(k)!=='mll-book-placements')result[k]=localStorage.getItem(k)
+  else{
+   const prev=JSON.parse(result['mll-book-placements']||'{}')
+   const source=JSON.parse(localStorage.getItem(k)||'{}')
+   if(source.version!==1||!source.placements)throw Error('저장된 책 배치 형식을 확인하세요.')
+   result['mll-book-placements']=JSON.stringify({version:1,placements:{...prev.placements,...source.placements}})
+  }
+ }
+ return result
+}

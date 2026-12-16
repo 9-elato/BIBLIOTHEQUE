@@ -1,4 +1,4 @@
-import {inVault,recordStorage} from './recordStorage.js'
+import {recordAccount,recordStorage} from './recordStorage.js'
 import {interfaceSnapshot} from './interfacePreferences.js'
 export const CAMERA_KEY='mll-camera-v2'
 export const CAMERA_DEFAULTS={mouseSensitivity:1,touchSensitivity:1,rotationSpeed:1,zoomSpeed:1,distance:6,fov:70,transitionSpeed:1,autoFollow:false,autoDistance:false,autoLifestyle:false,showHands:true,shake:false,invertX:false,invertY:false}
@@ -7,9 +7,9 @@ export function normalizeCameraSettings(value){const next={...CAMERA_DEFAULTS};f
 export function readCameraPreferences(storage){const saved=storage?.getItem(CAMERA_KEY);if(saved)return JSON.parse(saved);const old=JSON.parse(storage?.getItem('mll-camera-v1')||'null');return {...old,autoFollow:false,autoDistance:false,autoLifestyle:false,shake:false}}
 let current;const listeners=new Set()
 export function reloadCameraSettings(){current=null;listeners.forEach(fn=>fn())}
-export function cameraSettings(){if(!current){try{current=normalizeCameraSettings(readCameraPreferences((inVault()?recordStorage:globalThis.localStorage)))}catch{current={...CAMERA_DEFAULTS}}}return current}
+export function cameraSettings(){if(!current){try{current=normalizeCameraSettings(readCameraPreferences((recordAccount()?recordStorage:globalThis.localStorage)))}catch{current={...CAMERA_DEFAULTS}}}return current}
 export const subscribeCameraSettings=fn=>{listeners.add(fn);return()=>listeners.delete(fn)}
-export function updateCameraSettings(patch){const next=normalizeCameraSettings({...cameraSettings(),...patch});try{(inVault()?recordStorage:globalThis.localStorage)?.setItem(CAMERA_KEY,JSON.stringify(next))}catch{throw Error('카메라 설정을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.')}current=next;listeners.forEach(fn=>fn());return next}
+export function updateCameraSettings(patch){const next=normalizeCameraSettings({...cameraSettings(),...patch});try{(recordAccount()?recordStorage:globalThis.localStorage)?.setItem(CAMERA_KEY,JSON.stringify(next))}catch{throw Error('카메라 설정을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.')}current=next;listeners.forEach(fn=>fn());return next}
 export const observerMode=mode=>['free','inspect','cinematic'].includes(mode)
 export const specialCameraMode=mode=>observerMode(mode)||mode==='lifestyle'
 export const CAMERA_MODES=[['third','3인칭','캐릭터와 함께 걷기'],['first','1인칭','눈높이에서 둘러보기'],['free','자유 카메라','제자리에서 공간 감상'],['inspect','사물 관찰','사물을 눌러 자세히 보기'],['cinematic','시네마틱','현재 공간을 천천히 감상'],['lifestyle','생활 시점','앉아서 독서와 휴식 감상']]

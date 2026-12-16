@@ -1,6 +1,7 @@
 import {reloadCameraSettings} from './cameraPreferences.js'
 import {openVault,recordSnapshot,applySnapshot} from './recordStorage.js'
 import {mergeRecords} from './recordMerge.js'
+import {recordReviewer} from './recordReview.js'
 import {reloadInterface} from './interfacePreferences.js'
 
 const encoder=new TextEncoder()
@@ -22,11 +23,11 @@ export function remember(item){
  // Do not persist PINs, session tokens, recovery codes or vault keys.
  localStorage.setItem(devicesKey,JSON.stringify([{id:item.id,name:item.name,device:item.device},...rows]))
 }
-const messages={invalid:'접속 정보가 맞지 않습니다. 연결된 기기와 번호를 확인하세요.',linked:'이미 연결된 계정입니다. 기존 계정으로 재설정을 선택하세요.',expired:'접속이 만료되었거나 이 기기의 연결이 해제되었습니다.',locked:'입력 오류가 5회 누적되어 15분 동안 잠겼습니다.',limit:'생성 요청이 많습니다. 한 시간 뒤 다시 시도하세요.',conflict:'다른 기기에서 기록이 변경되었습니다. 동기화 후 다시 시도하세요.',payload:'저장 용량 또는 기록 형식을 확인하세요.'}
+const messages={invalid:'접속 정보가 맞지 않습니다. 연결된 기기와 번호를 확인하세요.',linked:'이미 연결된 계정입니다. 등록한 기기에서는 접속 번호를 입력하고, 새 기기는 복구 키로 연결하세요.',expired:'접속이 만료되었거나 이 기기의 연결이 해제되었습니다.',locked:'입력 오류가 5회 누적되어 15분 동안 잠겼습니다.',limit:'생성 요청이 많습니다. 한 시간 뒤 다시 시도하세요.',conflict:'다른 기기에서 기록이 변경되었습니다. 동기화 후 다시 시도하세요.',payload:'저장 용량 또는 기록 형식을 확인하세요.'}
 export async function call(db,op,args){
  if(!db)throw Error('도서관 서버가 연결되지 않았습니다. 둘러보기로 시작할 수 있습니다.')
  const {data,error}=await db.rpc('manor_access',{op,args}).abortSignal(AbortSignal.timeout(20000))
- if(error)throw Error(error.code==='PGRST202'?'간편 입장 서버 준비가 필요합니다. 기존 기록은 유지됩니다.':'서버와 통신할 수 없습니다. 연결을 확인해 주세요.')
+ if(error)throw Object.assign(Error(error.code==='PGRST202'?'간편 입장 서버 준비가 필요합니다. 기존 기록은 유지됩니다.':'서버와 통신할 수 없습니다. 연결을 확인해 주세요.'),{code:error.code})
  if(!data||data.error)throw Object.assign(Error(messages[data?.error]||'도서관 요청에 실패했습니다.'),{code:data?.error})
  return data
 }
@@ -66,16 +67,18 @@ export async function startManor(db,auth,report,lock){
  const {id,ticket,vaultKey}=auth
  const api=(op,args={})=>call(db,op,{...args,ticket})
  const first=await api('read')
+ const reviewer=recordReviewer()
  let base=checkRecords(first.payload),rev=first.revision,alive=true,queue=Promise.resolve(),timer,dirty=false,serial=0
  const pending='manor-pending:'+id+':'+auth.deviceId
- const encrypted=localStorage.getItem(pending)
+ let pendingValue=localStorage.getItem(pending)
  let restored=base
- if(encrypted){
-  const {before,after}=await unseal(vaultKey,encrypted)
-  restored=mergeRecords(before,after,base)
+ if(pendingValue){
+  const {before,after}=await unseal(vaultKey,pendingValue)
+  // Recheck pending edits against the latest server copy, including same-field conflicts.
+  base=checkRecords(before);restored=checkRecords(after);rev=-1
  }
  openVault(id,restored);reloadInterface();reloadCameraSettings()
- const stop=()=>{alive=false;clearTimeout(timer);clearInterval(poll);window.removeEventListener('library-records-dirty',changed);window.removeEventListener('online',wake);window.removeEventListener('offline',offline);document.removeEventListener('visibilitychange',wake);window.removeEventListener('beforeunload',warn)}
+ const stop=()=>{alive=false;reviewer.clear();clearTimeout(timer);clearInterval(poll);window.removeEventListener('library-records-dirty',changed);window.removeEventListener('online',wake);window.removeEventListener('offline',offline);document.removeEventListener('visibilitychange',wake);window.removeEventListener('beforeunload',warn)}
  const offline=()=>report('인터넷 연결 끊김 · 다시 연결하면 저장을 시도합니다.')
  const warn=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
  async function cycle(){
@@ -86,7 +89,7 @@ export async function startManor(db,auth,report,lock){
     if(!alive)return false
     const remote=read.payload===null?base:checkRecords(read.payload)
     const before=recordSnapshot()
-    const merged=same(remote,base)?before:same(before,base)?remote:mergeRecords(base,before,remote)
+    const merged=same(remote,base)?before:same(before,base)?remote:reviewer.merge(base,before,remote)
     let next=read.revision
     if(!same(merged,remote)){
      try{next=(await api('save',{revision:next,payload:merged})).revision}
@@ -100,15 +103,18 @@ export async function startManor(db,auth,report,lock){
      if(result['mll-interface-v1']!==now['mll-interface-v1'])reloadInterface()
      if(result['mll-camera-v2']!==now['mll-camera-v2'])reloadCameraSettings()
     }
-    base=merged;rev=next
+    base=merged;rev=next;reviewer.clear()
     if(!same(result,merged)){changed();continue}
-    dirty=false;serial++;localStorage.removeItem(pending)
+    dirty=false;serial++
+    if(pendingValue&&localStorage.getItem(pending)===pendingValue)localStorage.removeItem(pending)
+    pendingValue=null
     report('서버 저장 확인 · '+new Date().toLocaleTimeString('ko-KR'))
     return true
    }
    throw Error(messages.conflict)
   }catch(e){
    if(!alive)return false
+   if(dirty&&e.code!=='expired')await cache(serial)
    if(e.code==='expired'){if(dirty)await cache(serial);stop();lock(e.message);return false}
    report('서버 저장 대기 · '+e.message)
    return false
@@ -125,18 +131,21 @@ export async function startManor(db,auth,report,lock){
  async function cache(n){
   try{
    const encrypted=await seal(vaultKey,{before:base,after:recordSnapshot()})
-   if(serial===n&&dirty)localStorage.setItem(pending,encrypted)
+   if(serial===n&&dirty){
+    localStorage.setItem(pending,encrypted)
+    pendingValue=encrypted
+   }
   }catch{if(dirty)report('기기의 임시 저장 공간이 부족합니다. 서버 저장 완료 전에는 닫지 마세요.')}
  }
  function wake(){if(dirty)cache(serial);sync()}
  const poll=setInterval(()=>{if(document.visibilityState==='visible')sync()},15000)
  window.addEventListener('library-records-dirty',changed);window.addEventListener('online',wake)
  window.addEventListener('offline',offline);document.addEventListener('visibilitychange',wake);window.addEventListener('beforeunload',warn)
- if(!same(restored,base))changed()
+ if(pendingValue){dirty=true;sync()}
  else report('서버 기록 확인 완료')
  return {id,name:auth.name,catalog:auth.catalog,linked:auth.linked,deviceId:auth.deviceId,api,sync,stop,
   async logout(){
-   if(dirty&&!(await sync()))throw Error('서버 저장을 확인할 수 없습니다. 연결 후 다시 시도하세요.')
+   if(dirty&&!(await sync()))throw Error('서버 저장을 확인할 수 없습니다. 연결과 수정본 비교를 확인하세요.')
    await api('logout');stop();location.reload()
   },
   async restore(file,recovery){
@@ -145,9 +154,11 @@ export async function startManor(db,auth,report,lock){
    if(value.id!==id)throw Error('다른 도서관의 백업입니다.')
    checkRecords(value.records)
    if(!await sync())throw Error('동기화가 필요합니다.')
+   const initialRev=rev
    if(!confirm('현재 상태를 백업한 뒤 이 파일의 기록으로 복원할까요?'))return
    await backup(id,base,vaultKey)
    const restore=async()=>{
+    if(!alive||dirty||initialRev!==rev)throw Error('현재 기록이 바뀌었습니다. 다시 확인 후 복원해 주세요.')
     await api('restore',{recovery,revision:rev,payload:value.records})
     stop();localStorage.removeItem(pending);location.reload()
    }

@@ -59,7 +59,7 @@ export default function GameLaunch({session,startup}){
    if(!db||session?.manor&&!session.manor.catalog){setInitialBooks([]);return}
    const {data,error}=await db.from('books').select('id,title,author,category,status,pages,color,year,rating,completed,publisher,translator,keywords').order('created_at',{ascending:true}).abortSignal(AbortSignal.timeout(20000))
    if(!active)return
-   if(error){if(session?.manor)throw Error('기존 서가를 읽지 못했습니다. 다시 시도해 주세요.');setInitialBooks([])}
+   if(error)throw Error('기존 서가를 읽지 못했습니다. 연결을 확인하고 다시 시도해 주세요.')
    else setInitialBooks(data)
   }
   prepare().catch(e=>{if(active)fail(e)})

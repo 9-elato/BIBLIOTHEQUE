@@ -1,3 +1,4 @@
+import {RecordSaveStatus} from './AccountSync.jsx'
 import useEditorDraft from './useEditorDraft.js'
 
 import MovieCollection from './MovieCollection.jsx'
@@ -16,7 +17,7 @@ export default function MovieJournal({title=''}){
  const select=id=>{setSelected(id);requestAnimationFrame(()=>detail.current?.scrollIntoView({block:'start',behavior:'auto'}))}
  const editRecord=r=>{if(hasDraft&&draft.id!==r.id&&!confirm('작성 중인 임시 내용을 다른 기록으로 바꿀까요?'))return;setDraft({...r});setWriting(true)}
  useEffect(()=>{if(!writing&&selected)detail.current?.focus({preventScroll:true})},[selected,writing])
- return <section className="movie-journal"><h2>영화 감상 수첩</h2><p>감상은 내 기록에 저장됩니다. 로그인한 계정의 기기 간 동기화·백업에 포함됩니다.</p>
+ return <section className="movie-journal"><h2>영화 감상 수첩</h2><p>감상은 내 기록에 저장됩니다. 로그인하면 기기 간 동기화와 백업에 포함됩니다.</p><RecordSaveStatus/>
  <nav className="movie-journal-tabs" aria-label="영화 수첩 보기"><button type="button" disabled={uploading} aria-pressed={!writing} onClick={()=>setWriting(false)}>영화 컬렉션</button><button type="button" disabled={uploading} aria-pressed={writing} onClick={()=>setWriting(true)}>{hasDraft?'작성 중인 기록':'새 영화 기록'}</button></nav>
  <div hidden={writing}><MovieCollection records={rows} selected={selected} disabled={uploading} onSelect={select}/>
  {current&&<article ref={detail} tabIndex={-1} className="movie-record-detail" aria-label={current.title+' 감상 기록'}><h3>{current.title}</h3><p>{current.director} · {current.status} · {current.date} · {movieRatingLabel(current.rating)}</p><MovieDetailsView record={current}/><p className="read-text">{current.notes}</p><div className="journal-actions"><button onClick={()=>editRecord(current)}>기록 수정</button><button onClick={()=>{if(confirm('이 영화 기록을 삭제할까요?'))try{deleteMovie(current.id);if(draft.id===current.id)editor.reset(fresh());setSelected(null);setMessage('삭제했습니다.')}catch(e){setMessage(e.message)}}}>기록 삭제</button></div></article>}</div>

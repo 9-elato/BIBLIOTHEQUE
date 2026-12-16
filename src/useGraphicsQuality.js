@@ -1,8 +1,8 @@
-import {inVault,recordStorage} from './recordStorage.js'
+import {recordAccount,recordStorage} from './recordStorage.js'
 import {useEffect,useState} from 'react'
 import {resolveQuality} from './graphicsQuality'
-export function qualityChoice(){try{return (inVault()?recordStorage:localStorage).getItem('mll-quality')||'auto'}catch{return 'auto'}}
-export function setQualityChoice(choice){try{(inVault()?recordStorage:localStorage).setItem('mll-quality',choice)}catch{}window.dispatchEvent(new Event('library-quality'))}
+export function qualityChoice(){try{return (recordAccount()?recordStorage:localStorage).getItem('mll-quality')||'auto'}catch{return 'auto'}}
+export function setQualityChoice(choice){try{(recordAccount()?recordStorage:localStorage).setItem('mll-quality',choice)}catch{}window.dispatchEvent(new Event('library-quality'))}
 export default function useGraphicsQuality(){
  const read=()=>resolveQuality(qualityChoice(),globalThis.window?.matchMedia?.('(pointer: coarse)').matches||false)
  const [quality,setQuality]=useState(read)
