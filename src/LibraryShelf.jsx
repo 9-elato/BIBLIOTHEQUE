@@ -5,7 +5,7 @@ import {GENRES} from './layout.js'
 import {STATUSES} from './data.js'
 import {spineSource} from './bookMetadata.js'
 import {bookSpinePixels} from './bookAppearance.js'
-import {CoverImage} from './BookCover.jsx'
+import {CoverImage} from './CoverImage.jsx'
 import {sortLibrary,moveLibraryBooks,applyLibrarySort} from './libraryArchive.js'
 import './libraryShelf.css'
 export default function LibraryShelf({books,placements,archive,onArchive,onPlacements,onSelect,onAdd,owner,initialGenre}){

@@ -7,7 +7,7 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1})
  await context.addInitScript(()=>localStorage.setItem('mll-camera-v1',JSON.stringify({autoFollow:true,autoDistance:true,autoLifestyle:true,mouseSensitivity:1.3})))
  const page=await context.newPage(),errors=[];page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(e.message))
- await page.goto('http://127.0.0.1:5192');await page.getByRole('button',{name:/NEW JOURNEY/}).click({timeout:90000})
+ await page.goto('http://127.0.0.1:5192');await page.getByRole('button',{name:/NOUVEAU VOYAGE/}).click({timeout:90000})
  await page.locator('.launch-cast-grid button').nth(2).click();await page.getByRole('button',{name:/이 캐릭터로 입장하기/}).click();await page.locator('.journey-world-live').waitFor({timeout:120000})
  assert.equal(await page.locator('.pad-thumb').count(),0)
  const forward=page.getByRole('button',{name:'앞으로',exact:true}),box=await forward.boundingBox();assert.ok(box.width>=44&&box.height>=44)

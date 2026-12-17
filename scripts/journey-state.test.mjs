@@ -36,5 +36,5 @@ test('entry keeps shared-link routing and waits for rendered world before exposi
  assert.match(app,/has\('share'\)\?'settings'/)
  assert.match(app,/onWorldReady=\{onWorldReady\}/)
  assert.doesNotMatch(shell,/setInterval|Math\.random/)
- assert.ok(existsSync('public/images/launch-manor.webp'))
+ for(const aspect of ['landscape','portrait'])assert.ok(existsSync('public/images/manoir-'+aspect+'.webp'))
 })

@@ -6,6 +6,7 @@ import CastGroupEditor from './CastGroupEditor.jsx'
 import {portraitById} from './castPortraits.js'
 import {assignGroup,collectGroups,groupedLayout,placeGroup} from './castGroups.js'
 import './castMap.css'
+import {surfacePointers,zoomView} from './mobile/gestures.js'
 const colors=['#272521','#9c4550','#47716a','#af5c30','#605980','#938366']
 const short=(name,length)=>name.length>length?name.slice(0,length-1)+'…':name
 function layout(nodes,edges){
@@ -62,14 +63,29 @@ export default function CastMap({data,update,editable,series=[],scope,page,expan
   e.preventDefault();e.stopPropagation()
   positionGroup(f.id,{x:f.x+f.w/2+delta[0],y:f.y+f.h/2+delta[1]})
  }
+ const fingers=useMemo(surfacePointers,[])
+ const view=useRef()
+ function snapshot(svg){
+  const r=svg.getBoundingClientRect()
+  view.current={...pan,zoom,cx:r.left+r.width/2,cy:r.top+r.height/2,unit:width/Math.max(1,Math.min(r.width,r.height))}
+ }
  function start(e,id,frame){
-  if(!e.isPrimary||e.button!==0)return
+  const mode=fingers.down(e)
+  if(!mode)return
   e.preventDefault();const svg=e.currentTarget.ownerSVGElement||e.currentTarget
-  svg.setPointerCapture(e.pointerId)
+  svg.setPointerCapture?.(e.pointerId)
+  if(mode==='pinch'){cancel();snapshot(svg);return}
   const origin=frame?{x:frame.x+frame.w/2,y:frame.y+frame.h/2}:id&&canMove?points.get(id):pan
   drag.current={id,size,frame,x:e.clientX,y:e.clientY,origin,scale:width/Math.min(svg.clientWidth,svg.clientHeight)}
  }
  function shift(e){
+  const gesture=fingers.move(e)
+  if(!gesture)return
+  if(gesture.pinching){
+   const {zoom,x,y}=zoomView(view.current,gesture,.4,20)
+   setZoom(zoom);setPan({x,y})
+   return
+  }
   const d=drag.current;if(!d)return
   const dx=e.clientX-d.x,dy=e.clientY-d.y
   if(Math.hypot(dx,dy)<4&&!d.moved)return
@@ -81,13 +97,17 @@ export default function CastMap({data,update,editable,series=[],scope,page,expan
   else setPan({x:d.origin.x-dx*d.scale,y:d.origin.y-dy*d.scale})
  }
  function cancel(){drag.current=null;move(null);moveGroup(null)}
- function finish(){
+ function finish(e){
+  const action=fingers.end(e)
+  if(!action)return
+  if(action==='resume')snapshot(e.currentTarget)
   const d=drag.current
   cancel()
+  if(e.type!=='pointerup'||action==='resume'||action==='pinch')return
   if(d?.frame&&d.point)positionGroup(d.frame.id,d.point)
   if(d?.id&&(!d.moved||d.point)){setPerson(d.id);if(d.point)patch(d.id,{position:d.point})}
  }
- const reset=()=>{setPan({x:0,y:0});setZoom(1)}
+ const reset=()=>{fingers.reset();cancel();setPan({x:0,y:0});setZoom(1)}
  const form=(key,options,label)=><label>{label}<select value={edge[key]} onChange={e=>setEdge({...edge,[key]:e.target.value})}>{options.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
  const names=[['','선택'],...chars.map(c=>[c.id,c.name])]
  const showGroup=key=>{setFilter(key);setPerson('');setEdge(blank);reset()}
@@ -107,6 +127,7 @@ export default function CastMap({data,update,editable,series=[],scope,page,expan
  </div>}
  <div className="cast-tools">
   <button type="button" aria-label="축소" onClick={()=>setZoom(Math.max(.4,zoom/1.4))}>−</button>
+  <output aria-label="관계도 배율">{Math.round(zoom*100)}%</output>
   <button type="button" aria-label="확대" onClick={()=>setZoom(Math.min(20,zoom*1.4))}>＋</button>
   <button type="button" onClick={reset}>전체 보기</button>
   {!group&&named.length>0&&<button type="button" onClick={()=>{setGrouped(!grouped);reset()}}>{clustered?'자유 배치':'그룹별 배치'}</button>}
@@ -119,7 +140,7 @@ export default function CastMap({data,update,editable,series=[],scope,page,expan
   {chars.some(c=>portraitById.has(c.portrait))&&<button type="button" onClick={()=>setFaces(!faces)}>{faces?'이름만 보기':'얼굴 보기'}</button>}
  </div>
  <p className="cast-tip">{can&&clustered?'그룹 이름이나 빈 곳을 끌어 묶음째 옮기세요. 인물을 누르면 기록을 볼 수 있어요.':canMove?'인물을 누르면 얼굴을 고르고, 끌면 자리를 옮길 수 있어요.':'인물을 눌러 기록을 살펴보세요.'}</p>
- <svg className="cast-canvas" viewBox={[pan.x-width/2,pan.y-width/2,width,width].join(' ')} aria-label="등장인물 관계도" onPointerDown={e=>start(e,null)} onPointerMove={shift} onPointerUp={finish} onPointerCancel={cancel}>
+ <svg className="cast-canvas" viewBox={[pan.x-width/2,pan.y-width/2,width,width].join(' ')} aria-label="등장인물 관계도" onPointerDown={e=>start(e,null)} onPointerMove={shift} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
  {clusters?.frames.map((f,i)=><React.Fragment key={f.id}>
   <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={34} fill={['#fffaf0','#eeeade','#f6e9d6'][i%3]}
    className="cast-frame" stroke={f.id===movingGroup?.id?'#272521':'#aa9c85'} strokeWidth={2}

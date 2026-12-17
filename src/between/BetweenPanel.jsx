@@ -1,3 +1,4 @@
+import {SheetHandle} from '../mobile/SheetHandle.jsx'
 import NotebookSpread from '../NotebookSpread.jsx'
 import useEditorDraft from '../useEditorDraft.js'
 import {draftStorage,recordAccount} from '../recordStorage.js'
@@ -5,7 +6,7 @@ import {draftKey} from '../editorDrafts.js'
 import React,{useEffect,useState,useSyncExternalStore} from 'react'
 import {BookOpen,Feather,X,ArrowUpRight,Flower2,NotebookPen} from 'lucide-react'
 import {PLANTS,artsSnapshot,subscribeArts} from '../arts/collection.js'
-import {playerNear} from '../interactionReach.js'
+
 import {perfumes} from '../scentCollection.js'
 import {BOTANY,byId,WORLDS,TRAINS,twinSea,present,originOf,STAND_X,STAND_Z} from './plan.js'
 import {categories,dated,previousDay,finds,teas,china,observe,cross,journal,subscribeJournal,writeJournal,shelfEcho} from './journal.js'
@@ -128,7 +129,7 @@ function Keepsake({room,books,read,leave,jump}){
   </>}
  </>
 }
-export default function BetweenPanel({id,zone,time,weather,books,jump,read,open,close,records}){
+export default function BetweenPanel({playerNear,id,zone,time,weather,books,jump,read,open,close,records}){
  const d=useJournal(),room=originOf(zone),p=byId[id],world={time,weather},echo=shelfEcho(books)
  const linked=['folio','spine','see-unread'].includes(id)
  const tide=id==='sea'&&twinSea(world),guide=id==='guide',study=id==='notes'||id==='drawer'||guide&&zone==='개인 작업실'
@@ -147,7 +148,7 @@ export default function BetweenPanel({id,zone,time,weather,books,jump,read,open,
  const book=linked&&echo&&<button className="bw-primary" onClick={()=>read(echo.id)}><BookOpen size={17}/> {echo.title} · 책과 기록 열기</button>
  const leave=room&&<button onClick={()=>cross('leave-'+room,world,jump)}>들어온 곳으로 돌아가기</button>
  return <div className="experience-backdrop" onClick={e=>{if(e.target===e.currentTarget)close()}}>
- <section className="bw-journal" role="dialog" aria-modal="true" aria-label={title}>
+ <section className="bw-journal" role="dialog" aria-modal="true" aria-label={title}><SheetHandle/>
   <header><div><small>THE HOUSE BETWEEN WORLDS</small><h2>{title}</h2></div><button onClick={close} aria-label="닫기"><X size={21}/></button></header>
   {d.error&&<p role="alert">{d.error}</p>}
   {guide&&<div className="bw-actions">{leave}{zone==='향과 차의 방'&&<button onClick={()=>open('between:tea')}>찻상 차리기</button>}{zone==='정거장 대합실'&&<button onClick={()=>open('between:timetable')}>시간표</button>}</div>}

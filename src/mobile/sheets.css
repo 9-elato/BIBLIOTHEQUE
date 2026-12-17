@@ -1,0 +1,77 @@
+/* Direct children keep the handle independent of content scrolling and of the desktop mover. */
+.sheet-handle {display:none}
+@keyframes reveal-sheet {from {transform:translateY(100%)} to {transform:translateY(0)}}
+@media (max-width:767px), (pointer:coarse) and (max-width:1180px) {
+ :root { -webkit-text-size-adjust:100%;text-size-adjust:100% }
+ #root [data-sheet]:not([data-notebook]) {
+  --sheet-room:calc(var(--visual-height,100dvh) - max(5px,env(safe-area-inset-top)));
+  --sheet-height:calc(var(--sheet-room) * var(--sheet-size, .82));
+  --sheet-paper:var(--cream,#fff9ed);
+  position:fixed;inset:auto;
+  top:calc(var(--visual-top,0px) + var(--visual-height,100dvh) - var(--sheet-height))!important;
+  left:var(--visual-left,0px);right:0;
+  box-sizing:border-box;width:min(100%,var(--visual-width,100vw),760px)!important;
+  height:var(--sheet-height)!important;max-height:none!important;min-height:0;max-width:none;
+  margin:0 auto!important;translate:none!important;transform:none;
+  border-radius:21px 21px 0 0;border-bottom:0;
+  padding:0 max(15px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));
+  overflow:auto;overscroll-behavior:contain;scroll-padding:46px 0 22px;
+  box-shadow:0 -10px 46px #1e1b122b;
+  animation:reveal-sheet .25s cubic-bezier(.22,.74,.3,1);transition:none;
+  font-size:calc(13px * var(--font-scale,1));line-height:1.6;
+ }
+ #root [data-sheet][data-resizing] {animation:none;user-select:none}
+ #root [data-sheet]:not([data-notebook])>.sheet-handle {
+  position:sticky;top:0;z-index:12;grid-column:1/-1;display:grid;place-items:center;
+  width:100%;height:32px;min-height:32px;flex:0 0 32px;margin:0;
+  border:0;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:var(--sheet-paper);
+ }
+ #root .sheet-handle::after {content:"";width:44px;height:5px;border-radius:5px;background:currentColor;opacity:.36}
+ #root .sheet-handle:focus-visible {outline:2px solid currentColor;outline-offset:-3px;border-radius:12px}
+ #root [data-sheet][data-resizing]>.sheet-handle::after {opacity:.8}
+ #root [data-sheet] .panel-mover {display:none}
+ #root [data-sheet] :is(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:max(16px,1em);max-width:100%}
+ #root [data-sheet] :is(button,summary,label,.button) {font-size:calc(13px * var(--font-scale,1))}
+ #root [data-sheet] h2 {font-size:calc(18px * var(--font-scale,1))}
+ #root [data-sheet] h3 {font-size:calc(15px * var(--font-scale,1))}
+ #root [data-sheet]>.drawer-tools {padding:0;margin:0;min-height:44px;justify-content:flex-end}
+ #root [data-sheet]>.drawer-tools .notebook-title {font-size:14px}
+ #root .drawer[data-sheet] .book-detail-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ #root .drawer[data-sheet] .book-detail-tabs button {padding:4px 1px;font-size:calc(12px * var(--font-scale,1))}
+ #root .drawer[data-sheet] .reading-record-line {gap:6px}
+ #root .drawer[data-sheet] .reader-summary h2 {margin:0 0 2px}
+ #root .drawer[data-sheet] .reader-actions {padding:0}
+ #root [data-sheet] :is(button,.button) {min-height:44px}
+ #root [data-sheet] :is(h2,h3,.eyebrow,.world-map-head) {touch-action:auto;cursor:auto}
+ #root [data-sheet]>header {top:32px;padding-block:2px 9px}
+ #root [data-sheet].dream-panel {--sheet-paper:#1d2c43}
+ #root [data-sheet].manor-card:not([data-notebook]) {--sheet-paper:#1d1a18}
+ #root [data-sheet].world-map {gap:4px;overflow:auto;z-index:42}
+ #root [data-sheet].world-map #floor-map-panel {min-height:170px}
+ #root [data-sheet].world-map .map-canvas {touch-action:none;scroll-behavior:auto;overflow-anchor:none;scrollbar-gutter:auto}
+ #root [data-sheet].world-map .map-scale-note {display:none}
+ #root [data-sheet].world-map .map-tabs button {font-size:12px}
+ #root [data-sheet].camera-menu {z-index:30}
+ #root .app:has(.camera-menu[data-sheet]) .camera-toolbar {display:none}
+ #root .app .site-header:has(.record-popover[data-sheet]) {inset:0;transform:none;width:100%;max-width:none;z-index:37;pointer-events:none}
+ #root .app .site-header:has(.record-popover[data-sheet]) .top-tools {display:none}
+ #root [data-sheet].record-popover {pointer-events:auto;display:flex;flex-direction:column;gap:6px;background:var(--sheet-paper);color:#26231e}
+ #root [data-sheet].record-popover>button {flex-shrink:0;margin:0;justify-content:flex-start}
+ #root .app:has(.drawer-backdrop,.experience-backdrop,.quiet-backdrop,.world-map) .site-header {visibility:hidden}
+ #root .app .drawer-backdrop:has(>[data-sheet]) {padding:0}
+ #root .app :is(.interaction-hint,.transport-controls) button {font-size:12px}
+ #root .app .room-badge {font-size:12px;right:max(10px,env(safe-area-inset-right))}
+ :root[data-keyboard=open] #root [data-sheet]:not([data-notebook]) {--sheet-height:var(--sheet-room)}
+ :root[data-motion=reduced] #root [data-sheet] {animation:none}
+}
+@media (max-height:500px) and (orientation:landscape) {
+ #root [data-sheet].world-map {display:grid;grid-template-columns:minmax(175px,30%) minmax(0,1fr);grid-template-rows:32px auto auto 1fr;column-gap:10px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ #root [data-sheet].world-map .map-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #root [data-sheet].world-map #floor-map-panel {grid-area:2/2/5/3;min-height:138px}
+ #root [data-sheet].world-map .map-location {display:none}
+ #root [data-sheet]>.sheet-handle {height:28px;min-height:28px;flex-basis:28px}
+ #root [data-sheet] .map-directory {grid-area:4/1}
+ #root [data-sheet] .map-zoom-tools {justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){#root [data-sheet] {animation:none!important}}

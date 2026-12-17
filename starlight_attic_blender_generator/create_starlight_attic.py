@@ -1,4 +1,4 @@
-"""My Little Library — Starlight Attic, Blender 4.x/5.x.
+"""MA PETITE BIBLIOTHÈQUE — Starlight Attic, Blender 4.x/5.x.
 Run in Blender > Scripting > Open > Run Script.
 Creates an editable .blend and game-ready .glb under ./output.
 Coordinate convention: Blender floor is Z=0; GLB in Three.js has Y-up.

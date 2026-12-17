@@ -1,3 +1,4 @@
+import {SheetHandle} from './mobile/SheetHandle.jsx'
 import TavernPanel from './TavernPanel.jsx'
 import React,{useState,useEffect,useRef} from 'react'
 import {ALLEY_SHOPS} from './villageLayout.js'
@@ -23,7 +24,7 @@ export default function AlleyShopPanel({id,onClose}){
  },[onClose])
  if(!shop)return null
  const toggle=item=>{const key=shop.id+':'+item,next=saved.includes(key)?saved.filter(s=>s!==key):[...saved,key];setSaved(next);try{recordStorage.setItem('mll-alley-favourites',JSON.stringify(next))}catch{}}
- return <div className="experience-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={panel} className="experience-dialog alley-shop-panel" role="dialog" aria-modal="true" aria-labelledby="alley-shop-title" style={{'--shop-ink':shop.trim}}>
+ return <div className="experience-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={panel} className="experience-dialog alley-shop-panel" role="dialog" aria-modal="true" aria-labelledby="alley-shop-title" style={{'--shop-ink':shop.trim}}><SheetHandle/>
   <button ref={close} className="experience-close" onClick={onClose} aria-label="가게 둘러보기 닫기">닫기 ×</button><PanelMover name="가게 둘러보기 창"/><p className="eyebrow">LITTLE ALLEY · {shop.mark}</p><h2 id="alley-shop-title">{shop.name}</h2><p>{shop.subtitle}</p>
   {shop.kind==='pub'&&<TavernPanel onClose={onClose}/>}
   <p className="alley-shop-intro">작은 문을 지나면 바깥에서 보이는 것보다 넓은 공간이 펼쳐집니다.{shop.kind==='candy'?' 천장까지 사탕이 흐르는 거대한 과자 공장에서 초콜릿 강과 정원, 생산실과 보석 사탕 진열실을 만나보세요. 직접 고른 사탕 상자에는 황금 티켓이 숨어 있을지도 몰라요.':' 문 안쪽으로 걸어 들어가 천천히 둘러보세요.'}</p>

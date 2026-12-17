@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {CoverImage} from './BookCover.jsx'
+import {CoverImage} from './CoverImage.jsx'
 import {normalizeCoverUrl} from './coverUrl.js'
 import {importSpine,spineSource} from './bookMetadata.js'
 

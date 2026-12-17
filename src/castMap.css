@@ -45,6 +45,11 @@
 }
 
 .app .cast-map .cast-frame[tabindex] {cursor:grab;touch-action:none}
+.app .cast-map .cast-canvas {touch-action:none;user-select:none;-webkit-user-select:none}
+.cast-tools output {font-variant-numeric:tabular-nums;align-self:center;font-size:12px}
+@media (any-pointer:coarse) {
+ .app .cast-map .cast-tip::before {content:"두 손가락을 벌리거나 모아 확대·축소하세요. "}
+}
 .app .cast-map .cast-frame:active {cursor:grabbing}
 .app .cast-map .cast-frame:focus-visible {outline:none;stroke:#333027;stroke-width:4px}
 .app .cast-map .cast-link {gap:6px 12px;border-top:1px solid #d5cab5;padding-top:12px}

@@ -1,0 +1,159 @@
+.manor-door{
+ --edge-x:max(4.6vw,28px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --edge-y:max(4.5dvh,24px,env(safe-area-inset-top));
+ --foot:max(4.4dvh,25px,env(safe-area-inset-bottom));
+ padding:var(--edge-y) var(--edge-x) var(--foot);
+}
+.manor-door .launch-header{align-items:center;gap:10px;margin:0 0 12px;z-index:1}
+.manor-door .launch-footer{font:clamp(10px,1.1vw,14px)/1.5 Georgia,'Batang',serif;color:#f3ddbb;letter-spacing:.15em;padding:0;margin:18px 0 0}
+.manor-door .launch-footer span:last-child{letter-spacing:.08em}
+.manor-door:has(.invitation) .launch-footer{margin-top:auto}
+.ex-libris{display:flex;align-items:center;gap:14px;filter:drop-shadow(0 2px 5px #000)}
+.ex-libris img{width:clamp(37px,4.2vw,62px);display:block}
+.ex-libris span{font:clamp(10px,1.05vw,14px)/1.58 Georgia,serif;letter-spacing:.17em;color:#fae1bb}
+.invitation{
+ position:absolute;top:60%;inset-inline:var(--edge-x);transform:translateY(-50%);
+ display:grid;align-items:center;justify-items:center;grid-template-columns:45% 42%;justify-content:space-between;
+}
+.invitation-actions{display:grid;position:relative;width:min(100%,430px);gap:clamp(10px,1.8dvh,22px)}
+.game-launch .invitation-actions>button{
+ position:relative;display:grid;place-items:center;width:100%;min-width:0;min-height:0;
+ height:clamp(50px,6.4vw,76px);margin:0;padding:0;background:none;border:0;box-shadow:none;
+ font-size:clamp(16px,1.85vw,23px);letter-spacing:.07em;
+ filter:drop-shadow(0 3px 8px #0e0c0ada);color:#fbe7c7;
+}
+.game-launch .invitation-actions>button:hover:not(:disabled){background:none;filter:drop-shadow(0 3px 12px #000) brightness(1.1)}
+.invitation-actions>button svg{position:absolute;inset:0;width:100%;height:100%;fill:#181716;stroke:#ceaa77;stroke-width:1.4}
+.invitation-actions>button path{vector-effect:non-scaling-stroke}
+.invitation-actions>button path+path{fill:none;stroke:#d2b482;stroke-width:.8}
+.invitation-actions>button span{position:relative;display:flex;align-items:center;justify-content:center;width:100%}
+.invitation-actions .enter-manor span::before,.invitation-actions .enter-manor span::after{position:absolute;left:11%}
+.invitation-actions .enter-manor span::after{left:auto;right:11%}
+.game-launch .invitation-actions>.direct-library{color:#271a12}
+.invitation-actions>.direct-library svg{fill:#f3dfc0;stroke:#e5c99c}
+.invitation-actions>.direct-library path+path{stroke:#ad8557}
+.invitation-links{position:absolute;top:calc(100% + 5px);width:100%;display:flex;justify-content:center;align-items:center}
+.game-launch .invitation-links .door-link{
+ flex:1;white-space:nowrap;min-height:44px;padding:0 4px;border:0;border-radius:0;color:#f4dfbe;
+ font-size:clamp(12px,1.18vw,15px);background:radial-gradient(ellipse,#100d0be8,#100d0b55 68%,transparent);
+ text-shadow:0 1px 3px #000,0 0 5px #000;
+}
+.game-launch .invitation-links .door-link:first-child:nth-last-child(3){flex:1.24}
+.invitation-links .door-link+.door-link{position:relative}
+.invitation-links .door-link+.door-link::before{content:"";position:absolute;left:0;top:40%;height:24%;border-left:1px solid #d7b481}
+.display-options,.display-options>button,.known-reader,.remember-reader,.display-guide header {display:flex;align-items:center;gap:8px}
+.display-options,.known-reader {flex-wrap:wrap}
+.display-options>button,.known-reader button {min-height:44px}
+.game-launch .display-compact{flex-wrap:nowrap;margin-left:auto;gap:10px}
+.game-launch .display-compact>button,.game-launch .known-reader button {
+ background:#131210bb;color:#f9e6c5;padding:7px 13px;font:14px/1.4 Georgia,'Batang',serif;
+ border:1px solid #d3b27ec4;border-radius:6px;box-shadow:none;min-height:44px;letter-spacing:.03em
+}
+.known-reader {justify-content:center;word-break:break-all;font-size:13px}
+#root label.remember-reader {display:flex;flex-direction:row;align-items:center;gap:8px;line-height:1.55;min-height:44px;cursor:pointer;word-break:keep-all}
+#root label.remember-reader input {width:19px;height:19px;min-height:19px;flex:none;margin:0;accent-color:#78572f}
+#root .manor-card .known-reader {display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+#root .manor-card .known-reader span {grid-column:1/-1}
+#root .manor-card .known-reader button {border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:#ebd3a6;font-size:12px}
+#root .display-guide {
+ border:1px solid #bdab82;border-radius:15px;padding:20px;
+ font:14px/1.65 system-ui,sans-serif;letter-spacing:normal;text-shadow:none;text-align:left;
+ color:#27221e;background:#fff9ed;width:min(435px,92vw);max-height:90dvh;overflow:auto;
+ word-break:keep-all;overflow-wrap:anywhere;box-sizing:border-box;color-scheme:light;
+}
+#root .display-guide::backdrop {background:#100e0c9c}
+#root .display-guide header {justify-content:space-between;font-size:17px;background:#fff9ed}
+#root .display-guide h3 {color:#665024;font-size:15px;margin:16px 0 2px}
+#root .display-guide p {margin:3px 0 12px;color:#27221e}
+#root .display-guide button {background:#27221e;color:#fff3d0;font:inherit;font-size:13px;padding:7px 12px;min-height:44px;border:0;border-radius:8px;box-shadow:none}
+#root .display-guide code {user-select:all;display:block;font-size:12px;margin-bottom:10px}
+#root .display-guide header button {background:transparent;color:#27221e}
+@media(max-width:767px), (pointer:coarse) and (max-width:1180px){
+ #root .game-launch {
+  padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  font-size:calc(14px * var(--launch-font-scale,1))
+ }
+ #root .game-launch .launch-border {inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ #root .manor-door .manor-card[data-sheet] {z-index:4;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right));background:#1d1a18;max-width:540px}
+ #root .manor-door .manor-card[data-sheet] h2 {margin:6px 0 13px}
+ #root .manor-door .manor-card .door-back {display:block;padding:5px;background:none;color:#edd1a2}
+ #root .manor-card .door-option {padding:10px 13px}
+ #root .manor-card .pin-pad button {font-size:17px}
+ :root[data-keyboard=open] #root .manor-card .pin-pad {display:none}
+ #root .manor-door:has(.manor-card[data-sheet]) .launch-footer {visibility:hidden}
+}
+#root .manor-door:has(.invitation){padding:var(--edge-y) var(--edge-x) var(--foot)}
+@media(max-width:1024px), (max-height:530px){
+ .game-launch .display-compact{gap:5px}
+ .game-launch .display-compact>button{width:44px;justify-content:center;padding:0}
+ .game-launch .display-compact>button span{display:none}
+}
+@media(orientation:landscape) and (min-width:1025px) and (max-width:1400px){
+ .game-launch .display-compact{margin-right:-1.6vw;gap:7px}
+ .game-launch .display-compact>button{font-size:13px;padding-inline:10px;gap:6px}
+}
+@media(min-aspect-ratio:2/1){
+ .door-sky .launch-backdrop{object-position:center 24%}
+}
+@media(orientation:portrait){
+ .manor-door{--edge-x: max(21px,5vw);--edge-y:max(20px,calc(env(safe-area-inset-top) + 10px));--foot:max(3.8dvh,calc(env(safe-area-inset-bottom) + 12px))}
+ .manor-door:has(.invitation) .launch-header{min-height:44px;align-items:flex-start}
+ .invitation{display:contents}
+ .invitation .launch-brand{position:absolute;top:43.7%;left:50%;transform:translate(-50%,-50%);font-size:min(9vw,5dvh,64px)}
+ .invitation .launch-brand p{font-size:clamp(8px,2.16vw,14px);letter-spacing:.295em}
+ .invitation-actions{
+  position:absolute;left:50%;transform:translateX(-50%);width:clamp(230px,69vw,430px);
+  bottom:max(18%,calc(var(--foot) + 105px));gap:clamp(10px,1.8dvh,20px);
+ }
+ .game-launch .invitation-actions>button{height:clamp(49px,min(14.3vw,7.5dvh),74px);font-size:clamp(15px,4.25vw,22px)}
+ .manor-door .launch-footer{flex-direction:column;align-items:center;gap:.32em;font-size:clamp(9px,2.25vw,14px);letter-spacing:.28em}
+ .manor-door .launch-footer::before{
+  content:"";width:min(54vw,330px);height:1.9em;
+  background:linear-gradient(#d0aa79,#d0aa79) left 65% / 43% 1px no-repeat,
+             linear-gradient(#d0aa79,#d0aa79) right 65% / 43% 1px no-repeat,
+             url(./fleur.svg) center/contain no-repeat;
+ }
+ .manor-door .launch-footer span:last-child{font-size:1.13em;letter-spacing:.14em}
+}
+@media(orientation:portrait) and (max-aspect-ratio: 2/3){
+ .manor-door:has(.invitation) .ex-libris{
+  position:absolute;left:50%;transform:translateX(-50%);top:max(7.2dvh,calc(var(--edge-y) + 44px));
+  flex-direction:column;gap:min(1dvh,12px);white-space:nowrap;
+ }
+ .manor-door:has(.invitation) .ex-libris img{width:min(19.5vw,10dvh,127px)}
+ .manor-door:has(.invitation) .ex-libris span{font-size:clamp(8px,2.3vw,13px);letter-spacing:.22em}
+ .manor-door:has(.invitation) .ex-libris span::before,.manor-door:has(.invitation) .ex-libris span::after{
+  content:"";display:inline-block;vertical-align:middle;margin:0 1em;width:1.7em;border-top:1px solid #e2c69c;
+ }
+ .ex-libris br{display:none}
+}
+@media(orientation:portrait) and (max-height:670px){
+ .door-sky .launch-backdrop{object-position:center 35%}
+ .manor-door:has(.invitation) .ex-libris{top:var(--edge-y)}
+ .manor-door:has(.invitation) .ex-libris img{width:14vw;max-width:56px}
+ .manor-door:has(.invitation) .ex-libris span{display:none}
+ .invitation .launch-brand{top:40%}
+ .manor-door .launch-footer::before{display:none}
+ .invitation-actions{bottom:calc(var(--foot) + 88px)}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .manor-door .launch-header{margin:0}
+ .manor-door .launch-footer{font-size:9px}
+ .invitation{top:54%;grid-template-columns:46% 43%}
+ .invitation .launch-brand{font-size:min(4.25vw,8.2dvh)}
+ .invitation .launch-brand p{font-size:clamp(7px,1.2vw,10px);letter-spacing:.16em}
+ .invitation-actions{gap:8px}
+ .game-launch .invitation-actions>button{height:clamp(46px,13.6dvh,58px);font-size:clamp(14px,1.9vw,18px)}
+ #root .manor-card .door-options {grid-template-columns:1fr 1fr}
+ #root .manor-card .pin-pad {grid-template-columns:repeat(6,minmax(0,1fr))}
+ #root .manor-door .manor-card[data-sheet] {--sheet-room:calc(var(--visual-height,100dvh) - 4px);max-width:80vw}
+ #root .manor-card .door-back {float:left}
+ #root .manor-card form {clear:both}
+}
+@media(orientation:landscape) and (max-width:620px){
+ .manor-door .launch-footer{display:none}
+ .ex-libris{gap:8px}
+ .ex-libris span{font-size:8px}
+ .invitation .enter-manor span::before,.invitation .enter-manor span::after{display:none}
+ .game-launch .invitation-links .door-link{font-size:11px}
+}

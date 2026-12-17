@@ -23,7 +23,7 @@
 ---
 ## 이전 기획 기록
 
-# My Little Library — 세계관과 기능 설계 기준
+# MA PETITE BIBLIOTHÈQUE — 세계관과 기능 설계 기준
 
 > 장기 기획 문서입니다. 실제 구현 상태와 작업 순서는 [PROJECT-AUDIT.md](PROJECT-AUDIT.md)를 따릅니다.
 

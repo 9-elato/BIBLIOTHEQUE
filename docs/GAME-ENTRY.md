@@ -5,7 +5,7 @@ The HTML shell shows the existing manor before the JavaScript bundle starts. `en
 ## States and preparation
 
 - **boot**: engine module, cached manor GLB, selected avatar's rendered frames, background image decoding / persisted interface preferences, and account hydration.
-- **title**: NEW JOURNEY, CONTINUE and SETTINGS. Continue requires a recognized saved character ID.
+- The **title** menu offers NOUVEAU VOYAGE, REPRENDRE and RÉGLAGES. REPRENDRE requires a recognized saved character ID.
 - **characters**: one animated existing rig at a time, the eight data-driven portraits, profile and the shared `transportFor` assignment. Rotation works by pointer/touch and explicit buttons. This is a display stage, not an explorable room.
 - **settings**: existing interface preferences, audio levels and camera sensitivity, with a control guide.
 - **entering**: world components mount behind an inert overlay. Actual requested models, loading-manager completion and rendered frames gate entry. The short fade is visual only and never changes the preparation percentage.
@@ -25,4 +25,4 @@ The percentage counts five completed preparation tasks, not bytes or elapsed tim
 
 Run a local Vite or preview server, then run the script with `LAUNCH_TEST_URL` set to that server. Install Playwright in an external test directory or development environment; `PLAYWRIGHT_MODULE` accepts its absolute `file:///.../index.mjs` URL. On Windows it uses an isolated Edge profile; `BROWSER_EXECUTABLE` can override the executable. No existing browser profiles or credentials are used.
 
-The boot background is generated from `assets/blender/manor_estate.blend` by `scripts/render_launch_manor.py`, then encoded as `public/images/launch-manor.webp`. It is a render of the project's existing architecture.
+The entry page uses separate, text-free illustrations in `public/images/manoir-portrait.webp` and `public/images/manoir-landscape.webp`. The HTML preload, the responsive picture and the launch readiness check all follow the viewport orientation. The title, book emblem, frame and controls are separate layers. The direct shelf opens after account selection and defers the 3D scene, character models and controls until the reader chooses to explore.

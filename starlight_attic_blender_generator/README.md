@@ -1,4 +1,4 @@
-# My Little Library — Blender Starlight Attic
+# MA PETITE BIBLIOTHÈQUE — Blender Starlight Attic
 
 This package creates an **editable stylized 3D attic**. It is a richer Blender model, not a guaranteed photorealistic render.
 
@@ -11,7 +11,7 @@ This package creates an **editable stylized 3D attic**. It is a richer Blender m
 
 The model is designed at **floor height zero**, in local coordinates, using Blender Z-up, and exported as glTF Y-up. Dimensions are approximately **8.4 × 13.4 units** with a **6.35-unit roof ridge**. It includes a genuine hole in the roof surface with glazing, woodgrain texture maps, rafters, books, a telescope, cinema screen/projector, chalkboard, beanbags, and blankets.
 
-## Integrate into My Little Library (after checking output)
+## Integrate into MA PETITE BIBLIOTHÈQUE (after checking output)
 1. Copy `starlight_attic.glb` into `BIBLIOTHEQUE/public/models/` (create folder if needed).
 2. The runtime component is `src/AtticGLB.jsx`, rendered by `src/ArchiveScene.jsx`.
 3. The current runtime origin is `ATTIC_ORIGIN` in `src/navigation.js` (`[-15.6, 8.45, 0]`). `src/AtticGLB.jsx` replaces the east wall with a stair doorway. Preserve this opening when exporting a replacement model.

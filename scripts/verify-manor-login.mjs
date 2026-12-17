@@ -14,6 +14,8 @@ import {recordStorage} from '/src/recordStorage.js'
 import {randomKey} from '/src/manorAccess.js'
 import '/src/gameLaunch.css'
 import '/src/invitation.css'
+import '/src/mobile/sheets.css'
+import '/src/mobile/entry.css'
 const user={id:'existing'}
 const legacy=()=>JSON.parse(sessionStorage.getItem('legacy'))||{revision:1,payload:{'mll-world-note':'이전 계정 메모','future-key':'untouched'}}
 const db={
@@ -74,6 +76,7 @@ try{
   const click=name=>page.getByRole('button',{name,exact:true}).click()
   const tap=async pin=>{for(const k of pin)await click(k)}
   await page.goto('http://127.0.0.1:5242/__gate?legacy')
+  if(process.env.MANOR_SCREENSHOTS)await page.screenshot({animations:'disabled',path:process.env.MANOR_SCREENSHOTS+'/legacy-'+width+'.png'})
   await click('이전 기록 이어가기')
   await page.getByText(/4자리 개인 접속은 준비 중/).waitFor()
   if(process.env.MANOR_SCREENSHOTS)await page.screenshot({animations:'disabled',path:process.env.MANOR_SCREENSHOTS+'/door-'+width+'.png'})
@@ -81,11 +84,25 @@ try{
   await page.getByRole('button',{name:/기존 이메일로 입장/}).click()
   await page.getByLabel('기존 이메일').fill('reader@example.test')
   await page.getByLabel('기존 비밀번호').fill('local-only')
+  await page.getByRole('checkbox',{name:/이 기기에 이메일 저장/}).check()
   await click('기존 이메일로 입장')
   await page.getByText('이전 계정 메모').waitFor()
+  await page.reload()
+  await click('저택에 입장하기')
+  assert.equal(await page.locator('input[type=email]').count(),0)
+  if(process.env.MANOR_SCREENSHOTS)await page.screenshot({animations:'disabled',path:process.env.MANOR_SCREENSHOTS+'/password-'+width+'.png'})
+  await page.getByLabel('비밀번호',{exact:true}).fill('local-only')
+  await click('입장하기')
+  await page.getByText('이전 계정 메모').waitFor()
+  assert.ok(!await page.evaluate(()=>JSON.stringify(localStorage).includes('local-only')))
   await click('이메일 수정')
   await click('지금 동기화')
   await page.waitForFunction(()=>JSON.parse(sessionStorage.legacy||'{}').payload?.['mll-world-note']==='이메일에서 수정')
+  await page.reload()
+  await click('저택에 입장하기')
+  await click('이 기기에서 잊기')
+  await page.getByLabel('기존 이메일').waitFor()
+  assert.ok(!await page.evaluate(()=>JSON.stringify(localStorage).includes('reader@example.test')))
   await page.goto('http://127.0.0.1:5242/__gate?share=9876')
   assert.equal(await page.getByLabel('4자리 공유 번호').inputValue(),'9876')
   await click('공유 서가 열기')
@@ -94,6 +111,8 @@ try{
   await click('← 입장 방법 선택')
   assert.ok(!page.url().includes('share'))
   await click('← 처음으로')
+  await page.getByRole('button',{name:'새 도서관 만들기',exact:true}).waitFor()
+  if(process.env.MANOR_SCREENSHOTS)await page.screenshot({animations:'disabled',path:process.env.MANOR_SCREENSHOTS+'/home-'+width+'.png'})
   await click('새 도서관 만들기')
   await page.getByLabel('도서관 이름').fill('별이 내리는 밤')
   await tap('01720173')
@@ -113,9 +132,10 @@ try{
   await click('로그아웃')
   await page.getByRole('button',{name:'새 도서관 만들기'}).waitFor()
   await click('저택에 입장하기')
-  await tap('9999');await click('확인')
+  if(process.env.MANOR_SCREENSHOTS)await page.screenshot({animations:'disabled',path:process.env.MANOR_SCREENSHOTS+'/pin-'+width+'.png'})
+  await tap('9999')
   await page.getByText(/접속 정보가 맞지/).waitFor()
-  await tap('0172');await click('확인')
+  await tap('0172')
   await page.getByText('테스트 전용 메모',{exact:true}).waitFor()
   await page.evaluate(()=>localStorage.setItem('mll-movie-journal-v1',JSON.stringify({guest:{id:'guest',title:'브라우저 영화'}})))
   page.once('dialog',d=>d.accept())

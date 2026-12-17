@@ -9,7 +9,7 @@ export default function PanelMover({name='상호작용 창',compact=false,foldab
  const header=useRef(),panel=useRef(),offset=useRef({x:0,y:0}),drag=useRef(null)
  const [folded,setFolded]=useState(false)
  const place=next=>{
-  const el=panel.current;if(!el||el.hasAttribute('data-notebook'))return
+  const el=panel.current;if(!el||el.hasAttribute('data-notebook')||el.hasAttribute('data-sheet'))return
   offset.current=clampPanelOffset(el.getBoundingClientRect(),offset.current,next,viewport())
   el.style.translate=`${offset.current.x}px ${offset.current.y}px`
   positions.set(name,{...offset.current})
@@ -23,7 +23,7 @@ export default function PanelMover({name='상호작용 창',compact=false,foldab
   const fit=()=>{const v=viewport();el.style.setProperty('--panel-available-height',`${Math.max(80,v.height-16)}px`);el.style.setProperty('--panel-available-width',`${Math.max(80,v.width-16)}px`);place(offset.current)}
   fit();place(saved)
   const observer=new ResizeObserver(fit);observer.observe(el)
-  const down=e=>{if(el.hasAttribute('data-notebook'))return;if(window.innerWidth<768&&(el.matches('.drawer[data-panel-kind]:not([data-panel-kind^=cafe])')||el.querySelector('.book-editor-layout,.movie-journal,textarea')))return;const handle=e.target.closest('.panel-drag-handle');if(e.button!==0||!e.isPrimary||!handle&&e.target.closest('button,a,input,select,textarea,iframe,video,[contenteditable]'))return;if(!handle&&e.target!==el&&!e.target.closest('h2,h3,.eyebrow,.world-map-head,.welcome-head'))return;e.preventDefault();e.stopPropagation();drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,offset:{...offset.current}};el.setPointerCapture(e.pointerId)}
+  const down=e=>{if(el.hasAttribute('data-notebook')||el.hasAttribute('data-sheet'))return;if(window.innerWidth<768&&(el.matches('.drawer[data-panel-kind]:not([data-panel-kind^=cafe])')||el.querySelector('.book-editor-layout,.movie-journal,textarea')))return;const handle=e.target.closest('.panel-drag-handle');if(e.button!==0||!e.isPrimary||!handle&&e.target.closest('button,a,input,select,textarea,iframe,video,[contenteditable]'))return;if(!handle&&e.target!==el&&!e.target.closest('h2,h3,.eyebrow,.world-map-head,.welcome-head'))return;e.preventDefault();e.stopPropagation();drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,offset:{...offset.current}};el.setPointerCapture(e.pointerId)}
   const move=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();place({x:d.offset.x+e.clientX-d.x,y:d.offset.y+e.clientY-d.y})}
   const end=e=>{if(drag.current?.id!==e.pointerId)return;drag.current=null;if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId)}
   el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end)

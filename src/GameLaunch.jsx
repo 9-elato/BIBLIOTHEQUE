@@ -1,5 +1,5 @@
 import {db} from './backend.js'
-import {Desk,ManorSky} from './ManorDoor.jsx'
+import {Brand,Desk,ManorFrame,ManorSky,manorArt} from './ManorDoor.jsx'
 import {qualityChoice,setQualityChoice} from './useGraphicsQuality.js'
 import {lastVisit,HALL} from './arrival.js'
 import {readArchive} from './libraryArchive.js'
@@ -12,7 +12,7 @@ import {updateInterface,interfaceSnapshot,subscribeInterface,reducedMotion} from
 import InterfaceSettings from './InterfaceSettings.jsx'
 
 const LaunchScene=lazy(()=>import('./LaunchScene.jsx'))
-const background=import.meta.env.BASE_URL+'images/launch-manor.webp'
+
 let enginePromise
 const loadEngine=()=>enginePromise??=import('./main.jsx')
 class LaunchBoundary extends React.Component{
@@ -21,9 +21,9 @@ class LaunchBoundary extends React.Component{
  componentDidCatch(error){this.props.onError(error)}
  render(){return this.state.error?null:this.props.children}
 }
-function Brand(){return <div className="launch-brand"><span className="launch-crest" aria-hidden="true">❧</span><p>MY LITTLE LIBRARY</p><h1>MA PETITE<br/><strong>BIBLIOTHÈQUE</strong></h1><span className="launch-tagline">A WORLD BETWEEN THE PAGES</span></div>}
 
-export default function GameLaunch({session,startup}){
+export default function GameLaunch({session,startup,quick=false}){
+ const [reading,setReading]=useState(quick),[scene,setScene]=useState(null)
  const [stage,setStage]=useState('boot'),[engine,setEngine]=useState(null),[tasks,setTasks]=useState([]),[error,setError]=useState(''),[saved,setSaved]=useState(null),[recordsReady,setRecordsReady]=useState(false),[character,setCharacter]=useState('ghost'),[preview,setPreview]=useState(''),[rotation,setRotation]=useState(0),[worldVisible,setWorldVisible]=useState(false),[slow,setSlow]=useState(false)
  const [initialBooks,setInitialBooks]=useState(null),[walk,setWalk]=useState('third'),[quality,setQuality]=useState(qualityChoice)
  const arrival=useRef(null)
@@ -41,15 +41,21 @@ export default function GameLaunch({session,startup}){
  },[fail])
  const characterReady=useCallback(id=>setPreview(id),[])
  const activeError=error||startup.error
- const done=[...tasks,...(preview===character?['character']:[]),...(startup.ready&&recordsReady&&initialBooks?['records']:[])]
+ const done=[...tasks,...(engine&&scene?['engine']:[]),...(preview===character?['character']:[]),...(startup.ready&&recordsReady&&initialBooks?['records']:[])]
  const progress=bootProgress(done),profile=characterProfile(character)
  useEffect(()=>{
   let live=true
-  loadEngine().then(module=>{if(live){setEngine(module);mark('engine')}}).catch(e=>{if(live)fail(e)})
-  const img=new Image();img.src=background
-  img.decode().then(()=>{interfaceSnapshot();if(live)mark('presentation')}).catch(()=>{if(live)fail(Error('저택 배경 이미지를 불러오지 못했습니다.'))})
+  loadEngine().then(module=>{if(live)setEngine(module)}).catch(e=>{if(live)fail(e)})
   return()=>{live=false}
- },[mark,fail])
+ },[fail])
+ useEffect(()=>{
+  if(reading)return
+  let live=true
+  const img=new Image();img.src=matchMedia('(orientation: portrait)').matches?manorArt.portrait:manorArt.landscape
+  img.decode().then(()=>{interfaceSnapshot();if(live)mark('presentation')}).catch(()=>{if(live)fail(Error('저택 배경 이미지를 불러오지 못했습니다.'))})
+  import('./worldTools.js').then(module=>{if(live)setScene(module)}).catch(e=>{if(live)fail(e)})
+  return()=>{live=false}
+ },[reading,mark,fail])
  useEffect(()=>{
   if(!startup.ready)return
   let active=true
@@ -66,10 +72,10 @@ export default function GameLaunch({session,startup}){
   return()=>{active=false}
  },[startup.ready,fail,session?.user?.id])
  useEffect(()=>{if(!startup.ready)return;try{const id=storedJourney(recordStorage);setSaved(id);setCharacter(id||'ghost');setRecordsReady(true)}catch{fail(Error('기기의 저장된 캐릭터를 읽을 수 없습니다. 브라우저 저장소 설정을 확인해 주세요.'))}},[startup.ready,fail])
- useEffect(()=>{if(stage==='boot'&&progress===100&&!activeError){if(saved)enter(saved);else setStage('characters')}},[stage,progress,activeError])
+ useEffect(()=>{if(!reading&&stage==='boot'&&progress===100&&!activeError){if(saved)enter(saved);else setStage('characters')}},[stage,progress,activeError,reading])
  useEffect(()=>{const id=requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}));return()=>cancelAnimationFrame(id)},[stage])
  useEffect(()=>{const lost=e=>fail(e.detail);window.addEventListener('library-launch-error',lost);return()=>window.removeEventListener('library-launch-error',lost)},[fail])
- useEffect(()=>{if(!['boot','entering'].includes(stage))return;setSlow(false);const timer=setTimeout(()=>setSlow(true),25000);return()=>clearTimeout(timer)},[stage])
+ useEffect(()=>{if(!['boot','entering'].includes(stage)||reading&&engine&&initialBooks&&recordsReady)return;setSlow(false);const timer=setTimeout(()=>setSlow(true),25000);return()=>clearTimeout(timer)},[stage,reading,engine,initialBooks,recordsReady])
  const enter=(id,hall=false)=>{
   try{
    chooseJourney(recordStorage,id);setSaved(id);setCharacter(id)
@@ -81,7 +87,7 @@ export default function GameLaunch({session,startup}){
     if(intro.current)try{recordStorage.setItem('mll-journey-introduced','true')}catch(e){fail(e);return}
     arrival.current.finished=true;setStage('playing')
    }}
-   engine.prepareWorldEntry();setWorldVisible(false);setStage('entering')
+   scene.prepareWorldEntry();setWorldVisible(false);setStage('entering')
   }catch(e){fail(e)}
  }
  const worldReady=useCallback(()=>setWorldVisible(true),[])
@@ -96,25 +102,29 @@ export default function GameLaunch({session,startup}){
  const title=()=>{document.exitPointerLock?.();try{const id=storedJourney(recordStorage);setSaved(id);setCharacter(id||'ghost')}catch{}setWorldVisible(false);setStage('title')}
  const appMounted=['entering','playing'].includes(stage)&&engine
  const World=engine?.default
+ if(reading&&!activeError){
+  if(!World||!startup.ready||!recordsReady||!initialBooks)return <main className="game-launch manor-door"><ManorSky/><section className="manor-card" role="status"><Desk/>서가와 기록을 펼치고 있어요.{slow&&<button onClick={()=>location.reload()}>다시 불러오기</button>}</section></main>
+  return <LaunchBoundary onError={fail}><World session={session} initialBooks={initialBooks} initialWelcome={false} onExplore={()=>setReading(false)}/></LaunchBoundary>
+ }
  return <>
-  {appMounted&&<div className={'journey-world '+(stage==='playing'?'journey-world-live':'')} inert={stage!=='playing'?true:undefined} aria-hidden={stage!=='playing'}><LaunchBoundary key={entryKey} onError={worldFail}><World session={session} arrival={arrival.current} initialBooks={initialBooks} launchBlocked={stage!=='playing'} onWorldReady={worldReady} onWorldError={worldFail} onReturnTitle={title} initialWelcome={intro.current}/></LaunchBoundary></div>}
+  {appMounted&&<div className={'journey-world '+(stage==='playing'?'journey-world-live':'')} inert={stage!=='playing'?true:undefined} aria-hidden={stage!=='playing'}><LaunchBoundary key={entryKey} onError={worldFail}><World session={session} scene={scene} arrival={arrival.current} initialBooks={initialBooks} launchBlocked={stage!=='playing'} onWorldReady={worldReady} onWorldError={worldFail} onReturnTitle={title} initialWelcome={intro.current}/></LaunchBoundary></div>}
   {stage==='entering'&&worldVisible&&arrival.current?.animate&&<button className="skip-arrival" onClick={()=>{arrival.current.skip=true}}>중앙 홀로 건너뛰기</button>}
-  {(stage!=='playing'||activeError)&&<main className={'game-launch launch-'+stage+(worldVisible&&!activeError?' launch-departing':'')} style={{'--launch-background':`url("${background}")`,'--launch-font-scale':prefs.fontScale}} data-reduce-motion={reducedMotion()} aria-label="책 속의 세계로 입장">
-   <ManorSky/><div className="launch-border" aria-hidden="true"/>
-   <header className="launch-header"><span>EST. BETWEEN THE PAGES</span><span>THE MANOR · LIBRARY & GARDENS</span></header>
+  {(stage!=='playing'||activeError)&&<main className={'game-launch launch-'+stage+(worldVisible&&!activeError?' launch-departing':'')} style={{'--launch-font-scale':prefs.fontScale}} data-reduce-motion={reducedMotion()} aria-label="책 속의 세계로 입장">
+   <ManorSky/><ManorFrame/>
+   <header className="launch-header"><span>MA PETITE BIBLIOTHÈQUE</span><span>LE MANOIR ET SES JARDINS</span></header>
    <div className="launch-focus" ref={heading} tabIndex={-1} aria-label={{boot:'저택을 준비합니다',title:'메인 타이틀',characters:'캐릭터 전시장',settings:'설정',entering:'저택에 입장합니다'}[stage]}/>
    {stage==='title'&&<Brand/>}{['boot','entering'].includes(stage)&&<Desk/>}
    {stage==='title'&&<section className="launch-menu" aria-label="메인 메뉴">
     <p className="launch-invitation">책장을 넘기면, 당신의 자리가 있습니다.</p>
-    <button onClick={()=>{setRotation(0);setStage('characters')}}><span>NEW JOURNEY</span><small>{saved?'다른 캐릭터와 새 여정':'당신의 캐릭터를 만나기'}</small></button>
-    <button disabled={!saved} onClick={()=>enter(saved)}><span>CONTINUE</span><small>{saved?characterProfile(saved).name+'와 이어가기':'아직 시작한 여정이 없습니다'}</small></button>
+    <button onClick={()=>{setRotation(0);setStage('characters')}}><span>NOUVEAU VOYAGE</span><small>{saved?'다른 캐릭터와 새 여정':'당신의 캐릭터를 만나기'}</small></button>
+    <button disabled={!saved} onClick={()=>enter(saved)}><span>REPRENDRE</span><small>{saved?characterProfile(saved).name+'와 이어가기':'아직 시작한 여정이 없습니다'}</small></button>
     {saved&&<button onClick={()=>enter(saved,true)}>중앙 홀에서 시작</button>}
-    <button onClick={()=>setStage('settings')}><span>SETTINGS</span><small>소리 · 화면 · 조작</small></button>
+    <button onClick={()=>setStage('settings')}><span>RÉGLAGES</span><small>소리 · 화면 · 조작</small></button>
     {new URLSearchParams(window.location.search).has('share')&&<p>입장 후 공유받은 목록의 계정·공유 화면을 엽니다.</p>}
    </section>}
-   {engine&&!appMounted&&<div className={stage==='characters'?'launch-exhibit':'launch-preload'} aria-hidden={stage!=='characters'}><LaunchBoundary onError={fail}><Suspense fallback={<p className="launch-preview-wait">전시대를 준비합니다…</p>}><LaunchScene character={character} onTask={mark} onCharacterReady={characterReady} rotation={rotation} active={stage==='characters'} reduceMotion={reducedMotion()}/></Suspense></LaunchBoundary></div>}
+   {!reading&&engine&&!appMounted&&<div className={stage==='characters'?'launch-exhibit':'launch-preload'} aria-hidden={stage!=='characters'}><LaunchBoundary onError={fail}><Suspense fallback={<p className="launch-preview-wait">전시대를 준비합니다…</p>}><LaunchScene character={character} onTask={mark} onCharacterReady={characterReady} rotation={rotation} active={stage==='characters'} reduceMotion={reducedMotion()}/></Suspense></LaunchBoundary></div>}
    {stage==='characters'&&<section className="launch-cast">
-    <div className="launch-cast-heading"><button className="launch-back" onClick={()=>setStage('title')}>← 타이틀</button><div><p>THE PORTRAIT GALLERY</p><h2>이야기의 주인을 만나세요</h2></div></div>
+    <div className="launch-cast-heading"><button className="launch-back" onClick={()=>setStage('title')}>← 타이틀</button><div><p>LA GALERIE DES PORTRAITS</p><h2>이야기의 주인을 만나세요</h2></div></div>
     <div className="launch-character-info" aria-live="polite"><p>{profile.species}</p><h3>{profile.name}</h3><p>{profile.personality}</p><dl><dt>좋아하는 것</dt><dd>{profile.tastes.join(' · ')}</dd><dt>특징</dt><dd>{profile.feature}</dd><dt>이동 방식</dt><dd>{VEHICLES[transportFor(character)].label}{transportFor(character)==='motorcycle'?' · 대형 레트로 오토바이':''}</dd></dl>
      <div className="launch-rotate"><button onClick={()=>setRotation(v=>v+Math.PI/4)} aria-label="캐릭터 왼쪽으로 회전">↶</button><span>드래그하여 둘러보기</span><button onClick={()=>setRotation(v=>v-Math.PI/4)} aria-label="캐릭터 오른쪽으로 회전">↷</button></div>
      {preview!==character&&<p role="status">{profile.name}의 모델을 준비하고 있습니다…</p>}
@@ -136,7 +146,7 @@ export default function GameLaunch({session,startup}){
    {startup.warning&&<p className="launch-warning" role="status">{startup.warning}</p>}
    {slow&&!activeError&&<div className="launch-slow" role="status">연결이나 기기에 따라 준비가 오래 걸릴 수 있습니다. 기록은 보존됩니다. <button onClick={()=>window.location.reload()}>다시 불러오기</button></div>}
    {activeError&&<section className="launch-error" role="alert"><h2>여정을 준비하지 못했습니다</h2><p>{activeError}</p><p>저장된 기록은 삭제되지 않습니다.</p><button onClick={()=>startup.error?startup.retry():window.location.reload()}>다시 시도</button></section>}
-   <footer className="launch-footer"><span>A QUIET PLACE FOR YOUR STORIES</span><span>책 속의 세계로 들어가는 작은 여정</span></footer>
+   <footer className="launch-footer"><span>UN REFUGE POUR VOS HISTOIRES</span><span>책 속의 세계로 들어가는 작은 여정</span></footer>
   </main>}
  </>
 }

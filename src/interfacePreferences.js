@@ -1,7 +1,7 @@
 import {recordAccount,recordStorage} from './recordStorage.js'
 export const INTERFACE_KEY='mll-interface-v1'
 export const INTERFACE_DEFAULTS={fontScale:1,readingScale:1,lineHeight:1.8,uiScale:1,panelOpacity:.98,highContrast:false,reduceMotion:false,motionSpeed:1,cameraSensitivity:1,effectsVolume:1,musicVolume:.7,captions:true}
-const ranges={fontScale:[1,1.3],readingScale:[1,1.5],lineHeight:[1.5,2.3],uiScale:[1,1.2],panelOpacity:[.9,1],motionSpeed:[.5,1.5],cameraSensitivity:[.5,1.8],effectsVolume:[0,1],musicVolume:[0,1]}
+const ranges={fontScale:[.9,1.3],readingScale:[.9,1.5],lineHeight:[1.5,2.3],uiScale:[1,1.2],panelOpacity:[.9,1],motionSpeed:[.5,1.5],cameraSensitivity:[.5,1.8],effectsVolume:[0,1],musicVolume:[0,1]}
 export function normalizeInterface(value={}){const result={...INTERFACE_DEFAULTS};for(const [k,[min,max]] of Object.entries(ranges)){if(typeof value?.[k]==='number'&&Number.isFinite(value[k]))result[k]=Math.min(max,Math.max(min,value[k]))}for(const k of ['highContrast','reduceMotion','captions'])if(typeof value?.[k]==='boolean')result[k]=value[k];return result}
 export function reloadInterface(){current=undefined;listeners.forEach(fn=>fn())}
 let current;const listeners=new Set()

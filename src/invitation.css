@@ -1,29 +1,10 @@
-.manor-door{justify-content:space-between;min-height:100dvh;--gold:#e2c38c}
-.manor-door .launch-footer{margin-top:20px}
-.door-sky,.door-haze,.window-glow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.door-sky{z-index:-3;background:#18231e}
-.door-sky .launch-backdrop{filter:brightness(.91)}
-.door-sky.night .launch-backdrop{filter:brightness(.65) saturate(.82) hue-rotate(5deg)}
-.door-sky.dusk .launch-backdrop,.door-sky.autumn .launch-backdrop{filter:sepia(.27) brightness(.86)}
-.door-sky.winter .launch-backdrop{filter:saturate(.72) brightness(.95)}
-.door-haze{background:radial-gradient(ellipse 50% 14% at 40% 74%,#ffefd827,transparent),linear-gradient(#10222848,transparent 24%,#13161128 60%,#071110a8);animation:manor-haze 21s ease-in-out alternate infinite}
-.window-glow{background:radial-gradient(ellipse 15% 10% at 50% 59%,#ffd57744,transparent);mix-blend-mode:screen;animation:manor-glimmer 5s ease-in-out alternate infinite}
-.door-sky i{position:absolute;top:-3vh;background:#e0b26199;width:9px;height:5px;border-radius:100% 0;animation:manor-drift 16s linear infinite}
-.door-sky.winter i{background:#fff9;width:4px;height:4px;border-radius:50%}
-.door-sky.spring i{background:#ffdcc8a8}
-@keyframes manor-drift{0%{transform:translateY(0)}55%{transform:translate(4vw,58vh) rotate(210deg)}100%{transform:translate(-3vw,106vh) rotate(510deg)}}
-@keyframes manor-haze{to{transform:translateX(8%) scale(1.2)}}
+.manor-door{justify-content:space-between;min-height:100dvh;--gold:#d4b37e}
+.door-sky{position:fixed;inset:0;z-index:-3;pointer-events:none;background:#171615;overflow:hidden}
+.door-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0b0b60,transparent 20%,#100e0c16 65%,#0c0a0add)}
 @keyframes manor-glimmer{from{opacity:.25}to{opacity:1}}
-.invitation{margin:auto;text-align:center;color:#fff1cf;text-shadow:0 2px 6px #100b06,0 2px 35px #0d1914;display:flex;flex-direction:column;align-items:center;padding:2em 0}
-.invitation::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 55% 50%,#0d1914a3,transparent)}
-.invitation h1{font:400 clamp(22px,3.2vw,55px)/1.18 Georgia,serif;letter-spacing:.22em;text-indent:.22em}
-.invitation h1 strong{font-size:1.67em;letter-spacing:.12em;font-weight:400}
-.invitation p{font:clamp(8px,1vw,13px) Georgia,serif;letter-spacing:.35em;margin:1.7em 0 4em}
-.gilt{font-size:25px;color:#ffdd95;margin-bottom:12px}
-.gilt:before,.gilt:after{content:'';display:inline-block;width:60px;border-top:1px solid #ebcf8c99;vertical-align:middle;margin:10px}
-.game-launch button.enter-manor,.manor-settings .enter-manor{background:linear-gradient(#30483c,#172f27);color:#fff0ca;border:1px solid #dfc28a;border-radius:5px;box-shadow:inset 0 0 0 3px #253529,inset 0 0 0 4px #ad915e9e,0 4px 16px #0004;min-width:min(240px,90%);padding:16px 25px;letter-spacing:.09em;margin:10px 0}
-.game-launch .door-link,.game-launch .door-back{padding:8px 13px;min-height:42px;box-shadow:none;border:0;background:#0e17133b;font-size:.92em;text-shadow:0 1px 4px #000}
-.manor-card{margin:auto;width:min(100%,420px);padding:clamp(16px,3vw,32px);background:linear-gradient(130deg,#212c25f7,#141a18f7);border:1px solid #cdb37799;box-shadow:0 16px 65px #0007,inset 0 0 0 5px #17221f;border-radius:8px;text-align:center}
+.game-launch button.enter-manor,.manor-settings .enter-manor{background:linear-gradient(#312c26,#1c1917);color:#fff0ca;border:1px solid #dfc28a;border-radius:5px;box-shadow:inset 0 0 0 3px #1e1b19,inset 0 0 0 4px #ad915e9e,0 4px 16px #0004;min-width:min(240px,90%);padding:16px 25px;letter-spacing:.09em;margin:10px 0}
+.game-launch .door-link,.game-launch .door-back{padding:8px 13px;min-height:42px;box-shadow:none;border:0;background:#19161477;font-size:.92em;text-shadow:0 1px 4px #000}
+.manor-card{margin:auto;width:min(100%,420px);padding:clamp(16px,3vw,32px);background:linear-gradient(130deg,#282421fa,#161514fa);border:1px solid #cdb37799;box-shadow:0 16px 65px #0007,inset 0 0 0 5px #1b1815;border-radius:8px;text-align:center}
 .manor-card h2{font-size:1.3em;letter-spacing:.07em;margin:8px 0 14px}
 .manor-card form,.manor-card label,.key-card,.manor-settings fieldset{display:grid;gap:8px;min-width:0}
 .manor-card label,.prepare-options label{font-size:.9em;color:#e6cfaa;text-align:left}
@@ -34,13 +15,13 @@
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:5px 0}
 .pin-pad button,.game-launch .pin-pad button{font-size:18px;padding:6px;min-height:44px}
 .manor-card [role=alert]{color:#ffd899;margin:10px 0;font-weight:bold}
-.key-card code{display:block;overflow-wrap:anywhere;padding:14px;background:#0e1c15;color:#ffe3a7;user-select:all}
-.manor-reset[open]{border:1px solid #ebcf8c;max-width:min(93vw,510px);max-height:90dvh;margin:auto;position:fixed;inset:0;z-index:30000;display:grid;place-items:center;background:#171f1bfa;color:#fffdeb;padding:22px;overflow:auto}
+.key-card code{display:block;overflow-wrap:anywhere;padding:14px;background:#161412;color:#ffe3a7;user-select:all}
+.manor-reset[open]{border:1px solid #ebcf8c;max-width:min(93vw,510px);max-height:90dvh;margin:auto;position:fixed;inset:0;z-index:30000;display:grid;place-items:center;background:#1b1918fa;color:#fffdeb;padding:22px;overflow:auto}
 .manor-reset .key-card{max-width:440px}
-.prepare-options{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:16px;background:#18241fee;padding:16px 20px;border:1px solid #a58b5b88}
+.prepare-options{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:16px;background:#211e1cee;padding:16px 20px;border:1px solid #a58b5b88}
 .prepare-options label{display:grid;align-content:space-between;gap:8px;min-width:0}
 .prepare-options input{width:100%;min-height:36px;accent-color:#efd398}
-.skip-arrival{position:fixed;bottom:6%;right:6%;z-index:12500;background:#192b20de;border:1px solid #c6a675;color:#fff1ce;border-radius:20px;padding:14px 20px}
+.skip-arrival{position:fixed;bottom:6%;right:6%;z-index:12500;background:#1d1a17de;border:1px solid #c6a675;color:#fff1ce;border-radius:20px;padding:14px 20px}
 .journey-world:not(.journey-world-live) .app>:not(.world,.warm-vignette){visibility:hidden}
 .launch-boot .door-sky,.launch-entering .door-sky{filter:blur(7px) brightness(.48)}
 .arrival-desk{width:min(100%,520px);aspect-ratio:2.7;margin:auto auto 0;position:relative;background:radial-gradient(ellipse at 15% 15%,#fba74c73,transparent 60%),repeating-linear-gradient(1deg,#603924 1px,#452518 5px,#57311f 10px);box-shadow:0 15px 28px #0009,inset 0 0 30px #25120e;border-bottom:8px solid #351a10;border-radius:6px}
@@ -51,26 +32,16 @@
 .taper:before{content:'';position:absolute;inset:-38% 19% 100%;border-radius:85% 20% 65% 50%;background:#fffccc;box-shadow:0 0 12px 4px #ffbd46,0 0 60px 20px #ffa94f99;animation:manor-glimmer 1.6s alternate infinite}
 .nib{position:absolute;width:6%;height:55%;top:4%;right:12%;color:transparent;background:linear-gradient(90deg,#dfc9a2 48%,#917251 49%,#f9ebd0 54%);border-radius:100% 0;transform:rotate(23deg);box-shadow:2px 6px 6px #26140e99}
 .nib:after{content:'';position:absolute;top:85%;left:34%;height:52%;width:8%;background:#c3a36b;transform:rotate(11deg)}
-@media(max-width:550px){.invitation h1{font-size:clamp(21px,6.5vw,34px)}.invitation p{letter-spacing:.23em}.game-launch.manor-door{padding:28px 20px}.game-launch .manor-card button{padding-inline:9px}.prepare-options{grid-template-columns:1fr 1fr;gap:9px}}
+@media(max-width:550px){.game-launch.manor-door{padding:28px 20px}.game-launch .manor-card button{padding-inline:9px}.prepare-options{grid-template-columns:1fr 1fr;gap:9px}}
 @media(prefers-reduced-motion:reduce){.game-launch *{animation:none!important}}
 
 .manor-reset::backdrop{background:#09120ff2}
 
 .game-launch.launch-departing{animation:none;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;pointer-events:none}
 
-.door-sky{--spruce:#253c33;--pine:#172c27;--lawn:#24382e}
-.door-sky.winter{--spruce:#344444;--pine:#1a302f;--lawn:#555d5b}
-.door-sky.autumn{--spruce:#614337;--pine:#2b3023;--lawn:#443825}
-.door-sky.spring{--spruce:#526146;--pine:#20362f;--lawn:#354932}
-.door-sky .launch-backdrop{background-position:center center}
-.manor-garden{width:100%;height:100%;display:block}
-.garden-ground{fill:var(--lawn)}
-.manor-lamp{opacity:.6;animation:manor-candle 9s alternate infinite ease-in-out;mix-blend-mode:screen}
-.door-sky.day .manor-lamp{filter:saturate(.7)}
-@keyframes manor-candle{0%,30%{opacity:.18}70%,100%{opacity:.9}}
 
 .door-options,.recovery-input{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
-.game-launch .door-option{display:grid;text-align:left;padding:12px 16px;background:#1b241f;gap:3px;width:100%;border-radius:7px;box-shadow:none}
+.game-launch .door-option{display:grid;text-align:left;padding:12px 16px;background:#201d1b;gap:3px;width:100%;border-radius:7px;box-shadow:none}
 .door-option strong{font-size:1em;color:#ffe3ae}
 .door-option span,.door-availability,.manor-card form p{font-size:.88em;color:#eadcc2;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .door-availability{margin:0 0 10px}
@@ -78,7 +49,7 @@
 .door-options details button{margin-top:8px}
 .recovery-input input{width:100%;max-width:100%;min-width:0}
 .recovery-input label{min-width:0}
-.shared-entrance{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at top,#384137,#141b17);padding:12px;overflow:auto;box-sizing:border-box}
+.shared-entrance{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at top,#393129,#171514);padding:12px;overflow:auto;box-sizing:border-box}
 .shared-entrance .drawer{position:relative;inset:auto;transform:none;box-sizing:border-box;width:min(800px,100%);height:auto;max-height:calc(100dvh - 24px);min-width:0;overflow:auto;border-radius:14px;padding:clamp(16px,3vw,30px);line-height:1.65}
 .shared-entrance .share-access{margin-top:16px}
 .shared-entrance .share-access form{grid-template-columns:minmax(0,1fr)}

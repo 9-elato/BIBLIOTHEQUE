@@ -1,4 +1,4 @@
-export const SITE_TITLE='Ma Petite BIBLIOTHÈQUE'
+export const SITE_TITLE='MA PETITE BIBLIOTHÈQUE'
 
 // Keep the running app consistent even when a previous HTML shell was cached.
 if(typeof document!=='undefined'){

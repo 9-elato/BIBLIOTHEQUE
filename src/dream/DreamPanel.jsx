@@ -1,3 +1,4 @@
+import {SheetHandle} from '../mobile/SheetHandle.jsx'
 import React,{useEffect,useRef,useState} from 'react'
 import {TIME_CHOICES} from '../natureMood.js'
 import {resolvedSeason,WEATHER_CHOICES} from '../seasonPalette.js'
@@ -147,7 +148,7 @@ export default function DreamPanel({id,teleport,zone,season,seated,enter,close,r
   requestAnimationFrame(()=>window.dispatchEvent(new CustomEvent('dream-walk',{detail:goal})))
  }
  return <div className="dream-curtain" onClick={e=>{if(e.currentTarget===e.target)close()}}>
- <section className="dream-panel" ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dream-title">
+ <section className="dream-panel" ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dream-title"><SheetHandle/>
  <header><div><small>✧　{REALMS[realm]?.name||zone}</small><h2 id="dream-title">{p?.name||title[id]}</h2></div><button aria-label="별길 창 닫기" onClick={close}>×</button></header>
  {id==='retry'&&<p>현재 위치에 그대로 있습니다. 연결 상태를 확인한 뒤 문이나 계단을 다시 선택해 주세요.</p>}
  {id==='guide'?<Guide {...{realm,s,zone,seated,walk}}/>:id==='note'?<Notes s={s} edit/>:p&&<LocalStory {...{p,s,season,read,walk,fly}}/>}

@@ -1,3 +1,4 @@
+import {SheetHandle} from './mobile/SheetHandle.jsx'
 import React,{useEffect,useRef,useState} from 'react'
 import PanelMover from './PanelMover.jsx'
 import useCandyProgress from './useCandyProgress.js'
@@ -14,7 +15,7 @@ export default function CandyFactoryPanel({station='welcome',season,time,onClose
  useEffect(()=>{previous.current=document.activeElement;close.current?.focus();const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeAction.current()}if(e.key==='Tab'){const all=[...panel.current.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(el=>el.getClientRects().length),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};window.addEventListener('keydown',key);return()=>{clearInterval(timer.current);window.removeEventListener('keydown',key);previous.current?.isConnected&&previous.current.focus()}},[])
  const add=id=>change(p=>p.selection.length<6?{...p,selection:[...p.selection,id]}:p)
  const wrap=()=>{if(packing||!progress.selection.length)return;setFinished(null);setStep(0);let phase=0;const id=crypto.randomUUID();timer.current=setInterval(()=>{phase++;if(phase===4){clearInterval(timer.current);const next=change(p=>packCandyBox(p,{id}));if(next){setFinished(next.boxes.at(-1));setStep(4)}else setStep(-1)}else setStep(phase)},850)}
- return <div className="experience-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={panel} className="experience-dialog candy-factory-panel" role="dialog" aria-modal="true" aria-labelledby="factory-panel-title">
+ return <div className="experience-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={panel} className="experience-dialog candy-factory-panel" role="dialog" aria-modal="true" aria-labelledby="factory-panel-title"><SheetHandle/>
   <button ref={close} className="experience-close" onClick={onClose} aria-label="과자 공장 창 닫기">닫기 ×</button><PanelMover name="과자 공장 창"/>
   <p className="eyebrow">BONBON & CO. · THE IMPOSSIBLY LARGE FACTORY</p><h2 id="factory-panel-title">{record?'나의 달콤한 수집 기록':title}</h2>
   <div className="factory-panel-nav"><button aria-pressed={!record} onClick={()=>setRecord(false)}>이 공간 둘러보기</button><button aria-pressed={record} onClick={()=>setRecord(true)}>수집 기록 {Object.keys(progress.collection).length}</button></div>

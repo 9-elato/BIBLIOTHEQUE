@@ -1,3 +1,5 @@
+import useZoomSurface from '../mobile/useZoomSurface.js'
+import {SheetHandle} from '../mobile/SheetHandle.jsx'
 import React,{useEffect,useState,useSyncExternalStore,useRef} from 'react'
 import {localDateKey} from '../activityRecords.js'
 import {holdDrink} from '../cafeDrink.js'
@@ -28,7 +30,8 @@ function Specimen({spot,d,season,time}){
 }
 function Picture({d,i,inspect}){
  const work=hanging(i,d),frame=d.frames[i],selected=d.saved[work.id]
- const [title,setTitle]=useState(''),[artist,setArtist]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[zoom,setZoom]=useState(false)
+ const [title,setTitle]=useState(''),[artist,setArtist]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false)
+ const {zoom,setZoom,fit,touchProps}=useZoomSurface(work.id)
  useEffect(()=>{if(inspect&&work.kind==='dream'&&!d.unlocked)saveArts({unlocked:true})},[inspect,work.kind,d.unlocked])
  const change=patch=>editFrame(i,patch)
  const collect=()=>{
@@ -50,7 +53,7 @@ function Picture({d,i,inspect}){
   }catch(err){setError(err.message)}finally{setBusy(false)}
  }
  return <>
-  <div className="arts-print"><button aria-label="작품 확대 또는 축소" onClick={()=>setZoom(!zoom)} style={{width:zoom?'195%':'100%'}}><img alt={work.title} src={printSource(work)}/></button></div>
+  <div {...touchProps} className="arts-print"><button aria-label="작품 확대 또는 축소" onClick={()=>zoom>1?fit():setZoom(1.95)} style={{width:zoom*100+'%'}}><img alt={work.title} src={printSource(work)}/></button></div>
   <h3>{work.title}</h3><small>{work.artist} · {work.src?'개인 전시':'현대 · 저택의 창작 연작'}</small>
   <p>{work.text}</p>
   {work.kind==='dream'&&inspect&&<p className="arts-note">유리문에 새겨진 초승달이 밝아졌습니다. 온실 가장 안쪽을 살펴보세요.</p>}
@@ -188,7 +191,7 @@ export default function ArtsPanel({id,zone,season,time,books,heldBook,read,close
  }}/>
  const title=spot?'온실 관찰일지':id.startsWith('art-')?SLOTS[Number(id.slice(4))][1]:station(id)?.label||({guide:'취향 수첩',book:'내 취향 기록',table:'살롱의 작은 찻상'})[id]||zone
  return <div className="arts-curtain" onClick={e=>{if(e.target===e.currentTarget)close()}}>
- <section className="arts-panel" ref={box} role="dialog" aria-label={title} aria-modal="true" tabIndex={-1}>
+ <section className="arts-panel" ref={box} role="dialog" aria-label={title} aria-modal="true" tabIndex={-1}><SheetHandle/>
   <header><div><small>HOUSE OF ARTS &amp; PLEASURES</small><h2>{title}</h2></div><button aria-label="취향 창 닫기" onClick={close}>×</button></header>
   {d.error&&<p role="alert">{d.error}</p>}
   {id==='guide'?<Guide {...{zone,d,walk,seated,open,go}}/>:id==='book'?<Scrapbook/>:

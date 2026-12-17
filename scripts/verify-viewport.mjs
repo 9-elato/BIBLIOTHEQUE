@@ -9,7 +9,7 @@ const errors=[]
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1})
  const page=await context.newPage();page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(e.message))
- await page.goto('http://127.0.0.1:5186');await page.getByRole('button',{name:/NEW JOURNEY/}).click({timeout:90000})
+ await page.goto('http://127.0.0.1:5186');await page.getByRole('button',{name:/NOUVEAU VOYAGE/}).click({timeout:90000})
  await page.locator('.launch-cast-grid button').nth(2).click();await page.getByRole('button',{name:/이 캐릭터로 입장하기/}).click()
  await page.locator('.journey-world-live').waitFor({timeout:120000})
  const inside=async selector=>{

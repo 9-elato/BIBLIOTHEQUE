@@ -1,5 +1,6 @@
+import {SheetHandle} from './mobile/SheetHandle.jsx'
 import {SPA_ZONES} from './forestSpaLayout.js'
-import React,{useState,useRef,useEffect} from 'react'
+import React from 'react'
 import FloorPlan,{MiniGameSymbol} from './FloorPlan.jsx'
 import {journal,subscribeJournal} from './between/journal.js'
 import {floors,floorNames} from './worldMapLayout.js'
@@ -7,6 +8,7 @@ import {LOFT_ZONES,UPPER_ZONES} from './arts/plan.js'
 import {subscribeArts,artsSnapshot} from './arts/collection.js'
 import {ALLEY_SHOPS} from './villageLayout.js'
 import PanelMover from './PanelMover.jsx'
+import useZoomSurface from './mobile/useZoomSurface.js'
 export {floors} from './worldMapLayout.js'
 
 export function floorForZone(zone){
@@ -18,14 +20,12 @@ export function floorForZone(zone){
 }
 
 export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayout,season,weather}){
- const [zoom,setZoom]=useState(1),viewport=useRef()
- const fit=()=>{setZoom(1);viewport.current?.scrollTo?.({left:0,top:0})}
- useEffect(()=>{fit()},[floor])
+ const {zoom,setZoom,fit,touchProps}=useZoomSurface(floor)
  const arts=React.useSyncExternalStore(subscribeArts,artsSnapshot,artsSnapshot)
  const between=React.useSyncExternalStore(subscribeJournal,journal,journal)
  const plan=floors(stackLayout.end,arts,between)[floor]
  const travel=id=>onTravel(id==='greenhouse'?'conservatory':id)
- return <section className="world-map floating detailed-map" data-movable-panel role="dialog" aria-label="층별 공간 안내도">
+ return <section className="world-map floating detailed-map" data-movable-panel role="dialog" aria-label="층별 공간 안내도"><SheetHandle initial={.90}/>
   <div className="world-map-head"><strong>공간 안내도</strong><PanelMover name="지도 창" compact foldable={false}/><button onClick={onClose} aria-label="지도 닫기">×</button></div>
   <p className="map-location" role="status">● 현재 공간 {zone}</p>
   <div className="map-tabs" role="tablist" aria-label="층 선택">{[0,1,5,2,3,4].map(i=><button key={i} id={'floor-tab-'+i} aria-controls="floor-map-panel" role="tab" aria-selected={floor===i} onClick={()=>onFloor(i)}>{floorNames[i]}</button>)}</div>
@@ -36,7 +36,9 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
     <button type="button" onClick={()=>setZoom(z=>Math.min(3,z+.5))} disabled={zoom>=3} aria-label="지도 확대">＋</button>
     <button type="button" onClick={fit}>전체 보기</button>
    </div>
-   <div ref={viewport} className="map-canvas" tabIndex={0} aria-label="지도. 확대 후 상하좌우로 밀어 이동할 수 있습니다"><FloorPlan season={season} weather={weather} plan={plan} floor={floor} zone={zone} onTravel={travel} stackLayout={stackLayout} zoom={zoom}/></div>
+   <div {...touchProps} className="map-canvas" tabIndex={0} aria-label="지도. 두 손가락으로 확대하고 밀어 이동할 수 있습니다">
+    <FloorPlan season={season} weather={weather} plan={plan} floor={floor} zone={zone} onTravel={travel} stackLayout={stackLayout} zoom={zoom}/>
+   </div>
    <p className="map-scale-note">공간을 누르면 이동합니다. 확대하면 가구와 출입구를 더 자세히 볼 수 있습니다.</p>
   </div>
   <details className="map-directory"><summary>지도 기호</summary><div className="map-directory-scroll"><div className="map-legend"><span>● 현재 공간</span><span>⌒ 출입구</span><span>═ 창문</span><span>▤ 계단</span><span className="map-game-key"><svg viewBox="-1.7 -1.7 3.4 3.4" aria-hidden="true"><MiniGameSymbol/></svg>미니게임</span></div></div></details>

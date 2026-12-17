@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import {CoverImage} from './BookCover'
+import {CoverImage} from './CoverImage.jsx'
 import {curatedDisplay,representativeDisplays} from './cafeDisplays'
 export default function CafeBookCollection({config,books}){
  const [chosen,setChosen]=useState(null)
