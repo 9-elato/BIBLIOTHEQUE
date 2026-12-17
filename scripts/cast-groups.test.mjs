@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {assignGroup,collectGroups,groupedLayout} from '../src/castGroups.js'
+import {assignGroup,collectGroups,groupedLayout,placeGroup} from '../src/castGroups.js'
 import {portraitById,portraits,sheets} from '../src/castPortraits.js'
 import {visible} from '../src/literaryData.js'
 import {saveVolume,groupView} from '../src/workGroups.js'
 import {readFileSync} from 'node:fs'
 
-test('the 60 portraits have stable IDs and stay inside their original image sheets',()=>{
- assert.equal(portraits.length,60)
- assert.equal(portraitById.size,60)
+test('the 92 portraits have stable IDs and stay inside their original image sheets',()=>{
+ assert.equal(portraits.length,92)
+ assert.equal(portraitById.size,92)
  for(const [key,[width,height]] of Object.entries(sheets)){
   const image=readFileSync(new URL('../public/cast/'+key+'.png',import.meta.url))
   assert.equal(image.readUInt32BE(16),width)
@@ -55,4 +55,28 @@ test('a later volume can inherit a face without exposing its new information bef
  assert.equal(merged[0].portrait,'readers-1')
  assert.equal(merged[0].group,'새 모임')
  assert.equal(groupView(b,books,'1',1).analysis.characters[0].group,'도서관')
+})
+
+test('sets can be moved together without disturbing other groups or individual positions',()=>{
+ const people=[{id:'a',group:'공원',position:{x:31,y:27}},{id:'b',group:'공원'},{id:'c',group:'도서관'}]
+ const sets=collectGroups(people)
+ const {frames,points}=groupedLayout(sets)
+ const [a,b]=frames
+ assert.ok(a.x+a.w<b.x)
+ const target={x:a.x+a.w/2-70,y:a.y+a.h/2+60}
+ const saved=placeGroup(frames,a.id,target)
+ assert.deepEqual(saved,target)
+ const moved=groupedLayout(sets,{[a.id]:saved})
+ assert.deepEqual(moved.frames[1],b)
+ for(const id of ['a','b']){
+  const p=points.get(id)
+  assert.deepEqual(moved.points.get(id),{x:p.x-70,y:p.y+60})
+ }
+ assert.deepEqual(people[0].position,{x:31,y:27})
+ const drop=placeGroup(frames,a.id,{x:b.x+b.w/2,y:b.y+b.h/2})
+ assert.ok(Math.abs(drop.x-(b.x+b.w/2))>=(a.w+b.w)/2||Math.abs(drop.y-(b.y+b.h/2))>=(a.h+b.h)/2)
+ const book={meta:{status:'읽는 중'},characters:people,groupPositions:{[a.id]:saved}}
+ const next=saveVolume({books:{}},'id',book)
+ assert.deepEqual(groupedLayout(sets,next.books.id.groupPositions).frames,moved.frames)
+ assert.deepEqual(groupedLayout(sets,{}).frames,frames)
 })

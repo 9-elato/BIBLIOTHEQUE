@@ -1,3 +1,4 @@
+import NotebookSpread from './NotebookSpread.jsx'
 import React,{useEffect,useState,useRef} from 'react'
 import {RecordSaveStatus} from './AccountSync.jsx'
 import useEditorDraft from './useEditorDraft.js'
@@ -36,6 +37,8 @@ function MovieEditor({draftId,initial,uploading,setUploading,onClose,onSaved}){
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();e.currentTarget.requestSubmit()}
  }}>
   {draft.id&&<h3>영화 기록 수정</h3>}
+  <NotebookSpread labels={['관람 정보','감상과 장면']}>
+  <div className="movie-facts">
   <label>영화 제목<input required value={draft.title} onChange={e=>patch({title:e.target.value})}/></label>
   <label>감독<input value={draft.director||''} onChange={e=>patch({director:e.target.value})}/></label>
   <div className="reading-record-line">
@@ -43,8 +46,12 @@ function MovieEditor({draftId,initial,uploading,setUploading,onClose,onSaved}){
    {draft.status==='관람'&&<label>관람일<input type="date" value={draft.date||''} onChange={e=>patch({date:e.target.value})}/></label>}
    <label>별점<select value={draft.rating} onChange={e=>patch({rating:Number(e.target.value)})}><option value={0}>미평가</option>{Array.from({length:10},(_,i)=>(i+1)/2).map(v=><option key={v} value={v}>{movieRatingLabel(v)}</option>)}</select></label>
   </div>
+  </div>
+  <div className="movie-notes">
   <label>{draft.format==='short'?'덧붙이는 감상 (선택)':'개인 감상'}<textarea rows={draft.format==='short'?2:4} value={draft.notes||''} onChange={e=>patch({notes:e.target.value})}/></label>
   <MovieRecordFields draft={draft} onChange={patch} onBusy={setUploading} disabled={uploading}/>
+  </div>
+  </NotebookSpread>
   {editor.pending&&<button type="button" disabled={uploading} onClick={()=>{if(confirm('저장 전 초안을 지울까요? 저장한 기록은 그대로 남습니다.')){editor.clear();onClose()}}}>초안 지우기</button>}
   {error&&<p role="alert">{error}</p>}
   <div className="record-submit"><span role="status">{editor.status}</span><button className="accent" type="submit" disabled={uploading}>{draft.id?'수정 저장':'기록 저장'}</button></div>

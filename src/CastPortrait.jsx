@@ -26,9 +26,9 @@ export default function CastPortrait({person,choose}){
   </div>
   {open&&choose&&<div className="cast-picker">
    <div className="cast-tools" role="group" aria-label="얼굴 종류">
-    {['인물','시대극','동물','상상'].map(c=><button type="button" key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}
+    {[...new Set(portraits.map(p=>p.category))].map(c=><button type="button" key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}
    </div>
-   <div className="cast-faces">{portraits.filter(p=>p.category===category).map(p=>
+   <div className="cast-faces" key={category}>{portraits.filter(p=>p.category===category).map(p=>
     <button type="button" key={p.id} title={p.label} aria-label={p.label} aria-pressed={p.id===current?.id} onClick={()=>pick(p.id)}>
      <Face id={p.id} size={42}/>
     </button>)}</div>

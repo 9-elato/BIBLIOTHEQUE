@@ -3,7 +3,7 @@ import path from 'node:path'
 import {createServer} from 'vite'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const id=path.resolve('__literary-fixture.jsx').replaceAll('\\','/')
-const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import Editor from '/src/BookEditor.jsx';import {saveVolume} from '/src/workGroups.js';import Archive from '/src/BookLiteraryArchive.jsx';import Index from '/src/LiteraryIndex.jsx';import '/src/libraryShelf.css';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';import '/src/recordExperience.css';import '/src/inkPaper.css';
+const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import Editor from '/src/BookEditor.jsx';import {saveVolume} from '/src/workGroups.js';import Archive from '/src/BookLiteraryArchive.jsx';import Index from '/src/LiteraryIndex.jsx';import '/src/libraryShelf.css';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';import '/src/recordExperience.css';import '/src/inkPaper.css';import '/src/notebook.css';
 function Fixture(){
  const initial=saveVolume({books:{}},'1',{meta:{status:'완독'},characters:[{id:'one',name:'카프카'}],sections:{overview:{ai:'첫 권'}}},{id:'work',type:'split',no:1,name:'해변의 카프카'})
  const [archive,set]=React.useState(()=>JSON.parse(localStorage.getItem('sample')||'null')||saveVolume(initial,'2',{meta:{status:'완독'}},{id:'work',type:'split',no:2,name:'해변의 카프카'}))
@@ -58,7 +58,7 @@ try{
  const action=async name=>map.getByRole('button',{name,exact:true}).click()
  await action('얼굴 고르기')
  let count=0
- for(const category of ['인물','시대극','동물','상상']){
+ for(const category of ['인물','시대극','동물','일상','고전','상상']){
   await map.locator('.cast-picker').getByRole('button',{name:category,exact:true}).click()
   count+=await map.locator('.cast-faces button').count()
   await map.locator('.cast-picker').scrollIntoViewIfNeeded()
@@ -69,9 +69,13 @@ try{
    await p.screenshot({path:path.join(process.env.MANOR_SCREENSHOTS,'faces-'+category+'.png')})
   }
  }
- assert.equal(count,60)
+ assert.equal(count,92)
  await action('유령')
  await map.locator('.cast-canvas .cast-face').waitFor()
+ await action('얼굴 바꾸기')
+ await map.locator('.cast-picker').getByRole('button',{name:'고전',exact:true}).click()
+ await action('검정 모자와 수염')
+ assert.ok((await map.locator('.cast-canvas .cast-face image').first().getAttribute('href')).endsWith('writers.png'))
  await action('그룹 묶기')
  await map.locator('.cast-members button').nth(1).click()
  await map.getByLabel('그룹 이름',{exact:true}).fill('도서관 친구들')
@@ -83,9 +87,22 @@ try{
  if(process.env.MANOR_SCREENSHOTS)await p.screenshot({path:path.join(process.env.MANOR_SCREENSHOTS,'cast-'+width+'.png')})
  await action('전체 · 12')
  assert.equal(await map.locator('.cast-canvas g').count(),12)
+ const frame=map.locator('.cast-frame').first()
+ await map.locator('.cast-canvas').scrollIntoViewIfNeeded()
+ const before=await frame.boundingBox()
+ await p.mouse.move(before.x+before.width/2,before.y+before.height*.12)
+ await p.mouse.down()
+ await p.mouse.move(before.x+before.width/2-14,before.y+before.height*.12+32,{steps:7})
+ await p.mouse.up()
+ await map.getByRole('button',{name:'그룹 자동 배치'}).waitFor()
+ assert.ok(Math.abs((await frame.boundingBox()).y-before.y)>3,'frame moved')
+ const draggedY=Number(await frame.getAttribute('y'))
+ await frame.press('ArrowDown')
+ assert.equal(Number(await frame.getAttribute('y')),draggedY+12)
  await action('자유 배치')
  await click('문학 기록 저장');assert.ok(await p.evaluate(()=>JSON.parse(localStorage.sample).books['2'].characters[0].position.x>0));const people=await p.evaluate(()=>JSON.parse(localStorage.sample).books['2'].characters)
- assert.equal(people[0].portrait,'friends-28')
+ assert.ok(await p.evaluate(()=>Object.keys(JSON.parse(localStorage.sample).books['2'].groupPositions).length===1))
+ assert.equal(people[0].portrait,'writers-6')
  assert.equal(people.filter(c=>c.group==='도서관 친구들').length,2)
  await p.reload();await register();await click('작품 통합 분석')
  await p.getByText('통합 검증',{exact:true}).waitFor()

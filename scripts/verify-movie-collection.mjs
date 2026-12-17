@@ -3,7 +3,7 @@ import path from 'node:path'
 import {createServer} from 'vite'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const id=path.resolve('__movie-fixture.jsx').replaceAll('\\','/')
-const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import MovieJournal from '/src/MovieJournal.jsx';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';import '/src/inkPaper.css';
+const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import MovieJournal from '/src/MovieJournal.jsx';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';import '/src/inkPaper.css';import '/src/notebook.css';
 createRoot(document.getElementById('root')).render(<div className="app"><div className="experience-backdrop"><div className="experience-dialog"><PanelMover name="영화 감상 수첩"/><MovieJournal/></div></div></div>);`
 const server=await createServer({plugins:[{name:'movie-verification',enforce:'pre',resolveId:x=>x==='/__movie-fixture.jsx'?id:null,load:x=>x===id?fixture:null,configureServer(s){s.middlewares.use(async(req,res,next)=>{if(req.url!=='/__movie-test')return next();res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml(req.url,'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/__movie-fixture.jsx"></script></body></html>'))})}}],server:{host:'127.0.0.1',port:5196,strictPort:true,watch:{ignored:['**/outputs/**']}}})
 await server.listen();const browser=await chromium.launch({channel:'msedge',headless:true})
@@ -18,6 +18,14 @@ try{
   const press=name=>page.getByRole('button',{name,exact:true}).click()
   const personal=page.getByRole('textbox',{name:'개인 감상',exact:true})
   await press('새 영화 기록')
+  if(width<768){
+   const panel=page.locator('.experience-dialog')
+   await panel.evaluate(el=>{el.classList.add('drawer');el.dataset.notebook='true'})
+   await press('2쪽 · 감상과 장면')
+   await press('기록 저장')
+   await page.getByRole('textbox',{name:'영화 제목',exact:true}).waitFor()
+   await panel.evaluate(el=>{el.classList.remove('drawer');delete el.dataset.notebook})
+  }
   await page.getByRole('textbox',{name:'영화 제목',exact:true}).fill('나중에 볼 영화')
   await page.getByRole('combobox',{name:'상태',exact:true}).selectOption('보고 싶음')
   assert.equal(await page.getByLabel('관람일',{exact:true}).count(),0)

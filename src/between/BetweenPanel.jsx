@@ -1,3 +1,4 @@
+import NotebookSpread from '../NotebookSpread.jsx'
 import useEditorDraft from '../useEditorDraft.js'
 import {draftStorage,recordAccount} from '../recordStorage.js'
 import {draftKey} from '../editorDrafts.js'
@@ -33,10 +34,14 @@ function Entry({note,links,books,onDone,draftId}){
   if(writeJournal({notes:[next,...journal().notes.filter(v=>v.id!==draft.id)]})){editor.clear();onDone(true)}
  }
  return <form onSubmit={save}>
+  <NotebookSpread labels={['오늘의 기록','책과 발견']}>
+  <div>
   <div className="bw-row"><Choices title="서랍" list={categories} value={draft.kind} set={kind=>put({kind})}/><label>기록한 날<input type="date" value={draft.date} onChange={e=>put({date:e.target.value})} required/></label></div>
   <textarea aria-label="기록 내용" maxLength={12000} autoFocus rows={7} placeholder={draft.kind===5?'나에게 보내는 편지':'오늘 남기고 싶은 이야기'} value={draft.text} onChange={e=>put({text:e.target.value})}/>
+  </div>
   <div className="bw-row"><label>서가의 책<select value={draft.book} onChange={e=>put({book:e.target.value})}><option value="">연결하지 않음</option>{books.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
   <label>꽃과 발견<select value={draft.link} onChange={e=>put({link:e.target.value})}><option value="">연결하지 않음</option>{Object.entries(links).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label></div>
+  </NotebookSpread>
   <div className="bw-actions"><button type="submit" className="bw-primary" disabled={!draft.text.trim()}>서랍에 보관</button><button type="button" onClick={()=>{editor.flush();onDone(false)}}>{editor.pending?'나중에 이어 쓰기':'취소'}</button>
    {editor.pending&&<button type="button" onClick={()=>{if(confirm('저장 전 초안을 지울까요?')){editor.clear();onDone(false)}}}>초안 지우기</button>}</div>
   <small role="status">{editor.status}</small>

@@ -82,7 +82,7 @@ import Experiences from './Experiences'
 import React,{useState,useEffect,useMemo,useRef} from 'react'
 import {db} from './backend.js'
 export {resetPendingLibraryModels as prepareWorldEntry} from './useLibraryModel.js'
-import {BookOpen,Film,Plane,NotebookPen,Music2,Users,Settings,Sun,CloudRain,Moon,Search,X,Plus,Check,Copy,ArrowLeft,BarChart3,MessageCircle,Save,Trash2,ExternalLink,Eye,Navigation,DoorOpen,Home,Library,Lock,Map,ChevronDown,ChevronUp} from 'lucide-react'
+import {Maximize2,Minimize2,Star,BookOpen,Film,Plane,NotebookPen,Music2,Users,Settings,Sun,CloudRain,Moon,Search,X,Plus,Check,Copy,ArrowLeft,BarChart3,MessageCircle,Save,Trash2,ExternalLink,Eye,Navigation,DoorOpen,Home,Library,Lock,Map,ChevronDown,ChevronUp} from 'lucide-react'
 import ArchiveScene from './ArchiveScene'
 import SceneBoundary from './SceneBoundary'
 import WorldMap,{floorForZone} from './WorldMap'
@@ -100,6 +100,8 @@ import './cameraControls.css'
 import './viewportSafety.css'
 import './recordExperience.css'
 import './inkPaper.css'
+import './notebook.css'
+import NotebookSpread from './NotebookSpread.jsx'
 import BookEditor from './BookEditor.jsx'
 import SoundCaption from './SoundCaption.jsx'
 import ResponsiveInterface from './ResponsiveInterface.jsx'
@@ -126,6 +128,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  useEffect(()=>{if(!booksReady||!canEditShelf)return;setCafeConfig(old=>{const next=requestedCuration(old,books);if(next!==old){try{recordStorage.setItem('mll-book-cafe',JSON.stringify(next))}catch{return old}}return next})},[books,booksReady,canEditShelf])
  const initialWrites=useRef(new Set());
  const placementState=useBookPlacements(books,{scope:import.meta.env.VITE_SUPABASE_URL||'local',ready:booksReady,owner:canEditShelf});
+ const [maximized,setMaximized]=useState(false)
  const [placementNotice,setPlacementNotice]=useState('');
  const place=(id,target)=>{
    const result=placementState.move(id,target)
@@ -177,6 +180,10 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  const page=(p)=>{stopJoy();setRecordMenuOpen(false);setMapOpen(false);setShelfGenre(null);setPanel(p);setSelected(null);setAdding(false);setEditing(false);setMobile(false)};const jump=(p)=>{dream.cancel();stopJoy();setExperience(null);setTeleport(t=>({room:p,seq:t.seq+1}));if(specialCameraMode(mode))setMode('restore');setMapOpen(false);close()};const openGenre=id=>{page('books');setShelfGenre(id);setCategory('전체');setSearch('')};const menu=[['books','서가',BookOpen],['movies','영화 기록',Film],['music','음악 플레이',Music2],['activities','개인 기록',NotebookPen],['inventory','소지품',BookOpen]];
  const performInteract=()=>{if(interactAction==='seat'){/* seat state is controlled in 3D scene */}window.dispatchEvent(new CustomEvent('library-interact'))};
  const isOverlay=Boolean(selected||adding||panel);
+ const canExpand=Boolean(current||adding||editing||['books','activities','movies'].includes(panel))
+ const notebook=maximized&&canExpand
+ const readerActions=current&&!editing&&<div className="reader-actions"><button className="shelf-return" onClick={returnShelf}>{panel==='activities'?'← 개인 기록으로':'← 서가로 돌아가기'}</button><button className="accent" disabled={!canEditShelf} onClick={()=>setEditing(true)}><NotebookPen size={15}/> 책·기록 수정</button></div>
+ useEffect(()=>{if(!isOverlay||!canExpand)setMaximized(false)},[isOverlay,canExpand])
  const togglePlan=()=>{stopJoy();setRecordMenuOpen(false);if(!mapOpen)setMapFloor(realm?2:floorForZone(zone));setMapOpen(v=>!v)};
  useEffect(()=>{const key=e=>{if(launchBlocked)return;const action=shortcutAction(e);if(action==='close'){if(experience){setExperience(null);return}if(mapOpen){setMapOpen(false);return}if(specialCameraMode(mode)&&!isOverlay&&!recordMenuOpen){e.preventDefault();setMode('restore');return}if(!editing&&!adding){setSelected(null);setPanel('');setRecordMenuOpen(false)}}else if(['camera','freeCamera','inspect'].includes(action)&&!isOverlay&&!mapOpen&&!recordMenuOpen&&(!experience||['tea','meditation'].includes(experience))){e.preventDefault();stopJoy();setMode(action==='camera'?'toggle':action==='freeCamera'?'toggle-free':mode==='inspect'?'restore':'inspect')}else if(action==='map'&&!isOverlay&&!experience){e.preventDefault();togglePlan()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[launchBlocked,isOverlay,experience,mapOpen,editing,adding,zone,mode,recordMenuOpen]);
  const readingTimes=useReadingTime(heldBook,Boolean(heldBook&&(/독서 중|누워 읽기/.test(seatStatus))&&!isOverlay&&!mapOpen&&(!experience||experience==='reader')));
@@ -214,14 +221,42 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  {!chair?.recliner&&!chair?.bathing&&(blanket||chair)&&<MovableHud className="blanket-action" name="담요 안내 창"><button onClick={toggleBlanket}><kbd>B</kbd> {blanket?"담요 내려놓기":"담요 덮기"}</button></MovableHud>}
  {experience?.startsWith?.('between:')?<BetweenPanel key={experience} id={experience.slice(8)} zone={zone} time={time} weather={weather} books={books} read={id=>{setHeldBook(id);setExperience(null);readHeldBook(id)}} jump={jump} open={setExperience} close={()=>setExperience(null)} records={()=>{setExperience(null);page('activities')}}/>:experience==='bookbar'||experience?.startsWith?.('arts:')?<ArtsPanel id={experience==='bookbar'?'pair':experience.slice(5)} zone={zone} season={season} time={time} books={books} heldBook={heldBook} read={id=>{setHeldBook(id);setExperience(null);readHeldBook(id)}} close={()=>setExperience(null)} jump={jump} open={id=>setExperience('arts:'+id)} seated={!!seatStatus} third={()=>setMode('third')}/>:experience==='dream:flight'?<div className="dream-flight"><button onClick={()=>setExperience(null)}>계곡에 내려앉기</button></div>:experience?.startsWith?.('dream:')?<DreamPanel key={experience} id={experience.slice(6)} fly={()=>{setMode('third');setExperience('dream:flight')}} teleport={teleport} zone={zone} season={season} seated={!!seatStatus} enter={dream.enter} close={()=>setExperience(null)} read={()=>{setExperience(null);page('books')}}/>:experience?.startsWith?.('forest-spa-')?<ForestSpaPanel station={experience.slice(11)} season={season} weather={weather} time={time} onSeason={setSeason} onWeather={setWeather} onTime={setTime} books={books} onRead={id=>{setHeldBook(id);setExperience(null);readHeldBook(id)}} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('candy-factory-')?<CandyFactoryPanel station={experience.slice(14)} season={season} time={time} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('alley-')?<AlleyShopPanel id={experience.slice(6)} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('quiet-spring')?<SpringRestPanel kind={experience} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('quiet-')?<QuietActivityPanel kind={experience} weather={weather} onClose={()=>setExperience(null)}/>:experience&&<Experiences book={books.find(b=>b.id===heldBook)} kind={experience} onClose={()=>setExperience(null)}/>}
  <div className="version-label">v3.1 · {character+' edition'}</div>
- {isOverlay&&<div className="drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><aside className="drawer" data-panel-kind={adding||editing?'editor':current?'reader':panel} role="dialog" aria-modal="true" aria-label="서가 기록"><div className="drawer-tools">
+ {isOverlay&&<div className="drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><aside className="drawer" data-notebook={notebook||undefined} data-panel-kind={adding||editing?'editor':current?'reader':panel} role="dialog" aria-modal="true" aria-label="서가 기록"><div className="drawer-tools">
  <PanelMover name="서가·북카페 창" label={editing||adding?'책 편집':current?'독서 기록':panel==='settings'?'설정':panel==='books'?'서가':panel==='movies'?'영화 기록':panel==='activities'?'개인 기록':panel?.startsWith('cafe')?'북카페':'도서관'}/>
+ {notebook&&<span className="notebook-title"><BookOpen size={17}/>{adding||editing?'책 편집':current?'독서 기록':panel==='movies'?'영화 기록':panel==='books'?'서가':'개인 기록'}</span>}
+ {notebook&&readerActions}
+ {canExpand&&<button type="button" className="drawer-resize" aria-label={notebook?'원래 크기로 돌아가기':'공책 최대화'} title={notebook?'원래 크기로 돌아가기':'공책 최대화'} onClick={e=>{
+  const drawer=e.currentTarget.closest('.drawer')
+  setMaximized(!maximized)
+  drawer.scrollTo(0,0)
+ }}>{notebook?<Minimize2 size={18}/>:<Maximize2 size={18}/>}</button>}
  <button aria-label="기록 닫기" className="drawer-close" onClick={close}><X size={20}/></button>
  </div>
  {panel==='books'&&<div hidden={Boolean(current)||adding}><LibraryShelf books={books} placements={placementState.placements} archive={archive.data} onArchive={archive.update} onPlacements={placementState.replace} onSelect={openFromShelf} onAdd={()=>registerBook('읽고 싶음')} owner={canEditShelf} initialGenre={shelfGenre}/></div>}{archive.error&&isOverlay&&<p role="alert">{archive.error}</p>}
- {current&&!editing&&<><div className="reader-actions"><button className="shelf-return" onClick={returnShelf}>{panel==='activities'?'← 개인 기록으로':'← 서가로 돌아가기'}</button><button className="accent" disabled={!canEditShelf} onClick={()=>setEditing(true)}><NotebookPen size={15}/> 책·기록 수정</button></div><div className="reader-summary"><h2>{current.title}</h2><span>{current.author} · {current.category}</span>{(placementState.error||placementNotice)&&<small role="status">{placementState.error||placementNotice}</small>}<RecordSaveStatus/></div><BookDetailTabs key={current.id} bookId={current.id} initialTab={panel==='activities'?'record':undefined}>{tab=><><div className="record-info" hidden={tab!=='info'}><div className="editor-buttons"><button onClick={()=>{setHeldBook(current.id);close()}}>책 들고 돌아가기</button>{heldBook===current.id&&<button onClick={()=>setHeldBook(null)}>책 돌려놓기</button>}<a className="button" href={discussionLink(current)} target="_blank" rel="noopener noreferrer">독서 토론 <ExternalLink size={14}/></a></div><button disabled={!canEditShelf} aria-pressed={Boolean(archive.data.books[current.id]?.favorite)} onClick={()=>archive.update(a=>({...a,books:{...a.books,[current.id]:{...a.books[current.id],favorite:!a.books[current.id]?.favorite}}}))}>{archive.data.books[current.id]?.favorite?'아끼는 책 전시에서 빼기':'아끼는 책으로 전시'}</button><div className="book-preview-pair"><div className="detail-book" style={{background:current.color}}>{current.cover?<CoverImage url={current.cover} title={current.title}/>:<>✦<h3>{current.title}</h3><p>{current.author}</p></>}</div><div className="book-preview-spine" style={{'--book-color':current.color||'#536354','--book-width':`${bookSpinePixels(current.pages)}px`}}>{spineSource(current.spine)?<img src={spineSource(current.spine)} alt={current.title+' 책등'}/>:current.title}</div></div><div className="stats-tile">{current.status} · {current.rating?`★ ${current.rating}/5`:'별점 없음'}{current.completed?` · ${current.completed}`:''}</div><div className="book-extra">{[["원제",current.originalTitle],["ISBN",current.isbn],["판본",current.edition],["최초 출간",current.firstYear],["국가",current.country],["원어",current.language],["장르",current.genre||current.category],["역자",current.translator],["출판사",current.publisher],["페이지 수",current.pages?`${current.pages}쪽`:null],["키워드",current.keywords]].map(([label,value])=><div key={label}><b>{label}</b><span>{value||"미입력"}</span></div>)}<div><b>소장 판본 출판 연도</b><span>{current.publicationYear||"미입력"}</span></div><div><b>독서 상태</b><span>{current.status||"미입력"}</span></div><div><b>완독 날짜</b><span>{current.completed||"미입력"}</span></div><div><b>분류</b><span>{current.category||"미입력"}</span></div></div><p className="help-text">{placementState.error}</p>{canEditShelf&&<BookPlacementEditor key={current.id} book={current} placements={placementState.placements} onPlace={place}/>}<p className="help-text">독서 시간 {Math.floor((readingTimes[current.id]||0)/60)}분 {Math.floor((readingTimes[current.id]||0)%60)}초</p><BookAladinLink book={current} editable={canEditShelf}/></div>
- {tab==='record'&&<ReadingRecord key={current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={saveBook}/>}
- {['analysis','history'].includes(tab)&&<BookLiteraryArchive library={books} archive={archive.data} view={tab} key={tab+current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={entry=>archive.update(a=>{
+ {current&&!editing&&<>{!notebook&&readerActions}<div className="reader-summary"><h2>{current.title}</h2><span>{[current.author,current.category].filter(Boolean).join(' · ')}</span>{(placementState.error||placementNotice)&&<small role="status">{placementState.error||placementNotice}</small>}<RecordSaveStatus/></div><BookDetailTabs key={current.id} bookId={current.id} initialTab={panel==='activities'?'record':undefined}>{tab=><><div className="record-info" hidden={tab!=='info'}>
+  <NotebookSpread labels={['책과 표지','작품 정보']}>
+   <div>
+    <div className="book-preview-pair"><div className="detail-book" style={{background:current.color}}>{current.cover?<CoverImage url={current.cover} title={current.title}/>:<>✦<h3>{current.title}</h3><p>{current.author}</p></>}</div><div className="book-preview-spine" style={{'--book-color':current.color||'#536354','--book-width':`${bookSpinePixels(current.pages)}px`}}>{spineSource(current.spine)?<img src={spineSource(current.spine)} alt={current.title+' 책등'}/>:current.title}</div></div>
+    <div className="stats-tile">{current.status} · {current.rating?`★ ${current.rating}/5`:'별점 없음'}{current.completed?` · ${current.completed}`:''}</div>
+    <div className="editor-buttons book-tools"><button onClick={()=>{setHeldBook(current.id);close()}}><BookOpen size={15}/>책 들고 돌아가기</button>{heldBook===current.id&&<button onClick={()=>setHeldBook(null)}><Library size={15}/>책 돌려놓기</button>}<a className="button" href={discussionLink(current)} target="_blank" rel="noopener noreferrer">독서 토론 <ExternalLink size={14}/></a></div><button className="book-favorite" disabled={!canEditShelf} aria-pressed={Boolean(archive.data.books[current.id]?.favorite)} onClick={()=>archive.update(a=>({...a,books:{...a.books,[current.id]:{...a.books[current.id],favorite:!a.books[current.id]?.favorite}}}))}><Star size={14}/>{archive.data.books[current.id]?.favorite?'아끼는 책 전시에서 빼기':'아끼는 책으로 전시'}</button>
+   </div>
+   <div>
+    <div className="book-extra">{[
+     ['원제',current.originalTitle],['ISBN',current.isbn],['판본',current.edition],['최초 출간',current.firstYear],
+     ['국가',current.country],['원어',current.language],['장르',current.genre],['역자',current.translator],
+     ['출판사',current.publisher],['페이지 수',current.pages?`${current.pages}쪽`:null],['키워드',current.keywords],
+     ['소장 판본 출판 연도',current.publicationYear],['독서 상태',current.status],['완독 날짜',current.completed],
+     ['분류',current.category]
+    ].filter(([,value])=>value).map(([label,value])=><div key={label}><b>{label}</b><span>{value}</span></div>)}</div>
+    {placementState.error&&<p className="help-text">{placementState.error}</p>}
+    {canEditShelf&&<BookPlacementEditor key={current.id} book={current} placements={placementState.placements} onPlace={place}/>}
+    <p className="help-text">독서 시간 {Math.floor((readingTimes[current.id]||0)/60)}분 {Math.floor((readingTimes[current.id]||0)%60)}초</p>
+    <BookAladinLink book={current} editable={canEditShelf}/>
+   </div>
+  </NotebookSpread>
+ </div>
+ {tab==='record'&&<ReadingRecord expanded={notebook} key={current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={saveBook}/>}
+ {['analysis','history'].includes(tab)&&<BookLiteraryArchive expanded={notebook} library={books} archive={archive.data} view={tab} key={tab+current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={entry=>archive.update(a=>{
   const existing=a.books[current.id]||{}
   const updated={...existing,...entry,favorite:existing.favorite,journal:existing.journal,meta:{...existing.meta,...entry.meta,status:current.status}}
   return saveVolume(a,current.id,updated,existing.volume)
