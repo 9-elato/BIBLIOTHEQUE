@@ -2,6 +2,7 @@ import {useEffect,useSyncExternalStore} from 'react'
 import {createAudioActivity} from '../audioActivity.js'
 import {artsSnapshot,subscribeArts} from './collection.js'
 import {performanceSnapshot,subscribePerformance} from './performance.js'
+import {inGarden} from '../conservatory/plan.js'
 import {artsZone} from './plan.js'
 
 // Short original phrases in scale degrees. The practice cue shares the
@@ -16,7 +17,7 @@ const motifs={
 export function useArtsSound(zone,weather,otherMusic){
  const d=useSyncExternalStore(subscribeArts,artsSnapshot,artsSnapshot)
  const session=useSyncExternalStore(subscribePerformance,performanceSnapshot,performanceSnapshot)
- const song=zone==='데뷔탕트 살롱'?d.music:zone==='발레 연습실'?'piano':zone==='멀티 스포츠 스튜디오'?session?.kind||'yoga':
+ const song=inGarden(zone)&&d.musicBox?'minuet':zone==='데뷔탕트 살롱'?d.music:zone==='발레 연습실'?'piano':zone==='멀티 스포츠 스튜디오'?session?.kind||'yoga':
   zone==='북바'?'bar':['초현실주의 아틀리에','그림 속 정원'].includes(zone)?'mist':null
  const ambient=zone==='실내 온실'?'birds':zone==='온실 회랑'||zone==='유리 다리'?'wind':null
  const drink=zone==='북바'?d.choice?.drink:null

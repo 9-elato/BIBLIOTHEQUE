@@ -8,6 +8,7 @@ import CeramicCup from './CeramicCup.jsx'
 import CafeDrinkModel from './CafeDrinkModel.jsx'
 import {SoftPad} from './CafeSoftSeat.jsx'
 import {BASEMENT_HEIGHT as H,COURT_WALLS} from './basementLayout.js'
+import {panelOffset} from './thermalDoors.js'
 import {SPA_ONSEN,SPA_ROOMS,SPA_PARTITIONS} from './forestSpaLayout.js'
 import {spaSnapshot,subscribeSpa,spaVisitSnapshot,subscribeSpaVisit,spaLight,spaFire} from './forestSpaState.js'
 import {SeasonContext} from './SeasonContext.js'
@@ -78,14 +79,31 @@ export default function ForestSpaInterior({time,weather}){
  <pointLight position={[22,H+3.5,-3]} intensity={8*spaLight(time,'onsen',state)} color="#ffe5bc" distance={10}/>
  </group>
 }
-export function ThermalRetreat({time}){
+function ThermalDoor({room,doors}){
+ const left=useRef(),right=useRef()
+ useFrame(()=>{
+  const dz=panelOffset(doors?.[room.id]||0)
+  left.current.position.z=-dz;right.current.position.z=dz
+ })
+ return <group name={room.name+' 미닫이문'} position={[room.bounds[1]-.12,0,room.door]}>
+  {[-1,1].map(side=><group key={side} ref={side<0?left:right} position={[0,0,side*.53]}>
+   <B p={[0,1.4,0]} s={[.105,2.8,1.055]} c="#78523b"/>
+   <B p={[0,1.76,0]} s={[.122,1.8,.89]} c={room.id==='steam'?'#9caeab':'#d6b98e'}/>
+   {[-.26,0,.26].map(z=><B key={z} p={[0,1.76,z]} s={[.14,1.8,.027]} c="#78523b"/>)}
+   {[1.44,2.07].map(y=><B key={y} p={[0,y,0]} s={[.14,.032,.89]} c="#78523b"/>)}
+   <B p={[0,1.22,-side*.42]} s={[.2,.36,.055]} c="#c39553"/>
+  </group>)}
+ </group>
+}
+export function ThermalRetreat({time,thermalDoors}){
  const state=useSyncExternalStore(subscribeSpa,spaSnapshot),visit=useSyncExternalStore(subscribeSpaVisit,spaVisitSnapshot)
  return <group name="Thermal Retreat" position={[0,H,0]}>
  <SaunaDetails/>
- <MiniatureSurface p={[8.1,-.12,13.175]} s={[11.8,.24,13.35]} c="#c7b99e" kind="stone"/>
+ <MiniatureSurface p={[5.35,-.12,13.175]} s={[17.3,.24,13.35]} c="#c7b99e" kind="stone"/>
  {[...COURT_WALLS,...SPA_PARTITIONS].map(({id,rect:[l,r,n,s]})=><B key={id} p={[(l+r)/2,2,(n+s)/2]} s={[r-l,4,s-n]} c="#c9b89a"/>)}
- <B p={[7.48,4.06,13.175]} s={[10.56,.14,13.35]} c="#8f7556"/>
+ <B p={[4.73,4.06,13.175]} s={[16.06,.14,13.35]} c="#8f7556"/>
  {SPA_ROOMS.map(room=>{const [l,r,n,s]=room.bounds;return <group key={room.id} name={room.name}>
+ <ThermalDoor room={room} doors={thermalDoors}/>
  <MiniatureSurface p={[(l+r)/2,.015,(n+s)/2]} s={[r-l-.12,.03,s-n-.12]} c={room.color} kind={room.material}/>
  <MiniatureSurface p={[l+.08,2,(n+s)/2]} s={[.06,3.96,s-n-.16]} c={room.color} kind={room.material}/>
  {[n+.08,s-.08].map(z=><MiniatureSurface key={z} p={[(l+r)/2,2,z]} s={[r-l-.16,3.96,.06]} c={room.color} kind={room.material}/>)}
@@ -95,9 +113,9 @@ export function ThermalRetreat({time}){
  <pointLight position={[(l+r)/2,3.2,(n+s)/2]} intensity={room.id==='clay'?4*state.lights.thermal:7*state.lights.thermal} color={room.id==='dry'?'#efc28a':'#ffe4bf'} distance={5}/>
  </group>})}
  <SpaSteam position={[7.6,1,9.23]} width={.7} depth={.7} amount={.2}/>
- <SpaSteam position={[4.8,.15,14.15]} width={5.4} depth={2.8} amount={1.1}/>
+ <SpaSteam position={[2.4,.15,14.15]} width={10.1} depth={2.8} amount={1.1}/>
  <pointLight position={[10.83,2.7,13.68]} intensity={6.8*state.lights.thermal} distance={8} color="#ffe4b4"/>
- <SoftPad p={[4.53,.102,17.9]} s={[1.7,.12,2.7]} c="#bca481" fabric="linen" seam/><SoftPad p={[4.53,.2,18.9]} s={[.8,.18,.4]} c="#d5b791" fabric="linen"/>
+ <SoftPad p={[1.78,.102,17.9]} s={[1.7,.12,2.7]} c="#bca481" fabric="linen" seam/><SoftPad p={[1.78,.2,18.9]} s={[.8,.18,.4]} c="#d5b791" fabric="linen"/>
  <MiniatureSurface p={[10.7,.45,7.1]} s={[1.4,.12,.8]} c="#8b6e4c"/>{[-.5,.5].map(x=><B key={x} p={[10.7+x,.2,7.1]} s={[.08,.4,.65]} c="#665039"/>)}
  <group onClick={e=>open(e,'refreshment')} position={[12.05,0,19.2]}><MiniatureSurface p={[0,.8,0]} s={[1,.1,.8]} c="#8c7454"/><B p={[0,.38,0]} s={[.9,.76,.65]} c="#79634b"/>{[-.22,.22].map(x=><group key={x} position={[x,.86,0]} scale={.65}><CeramicCup/></group>)}<SpaPlaque text="물 · 차 · 수건" position={[0,1.3,-.43]} rotation={[0,Math.PI,0]} width={.9} station="refreshment"/>{visit.cups.refreshment&&<group position={[0,.86,-.2]}><CafeDrinkModel drink={visit.cups.refreshment}/></group>}</group>
  <SpaPlaque text="사우나 · 찜질방" position={[11.9,2.6,6.65]} width={1.7}/>

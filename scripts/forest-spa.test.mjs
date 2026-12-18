@@ -13,7 +13,7 @@ import {natureMood,TIME_CHOICES} from '../src/natureMood.js'
 import {WEATHER_CHOICES,readEnvironment,ENVIRONMENT_KEY} from '../src/seasonPalette.js'
 const stacks=makeStacks([]),world={end:stacks.end,ladders:makeLadders(stacks),gateReady:true,entranceOpen:true},origin={x:13.6,z:-4.8,level:H}
 test('spa extends the sauna wing while preserving the original landing and pool, with every new doorway and station reachable',()=>{
- assert.deepEqual(BASEMENT_BOUNDS,[7.4,26,-6.65,6.5]);assert.deepEqual(SPRING_COURT,[2.2,14,6.5,19.85]);assert.equal(SPRING_POOL.z,8.6)
+ assert.deepEqual(BASEMENT_BOUNDS,[7.4,26,-6.65,6.5]);assert.deepEqual(SPRING_COURT,[-3.3,14,6.5,19.85]);assert.equal(SPRING_POOL.z,8.6)
  const destinations=[...SPA_STATIONS.map(s=>({...s,level:H})),...SPA_SEATS.map(s=>({...s.entry,id:s.id,level:s.level})),...SPA_ROOMS.map(r=>({x:8.13,z:r.door,level:H,id:r.id}))]
  for(const to of destinations){assert.equal(walkHeight(to.x,to.z,H,world),H,'clear landing '+to.id);const path=findClickPath(origin,to,world);assert.ok(path,'route to '+to.id);let p={...origin};for(const q of path.points||path){p=movePlayer(p,q.x-p.x,q.z-p.z,world);assert.ok(Math.hypot(p.x-q.x,p.z-q.z)<.035,'follow route '+to.id)}}
  for(const id of ['springcourt','bathroom','spa-dry','spa-steam','spa-clay','spa-pool','spa-deck']){const [x,z,level]=ROOM_SPOTS[id];assert.equal(walkHeight(x,z,level,world),level,'map arrival '+id)}

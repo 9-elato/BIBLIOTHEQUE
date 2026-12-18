@@ -8,7 +8,7 @@ import {SPRING_POOL} from './basementLayout.js'
 import {mapMiniGames} from './mapMiniGames.js'
 
 import {floorNames} from './worldMapLayout.js'
-const lines={'바다 선착장':['바다','선착장'],'북쪽 복도':['북쪽','복도'],'작은 지붕 쉼터':['작은 지붕','쉼터'],'아트 갤러리':['아트','갤','러','리'],'중층 갤러리':['중층','갤러리']}
+const lines={'기묘한 식물 정원':['기묘한 식물','정원'],'파충류 정원':['파충류','정원'],'바다 선착장':['바다','선착장'],'북쪽 복도':['북쪽','복도'],'작은 지붕 쉼터':['작은 지붕','쉼터'],'아트 갤러리':['아트','갤','러','리'],'중층 갤러리':['중층','갤러리']}
 const rectProps=([l,r,t,b])=>({x:l,y:t,width:r-l,height:b-t})
 export const currentMapRoom=(r,zone)=>(r.id==='cafe'&&(zone==='북카페'||zone.startsWith('BOOk')))||zone===r.name||(r.id==='estate'&&zone==='저택 정원')
 export const mapDestination=room=>room.id||(['개인 작업실','향과 차의 방'].includes(room.name)?'corridor':null)
@@ -43,6 +43,8 @@ function StairTreads({stair}){
 }
 
 function labelSize(room,floor){
+ if(floor===1&&['medusa','ancient','grandGlass'].includes(room.id))return 1.83
+ if(floor===1&&['peculiar','reptile','herbarium','salonGlass','fossilRoom'].includes(room.id))return 1.43
  if(room.key){
   if(floor===2)return room.name.length>12?.68:.82
   if(floor===4)return 1.14
@@ -108,6 +110,11 @@ export default function FloorPlan({plan,floor,zone='',onTravel,onClue,stackLayou
    {plan.rooms.filter(r=>r.label&&currentMapRoom(r,zone)).map(r=><g key={r.name+r.space.join(',')} transform={`translate(${r.space[0]+unit*1.5} ${r.space[2]+unit*1.5})`}><circle className="plan-current-marker" r={unit*.7}/><circle r={unit*1.1} fill="none" stroke="#6e8054" strokeWidth={unit*.12}/></g>)}
    <g className="plan-north" transform={`translate(${right-unit*4} ${north+unit*(floor===2?1.1:4.5)})`}><path d={`M0 0v${unit*3}m${-unit*.65} ${-unit*2.1}L0 0l${unit*.65} ${unit*.9}`}/><text y={unit*6} textAnchor="middle" style={{fontSize:unit*3.2}}>N</text></g>
   </g>
+  {(floor===1||floor===5)&&<g transform={floor===1?'translate(6.7 -38.6)':'translate(25.8 -17.3) scale(.74)'} role="button" tabIndex={0} aria-label={floor===1?'온실 나선 계단 아래로 이동':'온실 나선 계단 위로 이동'} onClick={()=>onTravel?.(floor===1?'glassSpiral':'skyPlants')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onTravel?.(floor===1?'glassSpiral':'skyPlants')}}} style={{cursor:'pointer'}}>
+   <circle r="2.93" fill="#f0e5cb" stroke="#78674e" strokeWidth=".15"/>
+   {Array.from({length:15},(_,i)=><path key={i} d="M0 .86V2.94" transform={`rotate(${i*18-90})`} stroke="#7f715a" strokeWidth=".17"/>)}
+   <circle r=".86" fill="#b99e6f"/>
+  </g>}
   {floor===0&&zoom>=1.45&&[['seaLetter','유리병',-13,23.6],['seaBench','독서 벤치',-10.2,30.6]].map(([id,label,x,y])=>{
    const travel=()=>onTravel?.(id)
    return <g key={id} role="button" tabIndex={0} aria-label={'해변 '+label+' 이동'} style={{cursor:'pointer'}}

@@ -20,7 +20,7 @@ import {Box as B} from './GroundFloor'
 import ForestTrees from './ForestTrees'
 import {GREENHOUSE_HEIGHT_SCALE,GREENHOUSE_DOOR_HEIGHT,GREENHOUSE_ALCOVE_PANELS,GREENHOUSE_EAST_ALCOVE_PANELS,GREENHOUSE_MEADOW_PORTAL,GREENHOUSE_ALCOVE_BACK,GREENHOUSE_ALCOVE_FRONT,GREENHOUSE_SIDE_PANELS,GREENHOUSE_GABLE,GARDEN_LEVEL,GARDEN_POT_RADII,HERBS,TROPICALS,FLOWERS,GARDEN_SEATING,FOUNTAIN,POND} from './greenhouseLayout'
 // Root trees on the eastern meadow, not inside the open sea inlet.
-const OUTSIDE_TREES=[[11,-.005,-32],[14,-.005,-30],[18,-.005,-32],[22,-.005,-29],[25,-.005,-32],[16,-.005,-25]]
+const OUTSIDE_TREES=[[11,-.005,-27],[14,-.005,-26],[18,-.005,-27],[22,-.005,-26],[25,-.005,-26],[16,-.005,-25]]
 const iron='#254b3c',stone='#ded9c4',brass='#b79b58',rattan='#b7a07b'
 function Ball({p,s,c}){return <mesh position={p} scale={s}><BlenderPropGeometry kind="sphere" args={[1,12,8]}/><meshStandardMaterial color={c} roughness={.83}/></mesh>}
 function Tube({p,r,h,c=stone,top=r}){return <mesh position={p} receiveShadow><BlenderPropGeometry kind="cylinder" args={[top,r,h,24]}/><meshStandardMaterial color={c} roughness={.7}/></mesh>}
@@ -142,7 +142,8 @@ export default function Greenhouse({time,weather,event,door,active,playerPositio
  {[-11.1,-17.1].map(z=><Vine key={z} x={a*5.23} z={z}/>)}
  <B p={[a*3.4,GREENHOUSE_DOOR_HEIGHT/2,-6.95]} s={[3.9,GREENHOUSE_DOOR_HEIGHT,.12]} c="#b9d3c5" opacity={.25}/><B p={[a*3.4,.45,-6.95]} s={[3.9,.9,.2]} c={stone}/>
  </group>)}
- {[-4.25,-2.12,0,2.12,4.25].map(x=><Glazing key={x} x={x} z={-30.3} w={2.12} time={time} weather={weather} event={event}/>)}
+ {[-2.12,2.12].map(x=><B key={x} p={[x,3.48,-30.3]} s={[2.12,1.84,.06]} c="#c9e1d5" opacity={.23}/>)}
+ {[-4.25,0,4.25].map(x=><Glazing key={x} x={x} z={-30.3} w={2.12} time={time} weather={weather} event={event}/>)}
  {[-1,1].map(a=><B key={'entry-corner'+a} p={[a*5.35,2.175,-6.875]} s={[.10,4.35,.25]} c={iron}/>)}
  <GableClosure/><MeadowStairPortal/>
  <B p={[0,6.46,-18.55]} s={[.12,.13,23.7]} c={brass}/>

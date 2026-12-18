@@ -55,7 +55,7 @@ export default function SpaOutfit({model,character,player,pose,book,drink}){
  const fabric=ROBES[kit.robe]?.[1]||ROBES.cream[1]
  useEffect(()=>()=>{for(const part of rig.items)if(part.hidden)part.node.visible=part.original},[rig])
  useFrame((_,dt)=>{
-  const p=pose?.current||{},inside=player?.current?.level< -5&&player.current.x>=0,sit=p.amount||0
+  const p=pose?.current||{},inside=player?.current?.level< -5&&(player.current.z>0||player.current.x>=0),sit=p.amount||0
   const pack=inside&&visit.pack&&(p.recline||0)>1.15
   ease.current+=((pack?1:0)-ease.current)*(1-Math.exp(-10*dt))
   for(const part of rig.items){

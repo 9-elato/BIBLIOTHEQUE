@@ -23,10 +23,10 @@ test('breathing cycle changes smoothly from inhaling to exhaling',()=>{
  assert.equal(breathState(60).cycles,6)
  assert.ok(Math.abs(breathState(9.99).size-breathState(10).size)<.001)
 })
-test('half bath leaves the seated upper torso above water in world units',()=>{
+test('pool ledge supports a seated retriever with the water at its chin',()=>{
  const immersion=(SPRING_WATER_HEIGHT-SPRING_BATH.height)*WORLD_HEIGHT_SCALE
- assert.ok(immersion>=.3&&immersion<=.5)
+ assert.ok(Math.abs(immersion-.71)<.001)
  assert.equal(SPRING_BENCH_TOP,SPRING_BATH.height)
- // Even a low seated face at 0.8m retains ample clearance.
- assert.ok(.8-immersion>.3)
+ // Mouth height measured from the seated retriever rig, in metres.
+ assert.ok(.813-immersion>.08)
 })

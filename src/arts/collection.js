@@ -1,3 +1,4 @@
+import {exhibits} from '../conservatory/catalog.js'
 import {recordStorage} from '../recordStorage.js'
 import {localDateKey} from '../activityRecords.js'
 import {HERBS,TROPICALS,FLOWERS} from '../greenhouseLayout.js'
@@ -75,7 +76,9 @@ export function normalizeArts(raw){
  for(const frame of Object.values(frames))if(!custom[frame.custom])frame.custom=null
  const plants=Object.fromEntries(Object.entries(dict(d.plants)).filter(([key,date])=>Object.hasOwn(PLANTS,key)&&typeof date==='string'))
  const records=rows=>Array.isArray(rows)?rows.filter(v=>typeof v?.id==='string'&&typeof v.date==='string').map(v=>({id:v.id,date:v.date,title:text(v.title,220),detail:text(v.detail,220)})):[]
- return {order,frames,custom,plants,saved:dict(d.saved),pairings:records(d.pairings),sessions:records(d.sessions),salon:records(d.salon),
+ const fieldBook=Object.fromEntries(Object.entries(dict(d.fieldBook)).filter(([id,date])=>Object.hasOwn(exhibits,id)&&typeof date==='string'))
+ const fieldNotes=Object.fromEntries(Object.keys(fieldBook).map(id=>[id,text(d.fieldNotes?.[id],1200)]))
+ return {fieldBook,fieldNotes,vault:d.vault===true,medusaVisits:Math.max(0,Math.floor(Number(d.medusaVisits)||0)),musicBox:d.musicBox===true,order,frames,custom,plants,saved:dict(d.saved),pairings:records(d.pairings),sessions:records(d.sessions),salon:records(d.salon),
   choice:d.choice&&typeof d.choice.title==='string'?{title:text(d.choice.title,220),book:text(d.choice.book),drink:index(d.choice.drink,4)}:null,
   music:choice(d.music,PIECES,'waltz'),outfit:choice(d.outfit,CLOTHES,'none'),jewel:choice(d.jewel,JEWELS,'none'),
   table:index(d.table,3),vase:index(d.vase,3),clock:index(d.clock,3),muted:d.muted===true,
@@ -101,6 +104,9 @@ export function appendRecord(key,title,detail,patch={}){
 export function discover(type){
  if(!Object.hasOwn(PLANTS,type)||state.plants[type])return
  saveArts({plants:{...state.plants,[type]:localDateKey()},unlocked:state.unlocked||type==='star'})
+}
+export function recordExhibit(id){
+ if(exhibits[id]&&!state.fieldBook[id])return saveArts({fieldBook:{...state.fieldBook,[id]:localDateKey()}})
 }
 export function movePot(k,from,to){
  const list=[...state.order[k]]

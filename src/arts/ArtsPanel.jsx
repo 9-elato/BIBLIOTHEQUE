@@ -10,6 +10,9 @@ import {playerNear} from '../interactionReach.js'
 import {resolvedSeason} from '../seasonPalette.js'
 import {PLANTS,WORKS,CLOTHES,JEWELS,PIECES,EXERCISES,plantStops,plantType,rarePlant,movePot,discover,editFrame,artsSnapshot,subscribeArts,saveArts,appendRecord,hanging,DRINKS,recommend} from './collection.js'
 import {printSource} from './artwork.js'
+import {FieldBook,FieldGuide} from '../conservatory/FieldBook.jsx'
+import {inGarden} from '../conservatory/plan.js'
+import {exhibits} from '../conservatory/catalog.js'
 import Scrapbook from './Scrapbook.jsx'
 import {startPerformance} from './performance.js'
 import StudioSession from './StudioSession.jsx'
@@ -163,11 +166,12 @@ function Guide({zone,d,walk,seated,open,go}){
  )}</div></>}
  {zone==='북바'&&<button className="primary" onClick={()=>open('pair')}>북바 메뉴 펼치기</button>}
  {zone==='데뷔탕트 살롱'&&<button onClick={()=>open('music')}>살롱 음악과 의상</button>}
+ {zone==='실내 온실'&&<div className="arts-options"><button onClick={()=>open('field')}>온실 도감</button>{!seated&&<button onClick={()=>go({x:0,z:-33,level:7.2})}>별문 옆으로 걸어 대온실 가기</button>}</div>}
  {zone==='실내 온실'&&d.unlocked&&<p className="arts-note">온실 북쪽 끝에 유리문이 나타났습니다.</p>}
  <div className="arts-options"><button onClick={()=>open('book')}>내 취향 기록</button><button onClick={()=>saveArts({muted:!d.muted})}>{d.muted?'공간 소리 켜기':'공간 소리 끄기'}</button></div>
  </>
 }
-export default function ArtsPanel({id,zone,season,time,books,heldBook,read,close,jump,open,seated,third}){
+export default function ArtsPanel({id,zone,season,time,weather,books,heldBook,read,close,jump,open,seated,third}){
  const d=useSyncExternalStore(subscribeArts,artsSnapshot,artsSnapshot)
  const spot=plantStops.find(p=>p.id===id),live=id==='live'
  const box=useRef()
@@ -189,12 +193,13 @@ export default function ArtsPanel({id,zone,season,time,books,heldBook,read,close
   const [,,x,z]=ART_SEATS.find(s=>s[0]==='movement-seat')
   go({x,z:z-1.17,level:LOFT})
  }}/>
- const title=spot?'온실 관찰일지':id.startsWith('art-')?SLOTS[Number(id.slice(4))][1]:station(id)?.label||({guide:'취향 수첩',book:'내 취향 기록',table:'살롱의 작은 찻상'})[id]||zone
+ const field=id==='field'||exhibits[id],gardenGuide=id==='guide'&&inGarden(zone)
+ const title=field?(exhibits[id]?.name||'내 관찰 기록'):gardenGuide?'온실 도감':spot?'온실 관찰일지':id.startsWith('art-')?SLOTS[Number(id.slice(4))][1]:station(id)?.label||({guide:'취향 수첩',book:'내 취향 기록',table:'살롱의 작은 찻상'})[id]||zone
  return <div className="arts-curtain" onClick={e=>{if(e.target===e.currentTarget)close()}}>
  <section className="arts-panel" ref={box} role="dialog" aria-label={title} aria-modal="true" tabIndex={-1}><SheetHandle/>
-  <header><div><small>HOUSE OF ARTS &amp; PLEASURES</small><h2>{title}</h2></div><button aria-label="취향 창 닫기" onClick={close}>×</button></header>
+  <header><div><small>{field||gardenGuide?'THE PECULIAR CONSERVATORY':'HOUSE OF ARTS & PLEASURES'}</small><h2>{title}</h2></div><button aria-label="취향 창 닫기" onClick={close}>×</button></header>
   {d.error&&<p role="alert">{d.error}</p>}
-  {id==='guide'?<Guide {...{zone,d,walk,seated,open,go}}/>:id==='book'?<Scrapbook/>:
+  {field?<FieldBook {...{id,d,open,time,weather,close,books,read,zone}} season={resolvedSeason(season)}/>:gardenGuide?<FieldGuide {...{d,zone,open,jump,go,seated,time}} season={resolvedSeason(season)}/>:id==='guide'?<Guide {...{zone,d,walk,seated,open,go}}/>:id==='book'?<Scrapbook/>:
    spot?<Specimen spot={spot} d={d} season={resolvedSeason(season)} time={time}/>:id.startsWith('art-')?<Picture d={d} i={Number(id.slice(4))} inspect/>:
    id==='pair'?<Pairing {...{books,d,heldBook,read}}/>:['music','wardrobe','dance','table'].includes(id)?<Salon {...{d,start,seated,read,books}}/>:
    id==='scores'?<><h3>연습실의 노트 · 발레의 어휘</h3><p>플리에는 무릎을 굽히는 동작, 탄뒤는 발끝을 바닥을 따라 길게 뻗는 동작입니다. 소테는 뛰어올랐다가 다시 내려앉는 동작입니다.</p>
@@ -208,6 +213,6 @@ export default function ArtsPanel({id,zone,season,time,books,heldBook,read,close
    id==='back'?<button onClick={()=>jump('frameReturn')}>액자 밖으로 나오기</button>:
    id==='folio'?<Folios d={d}/>:id==='moon'?<><p>밤에만 열리는 작은 서랍에 달 한 조각이 있습니다.</p><button onClick={()=>{saveArts({objects:[3,...d.objects.slice(1)]});close()}}>공중 서가에 달 띄우기</button></>:
    <><p>시곗바늘의 방향에 따라 꽃잎 모양이 바뀝니다.</p><Options values={['물결','거꾸로 흐르는 시간','꽃 피우기']} value={d.clock} onChange={clock=>{saveArts({clock});close()}}/></>}
-  {!['guide','book'].includes(id)&&<footer><button onClick={()=>open('guide')}>취향 수첩</button><button onClick={close}>공간으로 돌아가기</button></footer>}
+  {!['guide','book'].includes(id)&&<footer><button onClick={()=>open('guide')}>{inGarden(zone)?'온실 산책 안내':'취향 수첩'}</button><button onClick={close}>공간으로 돌아가기</button></footer>}
  </section></div>
 }

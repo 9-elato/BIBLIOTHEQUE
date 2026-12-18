@@ -1,3 +1,4 @@
+import {plantsUp,plantsDown} from '../conservatory/plan.js'
 // Metres in the same coordinate system as the main gallery and conservatory.
 export const UPPER=7.2, LOFT=11.15
 export const ARCADE=[5.2,15.2,-10.8,-7.55]
@@ -31,8 +32,9 @@ export function walkDestination(id){
  const [x,z,level]=ARTS_SPOTS[id]
  return {x,z,level}
 }
-export const UPPER_ZONES=['북바','실내 온실','2층 갤러리','아트 갤러리','온실 회랑','중앙 홀 상부']
-export const LOFT_ZONES=[...new Set(Object.values(ROOMS).map(([name])=>name)),'살롱 곡선 계단','유리 다리']
+
+export const UPPER_ZONES=[...plantsDown,'북바','실내 온실','2층 갤러리','아트 갤러리','온실 회랑','중앙 홀 상부']
+export const LOFT_ZONES=[...plantsUp,...new Set(Object.values(ROOMS).map(([name])=>name)),'살롱 곡선 계단','유리 다리']
 export const artsZone=name=>UPPER_ZONES.includes(name)||LOFT_ZONES.includes(name)
 export const inBounds=(x,z,[l,r,b,f])=>x>=l&&x<=r&&z>=b&&z<=f
 export const stairCenter=t=>.83*Math.sin(Math.PI*t)**2

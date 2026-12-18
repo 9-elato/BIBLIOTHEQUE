@@ -25,6 +25,7 @@ up = Vector((0,1,0))
 
 data = {}
 layer = 'Garden'
+offset_x = 0
 def group(key):
     global layer
     layer = key
@@ -38,7 +39,7 @@ def rgb(hex_color, gain=1):
 def add(vertices, faces, colors, smooth=False):
     v,f,c,s = data.setdefault(layer,([],[],[],[]))
     k=len(v)
-    v.extend((x,-z,y) for x,y,z in vertices)
+    v.extend((x+offset_x,-z,y) for x,y,z in vertices)
     f.extend(tuple(k+i for i in face) for face in faces)
     c.extend((*a,1) for a in colors)
     s.extend([smooth]*len(faces))
@@ -203,7 +204,7 @@ def rock_pool(pool):
     # The dry step and submerged bench align with the character root animation.
     near=z-pool['rz']
     slab(x,.133,near-.17,1.42,.19,.58,tone,.14)
-    slab(x,-.38,near+1.02,1.58,.2,.93,tone,.18)
+    slab(x,pool['seat']['height']-.1,near+1.02,1.58,.2,.93,tone,.18)
     for j,(a,b) in enumerate(pts):
         if j%2:continue
         xx=x+a*1.107;zz=z+b*1.107
@@ -289,6 +290,8 @@ def garden():
     for path in plan['gardenPaths']:
         paving(path)
 def rooms():
+    global offset_x
+    extension = 2.2-plan['rooms'][0]['bounds'][0]
     # Framed portals, inset panels and warm brass-and-rice-paper sconces.
     for room in plan['rooms']:
         left,right,n,s=room['bounds']
@@ -317,14 +320,15 @@ def rooms():
             group('Passage')
             for k in (-.095,.095):slab(9.374,1.866,z+k,.024,.586,.017,'8e673f')
     group('Cypress')
+    offset_x = -extension
     # Solid cypress walls with alternating grain, a two-tier bench and stove guard.
-    for i in range(35):
+    for i in range(35+round(extension/.184)):
         x=2.37+i*.184
         for z in (8.647,12.155):
             slab(x,1.98,z,.179,3.84,.09,rand.choice(['b5865d','c4986d','b78b64','cda57d']))
     for i in range(19):slab(2.37,1.98,8.73+i*.185,.104,3.84,.18,'be9267')
     for y in (.15,3.56,3.79):
-        for z in (8.756,12.07):slab(5.59,y,z,6.39,.12,.13,'785533')
+        for z in (8.756,12.07):slab(5.59+extension/2,y,z,6.39+extension,.12,.13,'785533')
     for i in range(7):
         slab(2.49+i*.165,.515,10.39,.153,.105,2.82,'bd8e5a')
         slab(2.497,.773+i*.147,10.39,.092,.128,2.84,'b88857')
@@ -336,6 +340,7 @@ def rooms():
         for z in (11.65,12):slab(x,.489,z,.11,.93,.106,'815338')
     for z in (11.63,12):slab(4.94,.822,z,2.98,.2,.119,'996e42')
     for y in (1.29,1.47,1.65):slab(4.94,y,12.01,2.98,.146,.1,'ba8754')
+    offset_x = 0
     group('Stove')
     branch((7.63,.04,9.25),(7.63,.83,9.25),.413,.439,'343332',18)
     for y in (.12,.21,.69,.83):
@@ -347,7 +352,8 @@ def rooms():
         slab(7.083+.123*i,.402,9.73,.067,.8,.069,'956b41')
     for y in (.77,.144):slab(7.63,y,9.73,1.24,.076,.097,'b47d51')
     group('SteamBath')
-    for i in range(13):
+    offset_x = -extension
+    for i in range(13+int(extension/.492)):
         for j in range(7):
             slab(2.6+i*.492,.278+j*.51,15.84,.486,.502,.084,rand.choice(['a8b2a1','abb8b1','b6c6bf','bdcbc1']))
     slab(2.99,.48,14.15,1.16,.164,2.89,'b9bdac',.079)
@@ -356,10 +362,12 @@ def rooms():
     for j in range(12):slab(2.61,1.02,12.853+j*.235,.073,.81,.21,'90a295')
     for z in (12.671,15.69):
         branch((2.52,.71,z),(2.52,2.62,z),.026,.026,'af946d')
+    offset_x = 0
     for x in (4.78,6,7.22):
         branch((x,1.52,15.71),(x,1.87,15.71),.18,.25,'92704a',14)
         for j in range(4):branch((x-.22,1.57+j*.079,15.71),(x+.22,1.57+j*.079,15.71),.041,.041,'bb915f')
     group('Terracotta')
+    offset_x = -extension/2
     for z in (16.224,19.626):
         for i in range(18):
             a=pi*(i+.5)/18
@@ -375,6 +383,8 @@ def rooms():
             branch((2.68,.05,z+j*.22),(2.68,.273,z+j*.22),.092,.086,'d09854')
             group('LampGlass')
             stone(2.68,.32,z+j*.22,.036,.099,.034,'ffdf8c',6)
+
+    offset_x = 0
 
 def furniture():
     # Carved fireplace surround and log basket, turned door handles, pool edging and pavilion.

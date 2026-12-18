@@ -1,6 +1,7 @@
 import {closestStop} from './between/plan.js'
 import {journal} from './between/journal.js'
 import {nearestStation} from './arts/plan.js'
+import {closestExhibit} from './conservatory/catalog.js'
 import {artsSnapshot,plantStops} from './arts/collection.js'
 import {nearbyDreamStop} from './dream/atlas.js'
 import {spaActionAt} from './forestSpaLayout.js'
@@ -80,6 +81,10 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   if(Math.abs(s.level-7.2)<.1){const browse=cafeBrowseAction(s);if(browse)return browse}
   if(Math.abs(s.level-7.2)<.1&&world?.glassDoor&&near(0,-6.95,2.65))return {type:'glassDoor',label:!canToggleGlassDoor(world.glassDoor,s)?'유리문 회전 공간을 비워주세요':world.glassDoor.open?'온실 유리문 닫기':'온실 유리문 열기'}
   if(Math.abs(s.level-7.2)<.1&&near(0,-14,2.7))return {type:'gardenWater',label:'분수 물소리 켜고 끄기'}
+  if(s.z< -30&&s.level>=7&&!world?.realm){
+   const item=closestExhibit(s,world?.time)
+   if(item)return {type:'arts',station:item.id,label:item.name+' 살펴보기'}
+  }
   const exhibit=nearestStation(s,{unlocked:artsSnapshot().unlocked,night:world?.time==='night'})
   if(exhibit)return {type:'arts',station:exhibit.id,label:exhibit.label}
   if(Math.abs(s.level-7.2)<.1&&s.z< -7.6&&Math.abs(s.x)<5.4){

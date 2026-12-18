@@ -38,7 +38,7 @@ export function spaAudioMix(p,weather,season){
  // Let sound carry along each widened room and through its entrance,
  // falling off more quickly through the shared walls to the north and south.
  const roomSound=({bounds:[left,right,north,south],door})=>{
-  const across=(p.x-(left+right)/2)/((right-left)/2+1.7)
+  const across=(p.x-(left+right)/2)/((right-left)/2+2.25)
   const along=(p.z-door)/((south-north)/2+1)
   return below*Math.max(0,1-Math.hypot(across,along))
  }

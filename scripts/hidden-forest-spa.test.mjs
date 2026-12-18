@@ -147,7 +147,7 @@ test('shoreline, collision, approach, map and Blender landings agree for each ba
   assert.ok(bounds.min.x<pool.x-pool.rx*.9&&bounds.max.x>pool.x+pool.rx*.9,pool.id)
   const {entry,rim,anchor}=pool.seat
   assert.ok(!nearShore(entry.x,entry.z,pool,.23))
-  for(const [point,height] of [[rim,.228],[anchor,-.28]]){
+  for(const [point,height] of [[rim,.228],[anchor,pool.seat.height]]){
    const ray=new Raycaster(new Vector3(point.x,2,point.z),new Vector3(0,-1,0))
    const hits=ray.intersectObject(mesh)
    assert.ok(hits.some(h=>Math.abs(h.point.y-height)<.012),pool.id+' seat at '+height)

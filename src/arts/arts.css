@@ -35,5 +35,9 @@
 .arts-log time{font-size:.84em;color:#836643}.arts-log span{font-size:.93em}
 .arts-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin:10px 0}
 .arts-calendar button{padding:0;color:#294e41;background:#e4eddc}.arts-calendar button:disabled{color:#796c59;border:0;background:transparent;cursor:default}
+.arts-panel .herbarium-note{display:grid;gap:8px;margin:16px 0}
+.arts-panel .herbarium-note textarea{box-sizing:border-box;display:block;width:100%;margin-top:6px;padding:10px 12px;resize:vertical;min-height:5.6em;max-height:30dvh;font:inherit;line-height:1.65;color:#40392d;background:#fffdf7;border:1px solid #bcad91;border-radius:6px}
+.arts-panel .herbarium-note textarea:focus-visible{outline:2px solid #607864;outline-offset:2px}
+.arts-panel .herbarium-note button{justify-self:end}
 .arts-calendar sup{font-size:7px}.arts-month button{font-size:20px}
 @media(max-width:510px){.arts-panel{padding:0 13px 13px}.arts-options button{padding:8px}.arts-live{bottom:max(8px,env(safe-area-inset-bottom));padding:8px 11px}.arts-panel header{padding:11px 0}.arts-panel input,.arts-panel select{font-size:16px}}

@@ -1,11 +1,11 @@
-import {BASEMENT_HEIGHT as H,SPRING_POOL,SPRING_BATH} from './basementLayout.js'
+import {BASEMENT_HEIGHT as H,SPRING_POOL,SPRING_BATH,SPRING_BENCH_TOP} from './basementLayout.js'
 
 import {bathFootprint,groves} from './spaGardenPlan.js'
 export {BATH_GARDEN} from './spaGardenPlan.js'
 
 // Keep the original stair and interior pool. The west wing expands below grade.
 export const SPA_ONSEN={x:22.3,z:-3.45,rx:2.1,rz:2.25,round:true,radius:2.1,tint:"#73b9b1",barrier:[19.98,24.62,-5.92,-.98]}
-export const SPA_BATH={id:'spa-forest-bath',label:'숲 전망 온천',level:H,height:-.28,turn:Math.PI/2,bathing:true,
+export const SPA_BATH={id:'spa-forest-bath',label:'숲 전망 온천',level:H,height:SPRING_BENCH_TOP,turn:Math.PI/2,bathing:true,
  entry:{x:19.35,z:-3.45},anchor:{x:20.9,z:-3.45},rim:{x:20.05,z:-3.45,y:.22}}
 // Stone paths from the original deck to five individual open-air baths.
 export const GARDEN_BATHS=[
@@ -16,34 +16,34 @@ export const GARDEN_BATHS=[
  ['dusk','노을 온천','황금빛 석양을 닮은 수면에 호박색 등이 비칩니다.','#e6b36f','#ae8665','#ffb66b',.85],
 ].map(([id,name,note,tint,stone,light,mist])=>{
  const site=bathFootprint(id),{x,z,rz}=site
- const seat={id:'spa-bath-'+id,label:name,level:H,height:-.28,turn:0,bathing:true,
+ const seat={id:'spa-bath-'+id,label:name,level:H,height:SPRING_BENCH_TOP,turn:0,bathing:true,
   entry:{x,z:z-rz-1.13},rim:{x,z:z-rz-.17,y:.23},anchor:{x,z:z-rz+1.02}}
  return {id,name,note,tint,stone,light,mist,...site,seat}
 })
 export const spaBathAt=id=>id==='pool'?SPRING_BATH:id==='onsen'?SPA_BATH:GARDEN_BATHS.find(b=>b.id===id)?.seat
 export const SPA_ROOMS=[
- {id:'dry',name:'건식 사우나',bounds:[2.2,8.95,8.5,12.3],door:10.4,color:'#bc9162',material:'wood'},
- {id:'steam',name:'습식 사우나',bounds:[2.2,8.95,12.3,16],door:14.15,color:'#d5c8b4',material:'stone'},
- {id:'clay',name:'황토 찜질방',bounds:[2.2,8.95,16,19.85],door:17.9,color:'#ba8866',material:'plaster'},
+ {id:'dry',name:'건식 사우나',bounds:[-3.3,8.95,8.5,12.3],door:10.4,color:'#bc9162',material:'wood'},
+ {id:'steam',name:'습식 사우나',bounds:[-3.3,8.95,12.3,16],door:14.15,color:'#d5c8b4',material:'stone'},
+ {id:'clay',name:'황토 찜질방',bounds:[-3.3,8.95,16,19.85],door:17.9,color:'#ba8866',material:'plaster'},
 ]
 export const SPA_PARTITIONS=[
- ...[8.5,12.3,16].map(z=>({id:'spa-room-wall-'+z,rect:[2.2,8.95,z-.07,z+.07]})),
+ ...[8.5,12.3,16].map(z=>({id:'spa-room-wall-'+z,rect:[-3.3,8.95,z-.07,z+.07]})),
  ...SPA_ROOMS.flatMap(r=>[[r.bounds[2],r.door-1.05],[r.door+1.05,r.bounds[3]]].map(([a,b],i)=>({id:`spa-${r.id}-door-wall-${i}`,rect:[8.88,9.02,a,b]}))),
 ]
 const seat=(id,label,x,z,turn,height=.55,extra={})=>({id,label,level:H,height,turn,anchor:{x,z},entry:{x:x+Math.sin(turn)*1.1,z:z+Math.cos(turn)*1.1},spa:true,...extra})
 export const SPA_SEATS=[
  SPA_BATH,
  seat('spa-lounge-armchair','라운지 독서 안락의자',10.1,.1,0,.6),
- seat('spa-dry-bench','건식 사우나 벤치',2.99,10.4,Math.PI/2,.56,{canLie:true,lieTurn:0}),
- seat('spa-clay-mat','황토 찜질방 방석',4.53,17.9,Math.PI/2,.12,{canLie:true,lieTurn:Math.PI}),
+ seat('spa-dry-bench','건식 사우나 벤치',-2.51,10.4,Math.PI/2,.56,{canLie:true,lieTurn:0}),
+ seat('spa-clay-mat','황토 찜질방 방석',1.78,17.9,Math.PI/2,.12,{canLie:true,lieTurn:Math.PI}),
  seat('spa-rest-bench','사우나 휴게 벤치',10.7,7.1,0,.54,{entry:{x:10.7,z:8.05}}),
  seat('spa-pool-lounger','수영장 선베드',16.7,14,Math.PI/2,.52,{canLie:true,posture:'lying',lieTurn:Math.PI}),
  seat('spa-deck-chair','숲 데크 의자',18.3,24,Math.PI,.55),
  seat('spa-deck-lounger','숲 데크 선베드',24.5,24,Math.PI/2,.54,{canLie:true,posture:'lying',lieTurn:Math.PI,entry:{x:22.7,z:24}}),
  seat('spa-garden-bench','숲 산책길 벤치',11.2,25.7,Math.PI/2,.55),
  ...GARDEN_BATHS.map(b=>b.seat),
- seat('spa-dry-upper','건식 사우나 윗단',4.92,11.84,Math.PI,1.02,{entry:{x:4.99,z:10.94}}),
- seat('spa-steam-end','습식 사우나 등받이',2.99,15.06,Math.PI/2,.56),
+ seat('spa-dry-upper','건식 사우나 윗단',-.58,11.84,Math.PI,1.02,{entry:{x:-.51,z:10.94}}),
+ seat('spa-steam-end','습식 사우나 등받이',-2.51,15.06,Math.PI/2,.56),
  seat('spa-powder-stool','파우더룸 의자',16.15,-2.82,Math.PI/2,.55,{entry:{x:15.14,z:-2.82}}),
  seat('spa-pavilion','숲 정자 의자',13.45,23.3,Math.PI,.53),
 ]
@@ -69,10 +69,10 @@ export const SPA_FIXTURES=[
  {id:'spa-vanity',rect:[16.65,17.6,-3.3,-1.12]},
  {id:'spa-powder-stool',rect:[15.86,16.44,-3.12,-2.52]},
  {id:'spa-books',rect:[13.3,16.5,-6.55,-5.95]},
- {id:'spa-dry-bench',rect:[2.35,3.59,9,11.85]},
- {id:'spa-dry-upper-bench',rect:[2.35,6.43,11.53,12.22]},
+ {id:'spa-dry-bench',rect:[-3.15,-1.91,9,11.85]},
+ {id:'spa-dry-upper-bench',rect:[-3.15,.93,11.53,12.22]},
  {id:'spa-dry-stove',rect:[6.84,8.19,8.75,9.8]},
- {id:'spa-steam-bench',rect:[2.35,3.59,12.7,15.65]},
+ {id:'spa-steam-bench',rect:[-3.15,-1.91,12.7,15.65]},
  {id:'spa-rest-bench',rect:[10,11.4,6.65,7.55]},
  {id:'spa-refreshment',rect:[11.55,12.55,18.8,19.6]},
  {id:'spa-pool-lounger',rect:[16,17.4,12.6,15.4]},

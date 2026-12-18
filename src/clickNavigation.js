@@ -2,6 +2,7 @@ import {cafeLocal,cafeX,cafeZ,cinemaInside} from './cafeExpansion.js'
 import {ATTIC_DOOR_Z,ATTIC_MID_LANDING,ROOF_REST} from './atticAccess.js'
 import {BASEMENT_HEIGHT} from './basementLayout.js'
 import {BATH_GARDEN} from './spaGardenPlan.js'
+import {spiralRoute} from './conservatory/plan.js'
 import {coastalTurns} from './seaWalk.js'
 import {ATTIC_HEIGHT,movePlayer,walkHeight} from './navigation.js'
 function* clearSegmentSteps(a,b,world){
@@ -14,7 +15,7 @@ export function clearClickSegment(...args){const job=clearSegmentSteps(...args);
 // Every edge still checks collisions; the route need not be the shortest one.
 function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.level)>.2?12000:5000,usePortal=true){
  // Automatic cafe doors open on approach; actual movement still checks the live leaves.
- world={...world,cafeDoor:world.cafeDoor?{open:true,amount:1}:undefined,gardenDoor:world.gardenDoor&&world.gateReady?{open:true,amount:1}:world.gardenDoor}
+ world={...world,thermalDoors:null,cafeDoor:world.cafeDoor?{open:true,amount:1}:undefined,gardenDoor:world.gardenDoor&&world.gateReady?{open:true,amount:1}:world.gardenDoor}
  if(Math.hypot(goal.x-start.x,goal.z-start.z)>220||walkHeight(goal.x,goal.z,goal.level,world)===null)return null
  if(yield* clearSegmentSteps(start,goal,world))return [goal]
  // The narrow deck gate splits long paths between the spa and the lower garden.
@@ -29,7 +30,7 @@ function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.lev
  }
  // Start a new grid on each landing so neither a pier entry nor a
  // narrow stair tread falls between nodes of a long-distance search.
- const turns=usePortal&&!world.realm?coastalTurns(start,goal):[]
+ const turns=usePortal&&!world.realm?(spiralRoute(start,goal)||coastalTurns(start,goal)):[]
  const down=start.level===ATTIC_HEIGHT&&goal.level===ROOF_REST.level
  if(usePortal&&(down||start.level===ROOF_REST.level&&goal.level===ATTIC_HEIGHT)){
   turns.push({x:-12.18,z:ATTIC_DOOR_Z,level:ATTIC_HEIGHT},{x:-9,z:ATTIC_DOOR_Z,level:ATTIC_MID_LANDING.level},{x:-9,z:.15,level:ROOF_REST.level})

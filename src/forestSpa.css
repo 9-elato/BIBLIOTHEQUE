@@ -18,6 +18,10 @@
  .app .seat-status[data-spa] .spa-rest :is(button,select){width:auto;min-width:60px;flex:1 1 auto;margin:0}
  .app .seat-status[data-spa] .spa-rest select{background:#f8f4ed;color:#39322a;border-radius:5px}
  .app .seat-status[data-spa] kbd{display:none}
+ .app .seat-status[data-bathing].movable-panel:not(.panel-folded){
+  box-sizing:border-box;width:min(230px,calc(100vw - 182px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  right:max(10px,env(safe-area-inset-right));left:auto;transform:none;line-height:1.45;word-break:keep-all
+ }
 }
 @media(orientation:landscape) and (max-height:540px){
  .app .seat-status[data-spa].movable-panel:not(.panel-folded){bottom:65px;width:min(250px,38vw);max-height:58dvh}

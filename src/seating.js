@@ -13,6 +13,7 @@ import {WING_FURNITURE} from './stacksLayout.js'
 import {SPRING_BATH,SPRING_DRY_BENCH as dryBench} from './basementLayout.js'
 import {SPRING_ENTRY_DURATION,springEntryPose} from './springEntry.js'
 import {CAFE_SEATS,CAFE_SEAT_TURNS} from './cafeLayout.js'
+import {seats as transeptSeats} from './conservatory/plan.js'
 import {GARDEN_SEATING,GARDEN_LEVEL} from './greenhouseLayout.js'
 import {atticX} from './atticLayout.js'
 import {READING_CHAIRS,CHAIR_HEIGHT,STUDY_CHAIR} from './roomFurniture.js'
@@ -40,6 +41,7 @@ export const SEATS=[
  seat('seaside-bench','조개 해변 독서 벤치',SHORE_BENCH.x,SHORE_BENCH.z,Math.PI,SHORE_BENCH.level,SHORE_BENCH.height,0,.06),
  seat('veranda-west','바다 마루 서쪽 방석',-17.5,maruZ(-11.8),Math.PI,0,.24,0,0,1.12),
  seat('veranda-east','바다 마루 동쪽 방석',-12.5,maruZ(-11.8),Math.PI,0,.24,0,0,1.12),
+ ...transeptSeats.map(s=>seat(s.id,s.label,s.x,s.z,s.turn,GARDEN_LEVEL,s.height,0,.1,1.16)),
  ...GARDEN_SEATING.map(s=>({...seat(s.id,s.label,s.x,s.z,s.turn,GARDEN_LEVEL,s.height,s.side||0,.1,1.15),...(s.entry?{entry:s.entry}:{})})),
  seat('study-window','작업실 창가 벤치',-5.4,-19.85,Math.PI,0,.67,0,.10,1.13),
  {...seat('study-desk','작업실 집필 의자',0,-26.65,Math.PI,0,.62,0,.1,1.13),entry:{x:1.85,z:-25.52}},
@@ -183,7 +185,7 @@ function sampleSeating(sitting,dt){
    pose.y+=depth*Math.sin(next.recline)**2*amount
   }
   if(s.bathing&&routeAmount>=split){
-   Object.assign(pose,springEntryPose(s,amount))
+   Object.assign(pose,springEntryPose(s,amount,next.character))
    pose.rotation=angle(o.bodyYaw??-o.yaw,s.turn+Math.PI,pose.amount)
   }
   return {seating:next.phase==='leaving'&&next.elapsed>=next.duration?null:next,pose}

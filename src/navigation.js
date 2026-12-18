@@ -4,6 +4,8 @@ import {artsHeight,artsFloorName,ART_SOLIDS,TABLE_POSITIONS,LOFT} from './arts/p
 import {artsSnapshot} from './arts/collection.js'
 import {DREAM_FIXTURES,dreamFloor} from './dream/atlas.js'
 import {nearShore} from './spaGardenPlan.js'
+import {gardenHeight,gardenZone,gateInBloom} from './conservatory/plan.js'
+import {thermalDoorBlocks} from './thermalDoors.js'
 import {SPA_SOLIDS,spaZone,BATH_GARDEN} from './forestSpaLayout.js'
 import {onRainPaving} from './quietLayout.js'
 import {STATION_SOLIDS} from './transportLayout.js'
@@ -144,7 +146,12 @@ function supported(regions,x,z){
 
 export function walkHeight(x,z,previousY,world,flight=false){
  if(world.realm)return dreamFloor(world.realm,x,z,previousY)
+ if(z< -29.72&&previousY>=7){
+  const floor=gardenHeight(x,z,previousY,artsSnapshot().vault||gateInBloom(world.time,world.season))
+  if(floor!==undefined)return floor
+ }
  if(!flight){
+ if(Math.abs(previousY-BASEMENT_HEIGHT)<.18&&thermalDoorBlocks(world.thermalDoors,x,z))return null
  if(Math.abs(previousY)<.18&&studyGardenDoorBlocks(x,z,world.gardenDoor))return null
  if(cafeWallBlocks(x,z,previousY))return null
  if(privateCurtainBlocks(x,z,previousY))return null
@@ -155,7 +162,7 @@ export function walkHeight(x,z,previousY,world,flight=false){
   if(Math.abs(previousY)<.18&&world.entranceDoor&&entranceDoorBlocks(x,z,world.entranceDoor))return null
   if(Math.abs(previousY)<.18&&world.verandaDoor&&verandaDoorBlocks(x,z,world.verandaDoor))return null
   // Clearance for both inward-open door leaves, including the ghost's radius.
-  if(!world.entranceDoor&&previousY<.18&&world.entranceOpen&&z>10.15&&z<11.95&&Math.abs(x)>.65&&Math.abs(x)<1.75)return null
+  if(!world.entranceDoor&&Math.abs(previousY)<.18&&world.entranceOpen&&z>10.15&&z<11.95&&Math.abs(x)>.65&&Math.abs(x)<1.75)return null
   if(Math.abs(previousY)<.18&&world.ladders?.some(s=>ladderBlocks(s,x,z)))return null
  }
   const candidates=[]
@@ -230,7 +237,7 @@ export function movePlayer(position,dx,dz,world,scratch){
 export function floorName(x,z,y){
  if(y<.15&&isSeaSide(x,z)&&z< -6.7)return seaZone(x,z)
  if(Math.abs(y)<.12){const special=groundZone(x,z);if(special)return special}
- const arts=artsFloorName(x,z,y)
+ const arts=gardenZone(x,z,y)||artsFloorName(x,z,y)
  if(arts)return arts
  if(Math.abs(y-ROOF_REST.level)<.15&&ROOF_REGIONS.some(r=>inRect(x,z,r)))return '서쪽 지붕 정원'
  if(Math.abs(y)<.12&&onRainPaving(x,z))return '지붕 있는 회랑'

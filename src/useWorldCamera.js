@@ -53,7 +53,8 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    const manual=input.current?.dragging()||performance.now()<d.manualUntil
    if((moving.current||s.ride?.speed>.1)&&prefs.autoFollow&&!manual)s.manualOrbit=false
    const lifestyle=!!s.seated&&(current==='lifestyle'||current==='third'&&prefs.autoLifestyle),third=current==='third'||current==='lifestyle'||!!s.ride||current==='inspect'&&!d.target&&d.saved?.mode==='third'
-   let yaw=third&&prefs.autoFollow&&!s.manualOrbit?behindViewYaw(s.ride?s.ride.yaw:s.bodyYaw):s.yaw+(walkingFirst&&prefs.autoLifestyle&&s.seated&&!veranda?Math.PI:0)
+   // Turning sideways in the water must not keep rotating the movement axes.
+   let yaw=third&&prefs.autoFollow&&!s.manualOrbit&&!s.seated?.seat.bathing?behindViewYaw(s.ride?s.ride.yaw:s.bodyYaw):s.yaw+(walkingFirst&&prefs.autoLifestyle&&s.seated&&!veranda?Math.PI:0)
    if(lifestyle&&!manual)yaw=veranda?0:-s.seated.seat.turn-(p.recline>.1?.7:.65)
    if(third&&prefs.autoFollow&&!s.manualOrbit&&!front&&!side&&!s.seated&&!special)s.yaw=yaw
    cameraYaw.current+=Math.atan2(Math.sin(yaw-cameraYaw.current),Math.cos(yaw-cameraYaw.current))*(1-Math.exp(-9*delta*prefs.transitionSpeed))

@@ -12,17 +12,17 @@ export const SPRING_OUTDOOR_REGION=[10,28,20.3,27]
 export const SPRING_CANOPY_HEIGHT=6.2
 export const SPRING_POOL={x:22.1,z:8.6,rx:2.45,rz:7.2,barrier:[19.3,24.9,1.05,16.15]}
 export const SPRING_WATER_HEIGHT=.13
-export const SPRING_BENCH_TOP=-.28
-export const SPRING_BATH={id:'spring-bath',label:'온천 수영장',level:BASEMENT_HEIGHT,height:-.28,turn:-Math.PI/2,entry:{x:25.27,z:8.6},anchor:{x:23.85,z:8.6},bathing:true}
+export const SPRING_BENCH_TOP=SPRING_WATER_HEIGHT-.71
+export const SPRING_BATH={id:'spring-bath',label:'온천 수영장',level:BASEMENT_HEIGHT,height:SPRING_BENCH_TOP,turn:-Math.PI/2,entry:{x:25.27,z:8.6},anchor:{x:23.85,z:8.6},bathing:true}
 export const SPRING_DRY_BENCH={id:'spring-dry-bench',label:'온천 마른 휴식 벤치',x:27.2,z:8.6,turn:-Math.PI/2,level:BASEMENT_HEIGHT,height:.54,rect:[26.72,27.68,7.45,9.75]}
 export const SPRING_LANTERNS=[[18.35,1],[25.85,1],[18.35,17.65],[25.85,17.65],[25.85,5],[25.85,13],[15.1,8],[15.1,16],[15.1,22.5],[21,25.5],[26.8,22.5]]
 export const BASEMENT_CEILING=-.30
 export const BASEMENT_PORTAL={x:17.92,z:-.05,width:2.1,clearHeight:4.65}
-export const SPRING_COURT=[2.2,14,6.5,19.85]
+export const SPRING_COURT=[-3.3,14,6.5,19.85]
 export const COURT_DOOR=[8.1,10.2]
 export const COURT_DECK_OPENING=[8.6,11.6]
-export const COURT_BENCH={id:'spring-court-bench',label:'습식 사우나 벤치',x:3.02,z:13.6,turn:Math.PI/2,level:BASEMENT_HEIGHT,height:.57,rect:[2.5,3.53,12.3,14.9]}
-export const COURT_WALLS=[{id:'court-north-wall',rect:[2.2,7.4,6.32,6.5]},{id:'court-west-wall',rect:[1.95,2.2,6.4,20.2]},{id:'court-south-wall',rect:[1.95,13.9,19.85,20.2]}]
+export const COURT_BENCH={id:'spring-court-bench',label:'습식 사우나 벤치',x:-2.48,z:13.6,turn:Math.PI/2,level:BASEMENT_HEIGHT,height:.57,rect:[-3,-1.97,12.3,14.9]}
+export const COURT_WALLS=[{id:'court-north-wall',rect:[-3.3,7.4,6.32,6.5]},{id:'court-west-wall',rect:[-3.55,-3.3,6.4,20.2]},{id:'court-south-wall',rect:[-3.55,13.9,19.85,20.2]}]
 export const SPRING_CURBS=[
  {id:'spring-rear-curb',rect:[10,17.5,26.85,27.05]},
  {id:'spring-rear-curb-east',rect:[20.5,28,26.85,27.05]},

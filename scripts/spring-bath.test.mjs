@@ -4,6 +4,7 @@ import {SPRING_BATH as bath,SPRING_POOL as pool,BASEMENT_HEIGHT as H,cutFloor,BA
 import {startSitting,advanceSeating,startStanding} from '../src/seating.js'
 import {interactionAt} from '../src/interactions.js'
 import {walkHeight,FURNITURE} from '../src/navigation.js'
+import {soakHeight} from '../src/springEntry.js'
 import {SPRING_FINISH} from '../src/spaceFinishes.js'
 const world={end:45,entranceOpen:true,gateReady:true}
 test('half bath sits on the coping before lowering and returns to a dry exit',()=>{
@@ -14,7 +15,7 @@ test('half bath sits on the coping before lowering and returns to a dry exit',()
  const step=()=>{const result=advanceSeating(state,1/60,world);state=result.seating;pose=result.pose;assert.ok(Math.hypot(pose.x-previous.x,pose.y-previous.y,pose.z-previous.z)<.09);if(pose.x>pool.x+pool.rx-.06&&pose.x<pool.x+pool.rx+.22)assert.ok(pose.y>=H+SPRING_FINISH.copingTop,'pelvis stays above stone while crossing the coping');previous=pose}
  const enterFrames=Math.ceil(state.duration*60)+2
  for(let i=0;i<enterFrames;i++)step()
- assert.equal(state.phase,'seated');assert.ok(Math.abs(pose.y-(H+bath.height))<1e-8)
+ assert.equal(state.phase,'seated');assert.ok(Math.abs(pose.y-(H+soakHeight(state.character)))<1e-8)
  assert.ok(pose.y<H+.13&&pose.y+1.65>H+.13,'body partially submerged, head above water')
  assert.match(interactionAt({...origin,seated:state},{world}).label,/나오기/)
  state=startStanding(state,world)

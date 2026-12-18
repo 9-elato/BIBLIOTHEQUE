@@ -2,6 +2,8 @@ import {WORLDS,BETWEEN_SEATS,STAND_X,STAND_Z} from './between/plan.js'
 import {journal} from './between/journal.js'
 import {ART_SEATS,ART_SOLIDS,ROOMS,inBounds,LOFT,TABLE_POSITIONS,station} from './arts/plan.js'
 import {artsSnapshot} from './arts/collection.js'
+import {GARDENS,seats as conservatorySeats,waterBed,beds,habitats,isInside} from './conservatory/plan.js'
+import {catalog} from './conservatory/catalog.js'
 import {SPA_ROOMS,SPA_ONSEN,SPA_FIXTURES,GARDEN_BATHS} from './forestSpaLayout.js'
 import {SOFAS,DESKS,makeStacks} from './layout.js'
 import {ALLEY_SHOPS,shopFixtures,shopBounds,shopPoint} from './villageLayout.js'
@@ -30,6 +32,27 @@ const furniture=(bounds,items,inset=[.06,.06,.06,.06])=>({bounds,items,inset})
 // fixed fixtures mirror the meshes in LoungeRoom, CoastalStudy and AtticComfort.
 export function roomFurniture(room,stackLayout={}){
  const id=room.id,name=room.name
+ if(Object.hasOwn(GARDENS,id)){
+  const [label,bounds]=GARDENS[id],items=[]
+  for(const {id:key,x,z,zone,kind} of catalog){
+   if(label!==zone||kind==='생물'||key==='garden-lily')continue
+   if(key==='garden-rib')items.push(item(key,'display',x,z,6.85,2.04))
+   else if(kind==='석상')items.push(item(key,'statue',x,z,key==='garden-gorgon'?2.74:1.65,1.62))
+   else if(kind==='식물')items.push(item(key,'plant',x,z,1.26,1.26))
+   else items.push(item(key,key==='garden-desk'?'desk':'table',x,z,key==='garden-desk'?3.73:1.32,1.16))
+  }
+  if(id==='grandGlass')items.push(item('glass-pond','pond',waterBed.x,waterBed.z,waterBed.rx*2,waterBed.rz*2))
+  if(id==='ancient'||id==='reptile')for(const [name,rect] of Object.entries(habitats)){
+   if(isInside(rect[0],rect[2],bounds))items.push(rectItem(name,'habitat',rect))
+  }
+  if(id!=='skyPlants'&&id!=='seedVault'){
+   beds.forEach(([l,r,n,s],i)=>{
+    if(isInside(l,n,bounds))items.push(item('bed-'+i,'planter',(l+r)/2,(s+n)/2,Math.min(2.5,r-l),Math.min(2.5,s-n)))
+   })
+   for(const seat of conservatorySeats)if(isInside(seat.x,seat.z,bounds))items.push(item(seat.id,seat.id==='glass-bergere'?'chair':'sofa',seat.x,seat.z,seat.id==='glass-bergere'?1:2.35,.86,{turn:seat.turn,seats:2}))
+  }
+  return furniture(bounds,items,[0,0,0,0])
+ }
  if(room.discovered){
   const p=WORLDS[id]
   if(p){
@@ -156,7 +179,7 @@ export function roomFurniture(room,stackLayout={}){
  if(name==='온천 수영장')return furniture(room.space,[rectItem(SPRING_DRY_BENCH.id,'sofa',SPRING_DRY_BENCH.rect,{seats:2,turn:-Math.PI/2}),...SPA_FIXTURES.filter(f=>f.id.startsWith('spa-pool-')).map(f=>rectItem(f.id,f.id.includes('lounger')?'bed':f.id.endsWith('linen')?'shelf':'table',f.rect))],[0,0,0,0])
  if(name==='숲 노천탕')return furniture(room.space,GARDEN_BATHS.map(b=>item(b.seat.id,'pond',b.x,b.z,2*b.rx,2*b.rz,{tint:b.tint,outline:b.outline})),[0,0,0,0])
  if(name==='온천 숲 데크')return furniture(room.space,[...SPA_FIXTURES.filter(f=>f.id.startsWith('spa-deck-')||f.id==='spa-pavilion'||f.id==='spa-garden-bench').map(f=>rectItem(f.id,f.id.includes('lounger')?'bed':f.id.includes('table')?'table':f.id.endsWith('linen')?'shelf':'chair',f.rect)),item('spa-parasol','plant',26,24,1.7,1.7)],[0,0,0,0])
- if(id==='spa-clay')return furniture(room.space,[item('spa-clay-mat','cushion',4.53,17.9,1.7,2.7)],[.02,.02,.02,.02])
+ if(id==='spa-clay')return furniture(room.space,[item('spa-clay-mat','cushion',1.78,17.9,1.7,2.7)],[.02,.02,.02,.02])
  if(id?.startsWith('spa-')&&SPA_ROOMS.some(r=>'spa-'+r.id===id))return furniture(room.space,SPA_FIXTURES.filter(f=>f.id.startsWith(id==='spa-dry'?'spa-dry':'spa-steam')).map(f=>rectItem(f.id,f.id.includes('stove')?'oven':'sofa',f.rect)),[.02,.02,.02,.02])
  if(id==='raincorridor')return furniture([20,26.5,-18.25,-14.4],[rectItem(RAIN_BENCH.id,'sofa',RAIN_BENCH.rect,{seats:3}),rectItem('rain-tea','table',RAIN_TABLE.rect)],[.1,.08,.63,.06])
  return null

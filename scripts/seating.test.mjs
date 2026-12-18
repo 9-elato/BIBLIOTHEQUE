@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {soakHeight} from '../src/springEntry.js'
 import {BETWEEN_SEATS} from '../src/between/plan.js'
 import {ART_SEATS} from '../src/arts/plan.js'
 import {DAYBED_QUILT_TOP,DAYBED_SUPPORT} from '../src/daybedContact.js'
@@ -39,7 +40,7 @@ test('both garden benches are reachable from the path and allow walking after st
 })
 function finish(state){let result;for(let i=0;i<240;i++){result=advanceSeating(state,1/60);state=result.seating;if(!state||state.phase==='seated')return result}throw Error('transition did not finish')}
 test('all seat and bath approaches are reachable and select the correct seat',()=>{
- assert.equal(SEATS.length,62+SPA_SEATS.length+DREAM_SEATS.length+ART_SEATS.length+BETWEEN_SEATS.length)
+ assert.equal(SEATS.length,65+SPA_SEATS.length+DREAM_SEATS.length+ART_SEATS.length+BETWEEN_SEATS.length)
  assert.equal(new Set(SEATS.map(s=>s.id)).size,SEATS.length)
  for(const s of SEATS){assert.equal(walkHeight(s.entry.x,s.entry.z,s.level,world),s.level,s.id);assert.equal(nearbySeat(origin(s),world)?.id,s.id)}
 })
@@ -48,7 +49,7 @@ test('every seat smoothly reaches its cushion and returns to a collision-free or
   const from=origin(s),start=startSitting(from,{...s,posture:'sitting'}),first=advanceSeating(start,1/60)
   assert.ok(first.pose.amount>0&&first.pose.amount<.01)
   assert.ok(Math.hypot(first.pose.x-from.x,first.pose.z-from.z)<.02)
-  const seated=finish(start);assert.equal(seated.pose.amount,1);assert.equal(seated.pose.y,s.level+s.height)
+  const seated=finish(start);assert.equal(seated.pose.amount,1);assert.equal(seated.pose.y,s.level+(s.bathing?soakHeight(start.character):s.height))
   assert.ok(Math.abs(seated.pose.x-s.anchor.x)<1e-9);assert.ok(Math.abs(seated.pose.z-s.anchor.z)<1e-9)
   const leaving=startStanding(seated.seating,world),end=finish(leaving)
   assert.equal(end.seating,null);assert.equal(end.pose.amount,0);assert.equal(end.pose.x,from.x);assert.equal(end.pose.z,from.z)

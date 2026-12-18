@@ -2,9 +2,13 @@ import {READING_SOFA_SEATS} from './readingLoungeLayout.js'
 import {CAFE_SEAT_TABLES,CAFE_SEATS,CAFE_SEAT_TURNS} from './cafeLayout.js'
 import {cafeX,cafeZ} from './cafeExpansion.js'
 export const isBookBarSeat=id=>READING_SOFA_SEATS.some(s=>s.id===id)
-export const isCafeDrinkSeat=id=>CAFE_SEAT_TABLES.some(s=>s.seatId===id)
+export const glassSeat=id=>id==='glass-bergere'||id==='glass-settee'
+export const isCafeDrinkSeat=id=>glassSeat(id)||CAFE_SEAT_TABLES.some(s=>s.seatId===id)
 export const isDrinkRestSeat=id=>isBookBarSeat(id)||isCafeDrinkSeat(id)
-export function seatDrinkCoaster(id){const t=CAFE_SEAT_TABLES.find(s=>s.seatId===id);return t?{x:cafeX(t.local[0]),y:t.local[1],z:cafeZ(t.local[2])}:bookBarCoaster(id)}
+export function seatDrinkCoaster(id){
+ if(id==='glass-bergere')return {x:-14.04,y:8.01,z:-32.22}
+ if(id==='glass-settee')return {x:-18.49,y:8.01,z:-35.9}
+ const t=CAFE_SEAT_TABLES.find(s=>s.seatId===id);return t?{x:cafeX(t.local[0]),y:t.local[1],z:cafeZ(t.local[2])}:bookBarCoaster(id)}
 export const BOOKBAR_COASTER={side:-.92,front:.10,top:.85}
 export function bookBarCoaster(id){const s=READING_SOFA_SEATS.find(s=>s.id===id);return s?{x:s.x+Math.cos(s.turn)*BOOKBAR_COASTER.side+Math.sin(s.turn)*BOOKBAR_COASTER.front,y:7.2+BOOKBAR_COASTER.top,z:s.z-Math.sin(s.turn)*BOOKBAR_COASTER.side+Math.cos(s.turn)*BOOKBAR_COASTER.front}:null}
 export const createBookBarRest=(cafe=false)=>({cafe,relaxed:!cafe,lean:0,stage:'held',elapsed:0,leaving:false})

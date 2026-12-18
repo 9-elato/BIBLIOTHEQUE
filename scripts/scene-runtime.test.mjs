@@ -29,7 +29,7 @@ test('first scene frame, floor travel, sitting and standing keep a valid player 
   mounted=await mountBookcase(WalkControl,props)
   assert.doesNotThrow(()=>tick(2))
   assert.equal(reports.zones.at(-1),'저택 정원')
-  for(const room of ['basement','reading','attic','estate']){
+  for(const room of ['basement','spa-dry','spa-steam','spa-clay','reading','grandGlass','skyPlants','medusa','ancient','attic','estate']){
    await mounted.render({...props,teleport:{room}});tick(2)
    assert.deepEqual(playerPosition.current,{x:ROOM_SPOTS[room][0],z:ROOM_SPOTS[room][1],level:ROOM_SPOTS[room][2]})
   }

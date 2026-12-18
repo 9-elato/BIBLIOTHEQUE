@@ -73,9 +73,10 @@ export function WaterChoices({station,act}){
  const theme=GARDEN_BATHS.find(b=>b.id===station)
  if(!spaBathAt(station))return null
  return <>
+  <p>방향키나 화면 이동 버튼으로 탕 안을 걸어 보세요. 멈추면 그 자리에 다시 앉습니다.</p>
   <p>{theme?.note||(station==='pool'?'계단을 따라 물에 들어가 긴 수조를 천천히 오갑니다.':'물가의 돌에 기대어 창 너머 숲을 바라보세요.')}</p>
   <div className="choice-row">
-   <button onClick={()=>act('soak')}>물속에서 쉬기</button>
+   <button onClick={()=>act('soak')}>앉아서 반신욕하기</button>
    {station==='pool'&&<>
     <button onClick={()=>act('swim')}>천천히 수영하기</button>
     <button onClick={()=>act('walk')}>물속에서 걷기</button>

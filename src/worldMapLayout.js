@@ -1,3 +1,4 @@
+import {GARDENS} from './conservatory/plan.js'
 import {WORLDS} from './between/plan.js'
 import {discovery,skyChart,thresholds} from './mapDiscoveries.js'
 import {ROOMS,ARCADE} from './arts/plan.js'
@@ -67,8 +68,12 @@ export function floors(end,arts={},{found={}}={},visited=[],ticket=false){
   windowRun([94,43],[94,50]),windowRun([94,64],[94,71]),
  ],stairs:[{id:'sea',from:[1.8,0,26.5],to:[13,0,26.5],width:3},{id:'hall',from:[30,0,53],to:[30,0,64.5],width:1.8},{id:'meadow',from:[51,0,36],to:[65,0,36],width:2.2}],
  links:[['stairs','중앙 계단'],['basementstairs','지하 계단'],['garden-west','서쪽 정원 벤치'],['garden-east','동쪽 정원 벤치']]},
- {bounds:[-19,28,-33,9],rooms:[
-  discovery('glassReturn','숨은 유리문',[-17.9,-6.5,-31.8,-26.4],arts.unlocked,'봄이나 밤에 온실의 별맥초를 관찰하세요. 북쪽 유리벽에 별이 나타납니다.','conservatory'),
+ {bounds:[-41,41,-52,9],rooms:[
+  ...Object.entries(GARDENS).filter(([,r])=>r[2][2]===7.2).map(([id,[name,box]])=>{
+   const [l,r,n,s]=box
+   return room(id,name,box,[(l+r)/2,id==='ancient'?-38.4:id==='grandGlass'?-33.45:(n+s)/2+.48],'glass')
+  }),
+  discovery('glassReturn','숨은 유리문',[-17.9,-6.5,-28.8,-23.4],arts.unlocked,'봄이나 밤에 온실의 별맥초를 관찰하세요. 북쪽 유리벽에 별이 나타납니다.','conservatory'),
   ...GREENHOUSE_REGIONS.map((rect,i)=>room('greenhouse','실내 온실',i===0?[rect[0],rect[1],rect[2],-6.7]:rect,i===0?[0,-27.1]:null,'glass')),
   room('mezzanine','2층 갤러리',[-7.6,7.6,-6.7,-4.45],[-.5,-5.15]),
   room('grandStair','살롱 곡선 계단',[-7.6,7.6,4.9,6.7],[.5,6.08]),
@@ -78,8 +83,8 @@ export function floors(end,arts={},{found={}}={},visited=[],ticket=false){
   room('arcade','온실 회랑',ARCADE,[10.32,-8.81],'glass'),
   room('belvedere','유리 다리',[15.2,22.2,-10.45,-7.95],[18.7,-8.85],'glass'),
   room('raincorridor','지붕 있는 회랑',[8.55,26.5,-18.25,-14.4],[19.5,-15.6],'covered'),
- ],doors:[opening([-1.35,-6.7],[1.35,-6.7],'double',-1),opening([5.25,-10.22],[5.25,-8.08]),opening([15.2,-10.45],[15.2,-7.95]),opening([-1.35,6.7],[1.35,6.7]),opening([8.4,-16.9],[8.4,-14.9]),opening([7.6,-4.7],[7.6,4.7])],
- windows:[windowRun([-4.5,-30],[4.5,-30]),...[-27,-23,-19,-10].flatMap(z=>[windowRun([-5.25,z],[-5.25,z+2]),windowRun([5.25,z],[5.25,z+2])]),windowRun([18.5,-4.4],[18.5,3.7]),windowRun([9,6.4],[16.8,6.4])],
+ ],doors:[...[-2.12,2.12].map(x=>opening([x-1,-30.2],[x+1,-30.2])),...[-20,-10,10,19].map(x=>opening([x,-41.42],[x,-38.4])),...[-43,-37.5].map(z=>opening([-16.5,z],[-13.5,z])),opening([22.5,-44],[25.5,-44]),opening([-1.35,-6.7],[1.35,-6.7],'double',-1),opening([5.25,-10.22],[5.25,-8.08]),opening([15.2,-10.45],[15.2,-7.95]),opening([-1.35,6.7],[1.35,6.7]),opening([8.4,-16.9],[8.4,-14.9]),opening([7.6,-4.7],[7.6,4.7])],
+ windows:[windowRun([-38,-50],[38,-50]),windowRun([-1,-30],[1,-30]),...[-27,-23,-19,-10].flatMap(z=>[windowRun([-5.25,z],[-5.25,z+2]),windowRun([5.25,z],[5.25,z+2])]),windowRun([18.5,-4.4],[18.5,3.7]),windowRun([9,6.4],[16.8,6.4])],
  links:[['stairs','중앙 계단'],['attic','다락 계단'],['eastmeadow','동쪽 잔디 들판']]},
  {bounds:[-26.5,5.4,-13,26.5],rooms:[
   ...skyChart(visited),
@@ -90,12 +95,12 @@ export function floors(end,arts={},{found={}}={},visited=[],ticket=false){
  ],doors:[opening([atticX(-19.3),6.35],[atticX(-11.9),6.35]),opening([-11.45,ATTIC_DOOR_Z-.84],[-11.45,ATTIC_DOOR_Z+.84],'swing',-1)],
  windows:[windowRun([atticX(-18.7),-6.62],[-12.5,-6.62]),windowRun([atticX(-19.8),-4.8],[atticX(-19.8),-1.3]),windowRun([atticX(-19.8),1.2],[atticX(-19.8),4.8])],
  links:[['atticbed','다락 데이베드'],['mezzanine','2층 갤러리']]},
- {bounds:[.8,30,-8,46.2],rooms:[
+ {bounds:[-4.6,30,-8,46.2],rooms:[
   room('basement','지하 숲 라운지',[BASEMENT_BOUNDS[0],BASEMENT_PORTAL.x,BASEMENT_BOUNDS[2],BASEMENT_BOUNDS[3]],[12.7,-1.7]),
   room('bathroom','숲 온천',[BASEMENT_PORTAL.x,BASEMENT_BOUNDS[1],BASEMENT_BOUNDS[2],6.2],[22,-6.0]),
-  room('springcourt','사우나 휴게 공간',[2.2,14,6.5,8.5],[7.9,7.52]),
+  room('springcourt','사우나 휴게 공간',[SPRING_COURT[0],14,6.5,8.5],[5.35,7.52]),
   room('springcourt','사우나 복도',[8.95,12.85,8.5,19.85],null),
-  ...SPA_ROOMS.map(r=>room('spa-'+r.id,r.name,r.bounds,[5.575,(r.bounds[2]+r.bounds[3])/2])),
+  ...SPA_ROOMS.map(r=>room('spa-'+r.id,r.name,r.bounds,[(r.bounds[0]+r.bounds[1])/2,(r.bounds[2]+r.bounds[3])/2])),
   room('spa-pool','온천 수영장',SPRING_WALK_REGION,[22.1,18.1],'deck'),
   room('spa-garden','숲 노천탕',BATH_GARDEN,[19,28.35],'deck'),
   room('spa-deck','온천 숲 데크',SPRING_OUTDOOR_REGION,[19,23.3],'deck'),
@@ -118,7 +123,9 @@ export function floors(end,arts={},{found={}}={},visited=[],ticket=false){
   ...ALLEY_SHOPS.filter(s=>s.kind!=='pub').flatMap(s=>[-1,1].map(a=>windowRun([-3,s.z+a*2.45-.65],[-3,s.z+a*2.45+.65]))),
   ...[77,81,85,89].map(z=>windowRun([cafeX(-34),alleyZ(z)],[cafeX(-34),alleyZ(z+2)])),
  ],stairs:[],links:[['estate','개인도서관으로'],['alley','골목 입구']]},
- {bounds:[-8,45,-13,28],rooms:[
+ {bounds:[-8,45,-22,28],rooms:[
+  room('skyPlants','공중 정원',[6.85,29,-20.9,-13.4],[17.3,-16.33],'glass'),
+  discovery('seedVault','비밀 종자실',[-5.4,6.85,-20.9,-13.4],arts.vault,'밤이나 봄날 아침에 공중 정원의 서쪽 덩굴 사이를 살펴보세요.','vaultEntry','glass'),
   room('salon',ROOMS.salon[0],ROOMS.salon[1],[1.5,17.45]),
   room('salon','아치 회랑',ROOMS.arches[1],null),
   room('ballet',ROOMS.ballet[0],ROOMS.ballet[1],[18,19.4]),
@@ -131,7 +138,7 @@ export function floors(end,arts={},{found={}}={},visited=[],ticket=false){
   room('grandStair','중앙 홀 상부',[-4.25,4.25,4.1,7.35],[0,6.04],'deck'),
   discovery('atelier',ROOMS.atelier[0],[-5.4,9,-10.7,.8],arts.visited,'봄이나 밤에 2층 온실에서 별맥초를 관찰한 뒤 북쪽 유리문을 찾으세요.','glassReturn','room'),
   discovery('canvas',ROOMS.canvas[0],[30,41,-8,2],arts.inside,'아틀리에의 액자에 다가가 그림 안으로 들어가세요.',arts.visited?'frameReturn':'glassReturn','glass'),
- ],doors:[opening([-1.38,13.2],[1.38,13.2]),opening([19.62,13.2],[23.24,13.2]),opening([22.2,-10.45],[22.2,-7.95]),...[8.5,12,24,27].map(x=>opening([x,17],[x,21]))],
+ ],doors:[opening([6.85,-18.2],[6.85,-16]),opening([-1.38,13.2],[1.38,13.2]),opening([19.62,13.2],[23.24,13.2]),opening([22.2,-10.45],[22.2,-7.95]),...[8.5,12,24,27].map(x=>opening([x,17],[x,21]))],
  windows:[windowRun([-4.5,25.2],[7.5,25.2]),windowRun([13,25.2],[23,25.2]),windowRun([28,25.2],[41,25.2])],
  stairs:[{id:'salon',from:[.2,0,7.4],to:[.2,0,13.15],width:2.45}],links:[]},
 ]}
