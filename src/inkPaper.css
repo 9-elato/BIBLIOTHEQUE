@@ -1,8 +1,11 @@
 /* Ink, ivory and fine rules for the reading desk and shared controls. */
 .app {
- --ink:#21201d;--cream:#fff9ec;--sheet:#fffcf4;--rule:#d4cbb9;--soft:#f2ebdc;
- --ui-paper:255 249 236;--ui-text:var(--ink);--ui-muted:#625e55;--ui-border:var(--rule);
+ --ink:#272724;--cream:#faf9f6;--sheet:#fffefa;--rule:#dedbd3;--soft:#efede7;
+ --ui-paper:250 249 246;--ui-text:var(--ink);--ui-muted:#67645d;--ui-border:var(--rule);
  --mini-ink:var(--ink);--mini-sage:var(--ink);--mini-cream:var(--sheet);--mini-edge:var(--rule);
+}
+:root[data-contrast=high] .app{
+ --ink:#171612;--cream:#fffdf8;--ui-paper:255 253 248;--ui-muted:#413e37;--rule:#776c5c;
 }
 .app :is(.drawer,.experience-dialog,.quiet-dialog,.record-popover,.world-map):not(.panel-folded){
  color:var(--ink);border-color:var(--rule);background:rgb(var(--ui-paper) / var(--panel-opacity));
@@ -10,17 +13,17 @@
  box-shadow:0 14px 45px #1c181329,0 1px 4px #16140d14;
 }
 .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(h2,h3,h4,legend){color:var(--ink);line-height:1.42;overflow-wrap:anywhere}
-.app :is(.drawer,.experience-dialog,.quiet-dialog) h2{font-size:calc(21px * var(--font-scale));margin:8px 0 12px}
-.app :is(.drawer,.experience-dialog,.quiet-dialog) h3{font-size:calc(17px * var(--font-scale))}
+.app :is(.drawer,.experience-dialog,.quiet-dialog) h2{font-size:calc(19px * var(--font-scale));margin:8px 0 12px}
+.app :is(.drawer,.experience-dialog,.quiet-dialog) h3{font-size:calc(16px * var(--font-scale))}
 .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(.help-text,small,.eyebrow,.reader-summary,.sync-card,.record-find p,.reading-progress){color:var(--ui-muted)}
 .app :is(.drawer,.experience-dialog,.quiet-dialog,.record-popover) :is(button,.button,summary,label){
  font-size:calc(14px * var(--font-scale));line-height:1.48;word-break:keep-all;overflow-wrap:anywhere;
 }
 .app :is(.drawer,.experience-dialog,.quiet-dialog,.record-popover) :is(button,.button):not(:where(.shelf-spine,.movie-case,.goods-art,.panel-drag-handle,.panel-fold,.panel-reset,.empty-slot,.stamp-button,.cover-button,.cast-faces button,.color-swatch,.danger,.accent,[aria-pressed=true],[aria-selected=true],.active,.chosen,.record-action-primary)) {
- color:var(--ink);background:var(--sheet);border:1px solid var(--rule);box-shadow:0 1px 1px #231c110a;
+ color:var(--ink);background:var(--sheet);border:1px solid var(--rule);box-shadow:none;
 }
 .app :is(.drawer,.experience-dialog,.quiet-dialog,.record-popover) :is(button,.button):not(:where(.shelf-spine,.movie-case,.goods-art,.empty-slot,.color-swatch)){
- border-radius:10px;min-height:max(44px,calc(44px * var(--ui-scale)));white-space:normal;
+ border-radius:6px;min-height:max(44px,calc(44px * var(--ui-scale)));white-space:normal;
 }
 .app :is(.drawer,.experience-dialog,.quiet-dialog,.record-popover) :is(button.accent,.button.accent,button[aria-pressed=true],button[aria-selected=true],button.active,button.chosen,button.record-action-primary,.bw-primary):not(.movie-case),
 .app .drawer .book-detail-tabs button[aria-pressed=true],.app .drawer .analysis-assistant .analysis-buttons a.accent{
@@ -28,7 +31,7 @@
 }
 .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(input:not([type=checkbox],[type=radio],[type=color],[type=range]),textarea,select){
  font-size:calc(14px * var(--font-scale));background:var(--sheet);color:var(--ink);border-color:var(--rule);
- border-radius:9px;line-height:1.55;min-width:0;box-sizing:border-box;
+ border-radius:6px;line-height:1.5;min-width:0;box-sizing:border-box;
 }
 .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(input,select,textarea,progress){accent-color:var(--ink)}
 .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(button,.button,input,textarea,select,summary):focus-visible {
@@ -95,7 +98,7 @@
  .app :is(.drawer,.experience-dialog,.quiet-dialog,.record-popover) :is(button,a.button):not(:disabled):hover {border-color:#827761;box-shadow:0 1px 4px #241d121a}
 }
 @media(max-width:767px){
- .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(input:not([type=checkbox],[type=radio],[type=color],[type=range]),textarea,select){font-size:max(16px,calc(14px * var(--font-scale)))}
+ .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(input:not([type=checkbox],[type=radio],[type=color],[type=range]),textarea,select){font-size:calc(14px * var(--font-scale))}
  .app :is(.drawer,.experience-dialog) :is(button,.button,summary,label){font-size:calc(13.5px * var(--font-scale));line-height:1.5}
  .app .drawer .reader-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .app .drawer .reader-actions button {padding-inline:4px}

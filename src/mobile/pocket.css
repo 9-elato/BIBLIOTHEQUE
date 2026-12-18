@@ -1,52 +1,100 @@
-.app .site-header .top-tools .gear-button.pocket-shortcut,.app .site-header .record-popover .pocket-menu-close,.app .sheet-title,.app .welcome .welcome-touch {display:none}
-.app[data-direct] .drawer-backdrop {background:#19161452}
-.app[data-direct] .drawer {background:var(--cream)}
-.app .direct-reading {
+.app .pocket-menu-head,.app .sheet-title,.app .welcome .welcome-touch {display:none}
+.app[data-direct] .drawer-backdrop{background:#241f1840}
+.app[data-direct] .drawer{background:var(--cream)}
+.app .direct-reading{
  position:fixed;inset:var(--visual-top,0px) 0 auto;
  height:var(--visual-height,100dvh);overflow:auto;overscroll-behavior:contain;
- background:var(--cream,#fff9ef);padding:0 max(17px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(17px,env(safe-area-inset-left));
- color:var(--ink);box-sizing:border-box;
+ background:var(--cream,#f9f8f4);color:var(--ink);box-sizing:border-box;
+ padding:0 max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
 }
-.app .pocket-shelf {max-width:760px;margin:auto;word-break:keep-all;overflow-wrap:anywhere;text-align:left;color:#26241f;font-size:calc(13px * var(--font-scale,1))}
-.app .pocket-shelf * {box-sizing:border-box}
-#root .app .pocket-shelf button {
- display:flex;align-items:center;justify-content:center;gap:6px;
- background:none;color:inherit;border:0;box-shadow:none;padding:0 4px;margin:0;
- min-height:44px;min-width:0;line-height:1.5;font-size:inherit;text-align:left;
+.app .pocket-shelf{
+ max-width:896px;margin:auto;word-break:keep-all;overflow-wrap:anywhere;text-align:left;
+ color:var(--ink);font:calc(14px * var(--font-scale,1))/1.55 var(--ui-body,system-ui);
 }
-#root .pocket-shelf button:active {background:#97815828}
-.app .pocket-banner {
- display:flex;align-items:center;gap:8px;
- padding:calc(max(16px,env(safe-area-inset-top)) + 12px) 16px 19px;margin:0 -17px;
- --estate:url('/images/manoir-landscape.webp');
- background:linear-gradient(95deg,#121110fa,#171412d1 45%,#17141176),var(--estate) center 55%/cover;color:#fff3d8;
+.app .pocket-shelf *{box-sizing:border-box}
+#root .app .pocket-shelf button{
+ display:flex;align-items:center;justify-content:center;gap:4px;
+ background:none;color:inherit;border:0;box-shadow:none;padding:0 6px;margin:0;
+ min-height:calc(44px * var(--ui-scale,1));min-width:0;line-height:1.5;font-size:inherit;text-align:left;
+ border-radius:5px;cursor:pointer
 }
-@media (orientation:portrait){.app .pocket-banner{--estate:url('/images/manoir-portrait.webp')}}
-.app .pocket-banner>div {flex:1}
-.app .pocket-banner h1 {font:500 24px/1.45 var(--ui-heading,serif);letter-spacing:.06em;margin:4px 0 0;color:inherit}
-.app .pocket-banner small {font:10px/1.45 Georgia,serif;letter-spacing:.1em;color:#edd4a1}
-#root .pocket-shelf .pocket-banner button {border:1px solid #ffebbb72;border-radius:30px;padding-inline:12px;white-space:nowrap;background:#191614cf}
-.app .pocket-actions {display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0}
-#root .pocket-shelf .pocket-actions button {border-radius:12px;background:#7658320d}
-#root .pocket-shelf .pocket-search {display:flex;align-items:center;gap:10px;background:#fffdf7;border:1px solid #d8cdb6;border-radius:12px;padding:0 13px;margin:0 0 16px}
-#root .pocket-search input {width:100%;min-width:0;min-height:44px;padding:4px 0;border:none;border-radius:0;box-shadow:none;font-size:16px;line-height:1.4;background:none;margin:0;color:#28241d}
-.app .pocket-search input::placeholder {font-size:13px}
-#root .app .pocket-current {padding:16px;background:linear-gradient(120deg,#f2e9d3,#f8f2e5);border:1px solid #dcccaf;border-radius:16px}
-#root .app .pocket-current>button,#root .app .pocket-book>button:first-child {width:100%;justify-content:flex-start;gap:15px;padding:0;flex:1}
-.app .pocket-current>div {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-#root .app .pocket-current>div button {background:#fffdf6;border:1px solid #c9b998;border-radius:9px;font-weight:600}
-#root .app .pocket-current>div button:last-child {background:#24201d;color:#fff5df;border-color:#24201d}
-.app .pocket-cover {display:grid;place-items:center;flex:none;width:47px;aspect-ratio: .71;color:#ffebc8;border-radius:2px 4px 4px 2px;box-shadow:1px 3px 5px #291e0d1a;overflow:hidden}
-.app .pocket-cover img {display:block;width:100%;height:100%;object-fit:cover}
-.app .pocket-current .pocket-cover {width:74px}
-.app .pocket-current span+span,.app .pocket-book span+span {display:grid;flex:1;gap:2px}
-.app .pocket-current strong,.app .pocket-book strong {font:600 1.15em/1.45 var(--ui-heading,serif);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.app .pocket-current strong {font-size:1.4em}
-.app .pocket-shelf article small,.app .pocket-progress {font-size:.92em;color:#665d4d}
-.app .pocket-progress {color:#6a4a29}
-#root .app .pocket-shelf h2 {font-size:1.15em;margin:24px 0 4px;line-height:1.5}
-.app .pocket-book {display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #c5ad7f47}
-#root .app .pocket-book>button:last-child {padding:7px 10px;border:1px solid #decfb5;border-radius:10px}
+#root .app .pocket-shelf button:focus-visible{outline:2px solid #8e7448;outline-offset:2px}
+.app .pocket-banner{
+ display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--rule);
+ padding:max(32px,env(safe-area-inset-top)) 0 17px;
+}
+.app .pocket-banner h1{font:600 1.6em/1.4 var(--ui-heading,serif);letter-spacing:-.02em;margin:0 auto 0 0;color:inherit}
+#root .pocket-shelf .pocket-banner button{font-size:.93em}
+#root .app .pocket-shelf .pocket-banner button:last-child{width:44px}
+.app .pocket-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:15px 0 18px}
+.app .pocket-actions{display:flex;gap:16px}
+#root .app .pocket-actions>button:first-child{padding-left:0}
+#root .app .pocket-search{
+ display:flex;align-items:center;gap:8px;width:min(50%,350px);min-width:0;margin:0;padding:0 12px;
+ background:var(--soft);color:var(--ui-muted);border:1px solid transparent;border-radius:6px
+}
+#root .app .pocket-search:focus-within{border-color:var(--ui-muted)}
+#root .app .pocket-search input{width:100%;min-width:0;min-height:44px;padding:4px 0;border:0;outline:none;box-shadow:none;font-size:14px;line-height:1.4;background:none;margin:0;color:var(--ink)}
+.app .pocket-search input::placeholder{font-size:13px;color:var(--ui-muted)}
+.app .pocket-current{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;position:relative;gap:24px;
+ padding:24px 30px;background:var(--soft);border-radius:8px;
+}
+.app .pocket-cover{
+ display:block;position:relative;flex:none;width:42px;aspect-ratio:.71;
+ border-radius:1px 3px 3px 1px;box-shadow:0 2px 3px #2118061a;overflow:hidden;
+}
+.app .pocket-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.cloth-cover{display:block;width:100%;height:100%;background:linear-gradient(90deg,#0003,transparent 6%,#0002 8%,#fff2 11%,transparent 18%,#fff1)}
+.cloth-cover::before{content:"";position:absolute;inset:20% 19% 70% 27%;border-block:1px solid #fff8dd99}
+.app .pocket-current .pocket-cover{width:83px}
+.book-caption{display:grid;min-width:0;gap:2px}
+.book-caption strong{font:600 1.08em/1.5 var(--ui-heading,serif);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pocket-current .book-caption strong{font-size:1.36em}
+.app .pocket-shelf article small,.app .pocket-progress{font-size:.93em;color:var(--ui-muted)}
+.app .pocket-current .pocket-progress{margin-bottom:5px}
+.app .pocket-primary{display:flex;align-items:center;gap:12px}
+#root .app .pocket-primary>button:first-child{padding-inline:24px;background:var(--ink);color:var(--cream);font-weight:600}
+.pocket-primary>button:first-child::after{content:"";position:absolute;inset:0}
+#root .app .pocket-primary>button+button{position:relative;padding-inline:12px}
+#root .app .pocket-shelf h2{font:600 1.07em/1.5 var(--ui-body,system-ui);margin:30px 0 0}
+#root .app .pocket-shelf h2 small{font-size:12px;font-weight:400;color:var(--ui-muted);margin-left:5px}
+.app .pocket-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+.app .pocket-book{display:flex;align-items:center;gap:8px;padding:15px 0;border-bottom:1px solid var(--rule);min-width:0}
+#root .app .pocket-book>button:first-child{flex:1;justify-content:flex-start;gap:14px;padding:0}
+#root .app .pocket-book>button:last-child{min-width:44px;font-size:13px;color:var(--ui-muted)}
+@media(hover:hover){
+ #root .app .pocket-shelf button:not(:disabled):hover{text-decoration:underline;text-underline-offset:4px}
+ #root .app .pocket-primary>button:first-child:not(:disabled):hover{text-decoration:none;opacity:.86}
+}
+@media(max-width:767px),(pointer:coarse) and (max-width:1180px){
+ .app .pocket-shelf{font-size:calc(13px * var(--font-scale,1))}
+ .app .pocket-banner{padding:max(14px,env(safe-area-inset-top)) 0 9px;gap:7px}
+ .app .pocket-banner h1{font-size:1.38em}
+ #root .app .pocket-search input{font-size:max(14px,1em)}
+}
+@media(max-width:700px){
+ .app .pocket-tools{display:block;margin:3px 0 16px}
+ .app .pocket-actions{justify-content:space-between;gap:4px;margin-bottom:5px}
+ #root .app .pocket-search{width:100%}
+}
+@media(max-width:800px){.app .pocket-list{grid-template-columns:minmax(0,1fr)}}
+.app .drawer .pocket-tools{display:block;margin-top:2px}
+#root .app .drawer .pocket-search{width:100%}
+.app .drawer .pocket-list{grid-template-columns:minmax(0,1fr)}
+.app .drawer .pocket-actions{justify-content:space-between;margin-bottom:6px}
+.app .pocket-shelf{container-type:inline-size}
+@container (max-width:560px){
+ .app .pocket-current{grid-template-columns:auto 1fr;gap:6px 18px;padding:18px}
+ .app .pocket-current .pocket-cover{grid-row:1/3;width:clamp(50px,21cqi,74px)}
+ .app .pocket-current .pocket-progress{margin:0}
+ .app .pocket-primary{gap:6px;flex-wrap:wrap}
+ #root .app .pocket-primary>button:first-child,#root .app .pocket-primary>button+button{padding-inline:clamp(7px,3cqi,16px)}
+ .app .pocket-book{padding:12px 0}
+ #root .app .pocket-book>button:last-child{font-size:12px}
+ .app .pocket-book .pocket-cover{width:36px}
+ #root .app .pocket-shelf h2{margin-top:22px}
+}
 .app .pocket-reading {line-height:var(--line-height,1.8);font-size:calc(15px * var(--reading-scale,1));word-break:keep-all;overflow-wrap:anywhere}
 .app .pocket-reading>div:first-child {display:flex;align-items:center;gap:12px;margin:12px 0}
 .app .pocket-reading :is(p,blockquote) {white-space:pre-wrap;line-height:inherit;font:inherit}
@@ -54,17 +102,13 @@
 #root .app .drawer .book-detail-tabs:has(button:nth-child(5)) {grid-template-columns:.7fr 1fr .85fr 1fr 1fr}
 @media (max-width:767px), (pointer:coarse) and (max-width:1180px) {
  #root .app .sheet-title {display:block;margin-right:auto;font:600 14px var(--ui-heading,serif)}
- #root .app .site-header .top-tools .pocket-shortcut {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;font-size:10px;line-height:1;padding:2px}
- #root .app .site-header .top-tools :is(.camera-align,[aria-label="도서관 활동"]) {display:none}
- #root .app .site-header .record-popover .pocket-menu-close {display:flex;align-self:flex-end}
- #root .app .site-header .top-tools {gap:5px}
+ #root .app .pocket-menu-head {display:flex;align-items:center;justify-content:space-between}
  #root .app .site-header .top-tools .gear-button {height:44px;width:44px;min-width:44px;min-height:44px}
  #root .app .movement-pad {left:max(10px,env(safe-area-inset-left))}
  #root .app .camera-controls {right:max(10px,env(safe-area-inset-right))}
  #root .app .drawer[data-sheet] .cast-tools {gap:5px}
  #root .app .drawer[data-sheet] .cast-tools button {padding-inline:8px}
  #root .app .drawer[data-sheet] .cast-canvas {height:clamp(245px,40dvh,450px)}
- #root .app .drawer[data-sheet] .reader-actions :is(button,.button) {padding:6px 9px}
  #root .app .drawer[data-sheet] .reading-record .reading-record-line {grid-template-columns:1.25fr 1fr 1fr}
  #root .app .drawer[data-sheet] .reading-record-line>label {min-width:0;grid-column:auto}
  #root .app .drawer[data-sheet] .reading-record-line :is(input,select) {padding-inline:5px;min-width:0;width:100%;text-overflow:ellipsis}
@@ -87,8 +131,9 @@
  #root .app .arrival-tools:has(.welcome:not(.welcome-collapsed)) {flex-direction:row;max-width:55vw}
  #root .app .arrival-tools .welcome:not(.welcome-collapsed) {max-height:23dvh}
  #root .app .drawer[data-sheet]:not([data-notebook]) .drawer-tools {top:28px}
- #root .app .drawer[data-sheet] .reader-actions {gap:6px}
- #root .app .pocket-shelf .pocket-actions {margin-block:4px}
+ #root .app .drawer .pocket-tools {display:flex;align-items:center;margin:3px 0 8px}
+ #root .app .drawer .pocket-tools .pocket-actions {gap:8px;margin:0}
+ #root .app .drawer .pocket-tools .pocket-search {width:46%;margin:0}
  #root .app .pocket-shelf .pocket-search {margin-bottom:8px}
  #root .app .movement-pad {bottom:max(10px,env(safe-area-inset-bottom))}
  #root .app .camera-controls {bottom:max(10px,env(safe-area-inset-bottom))}

@@ -13,7 +13,7 @@
   box-sizing:border-box;width:min(100%,var(--visual-width,100vw),760px)!important;
   height:var(--sheet-height)!important;max-height:none!important;min-height:0;max-width:none;
   margin:0 auto!important;translate:none!important;transform:none;
-  border-radius:21px 21px 0 0;border-bottom:0;
+  border-radius:15px 15px 0 0;border-bottom:0;
   padding:0 max(15px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));
   overflow:auto;overscroll-behavior:contain;scroll-padding:46px 0 22px;
   box-shadow:0 -10px 46px #1e1b122b;
@@ -27,14 +27,14 @@
   border:0;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;
   background:var(--sheet-paper);
  }
- #root .sheet-handle::after {content:"";width:44px;height:5px;border-radius:5px;background:currentColor;opacity:.36}
+ #root .sheet-handle::after {content:"";width:34px;height:4px;border-radius:5px;background:currentColor;opacity:.36}
  #root .sheet-handle:focus-visible {outline:2px solid currentColor;outline-offset:-3px;border-radius:12px}
  #root [data-sheet][data-resizing]>.sheet-handle::after {opacity:.8}
  #root [data-sheet] .panel-mover {display:none}
- #root [data-sheet] :is(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:max(16px,1em);max-width:100%}
+ #root [data-sheet] :is(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:max(14px,1em);max-width:100%}
  #root [data-sheet] :is(button,summary,label,.button) {font-size:calc(13px * var(--font-scale,1))}
- #root [data-sheet] h2 {font-size:calc(18px * var(--font-scale,1))}
- #root [data-sheet] h3 {font-size:calc(15px * var(--font-scale,1))}
+ #root [data-sheet] h2 {font-size:calc(16px * var(--font-scale,1))}
+ #root [data-sheet] h3 {font-size:calc(14px * var(--font-scale,1))}
  #root [data-sheet]>.drawer-tools {padding:0;margin:0;min-height:44px;justify-content:flex-end}
  #root [data-sheet]>.drawer-tools .notebook-title {font-size:14px}
  #root .drawer[data-sheet] .book-detail-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
@@ -46,7 +46,7 @@
  #root [data-sheet] :is(h2,h3,.eyebrow,.world-map-head) {touch-action:auto;cursor:auto}
  #root [data-sheet]>header {top:32px;padding-block:2px 9px}
  #root [data-sheet].dream-panel {--sheet-paper:#1d2c43}
- #root [data-sheet].manor-card:not([data-notebook]) {--sheet-paper:#1d1a18}
+ #root [data-sheet].manor-card:not([data-notebook]) {--sheet-paper:#1e1e1d}
  #root [data-sheet].world-map {gap:4px;overflow:auto;z-index:42}
  #root [data-sheet].world-map #floor-map-panel {min-height:170px}
  #root [data-sheet].world-map .map-canvas {touch-action:none;scroll-behavior:auto;overflow-anchor:none;scrollbar-gutter:auto}

@@ -1,0 +1,198 @@
+/* The same hierarchy follows a panel from the desktop into a touch sheet. */
+.app {
+ -webkit-tap-highlight-color:rgba(75,70,58,.09);
+ --control-type:calc(14px * var(--font-scale,1));
+ --control-note:calc(12px * var(--font-scale,1));
+ --tap:calc(44px * var(--ui-scale,1));
+}
+.app :is(.drawer,.world-map,.experience-dialog,.quiet-dialog,.record-popover) {font-family:var(--ui-body)}
+.app :is(.drawer,.world-map,.record-popover) button svg.lucide,
+.app .pocket-shelf button svg.lucide {width:17px;height:17px;stroke-width:1.7}
+.app .movable-panel:not([data-shifted])>.panel-mover .panel-reset,
+.app .drawer.panel-folded .reader-actions {display:none}
+#root .app .drawer .drawer-tools {
+ gap:3px;min-height:var(--tap);border:0;padding-block:0;margin-bottom:7px;
+}
+#root .app .drawer .drawer-tools button,
+#root .app .world-map-head button,
+#root .app .pocket-menu-head button {
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ background:transparent;border:0;box-shadow:none;color:var(--ink);
+ min-height:var(--tap);min-width:var(--tap);padding:4px;margin:0;line-height:1.4;
+}
+#root .app .drawer .drawer-tools .panel-drag-handle {justify-content:flex-start;padding-left:0}
+#root .app .drawer:not([data-shifted]) .drawer-tools .panel-reset,
+#root .app .world-map:not([data-shifted]) .world-map-head .panel-reset,
+#root .app .drawer.panel-folded .drawer-tools .drawer-resize {display:none}
+.app .drawer-tools .panel-drag-handle span,.app .drawer .notebook-title {font-size:var(--control-type);font-weight:600;letter-spacing:normal}
+#root .app .drawer:not(.panel-folded) .drawer-tools .reader-actions{
+ position:static;display:flex;align-items:center;justify-content:flex-start;
+ background:none;margin:0;gap:8px;padding:0;flex:0 1 auto;border:0;box-shadow:none;
+}
+#root .app .drawer .reader-actions button{width:auto;flex:none;font-size:var(--control-type);white-space:nowrap}
+#root .app .drawer .reader-actions .shelf-return{text-decoration:none}
+#root .app .drawer .drawer-tools :is(.drawer-close,.drawer-resize){flex:none}
+#root .app .drawer .reader-summary{
+ margin:2px 0 5px;align-items:baseline;gap:3px 10px;font-size:var(--control-note);
+}
+#root .app .drawer .reader-summary .record-save-status {
+ color:var(--ui-muted);background:none;padding:0;margin:0;border:0;font-size:var(--control-note)
+}
+#root .app .drawer .reader-summary h2{line-height:1.45}
+#root .app .drawer .record-submit button.accent,
+#root .app .drawer .editor-buttons button.accent,
+#root .app .drawer .shelf-heading button.accent {
+ background:var(--ink);color:var(--cream);border:1px solid var(--ink);border-radius:6px;box-shadow:none;
+ padding:7px 16px;min-height:var(--tap);font-size:var(--control-type)
+}
+#root .app .drawer .record-submit button{transition:none}
+#root .app .drawer[data-notebook] .drawer-tools .notebook-title{margin-right:auto}
+#root .app .drawer .notebook-switch button{
+ background:none;color:var(--ui-muted);border:1px solid transparent;box-shadow:none;
+ font-size:var(--control-type);min-height:var(--tap)
+}
+#root .app .drawer .notebook-switch button[aria-pressed=true]{
+ background:var(--soft);color:var(--ink);font-weight:600;border-color:var(--rule)
+}
+#root .app .pocket-reading .reading-preferences{
+ margin-top:16px;padding:4px 0;background:none;border-radius:0;border:0;border-top:1px solid var(--rule)
+}
+#root .app .drawer .pocket-reading .reading-preferences summary{font:var(--control-type)/1.5 var(--ui-body);color:var(--ui-muted);min-height:44px;padding:12px 0}
+#root .app .drawer .record-submit button:disabled {background:var(--soft);border-color:var(--rule);color:var(--ui-muted);opacity:1}
+#root .app .drawer .record-submit span{font-size:var(--control-note)}
+#root .app .drawer .record-submit{border-color:var(--rule)}
+#root .app .drawer .reader-actions button:last-child{color:var(--ui-muted)}
+#root .app .drawer .drawer-tools button:disabled{opacity:.55}
+
+/* Section navigation is marked by a rule. Filled controls commit an action. */
+#root .app :is(.book-detail-tabs,.editor-steps,.settings-tabs,.activity-tabs,.shelf-actions,.map-tabs){
+ background:none;padding:0;border-radius:0;border:0;border-bottom:1px solid var(--rule);
+ gap:0 5px;box-shadow:none;margin:0 0 15px;
+}
+#root .app :is(.book-detail-tabs,.editor-steps,.settings-tabs,.activity-tabs,.shelf-actions,.map-tabs)>button{
+ background:transparent;color:var(--ui-muted);box-shadow:none;
+ border:0;border-bottom:2px solid transparent;border-radius:0;
+ font-size:var(--control-type);font-weight:400;line-height:1.4;
+ margin:0;padding:4px 2px;min-height:var(--tap);min-width:0;justify-content:center;
+}
+#root .app :is(.book-detail-tabs,.editor-steps,.settings-tabs,.activity-tabs,.shelf-actions,.map-tabs)>button:is([aria-pressed=true],[aria-selected=true]){
+ background:none;color:var(--ink);border-bottom-color:currentColor;font-weight:600;
+}
+#root .app .settings-tabs,#root .app .shelf-actions,#root .app .activity-tabs{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;
+}
+#root .app .shelf-actions:not(:has(button:nth-child(3))){grid-template-columns:1fr 1fr}
+#root .app .miniature-settings .choice-row{gap:6px}
+#root .app .miniature-settings .choice-row button{
+ background:transparent;box-shadow:none;border:1px solid var(--rule);color:var(--ink);padding:6px;
+}
+#root .app .miniature-settings .choice-row button:is(.chosen,[aria-pressed=true]){
+ background:var(--soft);border-color:currentColor;font-weight:600
+}
+#root .app .activity-ledger{border-color:var(--rule)}
+#root .app .activity-ledger>button{
+ border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:12px 2px;background:none;box-shadow:none;
+}
+#root .app .activity-ledger>button small{font-size:var(--control-note);color:var(--ui-muted)}
+.app .drawer .shelf-count{color:var(--ui-muted);font-size:var(--control-type)}
+#root .app .world-map .map-zoom-tools button{
+ border:0;border-radius:5px;background:var(--soft);color:var(--ink);box-shadow:none;min-width:44px;min-height:44px;font-size:var(--control-type)
+}
+.app .world-map .world-map-head strong,.app .pocket-menu-head strong {font-size:var(--control-type);font-weight:600}
+#root .app .world-map .map-location {color:var(--ui-muted);font-size:var(--control-note)}
+#root .app .world-map .map-tabs {margin-bottom:0}
+#root .app .world-map .map-zoom-tools{background:none;color:var(--ink)}
+#root .app .world-map .map-directory{border-color:var(--rule)}
+#root .app .shelf-spine .spine-title{white-space:nowrap;line-height:1.25;max-width:100%}
+
+/* Keep the view clear around the character. */
+#root .app .site-header .top-tools{
+ display:flex;align-items:center;background:#201f1eef;border:none;box-shadow:0 2px 12px #1514121c;
+ border-radius:10px;padding:2px 5px;gap:1px
+}
+#root .app .site-header .top-tools .gear-button{
+ display:flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);
+ background:none;border:0;box-shadow:none;color:var(--cream);font:500 var(--control-type) var(--ui-body);border-radius:6px;padding:0
+}
+#root .app .site-header .top-tools .gear-button:is(.shelf-shortcut,.note-shortcut){width:auto;min-width:var(--tap);padding-inline:10px}
+#root .app .site-header .top-tools .gear-button[aria-expanded=true]{background:#ffffff21}
+#root .app .site-header .top-tools svg{width:18px;height:18px;stroke-width:1.7}
+#root .app .site-header .top-tools .note-shortcut{margin-right:5px;position:relative}
+#root .app .note-shortcut::after{content:"";position:absolute;right:-3px;height:15px;border-right:1px solid #fff4}
+#root .app .site-header .record-popover:not([hidden]){gap:0}
+#root .app .site-header .record-popover>button{
+ background:transparent;border:0;border-top:1px solid var(--rule);border-radius:0;
+ box-shadow:none;color:var(--ink);justify-content:flex-start;padding-inline:4px;min-height:var(--tap);font-size:var(--control-type)
+}
+#root .app .site-header .record-popover[hidden]{display:none}
+#root .app .pocket-menu-head button{width:var(--tap);flex:none}
+#root .app .pocket-menu-head strong{white-space:nowrap}
+#root .app .arrival-tools .welcome{
+ display:flex;align-items:center;padding:4px 4px 4px 14px;border:0;box-shadow:none;
+ background:var(--cream);border-radius:8px;gap:5px;max-width:min(324px,90vw)
+}
+#root .app .arrival-tools .welcome p{font-size:var(--control-note);margin:0;color:var(--ink);line-height:1.5;word-break:keep-all}
+#root .app .arrival-tools .welcome button{
+ display:grid;place-items:center;min-height:44px;width:44px;padding:0;flex:none;background:none;border:0;box-shadow:none;color:var(--ink)
+}
+#root .app .arrival-tools .factory-guide-trigger,#root .app .room-badge{
+ border:none;box-shadow:none;border-radius:7px;background:#22211fe6;color:var(--cream);font-size:var(--control-note)
+}
+#root .app .room-badge{width:max-content;padding:6px 12px}
+#root .app .arrival-tools .factory-guide-trigger{min-height:var(--tap);padding:6px 12px}
+#root .app .camera-toolbar button,#root .app .button-pad button{
+ border:none;border-radius:8px;box-shadow:none;background:#22211fe3;color:var(--cream)
+}
+#root .app .button-pad button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#root .app .camera-toolbar button{min-width:44px;min-height:44px}
+#root .app .camera-menu{background:var(--cream);color:var(--ink);border-color:var(--rule)}
+#root .app .camera-menu button:not(.sheet-handle){
+ background:transparent;box-shadow:none;border:1px solid var(--rule);border-radius:6px;
+ color:var(--ink);min-height:var(--tap);font-size:var(--control-type);
+}
+#root .app .camera-menu header button{border:0;width:var(--tap)}
+#root .app .camera-menu .camera-mode-options button[aria-pressed=true]{background:var(--soft);border-color:currentColor}
+#root .app .camera-menu :is(p,small){font-size:var(--control-note);color:var(--ui-muted)}
+#root .app .camera-menu>button:last-of-type:not(.sheet-handle){border:0;padding-inline:0;font-weight:500}
+.camera-menu .camera-touch-tip{display:none}
+@media(hover:hover){
+ #root .app .drawer .drawer-tools button:not(:disabled):hover,
+ #root .app .site-header .record-popover>button:hover,
+ #root .app .activity-ledger>button:hover,
+ #root .app :is(.book-detail-tabs,.editor-steps,.settings-tabs,.activity-tabs,.shelf-actions,.map-tabs)>button:hover{background:var(--soft);color:var(--ink)}
+ #root .app .site-header .top-tools .gear-button:hover{background:#ffffff1f}
+}
+@media(max-width:767px),(pointer:coarse) and (max-width:1180px){
+ .app{--control-type:calc(13px * var(--font-scale,1))}
+ #root .app .site-header:has(.record-popover[data-sheet]) .top-tools{display:none}
+ .camera-menu .camera-desk-tip{display:none}
+ .camera-menu .camera-touch-tip{display:block}
+ #root .app .drawer .drawer-tools{gap:1px;margin-bottom:2px}
+ #root .app .drawer .drawer-tools:has(.shelf-return) :is(.sheet-title,.notebook-title){display:none}
+ #root .app .drawer:not(.panel-folded) .drawer-tools .reader-actions{width:auto;order:0;gap:0;flex:1;justify-content:space-between}
+ #root .app .drawer .drawer-tools:not(:has(.shelf-return)) .reader-actions{flex:0 1 auto}
+ #root .app :is(.book-detail-tabs,.settings-tabs,.editor-steps,.shelf-actions,.activity-tabs,.map-tabs){gap:0 2px;margin-bottom:10px}
+ #root .app :is(.book-detail-tabs,.editor-steps,.settings-tabs,.activity-tabs,.shelf-actions,.map-tabs)>button{font-size:var(--control-note)}
+ #root .app .drawer .book-detail-tabs button{letter-spacing:-.02em}
+ #root .app :is(.drawer,.experience-dialog,.quiet-dialog,.world-map) :is(input,textarea)::placeholder{font-size:13px}
+ #root .app .drawer .miniature-settings .choice-row button{font-size:var(--control-note)}
+ #root .app .drawer .record-content :is(label,small){font-size:var(--control-note)}
+ #root .app .drawer .book-editor-layout .edit-grid{gap:10px}
+ #root .app .drawer .book-editor-layout .shelf-return{margin-block:0}
+ #root .app .drawer .shelf-heading{margin:5px 0 10px}
+ #root .app .drawer .editor-info-title{font-size:var(--control-type)}
+ #root .app .drawer .record-save-status{font-size:var(--control-note)}
+ #root .app [data-sheet] :is(.cafe-magazine-sheet h4,.menu-paper h3,.cafe-sign-reader .read-text,.menu-expanded p){
+  font-size:calc(16px * var(--reading-scale,1));line-height:1.6
+ }
+ #root .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(input:not([type=checkbox],[type=radio]),select,textarea){
+  font-size:calc(14px * var(--font-scale,1));line-height:1.55
+ }
+ /* Avoid a viewport jump on focus in iOS WebKit. */
+ @supports (-webkit-touch-callout:none){
+  #root .app .pocket-search input,
+  #root .app :is(.drawer,.experience-dialog,.quiet-dialog) :is(input:not([type=checkbox],[type=radio]),select,textarea){
+   font-size:max(16px,calc(14px * var(--font-scale,1)))
+  }
+ }
+}

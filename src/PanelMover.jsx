@@ -11,6 +11,7 @@ export default function PanelMover({name='상호작용 창',compact=false,foldab
  const place=next=>{
   const el=panel.current;if(!el||el.hasAttribute('data-notebook')||el.hasAttribute('data-sheet'))return
   offset.current=clampPanelOffset(el.getBoundingClientRect(),offset.current,next,viewport())
+  el.toggleAttribute('data-shifted',Math.abs(offset.current.x)+Math.abs(offset.current.y)>1)
   el.style.translate=`${offset.current.x}px ${offset.current.y}px`
   positions.set(name,{...offset.current})
  }

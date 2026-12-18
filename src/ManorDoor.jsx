@@ -2,7 +2,7 @@ import React,{useState} from 'react'
 import {backup,call,cleanKey,download,randomKey,remember,remembered,pinProof,startManor,validKey} from './manorAccess.js'
 import {report} from './AccountSync.jsx'
 import {reducedMotion} from './interfacePreferences.js'
-import {SheetHandle} from './mobile/SheetHandle.jsx'
+import {SheetHandle,compactScreen} from './mobile/SheetHandle.jsx'
 import DisplayOptions from './mobile/DisplayOptions.jsx'
 import {entryMethod} from './mobile/rememberLogin.js'
 import {PasswordFields,usePasswordLogin} from './mobile/PasswordFields.jsx'
@@ -37,27 +37,26 @@ export function ManorSky(){
   <img className="launch-backdrop" src={manorArt.landscape} alt="" fetchPriority="high"/>
  </picture>
 }
-export function ManorFrame(){
- return <div className="launch-border" aria-hidden="true"><i/><i/><i/><i/></div>
-}
 export function Brand(){
  return <div className="launch-brand" lang="fr">
-  <div className="gilt" aria-hidden="true"><i/></div>
-  <h1>MA PETITE<br/><strong>BIBLIOTHÈQUE</strong></h1>
-  <p>UN MONDE ENTRE LES PAGES</p>
+  <h1><span>MA PETITE</span> <strong>BIBLIOTHÈQUE</strong></h1>
  </div>
 }
-function InvitationButton({direct=false,onClick,children}){
- return <button type="button" className={direct?'direct-library':'enter-manor'} onClick={onClick}>
-  <svg viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true">
-   <path d="M12 1H308Q310 10 319 12V52Q310 54 308 63H12Q10 54 1 52V12Q10 10 12 1Z"/>
-   <path d="M15 5H305Q307 12 315 15V49Q307 52 305 59H15Q13 52 5 49V15Q13 12 15 5Z"/>
-  </svg>
-  <span>{children}</span>
- </button>
-}
-export function Desk(){
- return <div className="arrival-desk" aria-hidden="true"><div className="taper"/><div className="folio"><i/><i/></div><div className="nib">❧</div></div>
+
+// The first action follows the reading or exploration layout, including tab order.
+function EntryActions({enter}){
+ const compact=React.useMemo(()=>matchMedia(compactScreen),[])
+ const [readingFirst,setReadingFirst]=useState(compact.matches)
+ React.useEffect(()=>{
+  const update=()=>setReadingFirst(compact.matches)
+  compact.addEventListener('change',update)
+  return ()=>compact.removeEventListener('change',update)
+ },[compact])
+ return [readingFirst,!readingFirst].map(direct=>
+  <button key={String(direct)} type="button" className={direct?'direct-library':'enter-manor'} onClick={()=>enter(direct)}>
+   {direct?'서가·기록 바로 열기':'저택에 입장하기'}
+  </button>
+ )
 }
 export default function ManorDoor({db,enter}){
  useVisualViewport()
@@ -143,16 +142,14 @@ export default function ManorDoor({db,enter}){
  const option=(to,title,detail)=><button type="button" className="door-option" onClick={to==='guest'?guest:()=>switchTo(to)}><strong>{title}</strong><span>{detail}</span></button>
  if(op==='shared')return <React.Suspense fallback={<main className="game-launch" role="status">공유 서가를 열고 있습니다…</main>}><SharedShelf db={db} back={()=>switchTo('access')}/></React.Suspense>
  return <main className="game-launch manor-door" data-reduce-motion={reducedMotion()}>
- <ManorSky/><ManorFrame/>
+ <ManorSky/>
  <header className="launch-header">
-  <div className="ex-libris" lang="fr"><img src={art+'ex-libris.svg'} alt=""/><span>MA PETITE <br/>BIBLIOTHÈQUE</span></div>
-  {!op&&!busy&&!created&&<DisplayOptions compact/>}
+  {!op&&!busy&&!created?<DisplayOptions compact/>:<span lang="fr">MA PETITE BIBLIOTHÈQUE</span>}
  </header>
- {busy?<section className="manor-card" role="status"><Desk/><p>{busy}</p></section>:created?<section className="manor-card"><SheetHandle/><RecoveryCard value={created.key} done={()=>finish(created.auth)}/>{error&&<p role="alert">{error}</p>}</section>:!op?<section className="invitation">
+ {busy?<section className="manor-card" role="status"><p>{busy}</p></section>:created?<section className="manor-card"><SheetHandle/><RecoveryCard value={created.key} done={()=>finish(created.auth)}/>{error&&<p role="alert">{error}</p>}</section>:!op?<section className="invitation">
  <Brand/>
  <div className="invitation-actions">
-  <InvitationButton onClick={()=>entry(false)}>저택에 입장하기</InvitationButton>
-  <InvitationButton direct onClick={()=>entry(true)}>서가·기록 바로 열기</InvitationButton>
+  <EntryActions enter={entry}/>
   {db&&<div className="invitation-links">
    <button className="door-link" aria-label="이전 기록 이어가기" onClick={()=>switchTo('access')}>기록 이어가기</button>
    {ready&&<button className="door-link" aria-label="새 도서관 만들기" onClick={()=>switchTo('create')}>새 도서관</button>}
@@ -194,7 +191,7 @@ export default function ManorDoor({db,enter}){
  {op==='login'&&<button className="door-link" onClick={()=>switchTo('access')}>다른 기기 연결 · 번호 재설정</button>}
  {quick&&op!=='access'&&<button className="door-link" onClick={guest}>로그인 없이 이 기기의 서가 열기</button>}
  </section>}
- <footer className="launch-footer"><span lang="fr">UNE INVITATION</span><span>당신을 위한 한 권의 세계</span></footer></main>
+ </main>
 }
 
 export function RecoveryInput({value,setValue}){

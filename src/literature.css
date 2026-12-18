@@ -48,7 +48,7 @@
 @media(max-width:600px){
  .drawer .reader-actions{padding:0;margin-bottom:8px;grid-template-columns:1.1fr 1fr}
  .drawer .reader-actions button{padding-inline:4px;font-size:13px}
- .drawer .reader-actions svg{display:none}
+
  .drawer .analysis-assistant .analysis-buttons{grid-template-columns:minmax(0,1fr)}
  .app .drawer .book-detail-tabs{gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
  .app .drawer .book-detail-tabs button{padding-inline:1px;font-size:13px}

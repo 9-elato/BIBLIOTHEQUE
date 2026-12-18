@@ -1,6 +1,6 @@
 import NotebookSpread from './NotebookSpread.jsx'
 import React,{useState} from 'react'
-import {Bookmark,Check,Save} from 'lucide-react'
+import {Bookmark} from 'lucide-react'
 import {STATUSES} from './data.js'
 import {STAR_RATINGS} from './bookMetadata.js'
 import {editFields,positionInBook,readingChanges,readingFields,statusPatch} from './recordWorkflow.js'
@@ -70,7 +70,7 @@ export default function ReadingRecord({book,entry,editable,onSave,expanded}){
   </div>
   <div className="record-submit">
    <span role="status">{notice||(changed||draft.blocked?draft.status:'')}</span>
-   <button type="submit" className="accent" disabled={busy||!editable||!changed||Boolean(conflicts.length)}>{notice?<Check size={16}/>:<Save size={16}/>}{busy?'저장 중…':'독서 기록 저장'}</button>
+   <button type="submit" className="accent" disabled={busy||!editable||!changed||Boolean(conflicts.length)}>{busy?'저장 중…':'독서 기록 저장'}</button>
   </div>
  </form>
 }
