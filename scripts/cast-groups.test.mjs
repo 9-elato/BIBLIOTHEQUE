@@ -6,13 +6,24 @@ import {visible} from '../src/literaryData.js'
 import {saveVolume,groupView} from '../src/workGroups.js'
 import {readFileSync} from 'node:fs'
 
-test('the 92 portraits have stable IDs and stay inside their original image sheets',()=>{
- assert.equal(portraits.length,92)
- assert.equal(portraitById.size,92)
+test('the 212 portraits have stable IDs and stay inside their original image sheets',()=>{
+ assert.equal(portraits.length,212)
+ assert.equal(portraitById.size,212)
  for(const [key,[width,height]] of Object.entries(sheets)){
-  const image=readFileSync(new URL('../public/cast/'+key+'.png',import.meta.url))
-  assert.equal(image.readUInt32BE(16),width)
-  assert.equal(image.readUInt32BE(20),height)
+  const clay=key.startsWith('karamazov')
+  const image=readFileSync(new URL('../public/cast/'+key+(clay?'.webp':'.png'),import.meta.url))
+  if(clay){
+   assert.equal(image.toString('ascii',8,16),'WEBPVP8X')
+   assert.equal(image.readUIntLE(24,3)+1,width)
+   assert.equal(image.readUIntLE(27,3)+1,height)
+   assert.ok(image[20]&16,'transparency preserved')
+   const faces=portraits.filter(p=>p.sheet===key)
+   assert.equal(faces.length,10)
+   faces.forEach((p,i)=>{assert.equal(p.id,key+'-'+(i+1));assert.equal(p.page,Number(key.slice(-2))-1);assert.equal(p.format,'webp')})
+  }else{
+   assert.equal(image.readUInt32BE(16),width)
+   assert.equal(image.readUInt32BE(20),height)
+  }
   for(const {sheet,x,y,w,h,label} of portraits){
    if(sheet===key)assert.ok(label&&x>=0&&y>=0&&w>0&&h>0&&x+w<=width&&y+h<=height)
   }

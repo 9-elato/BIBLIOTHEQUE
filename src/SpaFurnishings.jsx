@@ -103,7 +103,7 @@ export function SaunaDetails(){
   glass.current.material.opacity=.08+.54*Math.min(1,(Date.now()-visit.glassWiped)/12500)
  })
  return <>
-  <group position={[9.25,1.39,8.74]} onClick={e=>open(e,'hourglass')}>
+  <group position={[4.95,1.39,8.93]} onClick={e=>open(e,'hourglass')}>
    <B s={[1.13,.11,.34]} c={wood}/>
    <Disc p={[-.27,.49,0]} r={.22} h={.08} c={cream} turn={Math.PI/2}/>
    {Array.from({length:11},(_,i)=><group key={i} position={[-.27,.49,.051]} rotation={[0,0,(i-5)*.36]}>
@@ -120,12 +120,12 @@ export function SaunaDetails(){
    </group>
    <SpaPlaque text="모래시계" position={[0,-.18,.1]} width={.96} station="hourglass"/>
   </group>
-  <Disc p={[9.83,.24,9.18]} r={.21} h={.42} c="#97673f"/>
-  <group position={[9.83,.54,9.18]} rotation={[0,0,-.94]}><Disc p={[0,0,0]} r={.032} h={.68} c="#c49c6d"/></group>
-  <mesh ref={glass} position={[9.23,1.76,12.52]} onClick={e=>open(e,'glass')}>
+  <Disc p={[6.98,.24,9.18]} r={.21} h={.42} c="#97673f"/>
+  <group position={[6.98,.54,9.18]} rotation={[0,0,-.94]}><Disc p={[0,0,0]} r={.032} h={.68} c="#c49c6d"/></group>
+  <mesh ref={glass} position={[5.38,1.76,12.52]} onClick={e=>open(e,'glass')}>
    <planeGeometry args={[2.78,2.38]}/><meshStandardMaterial color="#c8e1e0" transparent roughness={.19} depthWrite={false}/>
   </mesh>
-  <SpaPlaque text="김 서린 창" position={[9.52,1.44,12.55]} station="glass"/>
+  <SpaPlaque text="김 서린 창" position={[5.62,1.44,12.55]} station="glass"/>
   <group position={[12.03,0,7.12]} onClick={e=>open(e,'snacks')}>
    <Soft p={[0,.54,0]} s={[.91,.12,.75]} r={.052} c={wood}/><B p={[0,.25,0]} s={[.61,.5,.52]} c="#725032"/>
    <Disc p={[-.19,.617,0]} r={.21} h={.03} c={cream}/>
@@ -134,20 +134,14 @@ export function SaunaDetails(){
    {visit.cups.snacks&&<group position={[.21,.611,.15]}><CafeDrinkModel drink={visit.cups.snacks}/></group>}
    <SpaPlaque text="식혜와 구운 계란" position={[0,.39,.395]} width={.81} station="snacks"/>
   </group>
-  <group position={[8.14,0,16.47]}><Soft p={[0,.145,0]} s={[.78,.29,.39]} c={wood} r={.07}/>
+  <group position={[6.49,0,16.47]}><Soft p={[0,.145,0]} s={[.78,.29,.39]} c={wood} r={.07}/>
    {SPA_MENU.refreshment.slice(0,2).map((drink,i)=><group key={i} position={[i*.3-.15,.3,0]} scale={.82}><CafeDrinkModel drink={drink}/></group>)}
   </group>
   <StaticBatch>
-   {Array.from({length:14},(_,i)=><B key={i} p={[7.6+i*.232,1.845,8.656]} s={[.014,3.6,.009]} c="#976f47"/>)}
-   {[.26,.83,1.43,2.03,2.63,3.23].map(y=><B key={y} p={[7.53,y,10.42]} s={[.07,.018,3.51]} c="#956f4b"/>)}
-   {Array.from({length:6},(_,i)=><B key={i} p={[7.65+i*.174,.572,10.4]} s={[.157,.034,2.77]} c={i%2?'#ab8054':'#ba8f61'}/>)}
-   {Array.from({length:6},(_,i)=><B key={i} p={[7.605,.83+i*.14,10.4]} s={[.052,.115,2.77]} c="#b48a5b"/>)}
-   {Array.from({length:48},(_,i)=><mesh key={i} position={[7.92+(i*.67)%2.49,.84+(i*13.69)%1.97,12.536]} scale={[.022,.041,.014]}><sphereGeometry args={[1,5,4]}/><meshStandardMaterial color="#d1e3e7" roughness={.1}/></mesh>)}
+   {/* Condensation on the glass sits in front of the tiled room. */}
+   {Array.from({length:48},(_,i)=><mesh key={i} position={[4.07+(i*.67)%2.49,.84+(i*13.69)%1.97,12.536]} scale={[.022,.041,.014]}><sphereGeometry args={[1,5,4]}/><meshStandardMaterial color="#d1e3e7" roughness={.1}/></mesh>)}
   </StaticBatch>
-  {[16.28,19.58].map(z=><group key={z} position={[8.95,2,z]}>
-   <mesh><torusGeometry args={[1.36,.11,8,34,Math.PI]}/><meshStandardMaterial color={wood}/></mesh>
-   {[-1,1].map(d=><B key={d} p={[d*1.36,-1,0]} s={[.22,2,.18]} c={wood}/>)}
-  </group>)}
+
  </>
 }
 export function SpaTray(){

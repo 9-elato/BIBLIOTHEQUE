@@ -1,6 +1,7 @@
 import {seasonProfile,autumnTreeColor} from './seasonPalette.js'
 import React from 'react'
 import {roomFurniture,furnitureTransform} from './mapFurniture.js'
+import {gardenPaths,groves} from './spaGardenPlan.js'
 import {GARDEN_BENCHES,GARDEN_BEDS,GARDEN_TREES} from './gardenLayout.js'
 
 const bookColors=['#899675','#c2ac7d','#a48b77','#d7cba9']
@@ -26,6 +27,10 @@ export function Furniture({item:f}){
   drawing=<>{box(w,d,{rx:Math.min(w,d)*.08,className:type==='display'?'map-display':'map-wood'})}{box(w*.86,d*.76,{rx:Math.min(w,d)*.05,className:'map-tabletop'})}{type==='desk'?<><rect x={-w*.16} y={-d*.2} width={w*.25} height={d*.4} className="map-paper"/><path d={`M${-w*.035} ${-d*.2}v${d*.4}`}/><circle cx={w*.33} cy={-d*.18} r={Math.min(w,d)*.12} className="map-brass"/></>:type==='record'?<circle r={Math.min(w,d)*.32} fill="#797964"/>:Array.from({length:type==='display'?4:type==='counter'?3:1},(_,i)=><circle key={i} cx={w*(i-(type==='display'?1.5:type==='counter'?1:0))*.22} cy="0" r={Math.min(w,d)*.15} className="map-cup"/>)}</>
  }else if(type==='fireplace')drawing=<>{box(w,d,{className:'map-stone'})}{box(w*.65,d*.62,{fill:'#8e7c60'})}<path d={`M${-w*.18} ${d*.22}Q${-w*.32} 0 0 ${-d*.3}Q${-w*.04} 0 ${w*.12} ${-d*.14}Q${w*.35} ${d*.12} ${w*.18} ${d*.22}Z`} fill="#dcb56c" stroke="none"/></>
  else if(type==='plant'||type==='planter')drawing=<><circle r={Math.min(w,d)*.4} className="map-pot"/>{Array.from({length:6},(_,i)=><ellipse key={i} cx={w*.18} cy="0" rx={w*.27} ry={d*.12} transform={`rotate(${i*60})`} className={type==='planter'?'map-herb':'map-leaf'}/>)}<circle r={Math.min(w,d)*.1} fill="#859263" stroke="none"/></>
+ else if(type==='pond'&&f.outline){
+  const points=f.outline.map(p=>p.join(',')).join(' ')
+  drawing=<><polygon points={points} className="map-pool-rim" transform="scale(1.11)"/><polygon points={points} className="map-pool" style={{fill:f.tint}}/></>
+ }
  else if(type==='fountain'||type==='pond')drawing=<><ellipse rx={w/2} ry={d/2} className="map-pool-rim"/><ellipse rx={w*.4} ry={d*.4} className="map-pool" style={f.tint?{fill:f.tint}:undefined}/>{type==='fountain'&&<><circle r={w*.18} className="map-stone"/><circle r={w*.065} className="map-pool"/></>}</>
  else if(type==='bed')drawing=<>{box(w,d,{rx:.13,className:'map-wood'})}{box(w*.9,d*.91,{rx:.16,className:'map-linen'})}<rect x={-w*.42} y={-d*.42} width={w*.27} height={d*.37} rx=".13" className="map-seat"/><rect x={-w*.42} y={d*.05} width={w*.27} height={d*.37} rx=".13" className="map-seat"/><path d={`M${w*.22} ${-d*.44}v${d*.88}`} className="map-blanket"/></>
  else if(type==='screen')drawing=<>{box(w,d,{fill:'#8a938b'})}<path d={`M${-w} ${-d/2}h${w*2}M${-w} ${d/2}h${w*2}`}/></>
@@ -37,9 +42,15 @@ export function Furniture({item:f}){
  return <g data-map-fixture={f.id} className={'map-fixture map-fixture-'+type} transform={`translate(${f.x} ${f.z}) rotate(${-(f.turn||0)*180/Math.PI})`}>{drawing}</g>
 }
 
-export default function MapIllustration({room,stackLayout}){
+export default function MapIllustration({room,stackLayout,season}){
  const source=roomFurniture(room,stackLayout)
- return source&&<g className="map-art" transform={furnitureTransform(room,source)}>{source.items.map(f=><Furniture key={f.id} item={f}/>)}</g>
+ return source&&<g className="map-art" transform={furnitureTransform(room,source)}>
+  {room.id==='spa-garden'&&<>
+   {gardenPaths.map((path,i)=><polyline key={i} points={path.map(p=>p.join(',')).join(' ')} stroke="#ccbda2" fill="none" strokeWidth=".53" strokeLinecap="round" strokeLinejoin="round" opacity=".58"/>)}
+   {groves.map(([x,z,r],i)=><PlanTree key={i} x={x} y={z+.29} size={r*.39} season={season}/>)}
+  </>}
+  {source.items.map(f=><Furniture key={f.id} item={f}/>)}
+ </g>
 }
 
 export function PlanTree({x,y,size=1,season='none'}){return <g transform={`translate(${x} ${y}) scale(${size})`} className="map-tree"><ellipse cy=".7" rx="1.7" ry=".43" fill="#899568" opacity=".15"/><path d="M-.17.8.02-1.9M0-.2l-1-1.2M.04-.7l1.1-1.3" fill="none" stroke="#8c865b" strokeWidth=".14"/><path d="M-1.8-1.2C-2.7-1.9-2-2.7-1.3-2.8C-1.5-3.7-.4-4 .2-3.5C1-4.1 2-3.3 1.7-2.6C2.6-2.1 2.1-1 1.3-1C.4-.2-.7-.6-1.2-1Z" fill={season==='spring'?'#eab5c9':season==='autumn'?autumnTreeColor(x%3-1):season==='winter'?'#b9cabe':seasonProfile(season).leaf} opacity={season==='winter'&&x%2===0?0:.85}/><path d="M-1.6-2.2Q-.6-3.5.6-2.7T1.5-1.5" fill="none" stroke="#aeba80" strokeWidth=".45" opacity=".4"/></g>}

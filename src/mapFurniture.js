@@ -154,9 +154,9 @@ export function roomFurniture(room,stackLayout={}){
   item('spa-onsen','pond',SPA_ONSEN.x,SPA_ONSEN.z,SPA_ONSEN.rx*2,SPA_ONSEN.rz*2),
  ],[.04,.05,.1,.05])
  if(name==='온천 수영장')return furniture(room.space,[rectItem(SPRING_DRY_BENCH.id,'sofa',SPRING_DRY_BENCH.rect,{seats:2,turn:-Math.PI/2}),...SPA_FIXTURES.filter(f=>f.id.startsWith('spa-pool-')).map(f=>rectItem(f.id,f.id.includes('lounger')?'bed':f.id.endsWith('linen')?'shelf':'table',f.rect))],[0,0,0,0])
- if(name==='숲 노천탕')return furniture(room.space,GARDEN_BATHS.map(b=>item(b.seat.id,'pond',b.x,b.z,2*b.rx,2*b.rz,{tint:b.tint})),[0,0,0,0])
+ if(name==='숲 노천탕')return furniture(room.space,GARDEN_BATHS.map(b=>item(b.seat.id,'pond',b.x,b.z,2*b.rx,2*b.rz,{tint:b.tint,outline:b.outline})),[0,0,0,0])
  if(name==='온천 숲 데크')return furniture(room.space,[...SPA_FIXTURES.filter(f=>f.id.startsWith('spa-deck-')||f.id==='spa-pavilion'||f.id==='spa-garden-bench').map(f=>rectItem(f.id,f.id.includes('lounger')?'bed':f.id.includes('table')?'table':f.id.endsWith('linen')?'shelf':'chair',f.rect)),item('spa-parasol','plant',26,24,1.7,1.7)],[0,0,0,0])
- if(id==='spa-clay')return furniture(room.space,[item('spa-clay-mat','cushion',8.65,17.9,1.7,2.7)],[.02,.02,.02,.02])
+ if(id==='spa-clay')return furniture(room.space,[item('spa-clay-mat','cushion',4.53,17.9,1.7,2.7)],[.02,.02,.02,.02])
  if(id?.startsWith('spa-')&&SPA_ROOMS.some(r=>'spa-'+r.id===id))return furniture(room.space,SPA_FIXTURES.filter(f=>f.id.startsWith(id==='spa-dry'?'spa-dry':'spa-steam')).map(f=>rectItem(f.id,f.id.includes('stove')?'oven':'sofa',f.rect)),[.02,.02,.02,.02])
  if(id==='raincorridor')return furniture([20,26.5,-18.25,-14.4],[rectItem(RAIN_BENCH.id,'sofa',RAIN_BENCH.rect,{seats:3}),rectItem('rain-tea','table',RAIN_TABLE.rect)],[.1,.08,.63,.06])
  return null

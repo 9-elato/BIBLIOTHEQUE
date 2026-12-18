@@ -1,5 +1,7 @@
 // Bounds in the unmodified portrait sheets. Stored IDs stay stable when the palette is reordered.
+import {clayPortraits,claySheets} from './karamazovPortraits.js'
 export const sheets={
+ ...claySheets,
  friends:[1374,1145],period:[1983,793],readers:[1402,1122],
  classic:[1536,1024],novels:[1536,1024],harbor:[1536,1024],daily:[1536,1024],writers:[1774,887]
 }
@@ -96,5 +98,5 @@ export const portraits=[
  ['writers-6','고전','검정 모자와 수염',521,418,333,449],
  ['writers-7','고전','빨간 리본',904,414,378,446],
  ['writers-8','고전','진주 귀걸이와 레이스',1339,416,341,444],
-].map(([id,category,label,x,y,w,h])=>({id,category,label,x,y,w,h,sheet:id.split('-')[0]}))
+].map(([id,category,label,x,y,w,h])=>({id,category,label,x,y,w,h,sheet:id.split('-')[0]})).concat(clayPortraits)
 export const portraitById=new Map(portraits.map(p=>[p.id,p]))

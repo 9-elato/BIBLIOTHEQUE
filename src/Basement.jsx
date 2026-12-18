@@ -11,6 +11,7 @@ import {BASEMENT_WALLS} from './basementLayout.js'
 import {BASEMENT_TIMBER_JOINTS,basementLightProfile} from './springSurfaces.js'
 import React,{useSyncExternalStore} from 'react'
 import SpaBathGarden from './SpaBathGarden.jsx'
+import SpaCraft from './SpaCraft.jsx'
 import {spaSnapshot,subscribeSpa} from './forestSpaState.js'
 import * as THREE from 'three'
 import StaticBatch from './StaticBatch'
@@ -64,5 +65,5 @@ export default function Basement({time,weather,visible=true,occupied=false}){con
 
  <B p={[15.1,H+.45,-.7]} s={[2.5,.12,.75]} c="#806b50"/>{[14.1,16.1].map(x=><B key={x} p={[x,H+.23,-.7]} s={[.12,.46,.65]} c="#5c4937"/>)}
 
- </StaticBatch><ForestSpaInterior time={time} weather={weather}/>{occupied&&<><ForestBanks weather={weather} spaView/><ForestSpaLandscape time={time} weather={weather}/><SpaBathGarden time={time} weather={weather}/></>}<SpringRestStations/><SpringCourtyard time={time}/><ForestSpring time={time} weather={weather} active={visible}/></group>
+ </StaticBatch><ForestSpaInterior time={time} weather={weather}/>{occupied&&<><ForestBanks weather={weather} spaView/><ForestSpaLandscape time={time} weather={weather}/><SpaBathGarden time={time} weather={weather}/><React.Suspense fallback={null}><SpaCraft time={time} weather={weather}/></React.Suspense></>}<SpringRestStations/><SpringCourtyard time={time}/><ForestSpring time={time} weather={weather} active={visible}/></group>
  </group>}

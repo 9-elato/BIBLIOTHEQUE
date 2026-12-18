@@ -79,6 +79,6 @@ export default function ForestSpring({time,weather,active=true}){
  {SPRING_LANTERNS.map(([x,z])=><group key={x+':'+z} position={[x,H+.20,z]}><mesh><boxGeometry args={[.18,.4,.18]}/><meshStandardMaterial color="#d8b77b" emissive="#e3ab59" emissiveIntensity={settings.lights[z>20?'deck':'pool']}/></mesh><B p={[0,.24,0]} s={[.28,.06,.28]} c="#374339"/></group>)}
  <mesh position={[29,H+3.4,26]} scale={[3.4,4,1.4]}><dodecahedronGeometry args={[1,1]}/><meshStandardMaterial color="#596b56" roughness={1}/></mesh>
 
- </StaticBatch>{[[25.85,5],[25.85,13],[15.1,16],[21,25.5]].map(([x,z])=><pointLight key={x+':'+z} position={[x,H+.32,z]} color="#ffd393" intensity={active?1.2*spaLight(time,z>20?'deck':'pool',settings):0} distance={4.5} decay={2}/>)}<ForestTrees positions={trees} weather={weather}/><LandscapeInstances/><ForestSpaWater pool={P} time={time}/><SpaDeckFurniture/><Fireflies time={time} active={active}/>
+ </StaticBatch>{[[25.85,5],[25.85,13],[15.1,16],[21,25.5]].map(([x,z])=><pointLight key={x+':'+z} position={[x,H+.32,z]} color="#ffd393" intensity={active?1.2*spaLight(time,z>20?'deck':'pool',settings):0} distance={4.5} decay={2}/>)}<ForestTrees positions={trees} weather={weather}/><LandscapeInstances/><ForestSpaWater pool={P} time={time}/><SpaDeckFurniture/>{!settings.lightEffects&&<Fireflies time={time} active={active}/>}
  </group>
 }

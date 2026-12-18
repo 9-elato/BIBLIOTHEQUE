@@ -82,16 +82,16 @@ export function floors(end,arts={},{found={}}={}){
  ],doors:[opening([atticX(-19.3),6.35],[atticX(-11.9),6.35]),opening([-11.45,ATTIC_DOOR_Z-.84],[-11.45,ATTIC_DOOR_Z+.84],'swing',-1)],
  windows:[windowRun([atticX(-18.7),-6.62],[-12.5,-6.62]),windowRun([atticX(-19.8),-4.8],[atticX(-19.8),-1.3]),windowRun([atticX(-19.8),1.2],[atticX(-19.8),4.8])],
  links:[['atticbed','다락 데이베드'],['mezzanine','2층 갤러리']]},
- {bounds:[2,30,-8,35],rooms:[
+ {bounds:[.8,30,-8,46.2],rooms:[
   room('basement','지하 숲 라운지',[BASEMENT_BOUNDS[0],BASEMENT_PORTAL.x,BASEMENT_BOUNDS[2],BASEMENT_BOUNDS[3]],[12.7,-1.7]),
   room('bathroom','숲 온천',[BASEMENT_PORTAL.x,BASEMENT_BOUNDS[1],BASEMENT_BOUNDS[2],6.2],[22,-6.0]),
-  room('springcourt','사우나 휴게 공간',[7.4,14,6.5,8.5],[10.7,7.9]),
-  room('springcourt','사우나 복도',[10.95,12.85,8.5,19.85],null),
-  ...SPA_ROOMS.map(r=>room('spa-'+r.id,r.name,r.bounds,[9.175,(r.bounds[2]+r.bounds[3])/2])),
+  room('springcourt','사우나 휴게 공간',[2.2,14,6.5,8.5],[7.9,7.52]),
+  room('springcourt','사우나 복도',[8.95,12.85,8.5,19.85],null),
+  ...SPA_ROOMS.map(r=>room('spa-'+r.id,r.name,r.bounds,[5.575,(r.bounds[2]+r.bounds[3])/2])),
   room('spa-pool','온천 수영장',SPRING_WALK_REGION,[22.1,18.1],'deck'),
   room('spa-garden','숲 노천탕',BATH_GARDEN,[19,28.35],'deck'),
   room('spa-deck','온천 숲 데크',SPRING_OUTDOOR_REGION,[19,23.3],'deck'),
- ],doors:[opening([17.5,27],[20.5,27]),...SPA_ROOMS.map(r=>opening([10.95,r.door-.75],[10.95,r.door+.75])),opening([COURT_DOOR[0],6.5],[COURT_DOOR[1],6.5]),opening([14,COURT_DECK_OPENING[0]],[14,COURT_DECK_OPENING[1]]),opening([BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]),opening([18.7,6.2],[25.2,6.2])],
+ ],doors:[opening([17.5,27],[20.5,27]),...SPA_ROOMS.map(r=>opening([8.95,r.door-1.05],[8.95,r.door+1.05])),opening([COURT_DOOR[0],6.5],[COURT_DOOR[1],6.5]),opening([14,COURT_DECK_OPENING[0]],[14,COURT_DECK_OPENING[1]]),opening([BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]),opening([18.7,6.2],[25.2,6.2])],
  windows:[windowRun([26,-6.5],[26,6.2])],
  links:[['basementstairs','1층 중앙 홀']]},
  {bounds:[-39,9,alleyZ(55),alleyZ(119)],rooms:[

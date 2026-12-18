@@ -9,7 +9,12 @@ export const FOREST_BANKS=[
  {id:'forest-bank-east',rect:[28.15,31.5,6.7,27.1]},
 ]
 // The terrace continues beneath the upper garden's south bank.
-export const LOWER_BANKS=FOREST_BANKS.map(bank=>bank.id==='forest-bank-south'?{...bank,rect:[8.95,31.5,34,36]}:bank)
+export const LOWER_BANKS=FOREST_BANKS.map(bank=>{
+ if(bank.id==='forest-bank-south')return {...bank,rect:[4.5,31.5,45,47]}
+ // The return sits behind the inner sauna wall to avoid coincident faces.
+ if(bank.id==='forest-bank-west-return')return {...bank,rect:[8.95,13.85,19.94,20.2]}
+ return bank
+})
 export const COURT_PASSAGE_LINTEL={rect:[12.85,13.85,8.6,11.6],bottom:-2.3,top:.2}
 export const RAIN_GARDEN={rect:[19.9,25.7,-12.8,-8.3],tree:[23.8,0,-9.7],basin:[21.7,.18,-11.15]}
 export const OUTDOOR_TRANSITION_SOLIDS=[

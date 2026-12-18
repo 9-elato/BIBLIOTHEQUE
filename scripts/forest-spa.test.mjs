@@ -12,9 +12,9 @@ import {makeLadders} from '../src/ladderSystem.js'
 import {natureMood,TIME_CHOICES} from '../src/natureMood.js'
 import {WEATHER_CHOICES,readEnvironment,ENVIRONMENT_KEY} from '../src/seasonPalette.js'
 const stacks=makeStacks([]),world={end:stacks.end,ladders:makeLadders(stacks),gateReady:true,entranceOpen:true},origin={x:13.6,z:-4.8,level:H}
-test('spa keeps the original shell and pool, with every new doorway and station reachable',()=>{
- assert.deepEqual(BASEMENT_BOUNDS,[7.4,26,-6.65,6.5]);assert.deepEqual(SPRING_COURT,[7.4,14,6.5,19.85]);assert.equal(SPRING_POOL.z,8.6)
- const destinations=[...SPA_STATIONS.map(s=>({...s,level:H})),...SPA_SEATS.map(s=>({...s.entry,id:s.id,level:s.level})),...SPA_ROOMS.map(r=>({x:10.6,z:r.door,level:H,id:r.id}))]
+test('spa extends the sauna wing while preserving the original landing and pool, with every new doorway and station reachable',()=>{
+ assert.deepEqual(BASEMENT_BOUNDS,[7.4,26,-6.65,6.5]);assert.deepEqual(SPRING_COURT,[2.2,14,6.5,19.85]);assert.equal(SPRING_POOL.z,8.6)
+ const destinations=[...SPA_STATIONS.map(s=>({...s,level:H})),...SPA_SEATS.map(s=>({...s.entry,id:s.id,level:s.level})),...SPA_ROOMS.map(r=>({x:8.13,z:r.door,level:H,id:r.id}))]
  for(const to of destinations){assert.equal(walkHeight(to.x,to.z,H,world),H,'clear landing '+to.id);const path=findClickPath(origin,to,world);assert.ok(path,'route to '+to.id);let p={...origin};for(const q of path.points||path){p=movePlayer(p,q.x-p.x,q.z-p.z,world);assert.ok(Math.hypot(p.x-q.x,p.z-q.z)<.035,'follow route '+to.id)}}
  for(const id of ['springcourt','bathroom','spa-dry','spa-steam','spa-clay','spa-pool','spa-deck']){const [x,z,level]=ROOM_SPOTS[id];assert.equal(walkHeight(x,z,level,world),level,'map arrival '+id)}
 })
@@ -63,6 +63,6 @@ test('weather and season remain independent, and the spa has distinct room ident
  assert.deepEqual(WEATHER_CHOICES.map(x=>x[0]),['sunny','cloudy','rain','fog','snow']);assert.ok(TIME_CHOICES.some(x=>x[0]==='night'))
  const storage={getItem:k=>k===ENVIRONMENT_KEY?JSON.stringify({season:'winter',weather:'sunny',time:'night'}):null}
  assert.deepEqual(readEnvironment(storage),{season:'winter',weather:'sunny',time:'night'});assert.ok(natureMood('noon','fog','summer').fogFar<natureMood('noon','sunny','summer').fogFar)
- for(const room of SPA_ROOMS)assert.equal(spaZone(10,room.door),room.name)
+ for(const room of SPA_ROOMS)assert.equal(spaZone(8.13,room.door),room.name)
  for(const station of SPA_STATIONS){assert.equal(spaActionAt({...station,level:H}).station,station.id);assert.equal(spaActionAt({...station,level:0}),null)}
 })

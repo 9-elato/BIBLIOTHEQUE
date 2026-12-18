@@ -38,7 +38,7 @@ const tops={
  'spa-powder-stool':[16.88,.96,-2.46],
  'basement-sofa-west':[11.77,.64,2.76],'basement-sofa-east':[14.2,.64,2.76],
  'spa-rest-bench':[11.64,.609,7.39],'spa-deck-chair':[19.78,.70,23.62],'spa-pool-lounger':[16.36,.65,16.24],
- 'spa-dry-bench':[9.03,1.1,11.86],'spa-dry-upper':[10.29,1.1,11.91],
+ 'spa-dry-bench':[3.94,1.1,11.86],'spa-dry-upper':[5.87,1.1,11.91],
 }
 export function spaCoaster(seat){
  const top=tops[seat.id]

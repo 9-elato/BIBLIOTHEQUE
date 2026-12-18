@@ -1,5 +1,7 @@
 import {cafeLocal,cafeX,cafeZ,cinemaInside} from './cafeExpansion.js'
 import {ATTIC_DOOR_Z,ATTIC_MID_LANDING,ROOF_REST} from './atticAccess.js'
+import {BASEMENT_HEIGHT} from './basementLayout.js'
+import {BATH_GARDEN} from './spaGardenPlan.js'
 import {ATTIC_HEIGHT,movePlayer,walkHeight} from './navigation.js'
 function* clearSegmentSteps(a,b,world){
  const length=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.max(1,Math.ceil(length/.12));let p={...a}
@@ -14,8 +16,17 @@ function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.lev
  world={...world,cafeDoor:world.cafeDoor?{open:true,amount:1}:undefined,gardenDoor:world.gardenDoor&&world.gateReady?{open:true,amount:1}:world.gardenDoor}
  if(Math.hypot(goal.x-start.x,goal.z-start.z)>220||walkHeight(goal.x,goal.z,goal.level,world)===null)return null
  if(yield* clearSegmentSteps(start,goal,world))return [goal]
- // A grid point on the jamb can pass a planning probe yet miss the top
- // tread when replayed in smaller steps. Centre both turns on the landing.
+ // The narrow deck gate splits long paths between the spa and the lower garden.
+ // Resolve each section on its own grid while still checking live obstacles.
+ const garden=usePortal&&start.level===BASEMENT_HEIGHT&&goal.level===BASEMENT_HEIGHT&&
+  (start.z<BATH_GARDEN[2])!==(goal.z<BATH_GARDEN[2])
+ if(garden){
+  const gate={x:19,z:BATH_GARDEN[2],level:BASEMENT_HEIGHT}
+  const first=yield* clickPathSteps(start,gate,world,maxNodes,false)
+  const last=first&&(yield* clickPathSteps(gate,goal,world,maxNodes,false))
+  if(last)return [...first,...last]
+ }
+ // Centre both turns on the landing so replay cannot miss the top tread.
  const down=start.level===ATTIC_HEIGHT&&goal.level===ROOF_REST.level
  if(usePortal&&(down||start.level===ROOF_REST.level&&goal.level===ATTIC_HEIGHT)){
   const turns=[{x:-12.18,z:ATTIC_DOOR_Z,level:ATTIC_HEIGHT},{x:-9,z:ATTIC_DOOR_Z,level:ATTIC_MID_LANDING.level},{x:-9,z:.15,level:ROOF_REST.level}]

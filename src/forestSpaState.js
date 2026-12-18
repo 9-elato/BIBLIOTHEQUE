@@ -1,10 +1,12 @@
+import {SPA_ROOMS} from './forestSpaLayout.js'
+
 export const SPA_SETTINGS_KEY='mll-forest-spa-v1'
 export const SPA_SOUNDS={lounge:'라운지',water:'숲 온천',pool:'수영장',wood:'편백 사우나',steam:'습식 사우나',clay:'황토 찜질방',forest:'숲 데크',falls:'노천탕'}
 const levels=Object.fromEntries(Object.keys(SPA_SOUNDS).map(key=>[key,1]))
-export const SPA_DEFAULTS={fire:null,sounds:levels,music:'nature',volume:.45,steam:.55,ripples:.6,effects:1,underwater:true,lights:{lounge:.65,onsen:1,thermal:.7,pool:1,deck:.7}}
+export const SPA_DEFAULTS={fire:null,lightEffects:false,quietRest:true,sounds:levels,music:'nature',volume:.45,steam:.55,ripples:.6,effects:1,underwater:true,lights:{lounge:.65,onsen:1,thermal:.7,pool:1,deck:.7}}
 export const SPA_MUSIC=[['piano','클래식 피아노'],['jazz','재즈'],['chamber','잔잔한 실내악'],['nature','숲 자연음'],['fire','벽난로'],['rain','빗소리'],['off','음악 끄기']]
 const unit=(v,fallback)=>Number.isFinite(Number(v))?Math.max(0,Math.min(1,Number(v))):fallback
-export function normalizeSpa(value={}){return {...SPA_DEFAULTS,fire:typeof value.fire==='boolean'?value.fire:null,
+export function normalizeSpa(value={}){return {...SPA_DEFAULTS,lightEffects:value.lightEffects===true,quietRest:value.quietRest!==false,fire:typeof value.fire==='boolean'?value.fire:null,
  sounds:Object.fromEntries(Object.keys(levels).map(key=>[key,unit(value.sounds?.[key],1)])),music:SPA_MUSIC.some(([id])=>id===value.music)?value.music:'nature',volume:unit(value.volume,.45),steam:unit(value.steam,.55),ripples:unit(value.ripples,.6),effects:unit(value.effects,1),underwater:typeof value.underwater==='boolean'?value.underwater:true,lights:Object.fromEntries(Object.entries(SPA_DEFAULTS.lights).map(([id,v])=>[id,unit(value.lights?.[id],v)]))}}
 export const spaFire=(season,state=settings)=>state.fire??(season!=='summer')
 const freshVisit=()=>({locker:false,mirror:false,fridge:false,wardrobes:{},cups:{},rest:null,pack:false,hourglass:0,glassWiped:0})
@@ -31,10 +33,18 @@ export function changeSpaOutfit(character,patch){
 export function spaLight(time,room,state=settings){return (.25+(time==='night'?.5:time==='evening'?.65:.9))*state.lights[room]}
 export function spaAudioMix(p,weather,season){
  const below=Math.max(0,1-Math.abs(p.level+5.2)/1.2),near=(x,z,r)=>Math.max(0,1-Math.hypot(p.x-x,p.z-z)/r)*below
- const {sounds}=settings,forest=near(21,24,15)*sounds.forest,falls=near(18,32,10)*sounds.falls
+ const {sounds}=settings,forest=near(21,24,15)*sounds.forest,falls=near(16,36,17)*sounds.falls
  const pool=near(22,10,11)*sounds.pool
+ // Let sound carry along each widened room and through its entrance,
+ // falling off more quickly through the shared walls to the north and south.
+ const roomSound=({bounds:[left,right,north,south],door})=>{
+  const across=(p.x-(left+right)/2)/((right-left)/2+1.7)
+  const along=(p.z-door)/((south-north)/2+1)
+  return below*Math.max(0,1-Math.hypot(across,along))
+ }
+ const [dry,steam,clay]=SPA_ROOMS
  return {lounge:near(12,1,12)*sounds.lounge,water:Math.max(near(22,-3,8)*sounds.water,pool),pool,
-  steam:near(9.4,14.1,4)*sounds.steam,wood:near(9.4,10.4,4)*sounds.wood,clay:near(9,18,4)*sounds.clay,
+  steam:roomSound(steam)*sounds.steam,wood:roomSound(dry)*sounds.wood,clay:roomSound(clay)*sounds.clay,
   forest,falls,rain:weather==='rain'?Math.max(forest,falls):0,insects:season==='summer'?Math.max(forest,falls):0}
 }
 export function spaAudioCaption(p,weather,season){

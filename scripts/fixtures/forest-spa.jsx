@@ -27,7 +27,7 @@ function Probe(){
    camera.position.set(...from);camera.lookAt(...to)
    camera.updateMatrixWorld()
   }
-  window.look([19,-2,24.9],[19,-4.46,31.6])
+  window.look([15.5,7,23.9],[16,-5.2,35.6])
   window.measure=()=>{
    const robe=scene.getObjectByName('Spa cotton robe')
    const root=robe.parent.parent.parent,local=robe.parent.matrixWorld.clone().invert()
@@ -39,7 +39,7 @@ function Probe(){
    })
    return parts
   }
-  window.spaSceneReady=()=>!!scene.getObjectByName('Spa cotton robe')
+  window.spaSceneReady=()=>!!scene.getObjectByName('Spa cotton robe')&&!!scene.getObjectByName('Pool_herb')
  },[camera,scene])
  return null
 }
@@ -62,7 +62,7 @@ function Test(){
     const p=pose.current
     place({position:[p.x,p.y,p.z],rotation:[p.recline,p.rotation,0,'YXZ']})
     updateSpaVisit({pack:true});holdDrink(null)
-    window.look([9.37,-1.79,17.38],[8.64,-4.42,18.13])
+    window.look([5.25,-1.79,17.38],[4.52,-4.42,18.13])
    },
    testMirror:()=>{
     place({position:[15.85,-5.2,-1.7],rotation:[0,-Math.PI/2,0]})

@@ -3,6 +3,7 @@ import {BETWEEN_SOLIDS,groundZone,STAND_X,STAND_Z} from './between/plan.js'
 import {artsHeight,artsFloorName,ART_SOLIDS,TABLE_POSITIONS,LOFT} from './arts/plan.js'
 import {artsSnapshot} from './arts/collection.js'
 import {DREAM_FIXTURES,dreamFloor} from './dream/atlas.js'
+import {nearShore} from './spaGardenPlan.js'
 import {SPA_SOLIDS,spaZone,BATH_GARDEN} from './forestSpaLayout.js'
 import {onRainPaving} from './quietLayout.js'
 import {STATION_SOLIDS} from './transportLayout.js'
@@ -124,7 +125,7 @@ function occupied(x,z,y){
   for(let i=0;i<FURNITURE.length;i++){
     const item=FURNITURE[i],r=item.rect
     if(item.id?.startsWith('parked-'))continue
-    if(Math.abs(y-item.floor)<.2&&x>=r[0]-PLAYER_RADIUS&&x<=r[1]+PLAYER_RADIUS&&z>=r[2]-PLAYER_RADIUS&&z<=r[3]+PLAYER_RADIUS)return true
+    if(Math.abs(y-item.floor)<.2&&x>=r[0]-PLAYER_RADIUS&&x<=r[1]+PLAYER_RADIUS&&z>=r[2]-PLAYER_RADIUS&&z<=r[3]+PLAYER_RADIUS&&(!item.shore||nearShore(x,z,item.shore,PLAYER_RADIUS)))return true
   }
   return false
 }

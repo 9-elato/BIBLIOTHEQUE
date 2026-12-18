@@ -69,8 +69,16 @@ test('home screen assets work from the repository path and allow both orientatio
  assert.equal(manifest.name,SITE_TITLE)
  const html=readFileSync('index.html','utf8')
  assert.ok(html.includes('<title>'+SITE_TITLE+'</title>'))
- for(const orientation of ['portrait','landscape']){
-  assert.ok(html.includes('media="(orientation: '+orientation+')" href="%BASE_URL%images/manoir-matin-'+orientation+'.webp"'))
+ assert.ok(html.includes('/src/preloadManor.js'))
+ const {entranceArt}=await import('../src/homeSeason.js')
+ for(const [month,season] of [[2,'spring'],[6,'summer'],[9,'autumn'],[11,'winter']]){
+  const art=entranceArt(null,new Date(2026,month,1))
+  assert.equal(art.season,season)
+  assert.deepEqual(entranceArt({getItem:()=>season}),art)
+  for(const orientation of ['portrait','landscape']){
+   assert.ok(art[orientation].endsWith('-'+orientation+'.webp'))
+   assert.equal(readFileSync('public/'+art[orientation]).toString('ascii',8,12),'WEBP')
+  }
  }
  assert.equal(manifest.orientation,'any')
  assert.equal(manifest.display,'standalone')

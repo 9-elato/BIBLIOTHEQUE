@@ -78,7 +78,7 @@ export default function FloorPlan({plan,floor,zone='',onTravel,stackLayout,zoom=
   <g className="plan-decoration" aria-hidden="true">
    {plan.rooms.filter(r=>r.kind==='deck').map((r,i)=><rect key={i} {...rectProps(r.space)} fill={`url(#${prefix}-boards)`}/>)}
    {plan.rooms.filter(r=>r.kind==='covered').map(r=><CoveredRoof key={r.name} room={r} unit={unit}/>)}
-   {plan.rooms.map((room,i)=><g key={i} clipPath={`url(#${prefix}-room-${i})`}><MapIllustration room={room} stackLayout={stackLayout}/></g>)}
+   {plan.rooms.map((room,i)=><g key={i} clipPath={`url(#${prefix}-room-${i})`}><MapIllustration room={room} stackLayout={stackLayout} season={season}/></g>)}
    <path d={walls} className="plan-wall-outline" style={{strokeWidth:unit*.76}}/>
    <path d={walls} className="plan-wall-core" style={{strokeWidth:unit*.43}}/>
    {floor===0&&plan.rooms.some(r=>r.id==='path')&&<path d="M32 88 Q43 76 29 76 C22 72 23 81 14 76" fill="none" stroke="#997849" strokeDasharray="1.2 1" strokeWidth=".48"/>}
@@ -95,8 +95,8 @@ export default function FloorPlan({plan,floor,zone='',onTravel,stackLayout,zoom=
    const travel=()=>onTravel?.(b.seat.id)
    return <g key={b.id} role="button" tabIndex={0} aria-label={b.name+' 이동'} style={{cursor:'pointer'}}
     onClick={travel} onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();travel()}}}>
-    <rect x={b.x-1.72} y={b.z-2.4} width={3.44} height={4.2} fill="transparent"/>
-    <text x={b.x} y={b.z-1.57} textAnchor="middle" className="plan-label" style={{fontSize:.63,strokeWidth:.1}}>{b.name.replace(' 온천','')}</text>
+    <rect x={b.x-b.rx-.26} y={b.z-b.rz-1} width={2*b.rx+.52} height={2*b.rz+1.24} fill="transparent"/>
+    <text x={b.x} y={b.z-b.rz-.49} textAnchor="middle" className="plan-label" style={{fontSize:.74,strokeWidth:.1}}>{b.name.replace(' 온천','')}</text>
    </g>
   })}
   {games.map(game=><g key={game.id} className="map-game-marker" data-map-game={game.id} role="img" aria-label={`${game.roomName} 미니게임: ${game.title}`} transform={`translate(${game.point.join(' ')}) scale(${unit})`}><title>{`${game.title} · 미니게임`}</title><MiniGameSymbol/></g>)}

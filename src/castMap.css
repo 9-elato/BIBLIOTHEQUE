@@ -46,6 +46,12 @@
 
 .app .cast-map .cast-frame[tabindex] {cursor:grab;touch-action:none}
 .app .cast-map .cast-canvas {touch-action:none;user-select:none;-webkit-user-select:none}
+.cast-pages{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;margin-top:8px;align-items:center}
+.app .cast-map .cast-pages :is(select,button){width:100%;min-width:0;min-height:44px;margin:0;text-align:center}
+.app .cast-map .cast-pages button{font-size:20px;padding:0}
+.app .cast-map .cast-pages+.cast-faces{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-height:none}
+.app .cast-map .cast-pages+.cast-faces button{padding:2px;min-height:44px}
+.cast-pages+.cast-faces .cast-face{max-width:100%}
 .cast-tools output {font-variant-numeric:tabular-nums;align-self:center;font-size:12px}
 @media (any-pointer:coarse) {
  .app .cast-map .cast-tip::before {content:"두 손가락을 벌리거나 모아 확대·축소하세요. "}
@@ -76,6 +82,7 @@
 .app .cast-map .cast-picker .cast-tools {
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
 }
+.app .cast-map .cast-picker .cast-tools button:last-child{grid-column:1/-1}
 @container(min-width:535px){
  .app .cast-map .cast-picker .cast-tools {grid-template-columns:repeat(6,minmax(0,1fr))}
 }

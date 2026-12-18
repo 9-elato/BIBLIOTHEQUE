@@ -3,6 +3,8 @@
 .app .quiet-dialog.spa-dialog.movable-panel{width:min(470px,46vw);max-width:calc(var(--visual-width,100vw) - 16px);max-height:min(76dvh,var(--panel-available-height,76dvh))}@media(max-width:767px){.app .quiet-dialog.spa-dialog.movable-panel{width:calc(var(--visual-width,100vw) - 16px);max-height:min(68dvh,var(--panel-available-height,68dvh))}}
 .spa-dialog .spa-colors,.spa-dialog .spa-locker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
 .spa-dialog .spa-colors button{display:flex;align-items:center;justify-content:center;gap:7px}
+.app:has(>.spa-wake)>:not(.world,.spa-wake,.warm-vignette,.sound-caption){visibility:hidden!important;pointer-events:none!important}
+.app>button.spa-wake,.app>button.spa-wake:is(:hover,:focus,:active){position:fixed;inset:0;width:100%;height:100%;z-index:2000;touch-action:manipulation;opacity:0;border:0;box-shadow:none;background:transparent}
 .spa-colors i{border-radius:50%;width:14px;height:14px;border:1px solid #65523045}
 .spa-dialog .spa-pane{position:relative;overflow:hidden;width:100%;height:128px;touch-action:none;background:linear-gradient(150deg,#839779,#cce4dc)}
 .spa-pane::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 54px 44px at var(--clear-at),transparent 45%,#f3f8f5c9 100%)}

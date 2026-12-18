@@ -16,14 +16,13 @@
   <meta property="og:title" content="MA PETITE BIBLIOTHÈQUE"/>
   <meta property="og:site_name" content="MA PETITE BIBLIOTHÈQUE"/>
   <meta name="twitter:title" content="MA PETITE BIBLIOTHÈQUE"/>
-  <link rel="preload" as="image" media="(orientation: portrait)" href="%BASE_URL%images/manoir-matin-portrait.webp"/>
-  <link rel="preload" as="image" media="(orientation: landscape)" href="%BASE_URL%images/manoir-matin-landscape.webp"/>
+  <script type="module" src="/src/preloadManor.js"></script>
   <style>
     html,body{margin:0;background:#fcf6e9}
     .initial-manor{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#382f26;
-      background:linear-gradient(#fcf6e9db,#fcf6e9f7),url('%BASE_URL%images/manoir-matin-landscape.webp') center/cover;
+      background:linear-gradient(#fcf6e9db,#fcf6e9f7),var(--manor-landscape,none) center/cover;
       font:clamp(16px,3.6vw,28px)/1.45 Georgia,serif;letter-spacing:.12em}
-    @media(orientation:portrait){.initial-manor{background-image:linear-gradient(#fcf6e9db,#fcf6e9f7),url('%BASE_URL%images/manoir-matin-portrait.webp')}}
+    @media(orientation:portrait){.initial-manor{background-image:linear-gradient(#fcf6e9db,#fcf6e9f7),var(--manor-portrait,none)}}
   </style>
 </head>
 <body><div id="root"><div class="initial-manor"><span lang="fr">MA PETITE<br/>BIBLIOTHÈQUE</span><noscript>JavaScript를 켜면 저택에 입장할 수 있습니다.</noscript></div></div><script type="module" src="/src/entry.jsx"></script></body>

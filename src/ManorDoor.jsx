@@ -7,6 +7,7 @@ import DisplayOptions from './mobile/DisplayOptions.jsx'
 import {entryMethod} from './mobile/rememberLogin.js'
 import {PasswordFields,usePasswordLogin} from './mobile/PasswordFields.jsx'
 import {useVisualViewport} from './ResponsiveInterface.jsx'
+import {manorArt} from './preloadManor.js'
 
 const SharedShelf=React.lazy(()=>import('./SharedShelfEntrance.jsx'))
 const labels={email:'기존 이메일로 입장',create:'새 도서관 만들기',login:'저택에 입장하기',link:'기존 도서관 연결',pair:'다른 기기 연결',reset:'복구 키로 PIN 재설정',relink:'기존 계정으로 재설정'}
@@ -29,10 +30,10 @@ export function RecoveryCard({value,done}){
  <button onClick={()=>download('library-recovery.txt',value)}>복구 키 파일 저장</button>
  <button className="enter-manor" onClick={done}>안전한 곳에 보관했습니다</button></div>
 }
-const art=import.meta.env.BASE_URL+'images/'
-export const manorArt={portrait:art+'manoir-matin-portrait.webp',landscape:art+'manoir-matin-landscape.webp'}
+
+export {manorArt}
 export function ManorSky(){
- return <picture className="door-sky" aria-hidden="true">
+ return <picture className="door-sky" data-season={manorArt.season} aria-hidden="true">
   <source media="(orientation: portrait)" srcSet={manorArt.portrait}/>
   <img className="launch-backdrop" src={manorArt.landscape} alt="" fetchPriority="high"/>
  </picture>
