@@ -2,6 +2,7 @@ import {cafeLocal,cafeX,cafeZ,cinemaInside} from './cafeExpansion.js'
 import {ATTIC_DOOR_Z,ATTIC_MID_LANDING,ROOF_REST} from './atticAccess.js'
 import {BASEMENT_HEIGHT} from './basementLayout.js'
 import {BATH_GARDEN} from './spaGardenPlan.js'
+import {coastalTurns} from './seaWalk.js'
 import {ATTIC_HEIGHT,movePlayer,walkHeight} from './navigation.js'
 function* clearSegmentSteps(a,b,world){
  const length=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.max(1,Math.ceil(length/.12));let p={...a}
@@ -26,11 +27,15 @@ function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.lev
   const last=first&&(yield* clickPathSteps(gate,goal,world,maxNodes,false))
   if(last)return [...first,...last]
  }
- // Centre both turns on the landing so replay cannot miss the top tread.
+ // Start a new grid on each landing so neither a pier entry nor a
+ // narrow stair tread falls between nodes of a long-distance search.
+ const turns=usePortal&&!world.realm?coastalTurns(start,goal):[]
  const down=start.level===ATTIC_HEIGHT&&goal.level===ROOF_REST.level
  if(usePortal&&(down||start.level===ROOF_REST.level&&goal.level===ATTIC_HEIGHT)){
-  const turns=[{x:-12.18,z:ATTIC_DOOR_Z,level:ATTIC_HEIGHT},{x:-9,z:ATTIC_DOOR_Z,level:ATTIC_MID_LANDING.level},{x:-9,z:.15,level:ROOF_REST.level}]
+  turns.push({x:-12.18,z:ATTIC_DOOR_Z,level:ATTIC_HEIGHT},{x:-9,z:ATTIC_DOOR_Z,level:ATTIC_MID_LANDING.level},{x:-9,z:.15,level:ROOF_REST.level})
   if(!down)turns.reverse()
+ }
+ if(turns.length){
   const route=[]
   let point=start
   for(const endpoint of [...turns,goal]){

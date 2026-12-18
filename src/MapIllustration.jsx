@@ -63,15 +63,19 @@ export function MapLandscape({floor,texture,season,weather}){
  if(floor===4)return <g className="plan-landscape"><rect x="-38" y="58" width="45" height="59" rx="5" fill={`url(#${texture}-grass)`}/><path d="M-9 55V115M-13 82.25H-16" stroke="#ede1ca" strokeWidth="6" fill="none"/>{[[-36,70],[-32,111],[6,72],[6,83],[6,94],[6,105]].map(([x,y],i)=><PlanTree key={i} x={x} y={y} size={.65} season={season}/>)}</g>
  if(floor===0)return <g className="plan-landscape">
   <path d="M27 7C39 10 47 3 57 3S74 7 85 5C98 3 98 15 96 23S101 37 96 45L97 70C96 77 96 88 94 97S86 108 73 109C57 113 41 110 29 109S4 109 3 98C0 88 4 82 3 74S1 55 3 46C4 37 8 32 12 23S20 11 27 7Z" fill={`url(#${texture}-grass)`}/>
-  <path d="M27 4C16 3 15 11 10 16S2 22 3 28C3 34-1 37 1 44C4 39 6 37 7 32S16 27 19 21C22 16 20 10 27 9Q33 7 27 4Z" fill="#b8d0c9" opacity=".85"/>
-  <g fill="none" stroke="#fffaf0" strokeWidth=".2" opacity=".8"><path d="M6 27q2-1 4 0t4 0M11 18q2-1 4 0t3 0M2.5 36q2-1 4 0"/></g>
+  <path d="M-17 7Q-15 1-6 2T31 2Q41 6 46 3L48 10H28V26H22V34L9 36Q4 38 3 44Q-9 46-15 34Q-20 31-17 7" fill="#acd0ce"/>
+  <path d="M-16 24C-12 18-4 19 0 23S3 30-1 32S-17 34-16 24" fill="#ead7ad" stroke="#fcf3de" strokeWidth=".77"/>
+  <path d="M-14 22Q-9 18-4 20T3 25M-15 33Q-5 36 1 33" fill="none" stroke="#f2ffff" strokeWidth=".4"/>
+  <g fill="none" stroke="#fffaf0" strokeWidth=".2" opacity=".8"><path d="M-16 12q1-1 2 0t2 0M-2 16q2-1 4 0t3 0M-.5 8q1-1 2 0t2 0M-6 38q2-1 4 0t4 0M4 21q2-1 4 0t3 0"/></g>
   <g fill="none" stroke="#fcf4e3" strokeWidth="3.3" strokeLinecap="round"><path d="M39 75C39 80 46 81 56 80C75 79 87 83 83 89S62 91 50 91C33 92 24 100 31 108"/><path d="M20 89C27 89 25 96 30 98M51 92Q68 98 81 106" strokeWidth="2.1"/></g>
   {GARDEN_TREES.map(([x,z],i)=><PlanTree season={season} key={i} x={54+x*2.4} y={76+(z-12.2)*.9} size={1.7}/>)}
   <PlanTree season={season} x={60} y={11.5} size={1.9}/><PlanTree season={season} x={90} y={29} size={1.65}/>
   <g className="map-art">{GARDEN_BENCHES.map(([x,z],i)=><Furniture key={i} item={{id:'garden-bench-'+i,type:'sofa',x:54+x*1.7,z:75+(z-12.2)*.95,w:4,d:1.25,seats:3,turn:Math.PI}}/>)}{GARDEN_BEDS.map(([x,z],i)=><Furniture key={i} item={{id:'garden-bed-'+i,type:'planter',x:54+x*1.7,z:75+(z-12.2)*.95,w:3,d:2}}/>)}</g>
  </g>
- if(floor===1)return <g className="plan-landscape"><path d="M-8-30Q-5-33 2-32T8-25L10-19Q13-13 8-8L5-6H-6L-10-11Q-13-16-9-21Z" fill={`url(#${texture}-grass)`} opacity=".65"/><PlanTree season={season} x={-10} y={-23} size={.7}/><PlanTree season={season} x={8.5} y={-25} size={.7}/></g>
- if(floor===2)return <g className="plan-landscape"><path d="M-24 5Q-20 2-16 5T-7 5Q-3 13-8 15H-23Q-27 11-24 5Z" fill="#dbe0cc" opacity=".4"/><PlanTree season={season} x={-24.8} y={13} size={.4}/><PlanTree season={season} x={-6.4} y={12} size={.4}/></g>
+ if(floor===1)return <g className="plan-landscape"><path d="M-8-30Q-5-33 2-32T8-25L10-19Q13-13 8-8L5-6H-6L-10-11Q-13-16-9-21Z" fill={`url(#${texture}-grass)`} opacity=".65"/><PlanTree season={season} x={-10} y={-23} size={.7}/><PlanTree season={season} x={8.5} y={-25} size={.7}/><path d="M-7-29H-5.5L-4-31H0V-30" stroke="#948463" strokeDasharray=".34 .25" strokeWidth=".12" fill="none"/></g>
+ if(floor===2)return <g className="plan-landscape">
+  <path d="M-21.85-8.6V-6.1H-17M-9-8.5H-.7V20.7M-6.1 2.45H-.7M-6.1 2.45V15H-11.1V17.05M-16 14V17.05H-11.1M-.7 13.4H-5.8V19H-21.3V24.35M-21.3 22.52H-.7V24.35M-11.1 22.52V24.35" stroke="#9b926d" fill="none" strokeWidth=".064" strokeDasharray=".23 .16"/>
+  <path d="M-24 5Q-20 2-16 5T-7 5Q-3 13-8 15H-23Q-27 11-24 5Z" fill="#dbe0cc" opacity=".4"/><PlanTree season={season} x={-24.8} y={13} size={.4}/><PlanTree season={season} x={-6.4} y={12} size={.4}/></g>
  return <g className="plan-landscape"><path d="M6-5Q8-8 17-7T28-5L29 5Q30 15 28.7 25Q27 29 18 28T8 26Q5 20 10 15L8 8Q4 2 6-5Z" fill={`url(#${texture}-grass)`} opacity=".8"/>{[[6.3,7.5],[10,16],[8.5,24],[28.6,18],[28.7,7]].map(([x,y],i)=><PlanTree season={season} key={i} x={x} y={y} size={.75}/>)}</g>
 }
 

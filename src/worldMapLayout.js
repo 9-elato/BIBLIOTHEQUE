@@ -1,4 +1,5 @@
 import {WORLDS} from './between/plan.js'
+import {discovery,skyChart,thresholds} from './mapDiscoveries.js'
 import {ROOMS,ARCADE} from './arts/plan.js'
 import {SPA_ROOMS,BATH_GARDEN} from './forestSpaLayout.js'
 import {CINEMA_ROOM} from './cinemaRoomLayout.js'
@@ -17,26 +18,31 @@ const windowRun=(from,to)=>({from,to})
 // A connection plan: furniture uses the scene's coordinates, while the ground
 // floor's long east wing is compressed to keep the complete estate readable.
 export const floorNames=['1층','2층','3층','지하','골목','2.5층']
-export function floors(end,arts={},{found={}}={}){
- const discovered=Object.keys(WORLDS).filter(id=>found[id]).map((id,i)=>{
+export function floors(end,arts={},{found={}}={},visited=[],ticket=false){
+ const hidden=(id,name,space,kind)=>discovery(id,name,space,found[id==='path'?'arrow':id],...thresholds[id],kind)
+ const beyond=Object.keys(WORLDS).map((id,i)=>{
   const x=3+i%3*32,z=113+Math.floor(i/3)*12
-  return room(id,WORLDS[id].name,[x,x+30,z,z+10],[x+15,z+5.85],id==='afternoon'?'deck':id==='yesterday'?'outdoor':'room',{discovered:true})
+  return hidden(id,WORLDS[id].name,[x,x+30,z,z+10])
  })
  return [
- {bounds:[0,100,0,112+Math.ceil(discovered.length/3)*12],schematic:true,rooms:[
+ {bounds:[-19,100,0,112+Math.ceil(beyond.length/3)*12],schematic:true,rooms:[
   room('eastmeadow','동쪽 잔디 들판',[48,94,5,47],[73,18],'outdoor'),
   room('raincorridor','지붕 있는 회랑',[65,86,31,42],[75.5,37.1],'covered'),
   room('meadow','잔디 동산',[22,86,98,109],[55,104],'outdoor'),
   room('alley','작은 골목으로',[3,20,88,106],[11.5,94],'outdoor'),
   room('estate','정원 산책로',[22,86,75,98],[53,83.4],'outdoor'),
   room('station','작은 정거장',[24,39,87,98],[31.5,92.5],'outdoor'),
-  ...discovered,
-  ...(found.shelter?[room('shelter','정거장 대합실',[22,39,79,86],[30.5,83.25],'covered',{discovered:true})]:[]),
-  ...(found.lane?[room('lane','담쟁이 골목',[4,20,79,86],[12,83.25],'deck',{discovered:true})]:[]),
-  ...(found.court?[room('court','정거장 정원',[4,20,69,77],[12,73.8],'outdoor',{discovered:true})]:[]),
-  ...(found.arrow?[room('path','오솔길',[22,37,69,77],[29.5,73.8],'outdoor',{discovered:true})]:[]),
+  ...beyond,
+  hidden('shelter','정거장 대합실',[22,39,79,86],'covered'),
+  hidden('lane','담쟁이 골목',[4,20,79,86],'deck'),
+  hidden('court','정거장 정원',[4,20,69,77]),
+  hidden('path','오솔길',[22,37,69,77]),
   room('lounge','벽난로 라운지',[8,28,47,67],[18,51.2]),
-  room('veranda','바다 마루',[8,28,34,47],[18,37.5],'deck'),
+  room('coast','해안 산책로',[8,28,34,47],[18,41.5],'deck'),
+  room('coast','해안 산책로',[13,21,19,34],null,'deck'),
+  room('beach','조개 해변',[-17,1.8,20,33],[-7.6,27.4],'outdoor'),
+  room('jetty','바다 선착장',[-11,-4,4,20],[-7.5,10.6],'deck'),
+  room('veranda','바다 마루',[7,27,6,19],[17,9.5],'deck'),
   room('main','중앙 홀',[28,48,47,67],[38,51.2]),
   room('stacks','서가',[48,84,47,67],[66,51.2]),
   room('stacks','서가 확장',[84,94,40,74],null),
@@ -44,9 +50,9 @@ export function floors(end,arts={},{found={}}={}){
   room('corridor','북쪽 복도',[35,43,32,47],[39,39]),
   room(null,'개인 작업실',[28,48,10,26],[38,13.5]),
   room(null,'향과 차의 방',[22,35,26,33],[28.5,28.4]),
-  room('corridor','북쪽 복도',[35,43,26,32],null),
+  room('corridor','비밀 통로',[35,43,26,32],[39,30.66],'room',{clue:{hint:'북쪽 복도 끝의 황동 장식 책을 누르면 개인 작업실로 이어집니다.',approach:'bookcaseDoor'}}),
  ],doors:[
-  ...discovered.map(({label:[x],space:[,,,z]})=>opening([x-1.35,z],[x+1.35,z],'swing')),
+  opening([13,19],[21,19]),opening([13,25],[13,28]),opening([-11,20],[-4,20]),
   opening([35,28.6],[35,31.2],'swing'),opening([37,26],[41,26],'double',-1),
   opening([37,47],[41,47]),opening([28,54],[28,60]),opening([48,54],[48,60]),
   opening([37,67],[41,67]),opening([37,75],[41,75],'double'),opening([94,53],[94,61]),
@@ -54,14 +60,15 @@ export function floors(end,arts={},{found={}}={}){
  ],windows:[
   ...[[31,36],[37,42],[43,46]].map(([a,b])=>windowRun([a,10],[b,10])),windowRun([28,15],[28,22]),
   windowRun([22,27.5],[22,31.5]),windowRun([24,33],[32,33]),
-  ...[[10,15],[16,21],[22,26]].map(([a,b])=>windowRun([a,34],[b,34])),windowRun([8,37],[8,44]),
+  windowRun([7.8,6],[26.2,6]),windowRun([7,7],[7,18]),windowRun([27,7],[27,18]),
   windowRun([8,52],[8,57]),windowRun([8,60],[8,64]),
   ...[[10,15],[17,22],[24,26],[31,34],[44,46],[51,59],[62,70],[74,81]].map(([a,b])=>windowRun([a,67],[b,67])),
   ...[[51,59],[62,70],[74,81]].map(([a,b])=>windowRun([a,47],[b,47])),
   windowRun([94,43],[94,50]),windowRun([94,64],[94,71]),
- ],stairs:[{id:'hall',from:[30,0,53],to:[30,0,64.5],width:1.8},{id:'meadow',from:[51,0,36],to:[65,0,36],width:2.2}],
+ ],stairs:[{id:'sea',from:[1.8,0,26.5],to:[13,0,26.5],width:3},{id:'hall',from:[30,0,53],to:[30,0,64.5],width:1.8},{id:'meadow',from:[51,0,36],to:[65,0,36],width:2.2}],
  links:[['stairs','중앙 계단'],['basementstairs','지하 계단'],['garden-west','서쪽 정원 벤치'],['garden-east','동쪽 정원 벤치']]},
  {bounds:[-19,28,-33,9],rooms:[
+  discovery('glassReturn','숨은 유리문',[-17.9,-6.5,-31.8,-26.4],arts.unlocked,'봄이나 밤에 온실의 별맥초를 관찰하세요. 북쪽 유리벽에 별이 나타납니다.','conservatory'),
   ...GREENHOUSE_REGIONS.map((rect,i)=>room('greenhouse','실내 온실',i===0?[rect[0],rect[1],rect[2],-6.7]:rect,i===0?[0,-27.1]:null,'glass')),
   room('mezzanine','2층 갤러리',[-7.6,7.6,-6.7,-4.45],[-.5,-5.15]),
   room('grandStair','살롱 곡선 계단',[-7.6,7.6,4.9,6.7],[.5,6.08]),
@@ -74,10 +81,11 @@ export function floors(end,arts={},{found={}}={}){
  ],doors:[opening([-1.35,-6.7],[1.35,-6.7],'double',-1),opening([5.25,-10.22],[5.25,-8.08]),opening([15.2,-10.45],[15.2,-7.95]),opening([-1.35,6.7],[1.35,6.7]),opening([8.4,-16.9],[8.4,-14.9]),opening([7.6,-4.7],[7.6,4.7])],
  windows:[windowRun([-4.5,-30],[4.5,-30]),...[-27,-23,-19,-10].flatMap(z=>[windowRun([-5.25,z],[-5.25,z+2]),windowRun([5.25,z],[5.25,z+2])]),windowRun([18.5,-4.4],[18.5,3.7]),windowRun([9,6.4],[16.8,6.4])],
  links:[['stairs','중앙 계단'],['attic','다락 계단'],['eastmeadow','동쪽 잔디 들판']]},
- {bounds:[-26,-5,-11,16],rooms:[
+ {bounds:[-26.5,5.4,-13,26.5],rooms:[
+  ...skyChart(visited),
   ...ROOF_REGIONS.map((rect,i)=>room('roofrest','서쪽 지붕 정원',rect,i===0?null:[-14.4,-8.5],'deck')),
   room('attic','다락방',[atticX(-19.8),-11.45,-6.62,6.35],[-16.1,-5.1]),
-  room('terrace','별빛 테라스',ATTIC_TERRACE_BOUNDS,[-15.9,13.75],'deck'),
+  room('terrace','별빛 테라스',ATTIC_TERRACE_BOUNDS,[-16.05,12.94],'deck',{hit:[ATTIC_TERRACE_BOUNDS[0],ATTIC_TERRACE_BOUNDS[1],10.9,ATTIC_TERRACE_BOUNDS[3]]}),
   room('tent','별빛 텐트 통로',[atticX(-19.3),atticX(-11.9),6.35,10.9],[-15.8,8.5],'covered'),
  ],doors:[opening([atticX(-19.3),6.35],[atticX(-11.9),6.35]),opening([-11.45,ATTIC_DOOR_Z-.84],[-11.45,ATTIC_DOOR_Z+.84],'swing',-1)],
  windows:[windowRun([atticX(-18.7),-6.62],[-12.5,-6.62]),windowRun([atticX(-19.8),-4.8],[atticX(-19.8),-1.3]),windowRun([atticX(-19.8),1.2],[atticX(-19.8),4.8])],
@@ -95,6 +103,7 @@ export function floors(end,arts={},{found={}}={}){
  windows:[windowRun([26,-6.5],[26,6.2])],
  links:[['basementstairs','1층 중앙 홀']]},
  {bounds:[-39,9,alleyZ(55),alleyZ(119)],rooms:[
+  discovery('candySecret','과자 공장 비밀의 방',[-32,-17,alleyZ(108),alleyZ(115)],ticket,'Bonbon & Co.에서 사탕을 포장하고 상자 속 황금 티켓을 찾아보세요.','candy-shop'),
   room('alley','작은 골목',ALLEY_LANE,[-8,alleyZ(114.2)],'outdoor'),
   room('estate','도서관 산책길',[-12,-6,alleyZ(55),alleyZ(60)],[-9,alleyZ(57.2)],'outdoor'),
   room('cafe','북카페',[cafeX(-34),cafeX(-16),cafeZ(15),cafeZ(31)],[-25,alleyZ(78.2)]),
@@ -120,8 +129,8 @@ export function floors(end,arts={},{found={}}={}){
   room('arcade','유리 다리',[15.2,22.2,-10.45,-7.95],[18.7,-8.84],'glass'),
   room('grandStair','살롱 곡선 계단',[-1.46,1.9,7.35,13.2],null),
   room('grandStair','중앙 홀 상부',[-4.25,4.25,4.1,7.35],[0,6.04],'deck'),
-  ...(arts.visited?[room('atelier',ROOMS.atelier[0],[-4.3,8.8,-10.7,.8],[2.25,-5.1])]:[]),
-  ...(arts.inside?[room('canvas',ROOMS.canvas[0],[30,41,-8,2],[35.5,-3],'glass')]:[]),
+  discovery('atelier',ROOMS.atelier[0],[-5.4,9,-10.7,.8],arts.visited,'봄이나 밤에 2층 온실에서 별맥초를 관찰한 뒤 북쪽 유리문을 찾으세요.','glassReturn','room'),
+  discovery('canvas',ROOMS.canvas[0],[30,41,-8,2],arts.inside,'아틀리에의 액자에 다가가 그림 안으로 들어가세요.',arts.visited?'frameReturn':'glassReturn','glass'),
  ],doors:[opening([-1.38,13.2],[1.38,13.2]),opening([19.62,13.2],[23.24,13.2]),opening([22.2,-10.45],[22.2,-7.95]),...[8.5,12,24,27].map(x=>opening([x,17],[x,21]))],
  windows:[windowRun([-4.5,25.2],[7.5,25.2]),windowRun([13,25.2],[23,25.2]),windowRun([28,25.2],[41,25.2])],
  stairs:[{id:'salon',from:[.2,0,7.4],to:[.2,0,13.15],width:2.45}],links:[]},
@@ -130,7 +139,7 @@ export function floors(end,arts={},{found={}}={}){
 // Split at neighbouring room corners before removing seams inside a shared room.
 // This keeps the greenhouse bays and the L-shaped book gallery as single spaces.
 export function wallSegments(rooms){
- const solids=rooms.filter(r=>!['outdoor','covered','void'].includes(r.kind)),result=new Map()
+ const solids=rooms.filter(r=>!['outdoor','covered','void','route'].includes(r.kind)),result=new Map()
  const inside=(rect,x,y)=>x>rect[0]&&x<rect[1]&&y>rect[2]&&y<rect[3]
  for(const room of solids){
   const [l,r,t,b]=room.space,group=solids.filter(other=>(other.id||other.name)===(room.id||room.name))

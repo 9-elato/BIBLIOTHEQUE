@@ -95,11 +95,11 @@ export function roomFurniture(room,stackLayout={}){
  ],[.06,.06,.25,.07])
  if(name==='향과 차의 방')return furniture(SCENT_ROOM.rect,[...SCENT_FIXTURES.map(f=>rectItem(f.id,f.kind==='perfume'?'display':'counter',f.rect)),item('tea-circle','round',-4.6,-18.1,.85,.85),item('tea-seat','chair',-2.29,-18.11,.86,.86,{turn:-Math.PI/2})],[.09,.09,.49,.08])
  if(id==='veranda')return furniture([-20.5,-9,-13.7,-7.15],[
-  item('veranda-rug','rug',-15,-11,8,4.2),item('veranda-tea','table',-15,-11,2.2,1.6),
+  item('veranda-rug','rug',-15,-11,8,4.2),item('veranda-tea','table',-15,-11,1.75,1.1),
   ...[-17.5,-12.5].map(x=>item('veranda-seat-'+x,'cushion',x,-11.8,1.25,1.25)),
   item('veranda-plant','plant',-19.2,-8.5,.8,.8),
  ],[.08,.08,.36,.08])
- if(id==='corridor'&&room.label)return furniture([-2.2,2.2,-15,-6.8],[
+ if(id==='corridor'&&name==='북쪽 복도'&&room.label)return furniture([-2.2,2.2,-15,-6.8],[
   item('corridor-runner','rug',0,-9.7,2.2,4.3),item('secret-bookcase','shelf',0,-14.5,3,.6),
  ],[.11,.11,.08,.08])
  if(id==='vestibule')return furniture([-2.65,2.65,7.2,11.6],[

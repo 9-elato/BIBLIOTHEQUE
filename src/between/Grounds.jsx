@@ -3,6 +3,8 @@ import {useFrame} from '@react-three/fiber'
 import StaticBatch from '../StaticBatch.jsx'
 import {B,Orb,Rod,Hoop,Link,Floor,Settle,Arch,seq,gold,ivory,wood,sage,iron,rose} from '../arts/Decor.jsx'
 import {Blossom,Clock,Lantern,Picture,Plaque,Portal,Touch,Tree} from './Details.jsx'
+import {MARU_Z,SEA_ZONES} from '../seaWalk.js'
+import BeachDetails from '../SeaShore.jsx'
 import {BETWEEN_SEATS,BOTANY,TRAINS,WORLDS,hillLevel,twinSea} from './plan.js'
 import {meadowHeight} from '../meadowLayout.js'
 import {seasonProfile,hasSnowCover} from '../seasonPalette.js'
@@ -262,31 +264,35 @@ export function Grounds(props){
    </group>}
   </>}
   {east&&<East {...props} snow={snow}/>}
-  {['바다 마루','벽난로 라운지'].includes(zone)&&<Sea {...props}/>}
+  {(SEA_ZONES.includes(zone)||zone==='벽난로 라운지')&&<><group position={[0,0,MARU_Z]}><Sea {...props}/></group><BeachDetails {...props}/></>}
  </>
 }
+const sails=new Float32Array([-.07,.62,0,-1.36,.7,.18,-.07,3.05,0, .09,.61,0,1.25,.72,.19,.09,2.54,0])
 function Sea({time,weather,season}){
- const boat=useRef(),waves=useRef()
+ const boat=useRef()
  useFrame(({clock})=>{
   const t=clock.elapsedTime
-  boat.current.position.x=-28+8*Math.sin(t*.052);boat.current.position.y=-6.95+.087*Math.sin(t);boat.current.rotation.z=.073*Math.sin(t*.73)
-  waves.current.children.forEach((m,i)=>{m.position.y=.027*Math.sin(t*1.21+i);m.position.x=Math.sin(i+t*.51)*.65})
+  boat.current.position.x=-21+12*Math.sin(t*.052);boat.current.position.y=-6.95+.087*Math.sin(t);boat.current.rotation.z=.073*Math.sin(t*.73)
+
  })
  return <>
   <Floor rect={[-20.31,-9.14,-13.71,-7.27]} kind="boards" level={.016}/>
   <StaticBatch revision={season}>
-   {seq(15,i=><Rod key={i} p={[-20.16+i*.78,.491,-13.68]} h={.947} w={.046} c={ivory}/>)}
-   <B p={[-14.7,.993,-13.68]} s={[11.31,.092,.126]} c={gold}/>
+   {seq(15,i=><Rod key={i} p={[-20.16+i*.78,.365,-13.68]} h={.73} w={.028} c={ivory}/>)}
+   <B p={[-14.7,.75,-13.68]} s={[11.31,.092,.126]} c={gold}/>
    {[-19.92,-9.7].map(x=><group key={x}><Rod p={[x,.293,-13.04]} h={.59} w={.237} top={.363} c="#8fc2b6"/>
    {[-1,0,1].map(i=><Blossom key={i} p={[x+i*.16,.54,-13.04]} c={seasonProfile(season).flower}/>)}</group>)}
   </StaticBatch>
-  <Touch id="sea"><Hoop p={[-15,1.216,-13.68]} w={.22} t={.034}/><Rod p={[-15,1.264,-13.726]} h={.466} w={.084} r={[Math.PI/2,0,0]}/></Touch>
-  <group ref={waves} position={[-19,-6.904,-18]}>{seq(17,i=><group key={i}><Orb p={[Math.sin(i*2)*8,0,-i*.616]} s={[1.02,.029,.111]} c="#c4dfda"/></group>)}</group>
-  <group ref={boat} position={[-28,0,-30]}>
-   <Rod p={[0,.2,0]} h={.52} w={.516} top={.98} c={wood}/><Rod p={[0,1.69,0]} h={2.66} w={.035} c={wood}/>
-   <Rod p={[-.291,1.72,0]} h={2.17} w={.94} top={0} c={ivory} r={[0,0,-.21]}/>
+  <Touch id="sea"><Rod p={[-15,.96,-13.68]} h={.46} w={.041}/><Hoop p={[-15,1.216,-13.68]} w={.22} t={.034}/><Rod p={[-15,1.264,-13.726]} h={.466} w={.084} r={[Math.PI/2,0,0]}/></Touch>
+
+  <group ref={boat} position={[-21,-6.95,-42]}>
+   <group scale={[1.24,1,.57]}><Rod p={[0,.18,0]} h={.5} w={.6} top={1.24} c={wood}/><Rod p={[0,.44,0]} w={1.24} h={.08} c={ivory}/></group>
+   <Rod p={[0,1.86,0]} h={2.92} w={.033} c={wood}/>
+   <mesh><bufferGeometry><bufferAttribute attach="attributes-position" args={[sails,3]}/></bufferGeometry>
+    <meshBasicMaterial color={time==='night'?'#819399':'#fff0d3'} side={2}/></mesh>
+   <B p={[.26,3.16,0]} s={[.52,.22,.09]} c="#b95b38"/>
   </group>
-  {twinSea({time,weather})&&<StaticBatch><group position={[-20.3,-7,-50]}>
+  {twinSea({time,weather})&&<StaticBatch><group position={[-16,-7,-68]}>
    <Orb p={[0,0,0]} s={[8,.76,4.72]} c={sage}/>
    {[-1,0,1].map(a=><group key={a} position={[a*3.4,0,0]}>
     <B p={[0,2.27,0]} s={[3.62,a?3.4:4.5,3.6]} c={ivory}/><Rod p={[0,a?4.81:5.32,0]} h={2.31} w={3.05} top={.06} c={iron}/>

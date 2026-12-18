@@ -3,7 +3,7 @@ import {VERANDA_INLET,STUDY_INLET} from './coastTerrainMath.js'
 
 // Follow the actual cut-outs in the ground, including their vertical side banks.
 // Shared corner rows close the former holes between north/west cliffs and inlets.
-export const SHORE_RIM=[[-38,34],[-38,-34],[VERANDA_INLET[0],-34],
+export const SHORE_RIM=[[-38,34],
  [VERANDA_INLET[0],VERANDA_INLET[3]],[VERANDA_INLET[1],VERANDA_INLET[3]],
  [STUDY_INLET[0],STUDY_INLET[3]],[STUDY_INLET[1],STUDY_INLET[3]],
  [STUDY_INLET[1],-34],[120,-34]]
@@ -23,7 +23,7 @@ export function coastRibbonGeometry(grass,snow=false){
  const p=[],colors=[],indices=[],steps=20,top=new THREE.Color(snow?'#e3ebe7':grass),stone=new THREE.Color('#858675'),wet=new THREE.Color('#535f59')
  rows.forEach(([x,z,nx,nz],i)=>{
   // Keep the window's central sea corridor open; broader erosion outside the bay.
-  const outside=Math.max(0,-24-x,x-7.8),width=1.6+9.4*smooth(Math.min(1,outside/16))
+  const outside=Math.max(0,(z-VERANDA_INLET[3])*.55,x-7.8),width=1.6+9.4*smooth(Math.min(1,outside/16))
   for(let j=0;j<=steps;j++){
    const t=j/steps,erosion=Math.sin(x*.71+z*.43)*.14*Math.sin(Math.PI*t)
    p.push(x+nx*(width*t+erosion),-.07-7.28*smooth(t),z+nz*(width*t+erosion))

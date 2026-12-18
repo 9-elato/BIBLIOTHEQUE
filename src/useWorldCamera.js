@@ -10,6 +10,7 @@ import {collectCameraObstacles} from './cameraOcclusion.js'
 import {inspectionMeshes,inspectionTarget,belongsTo} from './cameraInspection.js'
 import {behindViewYaw} from './cameraMovement.js'
 import {WORLD_HEIGHT_SCALE} from './worldScale.js'
+import {isOceanSeat} from './seaWalk.js'
 import {verandaRestView} from './verandaView.js'
 import {atticX,ATTIC_SCREEN_TARGET} from './atticLayout.js'
 import {createInspectionStage,inspectionFitDistance} from './inspectionStage.js'
@@ -27,7 +28,7 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
   d.stage?.release();d.stage=null
   if(specialCameraMode(mode)&&!specialCameraMode(previous))d.saved={mode:previous,yaw:s.yaw,pitch:s.pitch,zoom:zoom.current,cameraYaw:cameraYaw.current,manualOrbit:s.manualOrbit}
   if(!specialCameraMode(mode)&&specialCameraMode(previous)&&d.saved){Object.assign(s,{yaw:d.saved.yaw,pitch:d.saved.pitch,manualOrbit:d.saved.manualOrbit});zoom.current=d.saved.zoom;cameraYaw.current=d.saved.cameraYaw;d.saved=null;d.orbit=null;d.target=null}
-  else if(!specialCameraMode(mode)&&!specialCameraMode(previous)){s.yaw=cameraYaw.current-(mode==='first'&&cameraSettings().autoLifestyle&&s.seated&&!s.seated.seat.id.startsWith('veranda-')?Math.PI:0);s.pitch=THREE.MathUtils.clamp(s.pitch,-.65,.65)}
+  else if(!specialCameraMode(mode)&&!specialCameraMode(previous)){s.yaw=cameraYaw.current-(mode==='first'&&cameraSettings().autoLifestyle&&s.seated&&!isOceanSeat(s.seated.seat)?Math.PI:0);s.pitch=THREE.MathUtils.clamp(s.pitch,-.65,.65)}
   d.mode=mode;d.time=0;s.keys.clear();input.current?.reset();d.target=null
   if(observerMode(mode)){d.orbit=orbitFromView();if(mode==='cinematic'){d.orbit.distance=cinematicView(d.zone||'',0).distance;d.orbit.pitch=.3}if(document.pointerLockElement===gl.domElement)document.exitPointerLock?.()}
   if(mode==='lifestyle'&&!s.seated){publishCameraView({notice:'의자나 소파에 앉은 뒤 생활 시점을 선택해 주세요.'});restore();return}
@@ -37,12 +38,12 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
  useEffect(()=>{const a=subscribeCameraSettings(invalidate),b=subscribeInterface(invalidate);return()=>{a();b()}},[invalidate])
  useEffect(()=>()=>director.current.stage?.release(),[])
  return {
-  rotate({yaw=0,pitch=0}){const d=director.current,s=player.current;d.manualUntil=performance.now()+2400;if(observerMode(live.current.mode)&&d.orbit&&(live.current.mode!=='inspect'||d.target)){d.orbit.yaw+=yaw;d.orbit.pitch=THREE.MathUtils.clamp(d.orbit.pitch+pitch,-1.15,1.3)}else{if(!s.manualOrbit)s.yaw=cameraYaw.current-(live.current.mode==='first'&&cameraSettings().autoLifestyle&&s.seated&&!s.seated.seat.id.startsWith('veranda-')?Math.PI:0);s.manualOrbit=true;s.yaw+=yaw;s.pitch=THREE.MathUtils.clamp(s.pitch+pitch,-1.15,1.15)}invalidate()},
+  rotate({yaw=0,pitch=0}){const d=director.current,s=player.current;d.manualUntil=performance.now()+2400;if(observerMode(live.current.mode)&&d.orbit&&(live.current.mode!=='inspect'||d.target)){d.orbit.yaw+=yaw;d.orbit.pitch=THREE.MathUtils.clamp(d.orbit.pitch+pitch,-1.15,1.3)}else{if(!s.manualOrbit)s.yaw=cameraYaw.current-(live.current.mode==='first'&&cameraSettings().autoLifestyle&&s.seated&&!isOceanSeat(s.seated.seat)?Math.PI:0);s.manualOrbit=true;s.yaw+=yaw;s.pitch=THREE.MathUtils.clamp(s.pitch+pitch,-1.15,1.15)}invalidate()},
   zoom(factor){const d=director.current;if(observerMode(live.current.mode)&&d.orbit&&(live.current.mode!=='inspect'||d.target)){const min=d.target?Math.max(.35,d.target.radius*1.2):1;d.orbit.distance=THREE.MathUtils.clamp(d.orbit.distance/factor,min,d.target?Math.max(12,d.target.radius*5):20)}else zoom.current=THREE.MathUtils.clamp(zoom.current*factor,.65,2.6);invalidate()},
   pick(e){if(live.current.mode!=='inspect')return false;const d=director.current;if(d.target)return true;const v=vectors,rect=gl.domElement.getBoundingClientRect();v.ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);v.ray.near=.01;v.ray.far=22;const hit=v.ray.intersectObjects(inspectionMeshes(scene),false)[0],target=inspectionTarget(hit);if(target){d.target=target;d.stage=createInspectionStage(scene,camera,target);v.delta.copy(camera.position).sub(target.center);const fit=inspectionFitDistance(target.radius,camera);d.orbit={center:target.center.clone(),yaw:Math.atan2(-v.delta.x,v.delta.z),pitch:.15,distance:fit,fit};publishCameraView({target:{label:target.label,bookId:target.bookId},notice:''})}else publishCameraView({notice:'가까운 책·장식품·가구를 눌러 주세요. 벽과 바닥은 관찰 대상에서 제외됩니다.'});invalidate();return true},
   align(){director.current.saved=null;director.current.target=null;director.current.orbit=null;director.current.manualUntil=0},
   update({dt,zone,visualY,front,side}){
-   const s=player.current,p=pose.current,d=director.current,v=vectors,prefs=cameraSettings(),current=live.current.mode,special=observerMode(current),veranda=s.seated?.seat.id.startsWith('veranda-'),sea=veranda&&(current==='lifestyle'||prefs.autoLifestyle)?verandaRestView(live.current.character,p.amount):null
+   const s=player.current,p=pose.current,d=director.current,v=vectors,prefs=cameraSettings(),current=live.current.mode,special=observerMode(current),veranda=isOceanSeat(s.seated?.seat),sea=veranda&&(current==='lifestyle'||prefs.autoLifestyle)?verandaRestView(live.current.character,p.amount):null
    const reduced=reducedMotion(),delta=Math.min(dt,.05),walkingFirst=current==='first'||current==='inspect'&&!d.target&&d.saved?.mode==='first'
    if(!live.current.blocked)d.time+=delta
    if(s.cameraSnap){d.life=null;s.walkingCamera=null}
@@ -53,14 +54,14 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    if((moving.current||s.ride?.speed>.1)&&prefs.autoFollow&&!manual)s.manualOrbit=false
    const lifestyle=!!s.seated&&(current==='lifestyle'||current==='third'&&prefs.autoLifestyle),third=current==='third'||current==='lifestyle'||!!s.ride||current==='inspect'&&!d.target&&d.saved?.mode==='third'
    let yaw=third&&prefs.autoFollow&&!s.manualOrbit?behindViewYaw(s.ride?s.ride.yaw:s.bodyYaw):s.yaw+(walkingFirst&&prefs.autoLifestyle&&s.seated&&!veranda?Math.PI:0)
-   if(lifestyle&&!manual)yaw=-s.seated.seat.turn-(p.recline>.1?.7:.65)
+   if(lifestyle&&!manual)yaw=veranda?0:-s.seated.seat.turn-(p.recline>.1?.7:.65)
    if(third&&prefs.autoFollow&&!s.manualOrbit&&!front&&!side&&!s.seated&&!special)s.yaw=yaw
    cameraYaw.current+=Math.atan2(Math.sin(yaw-cameraYaw.current),Math.cos(yaw-cameraYaw.current))*(1-Math.exp(-9*delta*prefs.transitionSpeed))
    const sin=Math.sin(cameraYaw.current),cos=Math.cos(cameraYaw.current)
    v.eye.set(s.x,visualY*WORLD_HEIGHT_SCALE+(sea?sea.eye:1.65-.65*p.amount-.65*(p.recline||0)/(Math.PI/2)),s.z)
    const rideCamera=s.ride?transportCamera(s.ride.kind,prefs.autoDistance?s.ride.speed:0):null
    const distance=(s.ride?rideCamera.distance:contextualCameraDistance(prefs.distance,zone,prefs.autoDistance))/zoom.current
-   if(third){const elevation=s.ride ? THREE.MathUtils.clamp(rideCamera.elevation+s.pitch*.55,.2,1.25) : lifestyle&&!manual ? .42 : sea?Math.atan(sea.elevation):thirdPersonElevation(s.pitch);v.delta.set(-sin*Math.cos(elevation),Math.sin(elevation),cos*Math.cos(elevation));v.goal.copy(v.eye).addScaledVector(v.delta,distance);v.look.copy(v.eye)}
+   if(third){const elevation=s.ride ? THREE.MathUtils.clamp(rideCamera.elevation+s.pitch*.55,.2,1.25) : sea&&!manual?Math.atan(sea.elevation):lifestyle&&!manual?.42:thirdPersonElevation(s.pitch);v.delta.set(-sin*Math.cos(elevation),Math.sin(elevation),cos*Math.cos(elevation));v.goal.copy(v.eye).addScaledVector(v.delta,distance);v.look.copy(v.eye)}
    else{v.goal.copy(v.eye);v.look.set(s.x+sin*5,v.eye.y-Math.tan(s.pitch)*5,s.z-cos*5)}
    if(d.stage&&d.orbit){const fit=inspectionFitDistance(d.target.radius,camera);d.orbit.distance*=fit/d.orbit.fit;d.orbit.fit=fit}
    if(special&&d.orbit&&(current!=='inspect'||d.target)){const o=d.orbit,preset=current==='cinematic'?cinematicView(zone,reduced?0:d.time):null,angle=o.yaw+(preset?.yaw||0),pitch=o.pitch+(preset?preset.pitch-.3:0),r=o.distance;v.eye.copy(o.center);if(preset)v.eye.y+=preset.lift;v.goal.copy(v.eye).add(v.delta.set(-Math.sin(angle)*Math.cos(pitch),Math.sin(pitch),Math.cos(angle)*Math.cos(pitch)).multiplyScalar(r));v.look.copy(v.eye)}

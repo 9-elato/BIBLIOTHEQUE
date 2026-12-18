@@ -8,11 +8,12 @@ import {makeStacks} from '../src/layout.js'
 import {makeLadders} from '../src/ladderSystem.js'
 import {stackBayTop,belowBookbar} from '../src/stacksLayout.js'
 import {quietActionAt,RAIN_BENCH,RAIN_TABLE,RAIN_UMBRELLA} from '../src/quietLayout.js'
+import {maruZ} from '../src/seaWalk.js'
 import {groundRoomFloors,LOUNGE_FLOOR,VERANDA_FLOORS} from '../src/floorSurfaces.js'
 const layout=makeStacks([]),world={end:layout.end,gateReady:true,entranceOpen:true,verandaDoor:{open:true,amount:1},ladders:makeLadders(layout)}
 
 test('lounge / sea: walls and ocean sill preserve avatar clearance',()=>{
- for(const [x,z] of [[-20.35,0],[-19,-6.45],[-19,6.45],[-20.2,-10],[-9.1,-10],[-14,-13.6]])
+ for(const [x,z] of [[-20.35,0],[-19,-6.45],[-19,6.45],[-20.2,maruZ(-10)],[-9.1,maruZ(-10)],[-14,maruZ(-13.6)]])
   assert.equal(walkHeight(x,z,0,world),null,`wall clearance ${x},${z}`)
  const p=movePlayer({x:-19,z:0,level:0},-4,0,world)
  assert.ok(p.x>=-20.235,'west plaster and avatar radius')

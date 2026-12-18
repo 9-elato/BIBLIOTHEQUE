@@ -8,19 +8,20 @@ import {BookOpen,Feather,X,ArrowUpRight,Flower2,NotebookPen} from 'lucide-react'
 import {PLANTS,artsSnapshot,subscribeArts} from '../arts/collection.js'
 
 import {perfumes} from '../scentCollection.js'
+import {SEA_ZONES} from '../seaWalk.js'
 import {BOTANY,byId,WORLDS,TRAINS,twinSea,present,originOf,STAND_X,STAND_Z} from './plan.js'
 import {categories,dated,previousDay,finds,teas,china,observe,cross,journal,subscribeJournal,writeJournal,shelfEcho} from './journal.js'
 import './between.css'
 
 const useJournal=()=>useSyncExternalStore(subscribeJournal,journal,journal)
 const flowers=Object.values(BOTANY)
-const zones=['현관','중앙 홀','벽난로 라운지','서가','바다 마루','북쪽 복도','향과 차의 방','개인 작업실','저택 정원','동쪽 잔디 들판','지붕 있는 회랑','잔디 동산','정거장 대합실','정거장 정원','담쟁이 골목']
+const zones=[...SEA_ZONES,'현관','중앙 홀','벽난로 라운지','서가','북쪽 복도','향과 차의 방','개인 작업실','저택 정원','동쪽 잔디 들판','지붕 있는 회랑','잔디 동산','정거장 대합실','정거장 정원','담쟁이 골목']
 export function JournalTrigger({zone,onClick}){
  if(!zones.includes(zone)&&!originOf(zone))return null
  return <button className="factory-guide-trigger manor-trigger" onClick={onClick}><Feather size={15}/> 저택 수첩</button>
 }
 const byBook=(books,id)=>books.find(b=>String(b.id)===String(id))
-const jumpFor={shelter:'shelter',lane:'lane',court:'court',arrow:'path',tiny:'hearth',north:'corridor',handle:'portrait',crack:'echo',brick:'lane',roseDoor:'court',summit:'hilltop',oakDoor:'oak',rainDoor:'raincorridor'}
+const jumpFor={scallop:'beach',bottle:'seaLetter',skim:'jetty',sea:'veranda',shelter:'shelter',lane:'lane',court:'court',arrow:'path',tiny:'hearth',north:'corridor',handle:'portrait',crack:'echo',brick:'lane',roseDoor:'court',summit:'hilltop',oakDoor:'oak',rainDoor:'raincorridor'}
 function Choices({title,value,set,list}){
  return <label>{title}<select value={value} onChange={e=>set(Number(e.target.value))}>{list.map((label,i)=><option key={i} value={i}>{label}</option>)}</select></label>
 }
@@ -56,7 +57,7 @@ export function JournalPages({books,read,jump,initial='finds',letter=false,sourc
   if(!source)return letter?blank():null
   const note=blank()
   if(source==='yesterday')note.date=previousDay()
-  const kind=source==='afternoon'?4:source==='forgotten'?2:0
+  const kind=source==='bottle'?5:source==='afternoon'?4:source==='forgotten'?2:0
   return {...note,kind,link:source}
  })
  const links=Object.fromEntries([...Object.keys(d.found).map(k=>[k,finds[k][0]]),...Object.keys(arts.plants).map(k=>['plant-'+k,'온실 · '+PLANTS[k].name])])
@@ -133,6 +134,7 @@ export default function BetweenPanel({playerNear,id,zone,time,weather,books,jump
  const d=useJournal(),room=originOf(zone),p=byId[id],world={time,weather},echo=shelfEcho(books)
  const linked=['folio','spine','see-unread'].includes(id)
  const tide=id==='sea'&&twinSea(world),guide=id==='guide',study=id==='notes'||id==='drawer'||guide&&zone==='개인 작업실'
+ const [reply,setReply]=useState(false)
  const [custom,customize]=useState(false),[warning,warn]=useState('')
  function moveStand(stand){
   if(playerNear(STAND_X[stand],STAND_Z,0,.72)){warn('탁자를 놓을 자리를 비워 주세요.');return}
@@ -156,13 +158,16 @@ export default function BetweenPanel({playerNear,id,zone,time,weather,books,jump
     {custom&&warning&&<p role="alert">{warning}</p>}
     {custom&&<div className="bw-row"><Choices title="필기구 탁자" list={['문 옆','남쪽 벽 가운데','동쪽 창가']} value={d.stand} set={moveStand}/><Choices title="꽃병" list={['책상 끝','서랍장 위','필기구 옆']} value={d.vase} set={vase=>writeJournal({vase})}/></div>}
   </>}
-  {guide||id==='notes'?<JournalPages books={books} read={read} jump={jump} initial={study?'notes':'finds'}/>:id==='tea'?<TeaTable open={open}/>:id==='timetable'?<>
+  {id==='bottle'&&reply?<JournalPages books={books} read={read} jump={jump} initial="notes" source="bottle"/>:guide||id==='notes'?<JournalPages books={books} read={read} jump={jump} initial={study?'notes':'finds'}/>:id==='tea'?<TeaTable open={open}/>:id==='timetable'?<>
    <p>행선지를 고르면 그 시간의 열차가 출발합니다.</p>
    <div className="bw-timetable">{TRAINS.map(([hour,key])=><button key={key} onClick={()=>cross(id,world,jump,key)}><time>{hour}</time>{WORLDS[key].name}<ArrowUpRight size={17}/></button>)}</div>
   </>:p?.to||id==='see-passage'?<><p>문 아래로 가느다란 빛이 샙니다.</p><button className="bw-primary" disabled={!present(p,world,d.found)} onClick={()=>cross(id,world,jump)}>문 너머로</button></>:id.startsWith('leave-')?leave:
    ['see-yesterday','see-forgotten','see-afternoon'].includes(id)?<Keepsake room={p.room} books={books} read={read} leave={leave} jump={jump}/>:id==='see-letters'?<><JournalPages books={books} read={read} jump={jump} letter initial="notes"/><button onClick={()=>jump('alley')}>작은 골목으로 나가기</button></>:<>
    <blockquote>{id==='bell'?'황동 종이 울리고 안쪽에서 작은 소리가 따라옵니다.':id==='sea'&&!tide?'돛 하나가 수면을 따라 아주 천천히 지나갑니다.':id==='pond'&&time!=='night'?'수련 사이로 구름이 흘러갑니다.':p?.room?WORLDS[p.room].article:linked&&!echo?'펼쳐진 책장이 비어 있습니다. 서가에 책을 등록해 보세요.':finds[id]?.[1]}</blockquote>
    <div className="bw-actions">{book}{id==='bell'&&<button onClick={()=>window.dispatchEvent(new Event('manor-chime'))}>다시 누르기</button>}
+    {id==='scallop'&&<button onClick={()=>jump('seaLetter')}>해변의 유리병 찾아가기</button>}
+    {id==='bottle'&&<button className="bw-primary" onClick={()=>setReply(true)}>나에게 답장 쓰기</button>}
+    {id==='sea'&&<><button onClick={()=>jump('beach')}>조개 해변으로</button><button onClick={()=>jump('seaBench')}>해변 독서 벤치로</button><button onClick={()=>jump('jetty')}>선착장으로</button></>}
     {id==='drawer'&&<button onClick={()=>open('between:notes')}>기록 서랍 열기</button>}
     {p?.room&&leave}<button onClick={()=>open('between:guide')}>저택 수첩 보기</button></div>
   </>}

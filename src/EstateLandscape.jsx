@@ -1,6 +1,7 @@
 import {groundColor,hasSnowCover} from './seasonPalette.js'
 import {SeasonContext} from './SeasonContext.js'
-import {VERANDA_INLET,STUDY_INLET} from './coastTerrainMath.js'
+import {SEA_RECT,SEA_LEVEL} from './seaWalk.js'
+import {STUDY_INLET} from './coastTerrainMath.js'
 import CafeWindowGarden from './CafeWindowGarden'
 import TerrainContinuity from './TerrainContinuity'
 import {ForestBanks} from './OutdoorTransitions.jsx'
@@ -17,8 +18,8 @@ import {Box as B} from './GroundFloor'
 // The same geography is seen from the garden and the walk-out basement:
 // north/west coast, east/south woodland, a pond below the eastern slope.
 export default function EstateLandscape({time,weather,end=45}){
- const season=useContext(SeasonContext)
- const trees=useMemo(()=>estateTrees(end),[end]),rocks=useMemo(()=>Array.from({length:30},(_,i)=>({position:[i<18?-39+i*4.8:-39,-4.8+(i%3)*.3,i<18?-34:-28+(i-18)*5.8],scale:[3.2+Math.sin(i)*.7,3.1+(i%3),2.6+Math.cos(i)*.6],seed:i+3,waterLevel:-7,moss:i%4===0})).filter(r=>r.position[2]>-14||r.position[0]+r.scale[0]<VERANDA_INLET[0]||r.position[0]-r.scale[0]>STUDY_INLET[1]),[]),hills=useRef(),m= natureMood(time,weather,season),night=m.evening
+ const season=useContext(SeasonContext),[west,east,north,south]=SEA_RECT
+ const trees=useMemo(()=>estateTrees(end),[end]),rocks=useMemo(()=>Array.from({length:30},(_,i)=>({position:[i<18?-39+i*4.8:-39,-4.8+(i%3)*.3,i<18?-34:-28+(i-18)*5.8],scale:[3.2+Math.sin(i)*.7,3.1+(i%3),2.6+Math.cos(i)*.6],seed:i+3,waterLevel:-7,moss:i%4===0})).filter(r=>r.position[2]>-11||r.position[0]-r.scale[0]>STUDY_INLET[1]),[]),hills=useRef(),m= natureMood(time,weather,season),night=m.evening
  useLayoutEffect(()=>{
   const o=new THREE.Object3D()
   for(let i=0;i<6;i++){o.position.set(130+i*8,-7,14+i*13);o.scale.set(20,16+(i%3)*6,25);o.rotation.set(0,i*.7,0);o.updateMatrix();hills.current.setMatrixAt(i,o.matrix)}
@@ -37,7 +38,7 @@ export default function EstateLandscape({time,weather,end=45}){
  <B p={[16.7,-5.7,-.2]} s={[19.1,.7,14.1]} c="#747969"/>
  <B p={[7.0,-2.7,2]} s={[.5,5,9]} c="#82816c"/>
  </StaticBatch>
- <SeaWater coastal position={[-12,-7,-52.25]} size={[232,176.5]} time={time} weather={weather}/>
+ <SeaWater coastal position={[(west+east)/2,SEA_LEVEL,(north+south)/2]} size={[east-west,south-north]} time={time} weather={weather}/>
  <mesh position={[25,-5.38,17]} rotation={[-Math.PI/2,0,0]} scale={[1.5,1,1]}><circleGeometry args={[6,48]}/><meshPhysicalMaterial color={night?'#284a43':'#527f71'} metalness={.45} roughness={.18} clearcoat={1}/></mesh>
  </group>
 }

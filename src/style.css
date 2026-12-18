@@ -193,6 +193,11 @@ canvas { touch-action:none; }
 .detailed-map{background:#fff7e8;border:1px solid #c9b99c;border-radius:18px;box-shadow:0 14px 44px #38271624}
 .floor-drawing.story-map{height:auto;max-height:none;background:#fcf6eb;border:1px solid #ddd7c9;border-radius:4px}
 .story-map .plan-room{fill:#fcf4e4;stroke:none;filter:none}
+.story-map .plan-room.route{fill:#f7efdc;stroke:#a79874;stroke-width:1;vector-effect:non-scaling-stroke}
+.story-map .plan-room.has-clue{fill:#f7f3e9;stroke:#a79874;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.map-clue{display:flex;align-items:center;gap:5px;padding:7px 0;color:#544b3c;font-size:12px;line-height:1.55;word-break:keep-all}
+.map-clue strong{display:block;color:#43392a}
+.world-map .map-clue button{flex:none;font-size:12px;padding:5px 8px;min-height:38px}
 .story-map .plan-room.outdoor,.story-map .plan-room.covered{fill:transparent;stroke:none}
 .story-map .plan-room.glass{fill:#f1f2df}.story-map .plan-room.deck{fill:#f4ead4}
 .story-map .plan-room.void{fill:#ede8db;stroke:#b8ae96;stroke-width:.7;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}

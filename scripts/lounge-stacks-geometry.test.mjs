@@ -1,3 +1,4 @@
+import {MARU_Z,maruZ} from '../src/seaWalk.js'
 import test,{after} from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtemp,rm,readFile} from 'node:fs/promises'
@@ -62,13 +63,14 @@ test('lounge blanket and stacks ladder clicks require proximity and an unobstruc
 test('sea Blender model: cushion contacts and table height agree with seating and tea support',async()=>{
  const bytes=await readFile('public/models/veranda_furniture.glb')
  const source=(await new GLTFLoader().register(()=>({name:'test-images',loadTexture:()=>Promise.resolve(new Texture())})).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene
+ source.position.z=MARU_Z
  source.updateMatrixWorld(true)
  for(const seat of SEATS.filter(s=>s.id.startsWith('veranda-'))){
   const surface=ray(source,[seat.anchor.x,.8,seat.anchor.z],[0,-1,0],1)[0]
   assert.ok(surface&&surface.point.y>=seat.height&&surface.point.y-seat.height<.05,'cushion contact '+seat.id)
   assert.equal(ray(source,[seat.entry.x,.4,seat.entry.z],[0,1,0],2).length,0,'approach obstruction')
  }
- const top=ray(source,[-15,1,-11],[0,-1,0],1)[0]
+ const top=ray(source,[-15,1,maruZ(-11)],[0,-1,0],1)[0]
  assert.ok(top&&Math.abs(top.point.y-.5)<.01,'tea set supported at y=.5')
 })
 

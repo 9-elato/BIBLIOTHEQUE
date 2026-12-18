@@ -1,4 +1,4 @@
-export const VERANDA_INLET=[-24,-6.95,-45,-14.15]
+export const VERANDA_INLET=[-38,-6.95,-45,-14.15]
 export const inVerandaInlet=x=>x>=VERANDA_INLET[0]&&x<=VERANDA_INLET[1]
 export const northShoreZ=x=>inVerandaInlet(x)?VERANDA_INLET[3]:-34
 // Terrain joins the grassy north/west rim to the sea below it.

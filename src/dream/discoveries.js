@@ -79,6 +79,12 @@ export function destinations(realm,id,origin,s=state){
  if(realm==='cosmos'&&['window','planetMap'].includes(id))return PLANETS
  return obj.to?[obj.to]:[]
 }
+export function chartReturn(id,origin,s=state){
+ if(!s.visited.includes(id)||!Object.hasOwn(REALMS,id))return null
+ const [x,z,yaw]=REALMS[id].spawn
+ const book=origin==='lens'&&s.visited.includes('lens')?'lens':'tower'
+ return {realm:id,origin:book,spot:[x,z,SKY_LEVEL,yaw]}
+}
 export function crossing(realm,id,to,origin,s=state){
  if(!destinations(realm,id,origin,s).includes(to))return null
  const from=stopById(realm,id)

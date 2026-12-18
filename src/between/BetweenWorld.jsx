@@ -1,3 +1,4 @@
+import {maruZ} from '../seaWalk.js'
 import React,{useSyncExternalStore} from 'react'
 import {journal,subscribeJournal,observe} from './journal.js'
 import {present,byId,twinSea} from './plan.js'
@@ -16,7 +17,7 @@ export function noticeGround(s,zone,world){
  if(near(-12.76,36.7,2.12))observe('arrow')
  if(zone==='중앙 홀'&&near(-4.62,-6.53,2.82))observe('gaze')
  if(zone==='벽난로 라운지'&&near(-13.8,-5.48,2.19))observe('stars')
- if(zone==='바다 마루'&&near(-15,-13.69,2.7)&&twinSea(world))observe('sea')
+ if(zone==='바다 마루'&&near(-15,maruZ(-13.69),2.7)&&twinSea(world))observe('sea')
  if(zone==='향과 차의 방'&&found.violet)observe('teaPrint')
 }
 export default function BetweenWorld(props){

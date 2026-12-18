@@ -95,6 +95,8 @@ import GroundFloor from './GroundFloor'
 import WorldAdditions from './WorldAdditions'
 import InteriorDetails from './InteriorDetails'
 import Mezzanine from './Mezzanine'
+import {candyFactoryAccess} from './candyFactoryState.js'
+import {SEA_ZONES,isSeaSide,isOceanSeat} from './seaWalk.js'
 import {movePlayer,floorName,walkHeight} from './navigation'
 import {makeStacks,ROOM_SPOTS,zoneAt} from './layout'
 import {interactionAt} from './interactions'
@@ -137,6 +139,12 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
   const zoom=useRef(1)
   const tour=useRef(null)
   const status=useRef({}),input=useRef(null)
+  const visitStop=id=>{
+    if(id!=='skim')return status.current.onExperience('between:'+id)
+    const s=state.current
+    s.yaw=0;s.bodyYaw=0;s.pitch=.22;s.manualOrbit=false
+    window.dispatchEvent(new Event('sea-skip'))
+  }
   const cameraDriver=useWorldCamera({mode,blocked,player:state,avatar,pose,moving,zoom,cameraYaw,clearArea,character,input})
   useEffect(()=>{autoWalk.current=null;state.current.keys.clear();input.current?.reset()},[mode])
   state.current.character=character
@@ -167,7 +175,7 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
   status.current={joy,blanket,onMusic,onExperience,onBlanket,gateOpening,blocked,mode,onKey,gateReady,onToggleEntrance,onOpenNotes,onGenre,entranceOpen,onTravel,onRead,bookcases,heldBook,canPlace,onPlaceNearby,world:{realm,time,weather,end:layout.end,gateReady,entranceOpen,entranceDoor,ladders,studyDoor,glassDoor,verandaDoor,cafeDoor,gardenDoor}}
   useEffect(()=>{
     const room=teleport?.room||teleport
-    if(room==='secret')return
+    if(room==='secret'||room==='candySecret'&&!candyFactoryAccess.secret)return
     const spot=teleport?.spot||ROOM_SPOTS[room]
     if(spot) {
       let [x,z,level,yaw,bodyYaw]=spot
@@ -177,7 +185,7 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
       }
       const s=state.current
       if(s.ride&&s.ride.kind!=='hover')parkTransport(s.ride.kind,{x:s.ride.x,z:s.ride.z,level:s.ride.ground,yaw:s.ride.yaw});s.ride=null;publishTransport({riding:false,message:''})
-      Object.assign(s,{x,z,level,yaw,bodyYaw:bodyYaw??-yaw,pitch:realm==='bridge'?-.38:realm?-.22:0,manualOrbit:false,cameraSnap:true,skyGaze:false,cinema:false})
+      Object.assign(s,{x,z,level,yaw,bodyYaw:bodyYaw??-yaw,pitch:realm==='bridge'?-.38:(realm||(room==='veranda'&&status.current.mode==='third'))?-.22:0,manualOrbit:false,cameraSnap:true,skyGaze:false,cinema:false})
       cameraYaw.current=yaw;hintScheduler.invalidate();s.lastCafePoint=null
       autoWalk.current=null;s.keys.clear();s.seated=null;s.verandaPending=null;s.ritual=null;if(s.ladder)s.ladder.item.occupied=false;s.ladder=null;pose.current={amount:0}
     }
@@ -215,14 +223,14 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
       if(action.type==='transport')toggleTransport()
       else if(action.type==='scentRoom')ui.onExperience('scent-'+action.kind)
       else if(action.type==='dream')ui.onExperience('dream:'+action.station)
-      else if(action.type==='between')ui.onExperience('between:'+action.station)
+      else if(action.type==='between')visitStop(action.station)
       else if(action.type==='arts')ui.onExperience('arts:'+action.station)
       else if(action.type==='telescope')ui.onExperience('telescope')
       else if(action.type==='forestSpa')ui.onExperience('forest-spa-'+action.station)
       else if(action.type==='quiet')ui.onExperience(action.kind)
       else if(action.type==='place')ui.onPlaceNearby?.(action.target)
       else if(action.type==='stand'){s.skyGaze=false;s.cinema=false;s.verandaPending=null;if(s.seated?.spaDrink?.coaster&&s.seated.spaDrink.stage!=='parked'){s.seated.waitForCup=true}else if(requestSpaReturn(s.seated,true)){}else if(requestBookBarStand(s.seated)){}else if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
-      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;if(cameraSettings().autoLifestyle){s.walkingCamera={yaw:s.yaw,pitch:s.pitch,zoom:zoom.current};s.yaw=action.seat.id.startsWith('veranda-')?0:-action.seat.turn-.4;s.pitch=0}}}
+      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;if(cameraSettings().autoLifestyle){s.walkingCamera={yaw:s.yaw,pitch:s.pitch,zoom:zoom.current};s.yaw=isOceanSeat(action.seat)?0:-action.seat.turn-.4;s.pitch=0}}}
       else if(action.type==='door'){
         // Do not swing the door through a visitor standing in its sweep.
         if(ui.entranceOpen&&s.z>10.1&&s.z<12.05&&Math.abs(s.x)<1.8)return
@@ -309,11 +317,11 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
     const manorClick=e=>{
       const ui=status.current,p=byId[e.detail]
       if(ui.blocked||s.ride||s.seated||s.ladder||ui.world.realm||observerMode(ui.mode)||ui.mode==='overview'||!present(p,ui.world,journal().found))return
-      if(Math.abs(s.level-p.level)>.15&&!(s.z>32&&p.z>32))return
+      if(Math.abs(s.level-p.level)>.15&&!(s.z>32&&p.z>32)&&!(p.coastal&&s.level<=0&&isSeaSide(s.x,s.z)))return
       if(['tea','drawer','notes'].includes(p.id)&&!ui.gateReady)return
       s.keys.clear();autoWalk.current=null
       const goal={x:p.x,z:p.z,level:p.level,lookAt:{x:p.tx,z:p.tz},between:p.id}
-      if(Math.hypot(s.x-p.x,s.z-p.z)<p.range)ui.onExperience('between:'+p.id)
+      if(Math.hypot(s.x-p.x,s.z-p.z)<p.range)visitStop(p.id)
       else walkTo(goal)
     }
     window.addEventListener('between-object',manorClick)
@@ -543,7 +551,7 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
     const sin=Math.sin(viewYaw),cos=Math.cos(viewYaw)
     moving.current=s.ride?.phase==='approaching'||Boolean(s.ladder&&(Math.abs(front)+Math.abs(side)>.1||s.ladder.phase!=='climbing'))||len>.1||(tour.current?.running&&tour.current.phase==='approach')
     if(len>.1) {
-      const step=((realm||s.level>=7.8||s.z>32)&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joy.x||0,joy.y||0)>.9)?6.4:3.6)*Math.min(dt,.05),direction=movementVector(viewYaw,front,side)
+      const step=((realm||s.level>=7.8||s.z>32||isSeaSide(s.x,s.z))&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joy.x||0,joy.y||0)>.9)?6.4:3.6)*Math.min(dt,.05),direction=movementVector(viewYaw,front,side)
       const beforeX=s.x,beforeZ=s.z
       Object.assign(s,movePlayer(s,direction.x*step,direction.z*step,world))
       s.bodyYaw=facingForMovement(s.bodyYaw,s.x-beforeX,s.z-beforeZ,dt)
@@ -552,7 +560,7 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
     if(autoWalk.current?.length){const goal=autoWalk.current[0],d=Math.hypot(goal.x-s.x,goal.z-s.z);if(d<.08){
       if(goal.lookAt){s.yaw=Math.atan2(goal.lookAt.x-s.x,s.z-goal.lookAt.z);s.bodyYaw=-s.yaw;s.manualOrbit=false}
       autoWalk.current.shift()
-      if(goal.between&&present(byId[goal.between],world,journal().found))onExperience('between:'+goal.between)
+      if(goal.between&&present(byId[goal.between],world,journal().found))visitStop(goal.between)
       if(goal.exhibit)onExperience('arts:'+goal.exhibit)
     }else{const step=Math.min(d,3.6*Math.min(dt,realm?.13:.05)),before={x:s.x,z:s.z,level:s.level};Object.assign(s,movePlayer(s,(goal.x-s.x)/d*step,(goal.z-s.z)/d*step,world));if(Math.hypot(s.x-before.x,s.z-before.z)<step*.5){if(!((cafeDoor.open&&cafeDoor.amount<1&&cafeEntranceBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,cafeDoor))||(gardenDoor.open&&gardenDoor.amount<1&&studyGardenDoorBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,gardenDoor)))){autoWalk.current=null;setWalkFeedback('blocked')}}else{moving.current=true;s.bodyYaw=facingForMovement(s.bodyYaw,s.x-before.x,s.z-before.z,dt)}}}
     if(!realm&&!s.ride&&!blocked){const transfer=alleyPortalTransition(portalBefore,s);if(transfer){Object.assign(s,transfer);autoWalk.current=null;s.lastCafePoint=null;s.cameraSnap=true;setWalkFeedback('idle')}}
@@ -572,7 +580,7 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
     const hint=active&&!blocked?(action?.label||''):''
     const hintKey=hint+'|'+(action?.type||'')
     if(hintKey!==lastHint.current){lastHint.current=hintKey;onInteraction?.(hint,action?.type||null)}
-    const underground=s.level< -5
+    const underground=s.level< -5&&!isSeaSide(s.x,s.z)
     if(inSpa.current&&!underground)leaveSpa()
     inSpa.current=underground
     if(spaVisitSnapshot().mirror&&Math.hypot(s.x-15.9,s.z+1.69)>1.24)updateSpaVisit({mirror:false})
@@ -637,7 +645,7 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
     if(privateId)pose.current.recline=(pose.current.recline||0)+privateLean.current*.09
     pose.current.quiet=quietMotion.kind?quietMotion:null
     const drying=springDryProgress()
-    if(drying!==null&&!s.seated&&!s.ladder&&!quietMotion.kind&&s.level<0)pose.current.quiet={kind:'quiet-spring-dry',stage:'drying',progress:drying}
+    if(drying!==null&&!s.seated&&!s.ladder&&!quietMotion.kind&&underground)pose.current.quiet={kind:'quiet-spring-dry',stage:'drying',progress:drying}
     if(quietMotion.kind&&['quiet-herb','quiet-rain','quiet-spring-tea'].includes(quietMotion.kind))pose.current.ritual={kind:'tea',stage:quietMotion.stage,elapsed:Math.min(2.4,(Date.now()-quietMotion.started)/1000),color:quietMotion.color}
     cinemaSeatMotion.clear();if(s.seated?.seat.recliner)cinemaSeatMotion.set(s.seated.seat.id,s.seated.recline||0)
     avatar.current.rotation.z=s.ride?.lean||0
@@ -702,7 +710,7 @@ function ArchiveScene({arrival,dragonFlight=false,onWorldReady,onWorldError,cafe
   useRainCorridorAudio(playerPosition,climate.weather)
 
   const reportZone=zone=>{setLocalZone(zone);onZone(zone)}
-  const outside=['저택 정원','현관','잔디 동산','작은 골목','골목 산책길','정거장 대합실','정거장 정원','담쟁이 골목','어제의 정원','돌아오지 않는 오후'].includes(localZone)
+  const outside=[...SEA_ZONES,'저택 정원','현관','잔디 동산','작은 골목','골목 산책길','정거장 대합실','정거장 정원','담쟁이 골목','어제의 정원','돌아오지 않는 오후'].includes(localZone)
   const inGreenhouse=localZone==='실내 온실'
   const inLounge=['지하 숲 라운지','숲 온천','지하 계단','벽난로 라운지','북바','다락방'].includes(localZone)
   const upperVisible=artsZone(localZone)||['중앙 계단','다락 계단','동쪽 잔디 들판','온실 계단'].includes(localZone)

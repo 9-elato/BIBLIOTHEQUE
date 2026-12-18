@@ -3,14 +3,25 @@ import assert from 'node:assert/strict'
 import {mkdtemp,rm} from 'node:fs/promises'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {createRequire} from 'node:module'
 import {build} from 'esbuild'
 import {mountBookcase,THREE} from './bookcase-harness.mjs'
 import {coastPoint} from '../src/coastTerrainMath.js'
+import {SEA_RECT,SEA_LEVEL,SEA_SPOTS,STEPS,stairHeight} from '../src/seaWalk.js'
+import {clickFloorTarget} from '../src/clickFloorTarget.js'
 import {environmentMix} from '../src/environmentAudioMix.js'
 import {movePlayer,walkHeight} from '../src/navigation.js'
 const dir=await mkdtemp(path.resolve('outputs/scenery-audit-'))
 after(()=>rm(dir,{recursive:true,force:true}))
-async function component(name){const file=path.join(dir,name+'.mjs');await build({entryPoints:['src/'+name+'.jsx'],outfile:file,bundle:true,packages:'external',platform:'node',format:'esm',logLevel:'silent',plugins:[{name:'rock-fixture',setup(b){b.onLoad({filter:/NaturalRocks\.jsx$/},()=>({contents:'export default function Rocks(){return null}',loader:'jsx'}))}}]});return (await import(pathToFileURL(file).href)).default}
+async function component(name){
+ const file=path.join(dir,name+'.mjs')
+ await build({entryPoints:['src/'+name+'.jsx'],outfile:file,bundle:true,packages:'external',platform:'node',format:'esm',logLevel:'silent',plugins:[{name:'scenery-fixture',setup(b){
+  // Share Three's Quaternion constructor with Fiber's Node renderer.
+  b.onResolve({filter:/^three$/},()=>({path:pathToFileURL(createRequire(import.meta.url).resolve('three')).href,external:true}))
+  b.onLoad({filter:/NaturalRocks\.jsx$/},()=>({contents:'export default function Rocks(){return null}',loader:'jsx'}))
+ }}]})
+ return (await import(pathToFileURL(file).href)).default
+}
 const Ocean=await component('OceanSurface'),Portal=await component('AtticTerracePortal'),Clouds=await component('DriftingClouds'),Sea=await component('SeaWater'),Cosmos=await component('AtticCosmos')
 test('ocean time advances, pauses while hidden and resumes without freezing',async()=>{
  const m=await mountBookcase(Ocean,{w:11.5,h:6.2,time:'afternoon',weather:'sunny',motion:1.65})
@@ -29,7 +40,26 @@ test('expanded greenhouse rear and east meadow doorway remain walkable',()=>{
  p={x:55,z:0,level:0};p=movePlayer(p,40,0,world);assert.ok(Math.abs(p.x-95)<.02)
 })
 test('veranda ocean mix is quieter while keeping independent water bands',()=>{
- const mix=environmentMix({x:-15,z:-11},'바다 마루');assert.ok(mix.surf>0&&mix.surf<.04);assert.ok(mix.rocks<mix.surf&&mix.water<mix.surf)
+ const [x,z]=SEA_SPOTS.veranda
+ const mix=environmentMix({x,z},'바다 마루');assert.ok(mix.surf>0&&mix.surf<.04);assert.ok(mix.rocks<mix.surf&&mix.water<mix.surf)
+})
+
+test('tapping the coast meshes selects the sand, boards and each tread at its walking height',async()=>{
+ const m=await mountBookcase(await component('CoastWalk'),{time:'afternoon'})
+ try{
+  m.scene.updateMatrixWorld(true)
+  const ray=new THREE.Raycaster(),world={end:45,gateReady:true,entranceOpen:true}
+  const check=(x,z,y)=>{
+   ray.set(new THREE.Vector3(x,3,z),new THREE.Vector3(0,-1,0))
+   const goal=clickFloorTarget(ray.intersectObjects(m.scene.children,true),world)
+   assert.ok(goal&&Math.abs(goal.level-y)<.02,`unreachable surface at ${x},${z}`)
+  }
+  for(const id of ['coast','beach','seaBench','seaLetter','jetty'])check(...SEA_SPOTS[id])
+  for(let i=0;i<STEPS.count;i++){
+   const x=STEPS.start+(STEPS.end-STEPS.start)*(i+.5)/STEPS.count
+   check(x,(STEPS.north+STEPS.south)/2,stairHeight(x))
+  }
+ }finally{await m.dispose()}
 })
 
 
@@ -48,13 +78,14 @@ test('world sea waves use shared world coordinates and update surface normals',a
 })
 
 test('coastal sea covers both window inlets and open water with one continuous indexed surface',async()=>{
- const m=await mountBookcase(Sea,{coastal:true,position:[-12,-7,-52.25],size:[232,176.5],time:'evening',weather:'rain'})
+ const [west,east,north,south]=SEA_RECT
+ const m=await mountBookcase(Sea,{coastal:true,position:[(west+east)/2,SEA_LEVEL,(north+south)/2],size:[east-west,south-north],time:'evening',weather:'rain'})
  try{
   const waters=[];m.scene.traverse(o=>{if(o.isMesh&&o.userData.noBatch)waters.push(o)})
   assert.equal(waters.length,1)
   const water=waters[0],g=water.geometry;g.computeBoundingBox();m.scene.updateMatrixWorld(true)
   const box=new THREE.Box3().setFromObject(water,true)
-  for(const [x,z] of [[-15,-16],[0,-31],[-37,-35.5],[-80,-12],[0,-88]])assert.ok(box.containsPoint(new THREE.Vector3(x,-7,z)))
+  for(const [x,z] of [[-15,-16],[0,-31],[-37,-35.5],[-80,-12],[0,-88],[-40,-60],[-240,-255],[200,-255]])assert.ok(box.containsPoint(new THREE.Vector3(x,SEA_LEVEL,z)))
   assert.ok(g.index&&g.attributes.position.count<20000,'nearshore resolution stays within a modest mobile geometry budget')
   assert.ok([...g.attributes.position.array].every(Number.isFinite))
  }finally{await m.dispose()}

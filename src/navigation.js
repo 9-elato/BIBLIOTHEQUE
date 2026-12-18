@@ -30,6 +30,7 @@ import {TERRACE_FURNITURE} from './terraceFurniture.js'
 import {SPRING_COURT,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION,BASEMENT_HEIGHT,BASEMENT_STAIR,BASEMENT_BOUNDS,BASEMENT_SOLIDS,BASEMENT_GROUND_GUARDS} from './basementLayout.js'
 import {GREENHOUSE_REGIONS,GARDEN_SOLIDS as CONSERVATORY_SOLIDS,gardenWaterBlocks,glassDoorBlocks} from './greenhouseLayout.js'
 import {studyDoorBlocks} from './studyLayout.js'
+import {isSeaSide,seaZone,seasideHeight,maruZ,SHORE_BENCH} from './seaWalk.js'
 import {entranceDoorBlocks,verandaDoorBlocks} from './doorMotion.js'
 import {atticX,ATTIC_TERRACE_BOUNDS} from './atticLayout.js'
 import {ladderBlocks} from './ladderSystem.js'
@@ -88,8 +89,11 @@ export const FURNITURE=[
  {floor:0,id:'forest-chaise',rect:[11.5,12.9,2.4,3.45]},
  {floor:0,id:'forest-table',rect:[9.425,10.775,1.475,2.225]},
  {floor:0,id:'forest-lamp',rect:[7.8,8.5,2.4,3.1]},
- ...[-17.5,-12.5].map(x=>({floor:0,id:`veranda-cushion-${x}`,rect:[x-.7,x+.7,-12.45,-11.15]})),
- {floor:0,id:'veranda-lantern',rect:[-19.2,-18.8,-13,-12.6]},
+ ...[-17.5,-12.5].map(x=>({floor:0,id:`veranda-cushion-${x}`,rect:[x-.7,x+.7,maruZ(-12.45),maruZ(-11.15)]})),
+ {floor:SHORE_BENCH.level,id:'seaside-bench',rect:[SHORE_BENCH.x-SHORE_BENCH.width/2,SHORE_BENCH.x+SHORE_BENCH.width/2,SHORE_BENCH.z-.41,SHORE_BENCH.z+.41]},
+ // Blender tabletop is 1.75 x 1.10 m. occupied() applies the avatar radius once.
+ {floor:0,id:'veranda-table',rect:[-15.875,-14.125,maruZ(-11.55),maruZ(-10.45)]},
+ {floor:0,id:'veranda-lantern',rect:[-19.2,-18.8,maruZ(-13),maruZ(-12.6)]},
  ...[-1,1].map(a=>({floor:0,id:`estate-portico-${a}`,rect:[a*2.05-.325,a*2.05+.325,11.05,13.15]})),
  {floor:0,rect:[-6.51,-4.29,-20.27,-19.43],id:'study-bench'},
 
@@ -155,6 +159,11 @@ export function walkHeight(x,z,previousY,world,flight=false){
   if(Math.abs(previousY)<.18&&world.ladders?.some(s=>ladderBlocks(s,x,z)))return null
  }
   const candidates=[]
+  if(previousY<.2&&isSeaSide(x,z)&&z<=-7.15){
+    const y=seasideHeight(x,z)
+    if(y===null||Math.abs(previousY-y)>.18||!flight&&occupied(x,z,y))return null
+    return y
+  }
   const arts=artsHeight(x,z,previousY)
   if(arts!==null)candidates.push(arts)
   // The gallery connector crosses above the low main-stair treads.
@@ -219,6 +228,7 @@ export function movePlayer(position,dx,dz,world,scratch){
   return next
 }
 export function floorName(x,z,y){
+ if(y<.15&&isSeaSide(x,z)&&z< -6.7)return seaZone(x,z)
  if(Math.abs(y)<.12){const special=groundZone(x,z);if(special)return special}
  const arts=artsFloorName(x,z,y)
  if(arts)return arts

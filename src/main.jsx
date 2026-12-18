@@ -211,7 +211,15 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  const [suggestedBook,setSuggestedBook]=useState(null)
  const registerBook=(status,suggestion=null)=>{leaveBookList();setOrigin(null);setRegistrationStatus(status);setSuggestedBook(suggestion);setAdding(true)}
  useEffect(()=>{if(editing||adding||selected)document.querySelector('.drawer')?.scrollTo(0,0)},[editing,adding,selected])
- const page=(p,section='reading')=>{setOrigin(null);if(p==='activities')setActivity(section);stopJoy();setRecordMenuOpen(false);setMapOpen(false);setShelfGenre(null);setPanel(p);setSelected(null);setAdding(false);setEditing(false);setMobile(false)};const jump=(p)=>{dream.cancel();stopJoy();setExperience(null);setTeleport(t=>({room:p,seq:t.seq+1}));if(specialCameraMode(mode))setMode('restore');setMapOpen(false);close()};const openGenre=id=>{page('books');setShelfGenre(id);setCategory('전체');setSearch('')}
+ const page=(p,section='reading')=>{setOrigin(null);if(p==='activities')setActivity(section);stopJoy();setRecordMenuOpen(false);setMapOpen(false);setShelfGenre(null);setPanel(p);setSelected(null);setAdding(false);setEditing(false);setMobile(false)}
+ const jump=p=>{
+  setMapOpen(false);close()
+  if(p.startsWith('dream:'))return dream.revisit(p.slice(6))
+  dream.cancel();stopJoy();setExperience(null)
+  setTeleport(t=>({room:p,seq:t.seq+1}))
+  if(specialCameraMode(mode))setMode('restore')
+ }
+ const openGenre=id=>{page('books');setShelfGenre(id);setCategory('전체');setSearch('')}
  const menu=[['activities','개인 기록'],['passport','공간 여행 수첩'],['movies','영화 기록'],['music','음악 플레이'],['inventory','소지품']]
  const performInteract=()=>{if(interactAction==='seat'){/* seat state is controlled in 3D scene */}window.dispatchEvent(new CustomEvent('library-interact'))};
  const chooseSeason=value=>{rememberHomeSeason(value);setSeason(value)}

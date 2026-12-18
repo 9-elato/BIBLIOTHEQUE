@@ -7,6 +7,9 @@ import {floors,floorNames} from './worldMapLayout.js'
 import {LOFT_ZONES,UPPER_ZONES} from './arts/plan.js'
 import {subscribeArts,artsSnapshot} from './arts/collection.js'
 import {ALLEY_SHOPS} from './villageLayout.js'
+import useCandyProgress from './useCandyProgress.js'
+import {subscribeDream,dreamSnapshot} from './dream/discoveries.js'
+import {REALMS} from './dream/atlas.js'
 import PanelMover from './PanelMover.jsx'
 import useZoomSurface from './mobile/useZoomSurface.js'
 export {floors} from './worldMapLayout.js'
@@ -16,6 +19,7 @@ export function floorForZone(zone){
  if([...UPPER_ZONES,'다락 계단','온실 계단'].includes(zone))return 1
  if(['작은 골목','골목 산책길','북카페',...ALLEY_SHOPS.map(s=>s.name)].includes(zone)||zone.startsWith('BOOk'))return 4
  if([...SPA_ZONES,'지하 계단'].includes(zone))return 3
+ if(Object.values(REALMS).some(r=>r.name===zone))return 2
  return ['다락방','별빛 텐트 통로','별빛 테라스','서쪽 지붕 정원'].includes(zone)?2:0
 }
 
@@ -23,12 +27,16 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
  const {zoom,setZoom,fit,touchProps}=useZoomSurface(floor)
  const arts=React.useSyncExternalStore(subscribeArts,artsSnapshot,artsSnapshot)
  const between=React.useSyncExternalStore(subscribeJournal,journal,journal)
- const plan=floors(stackLayout.end,arts,between)[floor]
+ const dream=React.useSyncExternalStore(subscribeDream,dreamSnapshot,dreamSnapshot)
+ const [candy]=useCandyProgress()
+ const [selected,select]=React.useState(null)
+ const plan=floors(stackLayout.end,arts,between,dream.visited,candy.ticket)[floor]
+ const clue=plan.rooms.find(r=>r.clue&&r.name===selected)?.clue
  const travel=id=>onTravel(id==='greenhouse'?'conservatory':id)
  return <section className="world-map floating detailed-map" data-movable-panel role="dialog" aria-label="층별 공간 안내도"><SheetHandle initial={.90}/>
   <div className="world-map-head"><strong>공간 안내도</strong><PanelMover name="지도 창" compact foldable={false}/><button onClick={onClose} aria-label="지도 닫기">×</button></div>
   <p className="map-location" role="status">● 현재 공간 {zone}</p>
-  <div className="map-tabs" role="tablist" aria-label="층 선택">{[0,1,5,2,3,4].map(i=><button key={i} id={'floor-tab-'+i} aria-controls="floor-map-panel" role="tab" aria-selected={floor===i} onClick={()=>onFloor(i)}>{floorNames[i]}</button>)}</div>
+  <div className="map-tabs" role="tablist" aria-label="층 선택">{[0,1,5,2,3,4].map(i=><button key={i} id={'floor-tab-'+i} aria-controls="floor-map-panel" role="tab" aria-selected={floor===i} onClick={()=>{select(null);onFloor(i)}}>{floorNames[i]}</button>)}</div>
   <div id="floor-map-panel" role="tabpanel" aria-labelledby={'floor-tab-'+floor}>
    <div className="map-zoom-tools" role="group" aria-label="지도 확대 축소">
     <button type="button" onClick={()=>setZoom(z=>Math.max(1,z-.5))} disabled={zoom<=1} aria-label="지도 축소">−</button>
@@ -36,11 +44,16 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
     <button type="button" onClick={()=>setZoom(z=>Math.min(3,z+.5))} disabled={zoom>=3} aria-label="지도 확대">＋</button>
     <button type="button" onClick={fit}>전체 보기</button>
    </div>
+   {clue&&<div className="map-clue">
+    <div role="status"><strong>{selected}</strong> {clue.hint}</div>
+    <button type="button" onClick={()=>travel(clue.approach)}>입구 쪽으로</button>
+    <button type="button" aria-label="단서 닫기" onClick={()=>select(null)}>×</button>
+   </div>}
    <div {...touchProps} className="map-canvas" tabIndex={0} aria-label="지도. 두 손가락으로 확대하고 밀어 이동할 수 있습니다">
-    <FloorPlan season={season} weather={weather} plan={plan} floor={floor} zone={zone} onTravel={travel} stackLayout={stackLayout} zoom={zoom}/>
+    <FloorPlan onClue={select} season={season} weather={weather} plan={plan} floor={floor} zone={zone} onTravel={travel} stackLayout={stackLayout} zoom={zoom}/>
    </div>
-   <p className="map-scale-note">공간을 누르면 이동합니다. 확대하면 가구와 출입구를 더 자세히 볼 수 있습니다.</p>
+   <p className="map-scale-note">공간을 누르면 이동합니다. ◇를 누르면 입구 단서가 보입니다.</p>
   </div>
-  <details className="map-directory"><summary>지도 기호</summary><div className="map-directory-scroll"><div className="map-legend"><span>● 현재 공간</span><span>⌒ 출입구</span><span>═ 창문</span><span>▤ 계단</span><span className="map-game-key"><svg viewBox="-1.7 -1.7 3.4 3.4" aria-hidden="true"><MiniGameSymbol/></svg>미니게임</span></div></div></details>
+  <details className="map-directory"><summary>지도 기호</summary><div className="map-directory-scroll"><div className="map-legend"><span>● 현재 공간</span><span>◇ 숨은 공간 단서</span><span>⌒ 출입구</span><span>═ 창문</span><span>▤ 계단</span><span className="map-game-key"><svg viewBox="-1.7 -1.7 3.4 3.4" aria-hidden="true"><MiniGameSymbol/></svg>미니게임</span></div></div></details>
  </section>
 }

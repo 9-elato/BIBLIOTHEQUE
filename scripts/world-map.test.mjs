@@ -19,10 +19,10 @@ test('storybook directory preserves accessible destinations on all floors',async
   assert.ok(html.includes('class="map-art"')||html.includes('class="map-art" transform'))
   assert.ok(!html.includes('NaN'))
   assert.equal((html.match(/data-map-game=/g)||[]).length,[2,2,0,0,0,2][floor])
-  if(floor===5){assert.match(html,/데뷔탕트 살롱/);assert.match(html,/발레 연습실/);assert.doesNotMatch(html,/초현실주의 아틀리에/)}
+  if(floor===5){assert.match(html,/데뷔탕트 살롱/);assert.match(html,/발레 연습실/);assert.match(html,/초현실주의 아틀리에 단서/);assert.doesNotMatch(html,/초현실주의 아틀리에 이동/)}
   assert.ok(html.includes('미니게임'))
   if(floor===0){
-   for(const name of ['작은 골목으로','서가','동쪽 잔디 들판','바다 마루','정원 산책로'])assert.ok(html.includes(name))
+   for(const name of ['작은 골목으로','서가','동쪽 잔디 들판','바다 마루','해안 산책로','조개 해변','바다 선착장','정원 산책로','비밀 통로 단서','잊어버린 방 단서'])assert.ok(html.includes(name))
    assert.ok(html.includes('outdoor is-current'))
    const svg=html.match(/<svg\b[^>]*class="floor-drawing[^>]*>[\s\S]*?<\/svg>/)?.[0]
    assert.ok(svg?.includes('data-map-fixture='),'map export selects the floor drawing, not a toolbar icon')
@@ -30,7 +30,12 @@ test('storybook directory preserves accessible destinations on all floors',async
    await writeFile('outputs/story-map-preview.html',`<!doctype html><meta charset="utf-8"><style>${css}</style><main style="width:600px;background:#fff7e8;padding:20px">${html}</main>`)
    await writeFile('outputs/story-map-preview.svg',svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace(/(<svg[^>]*>)/,`$1<style>${css.replaceAll('&','&amp;')}</style>`))
   }
+  if(floor===2){
+   assert.match(html,/별빛 테라스 이동/);assert.match(html,/유리 돔 관측실 단서/);assert.match(html,/용의 계곡 단서/)
+   assert.doesNotMatch(html,/용의 계곡 이동/)
+  }
   if(floor===4){
+   assert.match(html,/과자 공장 비밀의 방 단서/)
    for(const name of ['북카페','La Jolie Boutique','Maison de Terre','Bonbon &amp; Co.','동네 빵집','THE LEAKY CAULDRON'])assert.ok(html.includes(name),name)
    assert.doesNotMatch(html,/<g data-map-fixture="[^"]+"[^>]*><\/g>/,'every shop fixture has a visible map symbol')
   }

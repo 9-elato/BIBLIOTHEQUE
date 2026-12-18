@@ -1,5 +1,5 @@
 import React,{useEffect,useState,useSyncExternalStore} from 'react'
-import {subscribeDream,dreamSnapshot,loadDream,crossing,saveDream,brightNight,collect,passage} from './discoveries.js'
+import {subscribeDream,dreamSnapshot,loadDream,crossing,chartReturn,saveDream,brightNight,collect,passage} from './discoveries.js'
 import {drinkRecipe,drinkSnapshot,holdDrink} from '../cafeDrink.js'
 import {REALMS} from './atlas.js'
 import './dream.css'
@@ -37,7 +37,12 @@ export function useDreamPassage({teleport,setTeleport,setExperience,setMode,stop
   if(!dest||pending)return
   stopJoy();setExperience(null);setMode('third');travel({id,dest})
  }
- return {enter,cancel:()=>travel(null),transition:pending&&<div role="status" className="dream-crossing">✧　{REALMS[pending.dest.realm]?.name||'다락으로 돌아가는 길'}</div>}
+ function revisit(id){
+  const dest=chartReturn(id,teleport.origin)
+  if(!dest||pending)return
+  stopJoy();setExperience(null);setMode('third');travel({id:'chart',dest})
+ }
+ return {enter,revisit,cancel:()=>travel(null),transition:pending&&<div role="status" className="dream-crossing">✧　{REALMS[pending.dest.realm]?.name||'다락으로 돌아가는 길'}</div>}
 }
 export function DreamBed({status,time,weather,onTime,onWeather,setMode}){
  const s=useDream(),[sleeping,sleep]=useState(false)

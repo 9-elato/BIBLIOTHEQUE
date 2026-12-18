@@ -1,3 +1,4 @@
+import {maruZ,BEACH} from '../seaWalk.js'
 // Positions are in manor coordinates. A threshold has a separate landing on each side.
 export const WORLDS={
  passage:{name:'열세 번째 복도',x:-320,z:-40,w:5,d:36,article:'창문마다 다른 계절이 머문다.'},
@@ -78,7 +79,10 @@ export const STOPS=[
  point('spine','책등 읽기',17.12,3.27,17.12,4.36,{range:.86}),
  point('crack','틈으로 들어가기',18.13,3.4,18.13,4.33,door('unread','echo',(_,found)=>found.spine)),
  point('tiny','작은 문 열기',-18.9,-5.1,-18.9,-6.4,door('forgotten','hearth',({time},found)=>time==='night'||found.drawer)),
- point('sea','수평선 살피기',-15,-12.94,-15,-13.69,{range:.93}),
+ point('sea','수평선 살피기',-15,maruZ(-12.94),-15,maruZ(-13.69),{range:.93,coastal:true}),
+ point('scallop','가리비 껍데기 줍기',-35,-26,-34.5,-27.1,{level:BEACH.y,coastal:true}),
+ point('bottle','유리병 속 편지 읽기',-45,-27.6,-45.55,-28.54,{level:BEACH.y,coastal:true}),
+ point('skim','물수제비 뜨기',-40,-46.6,-39.5,-47.57,{level:BEACH.y,coastal:true}),
  point('drawer','서랍 열기',3.85,-27.46,3.85,-28.48),
  point('notes','작업실 수첩 펴기',1.95,-26.65,.76,-28.35,{range:.85}),
  point('tea','찻상 차리기',-4.46,-17.3,-4.6,-18.12,{range:.68}),

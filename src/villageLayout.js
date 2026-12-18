@@ -84,7 +84,7 @@ export function alleyWalk(x,z){if(!onAlleyGround(x,z))return null;const room=all
 export function nearbyCandyStation(s){const room=Math.abs(s.level)<.15&&alleyInteriorAt(s.x,s.z);const station=room?.kind==='candy'?factoryStationAt(...localShopPoint(room,s.x,s.z)):null;return station?.id==='welcome'?null:station}
 export function alleyFloorLift(x,z){const s=alleyInteriorAt(x,z);return s?.kind==='candy'?candyBridgeLift(...localShopPoint(s,x,z)):0}
 export function alleyZone(x,z){const s=alleyInteriorAt(x,z)||ALLEY_SHOPS.find(s=>inside(x,z,shopBounds(s)));return s?.name||(inside(x,z,ALLEY_BOUNDS)?'작은 골목':inside(x,z,ALLEY_APPROACH)&&z>32?'골목 산책길':null)}
-export const ALLEY_ROOM_SPOTS={alley:[-8,alleyZ(73),0,Math.PI],...Object.fromEntries(ALLEY_SHOPS.map(s=>{const [x,z]=shopPoint(s,0,s.d/2-1.15);return [s.id,[x,z,0,-s.turn]]}))}
+export const ALLEY_ROOM_SPOTS={candySecret:[...shopPoint(ALLEY_INTERIORS.find(s=>s.kind==='candy'),-17,-24),0,0],alley:[-8,alleyZ(73),0,Math.PI],...Object.fromEntries(ALLEY_SHOPS.map(s=>{const [x,z]=shopPoint(s,0,s.d/2-1.15);return [s.id,[x,z,0,-s.turn]]}))}
 export function alleyTerrainWeight(x,z){const distance=Math.min(...[ALLEY_BOUNDS,ALLEY_APPROACH].map(r=>Math.max(r[0]-x,x-r[1],r[2]-z,z-r[3],0))),t=Math.min(1,distance/5);return t*t*(3-2*t)}
 export function nearbyAlleyShop(s){if(Math.abs(s.level)>.15)return null;const room=alleyInteriorAt(s.x,s.z);if(room)return ALLEY_SHOPS.find(p=>p.id===room.id);return ALLEY_SHOPS.find(p=>{const [x,z]=shopPoint(p,0,p.d/2-1.15);return Math.hypot(s.x-x,s.z-z)<2.1})||null}
 export function alleyPortalTransition(previous,current){
