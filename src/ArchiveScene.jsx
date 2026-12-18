@@ -65,6 +65,8 @@ import {useEnvironmentAudio} from './environmentAudio'
 
 import DriftingClouds from './DriftingClouds'
 import {sceneLighting} from './natureMood'
+import WetTrail from './WetTrail.jsx'
+import {createWetTrail,clearWetTrail,leaveWater,advanceTrail} from './wetTrail.js'
 import Basement from './Basement'
 import {EastMeadow} from './EastMeadow'
 import EstateLandscape from './EstateLandscape'
@@ -120,7 +122,7 @@ const DreamStage=lazy(()=>import('./dream/DreamStage.jsx'))
 import ArtsWing from './arts/ArtsWing.jsx'
 const AtticDiscoveries=lazy(()=>import('./dream/AtticDiscoveries.jsx'))
 const AtticGLB=lazy(()=>import('./AtticGLB'))
-function WalkControl({arrival,season,thermalDoors,time,weather,gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,glassDoor,studyDoor,onMusic,ladders,onExperience,onCloseSecret,mode,blocked,joy,books,onZone,teleport,character,heldBook,layout,entranceOpen,gateReady,gateOpening,onKey,onInteraction,onToggleEntrance,onOpenNotes,onGenre,onTravel,onRead,canPlace,onPlaceNearby,onSeatStatus}) {
+function WalkControl({trail,arrival,season,thermalDoors,time,weather,gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,glassDoor,studyDoor,onMusic,ladders,onExperience,onCloseSecret,mode,blocked,joy,books,onZone,teleport,character,heldBook,layout,entranceOpen,gateReady,gateOpening,onKey,onInteraction,onToggleEntrance,onOpenNotes,onGenre,onTravel,onRead,canPlace,onPlaceNearby,onSeatStatus}) {
   const realm=teleport?.realm
   const {gl,scene,camera,invalidate,size}=useThree()
   const clearArea=useRef(null)
@@ -180,6 +182,7 @@ function WalkControl({arrival,season,thermalDoors,time,weather,gardenDoor,cafeDo
   const bookcases=useMemo(()=>layout.sections.flatMap(section=>section.cases.map(c=>({x:c.x,z:c.z,genre:section.genre.id,slot:(c.number-1)*24}))),[layout])
   status.current={joy,blanket,onMusic,onExperience,onBlanket,gateOpening,blocked,mode,onKey,gateReady,onToggleEntrance,onOpenNotes,onGenre,entranceOpen,onTravel,onRead,bookcases,heldBook,canPlace,onPlaceNearby,world:{realm,time,weather,season,thermalDoors,end:layout.end,gateReady,entranceOpen,entranceDoor,ladders,studyDoor,glassDoor,verandaDoor,cafeDoor,gardenDoor}}
   useEffect(()=>{
+    if(trail)clearWetTrail(trail)
     const room=teleport?.room||teleport
     if(room==='secret'||room==='candySecret'&&!candyFactoryAccess.secret)return
     const spot=teleport?.spot||ROOM_SPOTS[room]
@@ -635,7 +638,10 @@ function WalkControl({arrival,season,thermalDoors,time,weather,gardenDoor,cafeDo
       s.x=result.pose.x;s.z=result.pose.z;visualY=result.pose.y
       avatar.current.rotation.y=result.pose.rotation
       s.seated=result.seating
-      if(!s.seated&&oldSeat.seat.bathing)leaveSpringVisit()
+      if(!s.seated&&oldSeat.seat.bathing){
+       leaveSpringVisit()
+       if(trail)leaveWater(trail,s.x,s.z,result.pose.rotation)
+      }
       if(s.seated?.pendingStand&&!s.seated.snack)s.seated=startStanding({...s.seated,pendingStand:false},world)
       if(s.verandaPending&&s.seated?.phase==='seated'){const kind=s.verandaPending;s.verandaPending=null;s.ritual={kind};status.current.onExperience(kind)}
       s.bodyYaw=result.pose.rotation
@@ -673,6 +679,7 @@ function WalkControl({arrival,season,thermalDoors,time,weather,gardenDoor,cafeDo
       avatar.current.position.set(performanceState.x+motion.x,visualY+motion.y,performanceState.z+motion.z)
       avatar.current.rotation.set(motion.lean,motion.turn,motion.roll,'YXZ')
     }
+    if(Number.isFinite(trail?.elapsed))advanceTrail(trail,s,active&&!blocked?dt:0)
     Object.assign(playerPosition.current,{x:s.x,z:s.z,level:s.level});setInteractionWorld(playerPosition.current,scene)
     const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'&&s.seated.spaDrink?.stage==='placing'?'받침에 내려놓는 중':s.seated.phase==='entering'?(pose.current.bathStage==='edge'?'가장자리에 앉는 중':pose.current.bathStage==='feet'?'발부터 천천히 담그는 중':pose.current.bathStage==='lower'?'몸을 천천히 낮추는 중':'앉는 중'):s.seated.phase==='leaving'?(s.seated.seat.bathing?'가장자리에 앉아 발을 빼는 중':'일어나는 중'):s.seated.bookbar?bookBarRestLabel(s.seated.bookbar).replace('북카페에서',glassSeat(s.seated.seat.id)?'온실에서':'북카페에서'):s.seated.spaWater?(s.seated.spaWater.returning?'가장자리로 돌아오는 중':s.seated.spaWater.mode==='free'?(pose.current.walking?'탕 안에서 이동 중':'앉아서 반신욕 중'):s.seated.spaWater.mode==='float'?'물 위에 떠 있는 중':s.seated.spaWater.mode==='swim'?'천천히 수영 중':'물속에서 걷는 중'):s.seated.seat.bathing?'앉아서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='reclined'?'기대어 쉬는 중':isSpaSeat(s.seated.seat)&&s.seated.posture==='lying'?'누워 쉬는 중':s.seated.posture==='lying'?(s.skyGaze&&s.seated.seat.id==='attic-daybed'?'천창 바라보는 중':'누워 읽기'):heldBook?'독서 중':'휴식 중'}`:''
     if(seatText!==lastSeatStatus.current){
@@ -718,6 +725,7 @@ function ArchiveScene({arrival,dragonFlight=false,onWorldReady,onWorldError,cafe
   const cafeDoor=useMemo(()=>({open:false,amount:0,hold:0}),[])
   const verandaDoor=useMemo(()=>({open:false,amount:0}),[])
   const thermalDoors=useMemo(makeThermalDoors,[])
+  const trail=useMemo(createWetTrail,[])
   const glassDoor=useMemo(()=>({open:false,amount:0}),[])
   const studyDoor=useMemo(()=>({open:false,amount:0}),[])
   const [localZone,setLocalZone]=useState('저택 정원')
@@ -761,7 +769,8 @@ function ArchiveScene({arrival,dragonFlight=false,onWorldReady,onWorldError,cafe
     {!map&&!inForestSpa&&<Suspense fallback={null}><BetweenWorld zone={localZone} player={playerPosition} pocket={pocket} season={resolvedSeason(season)} time={time} weather={weather} gateReady={gateReady} books={books} end={layout.end}/></Suspense>}
     {/* The walk-out spa uses its own hillside panorama below the estate terrain. */}
     <group visible={!inForestSpa&&!pocket}><TransportStation time={time}/><VillageAlley time={time} weather={weather} onOpen={onExperience} activeZone={localZone}/><BookCafe door={cafeDoor} playerPosition={playerPosition} config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><RainCorridor weather={weather}/><HerbTeaCorner/><SeasonalOutdoors weather={weather} time={time}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow gardenDoor={gardenDoor} playerPosition={playerPosition} studyOpen={gateReady} end={layout.end} weather={weather}/></group>
-    <Basement thermalDoors={thermalDoors} time={time} weather={weather} occupied={inForestSpa} visible={outside||map||['중앙 홀','서가','동쪽 잔디 들판','지붕 있는 회랑','지하 계단',...SPA_ZONES].includes(localZone)}/>
+    {inForestSpa&&<WetTrail trail={trail}/>}
+    <Basement player={playerPosition} thermalDoors={thermalDoors} time={time} weather={weather} occupied={inForestSpa} visible={outside||map||['중앙 홀','서가','동쪽 잔디 들판','지붕 있는 회랑','지하 계단',...SPA_ZONES].includes(localZone)}/>
     <group visible={!inForestSpa&&!pocket}>
     {!map&&<><WorldAdditions entranceDoor={entranceDoor} playerPosition={playerPosition} weather={weather} time={decorTime} entranceOpen={entranceOpen} onEntranceToggle={setEntranceOpen} season={season}/><Suspense fallback={null}><FacadeModel visible={outside} time={time} weather={weather}/></Suspense></>}
     {(showInterior||interiorLoaded)&&<group visible={showInterior}>
@@ -778,7 +787,7 @@ function ArchiveScene({arrival,dragonFlight=false,onWorldReady,onWorldError,cafe
       {(nearAttic||atticLoaded)&&<group visible={nearAttic} position={[-11.45,0,0]} scale={[ATTIC_EXPANSION,1,1]}><group position={[11.45,0,0]}><Suspense fallback={null}><AtticGLB onExperience={onExperience} time={time} weather={weather} event={event}/></Suspense></group></group>}<PaperSpirits playerPosition={playerPosition}/>
     </>}
     </group>}</group></group></SeasonContext.Provider><Weather weather={weather}/></>}
-    <WalkControl season={resolvedSeason(season)} thermalDoors={thermalDoors} arrival={arrival} time={time} weather={weather} gardenDoor={gardenDoor} cafeDoor={cafeDoor} entranceDoor={entranceDoor} playerPosition={playerPosition} verandaDoor={verandaDoor} blanket={blanket} onBlanket={onBlanket} glassDoor={glassDoor} studyDoor={studyDoor} onMusic={onMusic} ladders={ladders} onExperience={onExperience} onCloseSecret={()=>{setOpen(false);setGateReady(false);studyDoor.open=false}} mode={mode} blocked={blocked} joy={joy} books={books} onZone={reportZone} teleport={teleport} character={character} heldBook={heldBook} layout={layout} entranceOpen={entranceOpen} gateReady={gateReady} gateOpening={open&&!gateReady} onKey={unlock} onInteraction={onInteraction} onToggleEntrance={setEntranceOpen} onOpenNotes={onOpenNotes} onGenre={onGenre} onTravel={onDoor} onRead={onRead} canPlace={canPlace} onPlaceNearby={onPlaceNearby} onSeatStatus={onSeatStatus}/>
+    <WalkControl trail={trail} season={resolvedSeason(season)} thermalDoors={thermalDoors} arrival={arrival} time={time} weather={weather} gardenDoor={gardenDoor} cafeDoor={cafeDoor} entranceDoor={entranceDoor} playerPosition={playerPosition} verandaDoor={verandaDoor} blanket={blanket} onBlanket={onBlanket} glassDoor={glassDoor} studyDoor={studyDoor} onMusic={onMusic} ladders={ladders} onExperience={onExperience} onCloseSecret={()=>{setOpen(false);setGateReady(false);studyDoor.open=false}} mode={mode} blocked={blocked} joy={joy} books={books} onZone={reportZone} teleport={teleport} character={character} heldBook={heldBook} layout={layout} entranceOpen={entranceOpen} gateReady={gateReady} gateOpening={open&&!gateReady} onKey={unlock} onInteraction={onInteraction} onToggleEntrance={setEntranceOpen} onOpenNotes={onOpenNotes} onGenre={onGenre} onTravel={onDoor} onRead={onRead} canPlace={canPlace} onPlaceNearby={onPlaceNearby} onSeatStatus={onSeatStatus}/>
     <WorldEntryReady onReady={onWorldReady} onError={onWorldError}/><SceneBudget/>
     {profiling&&<FrameProfiler/>}
     {map&&<Overhead end={layout.end}/>}

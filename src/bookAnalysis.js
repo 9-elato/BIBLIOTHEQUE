@@ -17,7 +17,7 @@ export function applyAnalysisDraft(entry,result,selected){
 export async function requestBookAnalysis(db,book,sections,spoilers,access={},signal){
  if(!db)throw Error('서버 연결 설정이 필요합니다.')
  const body={title:book.title,author:book.author,sections,spoilers}
- if(access.sharedCode){const token=access.getSharedToken?.();if(!token)throw Error('6자리 암호로 비공개 기록을 다시 열어 주세요.');body.sharedCode=access.sharedCode;body.sharedToken=token}
+ if(access.sharedCode){const token=access.getSharedToken?.();if(!token)throw Error('소유자 기록을 다시 열어 주세요.');body.sharedCode=access.sharedCode;body.sharedToken=token}
  else{const {data,error}=await db.auth.getSession();if(error||!data.session)throw Error('책방지기 계정으로 로그인하거나 계정·공유에서 비공개 기록을 열어 주세요.')}
  const {data,error}=await db.functions.invoke('book-analysis',{body,signal})
  if(error){let detail;try{detail=(await error.context?.json())?.error}catch{}throw Error(detail||'AI 서버에 연결하지 못했습니다. book-analysis 함수 배포와 서버 설정을 확인해 주세요.')}

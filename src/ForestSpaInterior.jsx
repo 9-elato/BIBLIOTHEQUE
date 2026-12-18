@@ -13,7 +13,7 @@ import {SPA_ONSEN,SPA_ROOMS,SPA_PARTITIONS} from './forestSpaLayout.js'
 import {spaSnapshot,subscribeSpa,spaVisitSnapshot,subscribeSpaVisit,spaLight,spaFire} from './forestSpaState.js'
 import {SeasonContext} from './SeasonContext.js'
 import {seasonProfile} from './seasonPalette.js'
-import {SpaSteam,SpaWindowWeather} from './ForestSpaWater.jsx'
+import {Condensation,SpaSteam,SpaWindowWeather} from './ForestSpaWater.jsx'
 import {SpaPlaque,open} from './SpaPlaque.jsx'
 import {StoneBath} from './SpaBathGarden.jsx'
 import {LinenShelf,LoungeDetails,SaunaDetails,SpaTray} from './SpaFurnishings.jsx'
@@ -74,6 +74,7 @@ export default function ForestSpaInterior({time,weather}){
  {/* Separate rounded soaking bath faces the uninterrupted eastern glazing. */}
  <StoneBath pool={SPA_ONSEN} time={time}/>
  <SpaPlaque text="숲 전망 온천" position={[18.1,H+2.4,-4.8]} rotation={[0,Math.PI/2,0]} width={1.5}/>
+ <Condensation position={[26.017,H+2.45,-.05]} rotation={[0,Math.PI/2,0]} width={13} height={4.7}/>
  <SpaWindowWeather weather={weather} winter={season==='winter'}/>
  <group name="Eastern forest glazing">{[-6.55,-2.3,2,6.5].map(z=><B key={z} p={[26.07,H+2.43,z]} s={[.12,4.86,.09]} c="#534b3b"/>)}{[.06,4.85].map(y=><B key={y} p={[26.07,H+y,-.05]} s={[.13,.12,13.1]} c="#534b3b"/>)}<mesh position={[26.075,H+2.45,-.05]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[13,4.7]}/><meshPhysicalMaterial color="#ccded5" transparent opacity={.055} roughness={.12} depthWrite={false} side={THREE.DoubleSide}/></mesh></group>
  <pointLight position={[22,H+3.5,-3]} intensity={8*spaLight(time,'onsen',state)} color="#ffe5bc" distance={10}/>
@@ -89,6 +90,7 @@ function ThermalDoor({room,doors}){
   {[-1,1].map(side=><group key={side} ref={side<0?left:right} position={[0,0,side*.53]}>
    <B p={[0,1.4,0]} s={[.105,2.8,1.055]} c="#78523b"/>
    <B p={[0,1.76,0]} s={[.122,1.8,.89]} c={room.id==='steam'?'#9caeab':'#d6b98e'}/>
+   {room.id==='steam'&&<Condensation position={[.064,1.76,0]} rotation={[0,Math.PI/2,0]} width={.89} height={1.8} intensity={1.45}/>}
    {[-.26,0,.26].map(z=><B key={z} p={[0,1.76,z]} s={[.14,1.8,.027]} c="#78523b"/>)}
    {[1.44,2.07].map(y=><B key={y} p={[0,y,0]} s={[.14,.032,.89]} c="#78523b"/>)}
    <B p={[0,1.22,-side*.42]} s={[.2,.36,.055]} c="#c39553"/>
@@ -108,12 +110,15 @@ export function ThermalRetreat({time,thermalDoors}){
  <MiniatureSurface p={[l+.08,2,(n+s)/2]} s={[.06,3.96,s-n-.16]} c={room.color} kind={room.material}/>
  {[n+.08,s-.08].map(z=><MiniatureSurface key={z} p={[(l+r)/2,2,z]} s={[r-l-.16,3.96,.06]} c={room.color} kind={room.material}/>)}
  <MiniatureSurface p={[(l+r)/2,3.97,(n+s)/2]} s={[r-l-.14,.06,s-n-.14]} c={room.id==='dry'?'#735139':room.color} kind={room.material}/>
- <B p={[r,3.4,room.door]} s={[.18,1.2,2.1]} c={room.color}/><SpaPlaque text={room.name} position={[r+.22,2.87,room.door]} rotation={[0,Math.PI/2,0]} width={1.4}/>
+ <B p={[r,3.4,room.door]} s={[.18,1.2,2.1]} c={room.color}/><SpaPlaque text={room.name+'  ·  '+room.temperature+'°C'} position={[r+.15,3.09,room.door]} rotation={[0,Math.PI/2,0]} width={2.06}/>
+ <B p={[r+.08,1.61,room.door-1.46]} s={[.09,.36,.72]} c="#60442d"/>
+ <SpaPlaque text={room.temperature+'°C'} position={[r+.134,1.61,room.door-1.46]} rotation={[0,Math.PI/2,0]} width={.69}/>
  <B p={[l+.15,3.78,(n+s)/2]} s={[.04,.035,s-n-.2]} c="#edd29b" glow="#cfa96b"/>
  <pointLight position={[(l+r)/2,3.2,(n+s)/2]} intensity={room.id==='clay'?4*state.lights.thermal:7*state.lights.thermal} color={room.id==='dry'?'#efc28a':'#ffe4bf'} distance={5}/>
  </group>})}
  <SpaSteam position={[7.6,1,9.23]} width={.7} depth={.7} amount={.2}/>
  <SpaSteam position={[2.4,.15,14.15]} width={10.1} depth={2.8} amount={1.1}/>
+ <SpaSteam position={[6.48,.53,14.15]} width={3.8} depth={2.67} amount={.76}/>
  <pointLight position={[10.83,2.7,13.68]} intensity={6.8*state.lights.thermal} distance={8} color="#ffe4b4"/>
  <SoftPad p={[1.78,.102,17.9]} s={[1.7,.12,2.7]} c="#bca481" fabric="linen" seam/><SoftPad p={[1.78,.2,18.9]} s={[.8,.18,.4]} c="#d5b791" fabric="linen"/>
  <MiniatureSurface p={[10.7,.45,7.1]} s={[1.4,.12,.8]} c="#8b6e4c"/>{[-.5,.5].map(x=><B key={x} p={[10.7+x,.2,7.1]} s={[.08,.4,.65]} c="#665039"/>)}

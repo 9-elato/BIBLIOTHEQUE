@@ -51,6 +51,8 @@ test('registered PIN login has priority and the optional account hint survives o
  assert.equal(entryMethod('checking',1,''),'login')
  assert.equal(entryMethod('missing',0,'reader@example.test'),'email')
  assert.equal(entryMethod('ready',0,''),'access')
+ assert.equal(entryMethod('ready',0,'reader@example.test'),'link')
+ assert.equal(entryMethod('offline',1,'reader@example.test'),'login')
  assert.equal(loginEmail(),'')
  const memory=new Map()
  globalThis.localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}

@@ -1,3 +1,4 @@
+import {Condensation} from './ForestSpaWater.jsx'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
 import {PlaneGeometry} from 'three'
 import React,{useEffect,useMemo,useRef,useSyncExternalStore} from 'react'
@@ -122,6 +123,7 @@ export function SaunaDetails(){
   </group>
   <Disc p={[6.98,.24,9.18]} r={.21} h={.42} c="#97673f"/>
   <group position={[6.98,.54,9.18]} rotation={[0,0,-.94]}><Disc p={[0,0,0]} r={.032} h={.68} c="#c49c6d"/></group>
+  <Condensation position={[5.38,1.76,12.53]} width={2.78} height={2.38} wipe intensity={1.55}/>
   <mesh ref={glass} position={[5.38,1.76,12.52]} onClick={e=>open(e,'glass')}>
    <planeGeometry args={[2.78,2.38]}/><meshStandardMaterial color="#c8e1e0" transparent roughness={.19} depthWrite={false}/>
   </mesh>

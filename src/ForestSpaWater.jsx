@@ -1,18 +1,78 @@
-import React,{useMemo,useRef,useEffect,useSyncExternalStore} from 'react'
+import React,{useMemo,useRef,useSyncExternalStore} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {spaSnapshot,subscribeSpa,spaVisitSnapshot} from './forestSpaState.js'
 import {waterPosition} from './forestSpaMotion.js'
 import {ambientUpdateDue} from './ambientUpdates.js'
 
+// Camera-facing wisps rise, widen, and dissipate. One draw per pool.
 export function SpaSteam({position=[0,0,0],width=2,depth=2,amount=1}){
- const settings=useSyncExternalStore(subscribeSpa,spaSnapshot),ref=useRef(),last=useRef(null)
- const map=useMemo(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(245,247,237,.5)');g.addColorStop(1,'rgba(245,247,237,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)},[])
- const data=useMemo(()=>new Float32Array((settings.lightEffects?6:24)*3),[settings.lightEffects])
- useEffect(()=>()=>map.dispose(),[map])
- useFrame(({clock})=>{if(!ref.current||!settings.steam||(settings.lightEffects&&last.current!==null&&clock.elapsedTime-last.current<.1)||!ambientUpdateDue(ref.current,clock.elapsedTime,last.current))return;last.current=clock.elapsedTime;const a=ref.current.geometry.attributes.position;for(let i=0;i<a.count;i++){const t=(clock.elapsedTime*.1+i*.37)%1;a.setXYZ(i,Math.sin(i*2.4)*width*.43+Math.sin(t*3+i)*.12,.16+t*1.5,Math.cos(i*2.4)*depth*.43)}a.needsUpdate=true})
+ const settings=useSyncExternalStore(subscribeSpa,spaSnapshot)
+ const uniforms=useMemo(()=>({t:{value:0},span:{value:new THREE.Vector2(width,depth)},gain:{value:0}}),[width,depth])
+ uniforms.gain.value=settings.steam*amount
+ useFrame(({clock})=>{uniforms.t.value=clock.elapsedTime})
  if(!settings.steam)return null
- return <points ref={ref} name="Spa gentle steam" position={position} frustumCulled={false} userData={{noCameraCollision:true}}><bufferGeometry><bufferAttribute attach="attributes-position" args={[data,3]}/></bufferGeometry><pointsMaterial map={map} size={1.25} transparent opacity={settings.steam*amount*.45} depthWrite={false}/></points>
+ return <instancedMesh name="Spa gentle steam" renderOrder={5} args={[null,null,settings.lightEffects?7:31]} position={position} frustumCulled={false} raycast={()=>null} userData={{noCameraCollision:true}}>
+  <planeGeometry/>
+  <shaderMaterial transparent depthWrite={false} uniforms={uniforms} vertexShader={`
+   uniform vec2 span;uniform float t;varying vec2 q;varying float age,phase;
+   void main(){
+    float k=float(gl_InstanceID);
+    phase=k*2.39996;
+    age=fract(k*.438+t*(.138+.035*sin(phase)));
+    float d=.39*sqrt(fract(k*.237+.08));
+    vec2 drift=vec2(cos(phase),sin(phase))*span*d;
+    drift+=.16*vec2(sin(phase+age*5.),cos(age*4.+phase))*age;
+    vec4 center=modelViewMatrix*vec4(drift.x,.06+age*1.79,drift.y,1.);
+    center.xy+=position.xy*vec2(.67+age*1.47,.86+age*1.18);
+    q=position.xy*2.;gl_Position=projectionMatrix*center;
+   }`} fragmentShader={`
+   varying vec2 q;varying float age,phase;uniform float t,gain;
+   void main(){
+    vec2 p=q;
+    p.x+=.21*sin(p.y*4.+phase-t*1.18);
+    float cloud=1.-smoothstep(.02,1.,dot(p,p));
+    float fold=.71+.27*sin(p.x*8.+p.y*4.-t*.84+phase);
+    float life=smoothstep(.0,.17,age)*(1.-smoothstep(.26,1.,age));
+    gl_FragColor=vec4(.97,.974,.925,.52*gain*cloud*life*fold);
+   }`}/>
+ </instancedMesh>
+}
+export function Condensation({position,rotation,width,height,wipe=false,intensity=1}){
+ const settings=useSyncExternalStore(subscribeSpa,spaSnapshot)
+ const uniforms=useMemo(()=>({t:{value:0},size:{value:new THREE.Vector2(width,height)},gain:{value:0}}),[width,height])
+ useFrame(({clock})=>{
+  uniforms.t.value=settings.lightEffects?0:clock.elapsedTime
+  const recovery=wipe?Math.min(1,(Date.now()-spaVisitSnapshot().glassWiped)/12500):1
+  uniforms.gain.value=recovery*intensity*settings.steam
+ })
+ if(!settings.steam)return null
+ return <mesh renderOrder={4} position={position} rotation={rotation} raycast={()=>null} userData={{noCameraCollision:true}}>
+  <planeGeometry args={[width,height]}/>
+  <shaderMaterial transparent depthWrite={false} side={2} uniforms={uniforms}
+   vertexShader="varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
+   fragmentShader={`
+    varying vec2 q; uniform float t,gain;uniform vec2 size;
+    float seed(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+    void main(){
+     vec2 edge=min(q,1.-q);
+     vec2 u=q*size;
+     float cloud=.84+.16*sin(4.*u.x+sin(u.y*3.+t*.39));
+     float mist=1.-smoothstep(.0,.3,min(edge.x,edge.y)*cloud);
+     vec2 cell=u*vec2(13.,3.);
+     float lane=seed(vec2(floor(cell.x),.2));
+     cell.y+=t*(.03+.26*pow(lane,6.))+lane*14.;
+     float r=seed(floor(cell));
+     vec2 p=fract(cell)-vec2(.24+.52*r,.23);
+     p.y*=3.6;
+     float d=length(p);
+     float bead=1.-smoothstep(.075,.142,d);
+     float streak=(1.-smoothstep(.0,.063,abs(p.x)))*smoothstep(.0,.1,p.y)*(1.-smoothstep(.1,1.98,p.y));
+     float shine=1.-smoothstep(.01,.068,length(p-vec2(-.03,.046)));
+     vec3 tint=mix(vec3(.85,.91,.88),vec3(.49,.59,.58),bead);
+     gl_FragColor=vec4(tint+.63*shine,gain*(.09+.59*mist+.32*streak+r*(.72*bead+.66*shine)));
+    }`}/>
+ </mesh>
 }
 export function SpaWindowWeather({weather,winter=false}){
  const settings=useSyncExternalStore(subscribeSpa,spaSnapshot)
@@ -30,6 +90,7 @@ export default function ForestSpaWater({pool,level=-5.2,time='noon'}){
  const {rx:x,rz:z,radius=.27}=pool,r=Math.min(radius,x,z),s=new THREE.Shape();s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return s},[pool])
  const uniforms=useMemo(()=>({clock:{value:0},strength:{value:.6},lit:{value:1},
   tint:{value:new THREE.Color(pool.tint||'#96cfdb').convertLinearToSRGB()},
+  outlet:{value:new THREE.Vector2(...(pool.id==='herb'?[-.85,-.41]:pool.id==='brook'?[0,-1.12]:[99,99]))},
   opacity:{value:pool.id==='milk'?.98:pool.outline ? .91 : .78},wake:{value:new THREE.Vector2()},disturb:{value:0}}),[pool])
  uniforms.strength.value=settings.ripples;uniforms.lit.value=settings.underwater?1:.25
  useFrame(({clock})=>{if(settings.lightEffects||!ambientUpdateDue(water.current,clock.elapsedTime,last.current))return;last.current=clock.elapsedTime;uniforms.clock.value=clock.elapsedTime
@@ -43,10 +104,12 @@ export default function ForestSpaWater({pool,level=-5.2,time='noon'}){
   varying vec2 p;
   uniform float clock,strength,lit,opacity,disturb;
   uniform vec3 tint;
-  uniform vec2 wake;
+  uniform vec2 wake,outlet;
   void main(){
    float d=distance(p,wake);
    float wave=disturb*sin(d*15.-clock*4.)*exp(-d*1.1);
+   float drip=distance(p,outlet);
+   wave+=sin(drip*25.-clock*5.)*max(0.,1.-drip)*.81;
    float a=sin(p.x*5.+clock*.6)*sin(p.y*4.-clock*.8);
    float b=sin(p.x*9.+p.y*3.-clock*.7);
    float glint=pow(max(0.,a*b),5.)*.28+wave*.23;

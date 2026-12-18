@@ -50,6 +50,27 @@ async function visitByMoonlight(){
  assert.deepEqual(errors,[])
  console.log('PASS hidden room opens by moonlight and remains marked')
 }
+async function visitRetreat(){
+ await tap('기록 메뉴')
+ await button('감상 바로 쓰기').waitFor()
+ await shot('menu')
+ await tap('메뉴 닫기')
+ await page.setViewportSize({width:1200,height:720})
+ await map(1)
+ await travel('선사시대 정원','east')
+ await page.waitForTimeout(2200)
+ await shot('herd')
+ for(const [area,file] of [['건식 사우나','sauna'],['습식 사우나','mist'],['황토 찜질방','clay']]){
+  await map(3)
+  await travel(area,file)
+ }
+ for(const [area,file] of [['이끼 폭포탕','brook'],['우윳빛 온천','milk'],['꽃잎 온천','bloom'],['노을 온천','dusk']]){
+  await map(3)
+  await tap('지도 확대')
+  await travel(area,file)
+ }
+ await visitBath()
+}
 async function visitByDay(){
  await map(1)
  await shot('floor')
@@ -80,6 +101,9 @@ async function visitByDay(){
  await travel('공중 정원','upper')
  await map(3)
  await travel('건식 사우나','sauna')
+ await visitBath()
+}
+async function visitBath(){
  await page.setViewportSize({width:390,height:844})
  await map(3)
  await tap('지도 확대')
@@ -105,18 +129,42 @@ async function visitByDay(){
  await tap('물에서 나오기')
  await page.locator('.seat-status').waitFor({state:'detached',timeout:120000})
  await shot('exit')
+ if(process.argv.includes('--retreat')){
+  const right=await button('오른쪽').boundingBox()
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.x+right.width/2,y:right.y+right.height/2}]})
+  await frame()
+  await frame()
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  await frame()
+  await shot('footsteps')
+ }
  assert.deepEqual(errors,[])
- console.log('PASS west and east gardens, conservatory, mezzanine and bathing')
+ console.log('PASS bath entry, walking and exit')
 }
 try{
  await page.route('https://**',r=>r.abort())
  await page.goto('http://127.0.0.1:5257/')
- await tap('서가·기록 바로 열기')
+ if(process.argv.includes('--retreat')){
+  const number=async value=>{for(const key of value)await tap(key)}
+  await tap('4자리 비밀번호 설정')
+  await number('06250625')
+  await tap('4자리 비밀번호 설정')
+  await page.locator('.manor-door').waitFor({state:'detached'})
+  await page.reload()
+  await tap('저택에 입장하기')
+  await number('0626')
+  await page.getByRole('alert').waitFor()
+  await page.reload()
+  await tap('서가·기록 바로 열기')
+  await shot('local-entry')
+  await number('0625')
+ }else await tap('서가·기록 바로 열기')
  await tap('저택 산책')
  await page.locator('.launch-cast-grid button').nth(2).tap({timeout:90000})
  await page.getByRole('button',{name:/이 캐릭터로 입장하기/}).tap()
  await page.locator('.journey-world-live').waitFor({timeout:120000})
  if(process.argv.includes('--night'))await visitByMoonlight()
+ else if(process.argv.includes('--retreat'))await visitRetreat()
  else await visitByDay()
 }catch(error){
  console.error(errors.slice(0,2), (await page.locator('body').innerText()).slice(-320))

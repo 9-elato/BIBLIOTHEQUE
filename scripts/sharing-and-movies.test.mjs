@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {catalogSnapshot,validPrivatePin,validShareCode} from '../src/shareCatalog.js'
+import {catalogSnapshot,validShareCode} from '../src/shareCatalog.js'
 import {aladinLink,aladinSearch} from '../src/bookLinks.js'
 import {saveMovie,deleteMovie,readMovieJournal,movieRows,MOVIE_JOURNAL_KEY} from '../src/movieJournal.js'
 import {setRecordAccount,recordStorage,recordSnapshot} from '../src/recordStorage.js'
@@ -27,10 +27,10 @@ test('shared book image fields survive snapshot creation without exposing privat
  assert.equal(snapshot.privateData.books[0].spine,book.spine)
  assert.equal(snapshot.publicData.books[0].notes,undefined)
 })
-test('sharing codes retain leading zeros and reject non-digit/weak PINs',()=>{
+test('sharing codes retain leading zeros and reject invalid public locators',()=>{
  assert.ok(validShareCode('0042'));assert.ok(!validShareCode('12345'));assert.ok(!validShareCode('abcd'))
- assert.ok(validPrivatePin('028479'))
- for(const pin of ['123456','654321','111111','1234','abcdef'])assert.ok(!validPrivatePin(pin))
+ assert.ok(!validShareCode('028479'))
+
 })
 test('movie records support account isolation, backup, editing, deletion and concurrent devices',()=>{
  const map=new Map();globalThis.localStorage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};globalThis.window={dispatchEvent(){}}

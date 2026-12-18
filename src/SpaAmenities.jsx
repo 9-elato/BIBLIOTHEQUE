@@ -3,7 +3,7 @@ import {characterProfile} from './avatarCharacters.js'
 import {holdDrink,subscribeDrink,drinkSnapshot} from './cafeDrink.js'
 import {spaVisitSnapshot,subscribeSpaVisit,updateSpaVisit,spaOutfit,changeSpaOutfit} from './forestSpaState.js'
 import {ROBES,LINENS,WRAPS,changeRobe,spaItems,SPA_MENU} from './spaRest.js'
-import {GARDEN_BATHS,spaBathAt} from './forestSpaLayout.js'
+import {SPA_ROOMS,GARDEN_BATHS,spaBathAt} from './forestSpaLayout.js'
 
 function Colors({label,value,choices,choose}){
  return <div role="group" aria-label={label} className="spa-colors">
@@ -86,11 +86,12 @@ export function WaterChoices({station,act}){
   </div>
  </>
 }
+
 export function SpaTimer(){
  const {hourglass}=useSyncExternalStore(subscribeSpaVisit,spaVisitSnapshot),[now,setNow]=useState(Date.now)
  useEffect(()=>{const tick=setInterval(()=>setNow(Date.now()),500);return ()=>clearInterval(tick)},[])
  const remaining=Math.max(0,Math.ceil((hourglass-now)/1000))
- return <><p>편백 향이 감도는 건식 사우나입니다. 벽의 온도계는 78°C를 가리킵니다.</p>
+ return <><p>편백 향이 감도는 건식 사우나입니다. 벽의 온도계는 {SPA_ROOMS.find(r=>r.id==='dry').temperature}°C를 가리킵니다.</p>
   <button onClick={()=>{const start=Date.now();setNow(start);updateSpaVisit({hourglass:start+180000})}}>3분 모래시계 뒤집기</button>
   <p role="timer">{remaining?Math.floor(remaining/60)+'분 '+remaining%60+'초 남음':hourglass?'모래가 모두 떨어졌습니다.':''}</p></>
 }

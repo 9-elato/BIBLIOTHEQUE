@@ -10,14 +10,14 @@
  display:flex;flex-direction:column;align-items:center;align-self:flex-start;gap:clamp(22px,5.4dvh,50px);
  margin:auto 0;width:min(43vw,570px);padding:16px 0 42px;
 }
-.invitation-actions{display:grid;width:min(80%,318px);gap:9px}
+.invitation-actions{display:grid;grid-template-columns:minmax(0,1fr);width:min(80%,318px);gap:9px}
 .game-launch .invitation-actions>button{
  width:100%;min-height:48px;font-size:14px;letter-spacing:.02em;
  background:transparent;color:var(--ink);border-color:#b6a485;
 }
 .game-launch.manor-door .invitation-actions>button:first-child{background:#31382e;color:#fffbed;border-color:transparent;font-weight:600}
-.invitation-links{display:flex;justify-content:space-around;align-items:center;margin-top:3px}
-.game-launch.manor-door .invitation-links .door-link{padding:4px 7px;font-size:12px;background:none;color:#62523c;white-space:nowrap}
+.invitation-links{display:flex;flex-wrap:wrap;justify-content:space-evenly;align-items:center;margin-top:3px}
+.game-launch.manor-door .invitation-links .door-link{padding:4px;font-size:12px;background:none;color:#62523c;white-space:nowrap}
 @media(hover:hover){
  .game-launch.manor-door .invitation-actions>button:first-child:hover:not(:disabled){background:#454e40}
  .game-launch .invitation-links .door-link:hover,.game-launch .display-compact>button:hover{color:#332b20;text-decoration:underline;text-underline-offset:4px}

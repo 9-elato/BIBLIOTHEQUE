@@ -27,7 +27,7 @@ export function createAnalysisHandler({env,fetcher=fetch,metered=false}){
     if(typeof body.ticket!=='string'||body.ticket.length<32||body.ticket.length>256)return reply(401,'도서관에 다시 입장하세요.')
     ticket=body.ticket
    }else if(!metered&&body.sharedCode!==undefined){
-    if(!/^\d{4}$/.test(body.sharedCode)||!/^[a-f0-9]{64}$/.test(body.sharedToken||''))return reply(401,'6자리 암호로 비공개 기록을 다시 열어 주세요.')
+    if(!/^\d{4}$/.test(body.sharedCode)||!/^[a-f0-9]{64}$/.test(body.sharedToken||''))return reply(401,'소유자 기록을 다시 열어 주세요.')
     code=body.sharedCode;token=body.sharedToken
    }else{
     const auth=req.headers.get('authorization')||'';if(!auth.startsWith('Bearer '))return reply(401,'계정 로그인 또는 비공개 기록 잠금 해제가 필요합니다.')
@@ -47,7 +47,7 @@ export function createAnalysisHandler({env,fetcher=fetch,metered=false}){
    if(reservation.reason==='disabled')return reply(503,'월별 한도와 비용 설정 후 사용할 수 있습니다.')
    if(reservation.reason==='monthly_limit')return reply(429,'이번 달 잔여 한도가 부족합니다. 저장된 분석은 계속 읽을 수 있습니다.',{usage:reservation.usage})
    if(metered&&feature==='usage'&&reservation.ok)return reply(200,null,{usage:reservation.usage})
-   if(!reservation?.ok)return reply(reservation?.reason==='unauthorized'?401:429,reservation?.reason==='unauthorized'?'6자리 암호로 다시 열어 주세요.':reservation?.reason==='cooldown'?'이전 분석 요청 후 1분이 지나면 다시 사용할 수 있습니다.':'오늘의 AI 분석 요청 한도에 도달했습니다. UTC 자정 이후 다시 이용해 주세요.')
+   if(!reservation?.ok)return reply(reservation?.reason==='unauthorized'?401:429,reservation?.reason==='unauthorized'?'소유자 기록을 다시 열어 주세요.':reservation?.reason==='cooldown'?'이전 분석 요청 후 1분이 지나면 다시 사용할 수 있습니다.':'오늘의 AI 분석 요청 한도에 도달했습니다. UTC 자정 이후 다시 이용해 주세요.')
    const upstream=await fetcher('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(analysisRequest(input,model)),signal:deadline})
    const result=await upstream.json()
    let usage

@@ -180,20 +180,21 @@ def skeleton():
     ball((2.19,2.001,0),(.301,.048,.121),bone)
     for i in range(6):cord([(2.14+i*.056,2.13,.094),(2.14+i*.056,2.028,.094)],[.03,.004],bone)
 
-for name in ('walker','watch','reach','gorgon','turn'):
-    begin()
-    body(name)
-    if name=='walker':
-        flush(name)
+if __name__ == '__main__':
+    for name in ('walker','watch','reach','gorgon','turn'):
         begin()
-        face(name)
-        flush('listening')
-    else:
-        transform=Matrix.Translation((0,1.56,0))@Matrix.Rotation({'turn':-1.82,'gorgon':-.33,'reach':.61}.get(name,.04),4,'Y')@Matrix.Rotation(.18,4,'X')
-        face(name)
-        flush(name)
-begin()
-skeleton()
-flush('skeleton')
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'assets/blender/conservatory.blend'),compress=True)
-bpy.ops.export_scene.gltf(filepath=str(root/'public/models/conservatory.glb'),export_format='GLB',export_yup=True,export_attributes=True,export_vertex_color='ACTIVE',export_materials='EXPORT')
+        body(name)
+        if name=='walker':
+            flush(name)
+            begin()
+            face(name)
+            flush('listening')
+        else:
+            transform=Matrix.Translation((0,1.56,0))@Matrix.Rotation({'turn':-1.82,'gorgon':-.33,'reach':.61}.get(name,.04),4,'Y')@Matrix.Rotation(.18,4,'X')
+            face(name)
+            flush(name)
+    begin()
+    skeleton()
+    flush('skeleton')
+    bpy.ops.wm.save_as_mainfile(filepath=str(root/'assets/blender/conservatory.blend'),compress=True)
+    bpy.ops.export_scene.gltf(filepath=str(root/'public/models/conservatory.glb'),export_format='GLB',export_yup=True,export_attributes=True,export_vertex_color='ACTIVE',export_materials='EXPORT')

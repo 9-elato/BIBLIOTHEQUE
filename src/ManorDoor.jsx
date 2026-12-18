@@ -1,16 +1,17 @@
 import React,{useState} from 'react'
-import {backup,call,cleanKey,download,randomKey,remember,remembered,pinProof,startManor,validKey} from './manorAccess.js'
+import {linkAccount,call,cleanKey,download,randomKey,remember,remembered,pinProof,startManor,validKey} from './manorAccess.js'
 import {report} from './AccountSync.jsx'
 import {reducedMotion} from './interfacePreferences.js'
 import {SheetHandle,compactScreen} from './mobile/SheetHandle.jsx'
 import DisplayOptions from './mobile/DisplayOptions.jsx'
+import {hasBrowserLock,setBrowserLock,unlockBrowser} from './mobile/browserLock.js'
 import {entryMethod} from './mobile/rememberLogin.js'
 import {PasswordFields,usePasswordLogin} from './mobile/PasswordFields.jsx'
 import {useVisualViewport} from './ResponsiveInterface.jsx'
 import {manorArt} from './preloadManor.js'
 
 const SharedShelf=React.lazy(()=>import('./SharedShelfEntrance.jsx'))
-const labels={email:'기존 이메일로 입장',create:'새 도서관 만들기',login:'저택에 입장하기',link:'기존 도서관 연결',pair:'다른 기기 연결',reset:'복구 키로 PIN 재설정',relink:'기존 계정으로 재설정'}
+const labels={localSetup:'4자리 비밀번호 설정',localLogin:'4자리 비밀번호로 입장',email:'기존 이메일로 입장',create:'새 도서관 만들기',login:'저택에 입장하기',link:'기존 도서관 연결',pair:'다른 기기 연결',reset:'복구 키로 PIN 재설정',relink:'기존 계정으로 재설정'}
 export function PinFields({pin,setPin,confirm,setConfirm}){
  const [second,setSecond]=useState(false),confirmInput=React.useRef()
  const repeat=!!setConfirm
@@ -75,13 +76,14 @@ export default function ManorDoor({db,enter}){
  },[db,retry])
  const ready=server==='ready'
  const [op,setOp]=useState(()=>db&&new URLSearchParams(location.search).has('share')?'shared':'' ),[name,setName]=useState(''),[pin,setPin]=useState(''),[again,setAgain]=useState(''),[key,setKey]=useState('')
- const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState(''),[created,setCreated]=useState(null)
+ const [email,setEmail]=useState(reader.saved),[password,setPassword]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState(''),[created,setCreated]=useState(null)
  const form=React.useRef(null)
  React.useEffect(()=>{
-  if(op==='login'&&ready&&!busy&&pin.length===4)form.current?.requestSubmit()
+  if((op==='login'&&ready||op==='localLogin')&&!busy&&pin.length===4)form.current?.requestSubmit()
  },[op,ready,busy,pin])
  React.useEffect(()=>{try{const note=sessionStorage.getItem('manor-session-notice');if(note){sessionStorage.removeItem('manor-session-notice');setOp('access');setError(note)}}catch{}},[])
- const legacy=['link','relink'].includes(op),issuing=['create','link','reset','relink'].includes(op)
+ const local=!db,unlocking=op==='login'||op==='localLogin'
+ const legacy=['link','relink'].includes(op),issuing=['localSetup','create','link','reset','relink'].includes(op)
  const switchTo=next=>{
   if(op==='shared'){
    const u=new URL(location.href);u.searchParams.delete('share');history.replaceState(history.state,'',u)
@@ -99,7 +101,13 @@ export default function ManorDoor({db,enter}){
   e.preventDefault();if(busy)return
   setError('');setBusy('도서관 열쇠 확인 중')
   try{
-   if(!db)throw Error('서버 설정이 필요합니다. 둘러보기는 이용할 수 있습니다.')
+   if(local){
+    if(op==='localSetup'){
+     if(pin!==again)throw Error('비밀번호가 일치하지 않습니다.')
+     await setBrowserLock(pin)
+    }else await unlockBrowser(pin)
+    enter(null,quick);return
+   }
    if(op==='email'){
     await reader.authenticate(db)
     enter(null,quick)
@@ -111,18 +119,16 @@ export default function ManorDoor({db,enter}){
    const credential=op==='login'?devices.find(d=>d.id===device)?.device:randomKey(),newRecovery=issuing?randomKey():undefined
    if(!credential)throw Error('이 브라우저를 먼저 연결하세요.')
    localStorage.setItem('manor-storage-ok','1');localStorage.removeItem('manor-storage-ok')
+   let owner
    if(legacy){
     const {data,error}=await db.auth.signInWithPassword({email:email.trim(),password})
     setPassword('')
     if(error)throw Error('기존 계정의 이메일과 비밀번호를 확인해 주세요.')
-    if(op==='link'){
-     setBusy('기존 계정 백업과 복구 확인 중')
-     const row=await db.from('account_records').select('payload').eq('user_id',data.user.id).maybeSingle()
-     if(row.error)throw Error('원본 기록을 확인하지 못했습니다. 연결을 중단했습니다.')
-     await backup(data.user.id,row.data?.payload||{},newRecovery)
-    }
+    owner=data.user.id
+    if(op==='link')setBusy('기존 계정 백업과 복구 확인 중')
    }
-   const auth=await call(db,op,{device:credential,proof:await pinProof(pin),name:name.trim()||'나의 도서관',label:(navigator.userAgentData?.platform||navigator.platform||'브라우저').slice(0,40),recovery:cleanKey(key),newRecovery})
+   const args={device:credential,proof:await pinProof(pin),name:name.trim()||'나의 도서관',label:(navigator.userAgentData?.platform||navigator.platform||'브라우저').slice(0,40),recovery:cleanKey(key),newRecovery}
+   const auth=op==='link'?await linkAccount(db,owner,args):await call(db,op,args)
    setPin('');setAgain('');setKey('')
    if(newRecovery)setCreated({auth,key:newRecovery})
    remember({...auth,device:credential});setDevices(remembered());setDevice(auth.id)
@@ -132,12 +138,12 @@ export default function ManorDoor({db,enter}){
  }
  const guest=()=>enter(null,quick)
  const entry=fast=>{
-  if(!db)return enter(null,fast)
+  if(local&&!hasBrowserLock())return enter(null,fast)
   setQuick(fast)
-  switchTo(entryMethod(server,devices.length,reader.saved))
+  switchTo(local?'localLogin':entryMethod(server,devices.length,reader.saved))
  }
  const availability=!ready&&db&&<div className="door-availability" role="status">
-  {server==='checking'?'개인 도서관 연결 확인 중…':server==='missing'?'4자리 개인 접속은 준비 중입니다. 기존 기록은 아래에서 열 수 있습니다.':'개인 도서관 연결을 확인할 수 없습니다.'}
+  {server==='checking'?'개인 도서관 연결 확인 중…':server==='missing'?'서버에 4자리 입장 설정이 필요합니다. 기존 이메일로 기록을 열 수 있습니다.':'개인 도서관 연결을 확인할 수 없습니다.'}
   {server!=='checking'&&<button type="button" className="door-link" onClick={()=>setRetry(n=>n+1)}>다시 확인</button>}
  </div>
  const option=(to,title,detail)=><button type="button" className="door-option" onClick={to==='guest'?guest:()=>switchTo(to)}><strong>{title}</strong><span>{detail}</span></button>
@@ -151,46 +157,50 @@ export default function ManorDoor({db,enter}){
  <Brand/>
  <div className="invitation-actions">
   <EntryActions enter={entry}/>
+  {local&&!hasBrowserLock()&&<div className="invitation-links"><button className="door-link" onClick={()=>switchTo('localSetup')}>4자리 비밀번호 설정</button></div>}
   {db&&<div className="invitation-links">
-   <button className="door-link" aria-label="이전 기록 이어가기" onClick={()=>switchTo('access')}>기록 이어가기</button>
+   {ready&&!devices.length&&<button className="door-link" aria-label="4자리 비밀번호 설정" onClick={()=>switchTo('link')}>4자리 설정</button>}
+   <button className="door-link" aria-label="이전 기록 이어가기" onClick={()=>switchTo('access')}>입장 방법</button>
    {ready&&<button className="door-link" aria-label="새 도서관 만들기" onClick={()=>switchTo('create')}>새 도서관</button>}
    <button className="door-link" aria-label="로그인 없이 둘러보기" onClick={guest}>둘러보기</button>
   </div>}
  </div>
- </section>:<section key={op} className="manor-card"><SheetHandle initial={op==='email'?.67:op==='login'?.75:.88}/>
- <button className="door-back" onClick={()=>switchTo(op==='access'?'':'access')}>{op==='access'?'← 처음으로':'← 입장 방법 선택'}</button>
+ </section>:<section key={op} className="manor-card"><SheetHandle initial={op==='email'?.67:unlocking?.75:.88}/>
+ <button className="door-back" onClick={()=>switchTo(local||op==='access'?'':'access')}>{local||op==='access'?'← 처음으로':'← 입장 방법 선택'}</button>
  {op==='access'?<><h2>{quick?'서가·기록 바로 열기':'이전 기록 이어가기'}</h2>
  {availability}
  <div className="door-options">
  {ready&&devices.length>0&&option('login','4자리 접속 번호로 입장','이 기기에 연결한 개인 도서관')}
- {ready&&!devices.length&&!reader.saved&&option('create','4자리 번호로 시작','이메일 없이 새 도서관 만들기')}
- {option('email',reader.saved?'비밀번호로 입장':'기존 이메일로 입장',reader.saved?'이 기기에 저장한 계정':'한 번만 연결하면 다음부터 비밀번호만 입력')}
- {option('shared','공유 번호로 열기','책·영화 목록 4자리 · 비공개 기록 6자리')}
+ {ready&&option('link','기존 도서관 연결','처음 한 번 계정 확인 후 4자리 비밀번호 설정')}
+ {ready&&option('create','새 도서관 만들기','이메일 없이 4자리 비밀번호로 시작')}
+ {option('email','기존 이메일로 입장','계정 비밀번호로 열기')}
+ {option('shared','공유 번호로 열기','공개된 책·영화 목록만 보기')}
  {option('guest','이 브라우저의 기록 열기','로그인 없이 이 기기에 저장한 기록')}
  {ready&&<>
- {option('link','기존 도서관 연결','기존 이메일 기록 그대로 4자리 접속 번호 설정')}
+
  {option('pair','다른 기기 연결','복구 키와 접속 번호로 이 브라우저 등록')}
  <details><summary>접속 번호를 잊으셨나요?</summary>
  {option('reset',labels.reset,'복구 키로 새 번호 발급')}
  {option('relink',labels.relink,'이미 연결한 이메일 계정으로 새 번호 발급')}
  </details>
- {(devices.length>0||reader.saved)&&<button className="enter-manor" onClick={()=>switchTo('create')}>새 도서관 만들기</button>}</>}
+ </>}
  </div></>:<form ref={form} onSubmit={submit}>
  <h2>{op==='email'&&reader.simple?'비밀번호로 입장':op==='login'?'4자리 번호로 입장':labels[op]}</h2>
+ {op==='localSetup'&&<p>이 브라우저의 서가를 잠급니다. 기기 간 동기화와 번호 복구는 지원하지 않습니다.</p>}
  {op==='email'&&<PasswordFields legacy login={reader}/>}
  {op==='create'&&<p>이메일 없이 4자리 번호로 빈 서가를 만듭니다. 기존 기록은 ‘기존 도서관 연결’에서 이어가세요.</p>}
  {op==='pair'&&<p>처음에 보관한 복구 키와 현재 4자리 접속 번호를 입력하세요. 다음부터는 번호만 입력하면 됩니다.</p>}
  {op==='login'&&<>{availability}{devices.length===1?<p>{devices[0].name}</p>:<label>이 기기의 도서관<select value={device} onChange={e=>{setPin('');setDevice(e.target.value)}}>{devices.map((d,i)=><option key={d.id} value={d.id}>{d.name} · {i+1}</option>)}</select></label>}</>}
  {['link','create'].includes(op)&&<label>도서관 이름 (선택)<input autoComplete="off" placeholder="나의 도서관" maxLength={60} value={name} onChange={e=>setName(e.target.value)}/></label>}
- {legacy&&<><p>{op==='link'?'기존 기록을 암호화해 백업하고 원본 계정에 연결합니다.':'기존 기기와 복구 키가 모두 해제됩니다.'}</p><label>기존 이메일<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>기존 비밀번호<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label></>}
+ {legacy&&<><p>{op==='link'?'처음 한 번만 이메일 계정을 확인하고 기록을 백업합니다. 다음부터 이 기기에서는 4자리 비밀번호로 입장합니다.':'기존 기기와 복구 키가 모두 해제됩니다.'}</p><label>기존 이메일<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>기존 비밀번호<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label></>}
  {['pair','reset'].includes(op)&&<RecoveryInput value={key} setValue={setKey}/>}
  {op==='reset'&&<p>모든 기기 연결과 이전 복구 키가 해제됩니다.</p>}
  {op!=='email'&&<PinFields key={op} pin={pin} setPin={setPin} confirm={again} setConfirm={issuing?setAgain:null}/>}
- {op!=='login'&&<button className="enter-manor" disabled={op!=='email'&&(!ready||pin.length!==4||issuing&&again.length!==4)}>{op==='email'&&reader.simple?'입장하기':labels[op]}</button>}</form>}
+ {!unlocking&&<button className="enter-manor" disabled={op!=='email'&&(!local&&!ready||pin.length!==4||issuing&&again.length!==4)}>{op==='email'&&reader.simple?'입장하기':labels[op]}</button>}</form>}
  {error&&<p role="alert">{error}</p>}
  {ready&&['email','create'].includes(op)&&<button className="door-link" onClick={()=>switchTo('link')}>기존 도서관 연결</button>}
  {op==='login'&&<button className="door-link" onClick={()=>switchTo('access')}>다른 기기 연결 · 번호 재설정</button>}
- {quick&&op!=='access'&&<button className="door-link" onClick={guest}>로그인 없이 이 기기의 서가 열기</button>}
+ {db&&quick&&op!=='access'&&<button className="door-link" onClick={guest}>로그인 없이 이 기기의 서가 열기</button>}
  </section>}
  </main>
 }

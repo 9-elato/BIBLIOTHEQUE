@@ -8,7 +8,7 @@ import {SpaLinen,SpaService,WaterChoices,SpaTimer,MistPane} from './SpaAmenities
 import {isSpaSeat,isThermalSeat} from './spaRest.js'
 import {drinkSnapshot,subscribeDrink} from './cafeDrink.js'
 import {SPA_MUSIC,SPA_SOUNDS,spaFire,changeSpaOutfit,spaOutfit,spaSnapshot,subscribeSpa,updateSpa,spaVisitSnapshot,subscribeSpaVisit,updateSpaVisit} from './forestSpaState.js'
-import {SPA_STATIONS,GARDEN_BATHS,spaBathAt} from './forestSpaLayout.js'
+import {SPA_STATIONS,GARDEN_BATHS,SPA_ROOMS,spaBathAt} from './forestSpaLayout.js'
 import {seasonProfile,resolvedSeason} from './seasonPalette.js'
 import './forestSpa.css'
 
@@ -31,6 +31,7 @@ export default function ForestSpaPanel({station='settings',character='ghost',sea
  <WaterChoices station={station} act={act}/>
  {station==='hourglass'&&<SpaTimer/>}
  {station==='glass'&&<MistPane/>}
+ {['settings','refreshment'].includes(station)&&<p>{SPA_ROOMS.map(room=>room.name+' '+room.temperature+'°C').join(' · ')}</p>}
  {station==='settings'&&<details><summary>데크 너머 노천탕 다섯 곳</summary><p>데크 남쪽 난간 사이로 나가세요. 지도를 확대하면 원하는 탕으로 바로 갈 수 있습니다.</p>{GARDEN_BATHS.map(b=><p key={b.id}><b>{b.name}</b> · {b.note}</p>)}</details>}
  {['books','deck','table'].includes(station)&&<div className="spa-books"><h3>문학과 여행 서가</h3>{books.length?books.slice(0,24).map(b=><button key={b.id} onClick={()=>onRead?.(b.id)}>{b.title}<small>{b.author}</small></button>):<p>도서관에 책을 등록하면 이곳에서도 읽을 수 있습니다.</p>}</div>}
  {station==='art'&&<><SpaLandscapeArt season={art}/><div className="choice-row">{[['spring','봄'],['summer','여름'],['autumn','가을'],['winter','겨울']].map(([id,label])=><button key={id} aria-pressed={art===id} onClick={()=>setArt(id)}>{label}</button>)}</div></>}
@@ -41,7 +42,7 @@ export default function ForestSpaPanel({station='settings',character='ghost',sea
   <button type="button" aria-pressed={settings.quietRest} onClick={()=>change({quietRest:!settings.quietRest})}>휴식 중 자동 숨김</button>
  </div>
  <p className="help-text">가벼운 효과는 수증기와 물결, 날씨 표현을 줄입니다. 휴식 중 자동 숨김을 켜면 모바일에서 8초 후 버튼이 사라집니다. 화면을 한 번 누르면 다시 보입니다.</p>
- <details><summary>공간별 조명·물·환경 효과</summary><label>전체 시설 조명<input type="range" min="0" max="1" step=".05" value={Object.values(settings.lights).reduce((a,b)=>a+b,0)/5} onChange={e=>change({lights:Object.fromEntries(Object.keys(settings.lights).map(id=>[id,+e.target.value]))})}/></label>{Object.entries({lounge:'라운지',onsen:'숲 온천',thermal:'사우나·찜질방',pool:'수영장',deck:'숲 데크'}).map(([id,label])=><label key={id}>{label} 조명<input type="range" min="0" max="1" step=".05" value={settings.lights[id]} onChange={e=>change({lights:{[id]:+e.target.value}})}/></label>)}{[['steam','수증기'],['ripples','물결'],['effects','비·눈·꽃잎·낙엽']].map(([id,label])=><label key={id}>{label}<input type="range" min="0" max="1" step=".05" value={settings[id]} onChange={e=>change({[id]:+e.target.value})}/></label>)}<button aria-pressed={settings.underwater} onClick={()=>change({underwater:!settings.underwater})}>수중 조명 {settings.underwater?'끄기':'켜기'}</button></details>
+ <details><summary>공간별 조명·물·환경 효과</summary><label>전체 시설 조명<input type="range" min="0" max="1" step=".05" value={Object.values(settings.lights).reduce((a,b)=>a+b,0)/5} onChange={e=>change({lights:Object.fromEntries(Object.keys(settings.lights).map(id=>[id,+e.target.value]))})}/></label>{Object.entries({lounge:'라운지',onsen:'숲 온천',thermal:'사우나·찜질방',pool:'수영장',deck:'숲 데크'}).map(([id,label])=><label key={id}>{label} 조명<input type="range" min="0" max="1" step=".05" value={settings.lights[id]} onChange={e=>change({lights:{[id]:+e.target.value}})}/></label>)}{[['steam','수증기·김 서림'],['ripples','물결'],['effects','날씨·꽃잎·물방울·발자국']].map(([id,label])=><label key={id}>{label}<input type="range" min="0" max="1" step=".05" value={settings[id]} onChange={e=>change({[id]:+e.target.value})}/></label>)}<button aria-pressed={settings.underwater} onClick={()=>change({underwater:!settings.underwater})}>수중 조명 {settings.underwater?'끄기':'켜기'}</button></details>
  <SeasonSettings season={season} weather={weather} onSeason={onSeason} onWeather={onWeather}/><h3>시간</h3><div className="choice-row">{TIME_CHOICES.map(([id,label])=><button key={id} aria-pressed={time===id} onClick={()=>onTime(id)}>{label}</button>)}</div></details><p role="status">{message}</p><p className="help-text">라운지 · 탈의실 · 온천과 사우나 · 수영장 · 숲 데크 · 노천탕</p></section></div>
 }
 export function SpaRestControls({status,seat,character}){

@@ -46,7 +46,7 @@ import {isThermalSeat,isSpaSeat} from './spaRest.js'
 import ForestSpaPanel,{SpaRestControls} from './ForestSpaPanel.jsx'
 import {loadSpa} from './forestSpaState.js'
 import SpaRestView from './SpaRestView.jsx'
-import {SPA_ZONES} from './forestSpaLayout.js'
+import {SPA_ZONES,SPA_ROOMS} from './forestSpaLayout.js'
 import {TIME_CHOICES} from './natureMood.js'
 import CharacterPicker from './CharacterPicker.jsx'
 import {savedCharacter} from './avatarCharacters.js'
@@ -90,7 +90,7 @@ import useReadingTime from './useReadingTime'
 import React,{useState,useEffect,useMemo,useRef} from 'react'
 import {db} from './backend.js'
 
-import {Maximize2,Minimize2,Star,BookOpen,Plane,Users,Settings,Sun,CloudRain,Moon,Search,X,Plus,Check,Copy,ArrowLeft,BarChart3,MessageCircle,Save,Trash2,ExternalLink,Eye,DoorOpen,Home,Library,Ellipsis,Lock,Map} from 'lucide-react'
+import {Maximize2,Minimize2,Star,BookOpen,Plane,Users,Settings,Sun,CloudRain,Moon,Search,X,Plus,Check,Copy,ArrowLeft,BarChart3,MessageCircle,Save,Trash2,ExternalLink,Eye,DoorOpen,Home,Library,Lock,Map} from 'lucide-react'
 import {PocketShelf,PocketReading,currentBook,rememberBook} from './mobile/PocketShelf.jsx'
 import DisplayOptions from './mobile/DisplayOptions.jsx'
 
@@ -200,6 +200,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  async function deleteBook(id){if(!canEditShelf)return false;if(personal)writeShelfEdit(sourceBooks.current,id,null);else if(publisher){const {error}=await db.from('books').delete().eq('id',id);if(error){alert(error.message);return false}}const remaining=books.filter(x=>x.id!==id);if(!db&&!personal){try{recordStorage.setItem(KEY,JSON.stringify(remaining))}catch{alert('삭제 결과를 저장하지 못했습니다. 다시 시도해 주세요.');return false}}archive.update(a=>saveVolume(a,id,null,null));setBooks(remaining);if(heldBook===id)setHeldBook(null);setSelected(null);setEditing(false);return true}
  const close=()=>{setSelected(null);setAdding(false);setEditing(false);setPanel('')};async function copyText(t){try{await navigator.clipboard.writeText(t);setCopyDone(true);setTimeout(()=>setCopyDone(false),1800)}catch{window.prompt('아래 내용을 복사해 주세요',t)}}
  const [recordMenuOpen,setRecordMenuOpen]=useState(false);
+ const thermalRoom=SPA_ROOMS.find(r=>r.name===zone)
  const realm=teleport.realm,dreaming=!!realm||ATTIC_ZONES.includes(zone)
  const dream=useDreamPassage({teleport,setTeleport,setExperience,setMode,stopJoy})
  useArtsSound(zone,weather,Boolean(recordSelection))
@@ -269,9 +270,9 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  <header className="site-header" aria-label="저택 환경 설정과 지도">
    <div className="top-tools">
     <button type="button" className="gear-button shelf-shortcut" onClick={()=>page(matchMedia(compactScreen).matches?'pocket':'books')}>서가</button>
-    <button type="button" className="gear-button note-shortcut" onClick={quickNote} disabled={!canEditShelf}>기록</button>
+    <button type="button" className="gear-button note-shortcut" aria-label="기록 메뉴" aria-expanded={recordMenuOpen} aria-controls="record-menu-items" onClick={()=>{setMapOpen(false);setRecordMenuOpen(v=>!v)}}>기록</button>
      <button className="gear-button map-trigger" onClick={togglePlan} aria-label="지도 열기" title="지도"><Map size={18}/></button>
-     <button className="gear-button archive-trigger" aria-label="기록 메뉴" title="기록 메뉴" aria-expanded={recordMenuOpen} aria-controls="record-menu-items" onClick={()=>{setMapOpen(false);setRecordMenuOpen(v=>!v)}}><Ellipsis size={20}/></button>
+
      <button className="gear-button" onClick={()=>page('settings')} aria-label="환경 설정 열기" title="환경 설정"><Settings size={18}/></button>
    </div>
    <nav id="record-menu-items" className="record-popover floating" data-movable-panel aria-label="기록 메뉴" hidden={!recordMenuOpen}>
@@ -279,6 +280,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
      <SheetHandle initial={.48}/>
      <div className="pocket-menu-head"><strong>기록 메뉴</strong><button type="button" aria-label="메뉴 닫기" onClick={()=>setRecordMenuOpen(false)}><X size={17}/></button></div>
      <PanelMover name="기록 메뉴 창" compact foldable={false}/>
+     {canEditShelf&&<button onClick={quickNote}>감상 바로 쓰기</button>}
      {menu.map(([id,name])=><button key={id} onClick={()=>page(id)}>{name}</button>)}
     </>}
    </nav>
@@ -295,7 +297,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
 
  <MovementControls disabled={isOverlay||mapOpen||recordMenuOpen||cameraMenuOpen||Boolean(experience&&!['tea','meditation'].includes(experience))||specialCameraMode(mode)||Boolean(seatStatus&&!canWade)} onChange={setJoy}/>
  <CameraControls mode={mode} onMode={next=>{stopJoy();setMode(next)}} hidden={isOverlay||mapOpen||recordMenuOpen||Boolean(experience&&!['tea','meditation'].includes(experience))} seated={!!seatStatus} onMenuChange={setCameraMenuOpen} onBook={id=>{stopJoy();setSelected(id);setPanel('')}}/>
- <div className="room-badge">{zone}</div><div className="context-actions"><TransportControls hidden={isOverlay||mapOpen||recordMenuOpen||Boolean(experience)||mode==='overview'}/>{interactHint&&!(isSpaSeat(chair)&&interactAction==='stand')&&<div className="interaction-hint"><button onClick={performInteract} aria-label="현재 위치에서 상호작용"><kbd>E</kbd>{interactHint}</button></div>}</div>
+ <div className="room-badge">{zone}{thermalRoom&&' · '+thermalRoom.temperature+'°C'}</div><div className="context-actions"><TransportControls hidden={isOverlay||mapOpen||recordMenuOpen||Boolean(experience)||mode==='overview'}/>{interactHint&&!(isSpaSeat(chair)&&interactAction==='stand')&&<div className="interaction-hint"><button onClick={performInteract} aria-label="현재 위치에서 상호작용"><kbd>E</kbd>{interactHint}</button></div>}</div>
  {heldBook&&<div className="holding-hud" data-movable-panel><PanelMover name="들고 있는 책 창" compact foldable={false}/>{'📖 '+(books.find(b=>b.id===heldBook)?.title||'책')} {heldBook&&<button onClick={()=>readHeldBook(heldBook)}>읽기</button>}<button onClick={()=>{setHeldBook(null)}}>책 돌려놓기</button></div>}
  {!current&&(placementState.error||placementNotice)&&<div className="placement-notice" role="status" data-movable-panel><PanelMover name="배치 안내 창" compact foldable={false}/>{placementState.error||placementNotice}{!placementState.error&&<button aria-label="배치 알림 닫기" onClick={()=>setPlacementNotice('')}>×</button>}</div>}
  <NavigationControls hidden={isOverlay||mapOpen||recordMenuOpen||Boolean(experience)}/>
@@ -383,7 +385,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
    setPublicMode(!publisher)
   }}>{publisher?'개인 서가로 돌아가기':'공개 서재 관리로 전환'}</button>}
  </details>}
- <details open={new URLSearchParams(location.search).has('share')}><summary>공유받은 서가 열기{session?.user&&!pin?' · 내 목록 공유':''}</summary>
+ <details open={new URLSearchParams(location.search).has('share')}><summary>공유받은 서가 열기{session?.user&&(!pin||pin.linked)?' · 내 목록 공유':''}</summary>
   <ShareAccess db={db} session={session} books={books}/>
  </details>
  {!pin&&<><SyncStatus/>{publisher&&<LegacyBookImport db={db} owner={publisher} onImported={()=>window.dispatchEvent(new Event('focus'))}/>}</>}<button onClick={()=>copyText(window.location.href)}><Copy size={15}/>{copyDone?'링크가 복사되었습니다':'친구 초대 링크 복사'}</button></>}

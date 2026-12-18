@@ -1,6 +1,7 @@
 import React,{useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {MathUtils} from 'three'
+import {useLibraryModel} from '../useLibraryModel.js'
 import StaticBatch from '../StaticBatch.jsx'
 import {Orb,Link,Hoop,click,seq,ivory} from '../arts/Decor.jsx'
 
@@ -29,9 +30,11 @@ function Eyes({x,y,z,r=.062,pale=false}){
 function Dinosaur({kind,player,twin=0}){
  const body=useRef(),tail=useRef(),neck=useRef(),head=useRef(),legs=useRef(),travel=useRef(twin*PI)
  const large=kind==='giant',runner=kind==='runners',dipper=kind==='drink'
- const skin=large?'#65857a':dipper?'#9b784f':twin?'#bd7142':'#608e87'
- const back=large?'#3c6258':dipper?'#684b36':twin?'#733e34':'#355464'
- const crest=large?'#c8b66d':dipper?'#ef9764':twin?'#f5bc73':'#c5724f'
+ const {scene}=useLibraryModel(import.meta.env.BASE_URL+'models/prehistoric.glb')
+ const jaw=useRef()
+ const shape=part=><mesh geometry={scene.getObjectByName((twin?'twin':kind)+'_'+part).geometry} receiveShadow dispose={null}>
+  <meshStandardMaterial vertexColors roughness={.8} side={2}/>
+ </mesh>
  const size=large?1.91:dipper?1.24:twin?.74:.91,length=large?2.14:runner?.72:1.16
  const y=.242+size*(runner?.82:.88)
  useFrame(({clock},dt)=>{
@@ -51,48 +54,29 @@ function Dinosaur({kind,player,twin=0}){
   head.current.rotation.z=-angle+.069*sin(2.8*t)-(dipper?.33*drink:0)
   const yaw=Math.atan2(pos.z-p.z,p.x-pos.x)-o.rotation.y
   head.current.rotation.y=MathUtils.damp(head.current.rotation.y,near?MathUtils.clamp(Math.atan2(sin(yaw),cos(yaw)),-1.17,1.17):.25*sin(t+twin),4,dt)
+  const bite=large?Math.max(0,-sin(.63*t))**5:dipper?drink:0
+  jaw.current.rotation.z=-.012-bite*(.085+.083*sin(8*t))
   tail.current.rotation.y=sin(t*(runner?3.1:.81)+twin)*.21
   legs.current.children.forEach((leg,i)=>leg.rotation.z=(i%2?1:-1)*sin(a*11)*step*.83)
   o.scale.y=size*(1+.014*sin(2*t+twin))
  })
  return <group ref={body} position={large?[34.87,y,-45.85]:dipper?[30.39,y,-34.95]:[30.75,y,-40]} rotation={[0,large?PI:dipper?0:PI,0]} scale={size} onClick={click('garden-'+kind)}>
-  <StaticBatch>
-   <mesh position={[0,runner?-.80:-.858,0]} rotation={[-PI/2,0,0]} scale={[1.11,.62,1]}>
+  <mesh position={[0,runner?-.80:-.858,0]} rotation={[-PI/2,0,0]} scale={[1.11,.62,1]}>
     <planeGeometry args={[2,2]}/>
     <shaderMaterial transparent depthWrite={false}
      vertexShader="varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
      fragmentShader="varying vec2 p;void main(){gl_FragColor=vec4(.09,.14,.08,.34*(1.-smoothstep(.02,1.,dot(p,p))));}"/>
    </mesh>
-   <Orb p={[0,0,0]} s={[.82,.49,.44]} c={skin}/>
-   <Orb p={[.1,-.18,0]} s={[.67,.34,.382]} c="#cfbd90"/>
-   {seq(9,i=><group key={i} position={[(i-4)*.171,.44-.18*((i-4)/4)**2,0]}>
-    <Orb p={[0,.043,0]} s={[.095,.085+(i%3)*.039,.062]} r={[0,0,.36]} c={runner?crest:back}/>
-    {[-1,1].map(k=><Orb key={k} p={[0,-.19,k*(.373-.171*((i-4)/4)**2)]} s={[.057,.085,.052]} c={back}/>)}
-   </group>)}
-  </StaticBatch>
-  <group ref={tail} position={[-.55,.08,0]}><StaticBatch>
-   {seq(9,i=><Orb key={i} p={[-i*.16,.04*i+.08*sin(i*.56),0]} s={[.27,.267-i*.027,.237-i*.024]} c={i>5?back:skin}/>)}
-   {runner&&seq(5,i=><Orb key={i} p={[-1.39,.33,(i-2)*.063]} s={[.42,.07,.078]} r={[0,(i-2)*.16,-.18]} c={i%2?crest:skin}/>)}
-  </StaticBatch></group>
-  <group ref={legs}>{(runner?[-1,1]:[-1,1,-1,1]).map((k,i)=><group key={i} position={[i<2?-.31:.46,-.05,k*.289]}>
-   <StaticBatch>
-    <Orb p={[-.02,-.22,0]} s={[.196,.361,.182]} c={skin}/>
-    <Link a={[-.06,-.42,0]} b={[-.115,-.724,0]} w={runner?.078:.143} c={skin}/>
-    <Orb p={[-.016,runner?-.709:-.755,0]} s={[.234,.081,.143]} c={back}/>
-    {runner&&<Link a={[.84,.13,0]} b={[1,-.24,0]} w={.063} c={skin}/>}
-   </StaticBatch>
-  </group>)}</group>
+  {shape('body')}
+  <group ref={tail} position={[-.55,.08,0]}>{shape('tail')}</group>
+  <group ref={legs}>{(runner?[-1,1]:[-1,1,-1,1]).map((k,i)=>
+   <group key={i} position={[i<2?-.31:.46,-.05,k*.289]}>{shape(i<2?'hind':'front')}</group>
+  )}</group>
   <group ref={neck} position={[.48,.14,0]}>
-   <Orb p={[length*.45,0,0]} s={[length*.61,.246,.241]} c={skin}/>
+   {shape('neck')}
    <group ref={head} position={[length,0,0]}>
-    <StaticBatch>
-     <Orb p={[0,0,0]} s={[.36,.278,.257]} c={skin}/>
-     <Orb p={[.29,-.048,0]} s={[.242,.147,.193]} c={dipper?'#cf9f5b':skin}/>
-     <Orb p={[.295,-.152,0]} s={[.205,.056,.145]} c="#d6bb86"/>
-     <Eyes x={.127} y={.067} z={.214} r={runner?.093:.069}/>
-     {[-1,1].map(s=><Orb key={s} p={[.442,.02,s*.107]} s={[.026,.018,.027]} c={back}/>)}
-     {!large&&seq(4,i=><Orb key={i} p={[-.082-i*.09,.258-i*.024,0]} s={[.091,dipper?.44-.062*i:.16,.065]} r={[0,0,.79]} c={crest}/>)}
-    </StaticBatch>
+    {shape('head')}
+    <group ref={jaw}>{shape('jaw')}</group>
    </group>
   </group>
  </group>
@@ -153,8 +137,10 @@ export function Wildlife({player,night}){
   <Reptile id="moss" p={[12.91,.43,-43.9]} player={player}/>
   <Reptile id="gecko" p={[16.33,1.52,-43.52]} player={player}/>
   {night&&<Reptile id="lunar" p={[11.95,1.42,-47.16]} player={player}/>}
+  <React.Suspense fallback={null}>
   <Dinosaur kind="runners" player={player}/><Dinosaur kind="runners" twin={1} player={player}/>
   <FeedingBough/>
   <Dinosaur kind="giant" player={player}/><Dinosaur kind="drink" player={player}/>
+  </React.Suspense>
  </>
 }

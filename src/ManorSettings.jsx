@@ -4,13 +4,42 @@ import BrowserRecordImport from './BrowserRecordImport.jsx'
 import {PinFields,RecoveryCard,RecoveryInput} from './ManorDoor.jsx'
 import {randomKey,cleanKey,validKey,remember,pinProof} from './manorAccess.js'
 import {RecordSaveStatus} from './AccountSync.jsx'
+import {hasBrowserLock,setBrowserLock} from './mobile/browserLock.js'
+
+function BrowserLockSettings(){
+ const [old,previous]=useState(''),[pin,change]=useState(''),[again,repeat]=useState('')
+ const [busy,wait]=useState(false),[status,tell]=useState('')
+ const locked=hasBrowserLock()
+ async function submit(e){
+  e.preventDefault()
+  if(busy)return
+  wait(true)
+  try{
+   if(pin!==again)throw Error('비밀번호가 일치하지 않습니다.')
+   await setBrowserLock(pin,old)
+   tell('다음부터 이 브라우저에서 4자리 비밀번호로 입장합니다.')
+  }catch(e){tell(e.message)}
+  finally{previous('');change('');repeat('');wait(false)}
+ }
+ return <details><summary>4자리 비밀번호 {locked?'변경':'설정'}</summary>
+  <p>이 브라우저의 입장 화면을 잠급니다. 다른 기기와 동기화되지 않으며 분실 시 복구할 수 없습니다.</p>
+  <form onSubmit={submit}><fieldset disabled={busy}>
+   {locked&&<label>현재 비밀번호<input type="password" autoComplete="off" inputMode="numeric" required pattern="[0-9]{4}" maxLength={4} value={old} onChange={e=>previous(e.target.value)}/></label>}
+   <PinFields pin={pin} setPin={change} confirm={again} setConfirm={repeat}/>
+   <button disabled={pin.length!==4||again.length!==4}>비밀번호 저장</button>
+  </fieldset></form>
+  <p role="status">{status}</p>
+ </details>
+}
 
 export default function ManorSettings({manor,db}){
  const [key,setKey]=useState(''),[pin,setPin]=useState(''),[again,setAgain]=useState(''),[next,setNext]=useState('')
  const [devices,setDevices]=useState([]),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[file,setFile]=useState()
  const resetDialog=useRef()
  useEffect(()=>{if(next)resetDialog.current?.showModal()},[next])
- if(!manor)return <section><h3>둘러보기</h3><p>이 브라우저에 기록합니다. 개인 도서관을 만들거나 기존 계정에 연결하려면 처음 화면으로 돌아가세요.</p><button onClick={()=>location.reload()}>처음 화면으로</button></section>
+ if(!manor)return <section><h3>{db?'둘러보기':'이 기기의 서가'}</h3>
+  {db?<p>이 브라우저에 기록합니다. 개인 도서관을 만들거나 기존 계정에 연결하려면 처음 화면으로 돌아가세요.</p>:<BrowserLockSettings/>}
+  <button onClick={()=>location.reload()}>처음 화면으로</button></section>
  async function run(fn){
   if(busy)return
   setBusy(true);setStatus('')
@@ -28,7 +57,7 @@ export default function ManorSettings({manor,db}){
  }
  return <section className="manor-settings"><h3>{manor.name}</h3>
  <p>{manor.linked?'기존 계정의 원본 기록에 연결됨':'개인 도서관 · 이 기기 연결됨'}</p>
- <p>다른 PC나 모바일에서는 ‘이전 기록 이어가기 → 다른 기기 연결’에서 복구 키와 접속 번호를 한 번 입력하세요.</p>
+ <p>다른 PC나 모바일에서는 ‘입장 방법 → 다른 기기 연결’에서 복구 키와 접속 번호를 한 번 입력하세요.</p>
  <RecordSaveStatus/>
  <RecordReview sync={manor.sync}/>
  <fieldset disabled={busy||!!next}><button onClick={()=>run(()=>manor.sync())}>지금 동기화</button>

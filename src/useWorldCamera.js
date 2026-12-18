@@ -61,7 +61,10 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    const sin=Math.sin(cameraYaw.current),cos=Math.cos(cameraYaw.current)
    v.eye.set(s.x,visualY*WORLD_HEIGHT_SCALE+(sea?sea.eye:1.65-.65*p.amount-.65*(p.recline||0)/(Math.PI/2)),s.z)
    const rideCamera=s.ride?transportCamera(s.ride.kind,prefs.autoDistance?s.ride.speed:0):null
-   const distance=(s.ride?rideCamera.distance:contextualCameraDistance(prefs.distance,zone,prefs.autoDistance))/zoom.current
+   const baseDistance=s.ride?rideCamera.distance:contextualCameraDistance(prefs.distance,zone,prefs.autoDistance)
+   // Frame the pool from the landing, inside the line of trees and pavilion eaves.
+   const gardenApproach=zone==='숲 노천탕'&&!s.seated&&!s.ride
+   const distance=(gardenApproach?Math.max(2.5,baseDistance*.64):baseDistance)/zoom.current
    if(third){const elevation=s.ride ? THREE.MathUtils.clamp(rideCamera.elevation+s.pitch*.55,.2,1.25) : sea&&!manual?Math.atan(sea.elevation):lifestyle&&!manual?.42:thirdPersonElevation(s.pitch);v.delta.set(-sin*Math.cos(elevation),Math.sin(elevation),cos*Math.cos(elevation));v.goal.copy(v.eye).addScaledVector(v.delta,distance);v.look.copy(v.eye)}
    else{v.goal.copy(v.eye);v.look.set(s.x+sin*5,v.eye.y-Math.tan(s.pitch)*5,s.z-cos*5)}
    if(d.stage&&d.orbit){const fit=inspectionFitDistance(d.target.radius,camera);d.orbit.distance*=fit/d.orbit.fit;d.orbit.fit=fit}

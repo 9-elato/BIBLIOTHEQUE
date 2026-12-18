@@ -18,7 +18,8 @@ export function maskedEmail(email){
  return user.slice(0,1)+'•••@'+host
 }
 export function entryMethod(server,hasDevice,hasEmail){
- if(hasDevice&&['ready','checking'].includes(server))return 'login'
- if(hasEmail||server==='missing')return 'email'
+ if(hasDevice)return 'login'
+ if(server==='ready'&&hasEmail)return 'link'
+ if(server==='missing'&&hasEmail)return 'email'
  return 'access'
 }

@@ -9,11 +9,11 @@ export const SPA_BATH={id:'spa-forest-bath',label:'숲 전망 온천',level:H,he
  entry:{x:19.35,z:-3.45},anchor:{x:20.9,z:-3.45},rim:{x:20.05,z:-3.45,y:.22}}
 // Stone paths from the original deck to five individual open-air baths.
 export const GARDEN_BATHS=[
- ['brook','이끼 폭포탕','이끼 낀 바위에서 청록빛 물이 흘러내립니다.','#67b9b6','#827f70','#c5e0ce',.55],
- ['milk','우윳빛 온천','따뜻한 백색 등불 아래, 크림빛 돌과 우윳빛 물이 어우러집니다.','#f4eee2','#e3dac8','#fff3cf',1],
- ['herb','허브 온천','넓은 잎 사이로 연초록빛이 스며들고 은은한 풀 향이 떠오릅니다.','#adc597','#8b9678','#d5e6ad',.65],
- ['bloom','꽃잎 온천','아이보리 돌을 따라 연분홍 꽃잎이 물 위를 맴돕니다.','#edbcb4','#e4d5c4','#ffcab8',.75],
- ['dusk','노을 온천','황금빛 석양을 닮은 수면에 호박색 등이 비칩니다.','#e6b36f','#ae8665','#ffb66b',.85],
+ ['brook','이끼 폭포탕','덩굴이 늘어진 이끼 바위 아래로 폭포가 떨어지고 물안개가 피어오릅니다.','#67b9b6','#827f70','#c5e0ce',.55],
+ ['milk','우윳빛 온천','백자 연꽃등 두 송이가 우윳빛 수면을 비춥니다.','#f4eee2','#e3dac8','#fff3cf',1],
+ ['herb','허브 온천','보랏빛 허브 사이로 대나무 물줄기가 잎을 밀어냅니다.','#adc597','#8b9678','#d5e6ad',.65],
+ ['bloom','꽃잎 온천','물가로 휜 꽃가지 아래에 연분홍 꽃잎이 떠다닙니다.','#edbcb4','#e4d5c4','#ffcab8',.75],
+ ['dusk','노을 온천','금빛 억새 사이에 걸린 둥근 해가 저녁까지 물가를 밝힙니다.','#e6b36f','#ae8665','#ffb66b',.85],
 ].map(([id,name,note,tint,stone,light,mist])=>{
  const site=bathFootprint(id),{x,z,rz}=site
  const seat={id:'spa-bath-'+id,label:name,level:H,height:SPRING_BENCH_TOP,turn:0,bathing:true,
@@ -22,9 +22,9 @@ export const GARDEN_BATHS=[
 })
 export const spaBathAt=id=>id==='pool'?SPRING_BATH:id==='onsen'?SPA_BATH:GARDEN_BATHS.find(b=>b.id===id)?.seat
 export const SPA_ROOMS=[
- {id:'dry',name:'건식 사우나',bounds:[-3.3,8.95,8.5,12.3],door:10.4,color:'#bc9162',material:'wood'},
- {id:'steam',name:'습식 사우나',bounds:[-3.3,8.95,12.3,16],door:14.15,color:'#d5c8b4',material:'stone'},
- {id:'clay',name:'황토 찜질방',bounds:[-3.3,8.95,16,19.85],door:17.9,color:'#ba8866',material:'plaster'},
+ {id:'dry',name:'건식 사우나',bounds:[-3.3,8.95,8.5,12.3],door:10.4,temperature:78,color:'#bc9162',material:'wood'},
+ {id:'steam',name:'습식 사우나',bounds:[-3.3,8.95,12.3,16],door:14.15,temperature:45,color:'#d5c8b4',material:'stone'},
+ {id:'clay',name:'황토 찜질방',bounds:[-3.3,8.95,16,19.85],door:17.9,temperature:55,color:'#ba8866',material:'plaster'},
 ]
 export const SPA_PARTITIONS=[
  ...[8.5,12.3,16].map(z=>({id:'spa-room-wall-'+z,rect:[-3.3,8.95,z-.07,z+.07]})),

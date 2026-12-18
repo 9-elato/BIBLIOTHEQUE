@@ -7,7 +7,8 @@ import {BATH_GARDEN,GARDEN_BATHS} from './forestSpaLayout.js'
 import {SeasonContext} from './SeasonContext.js'
 import {seasonProfile,hasSnowCover} from './seasonPalette.js'
 import {spaLight,spaSnapshot,subscribeSpa} from './forestSpaState.js'
-import ForestSpaWater from './ForestSpaWater.jsx'
+import BathPlantings from './BathPlantings.jsx'
+import ForestSpaWater,{SpaSteam} from './ForestSpaWater.jsx'
 import {SpaPlaque} from './SpaPlaque.jsx'
 
 const rim='#e1d7c4'
@@ -100,7 +101,9 @@ export default function SpaBathGarden({time,weather}){
   {GARDEN_BATHS.map(b=><group key={b.id} name={b.name}>
    <ForestSpaWater pool={b} time={time}/>
    <group position={[b.x,H,b.z]}>
-    {b.id==='brook'&&<Waterfall/>}
+    <BathPlantings id={b.id}/>
+    {b.id==='brook'&&<><Waterfall/><SpaSteam position={[0,.16,1.13]} width={.94} depth={.48} amount={.4}/></>}
+    {!settings.lightEffects&&settings.effects>0&&b.id==='herb'&&<Petals pool={b} color="#53904c"/>}
     {!settings.lightEffects&&settings.effects>0&&(b.id==='bloom'||b.id==='brook'&&['spring','autumn'].includes(season))&&
      <Petals pool={b} color={season==='autumn'?'#ce783b':'#fff0f1'}/>}
     <SpaPlaque text={b.name} position={[-1.37,.539,-b.rz-.71]} rotation={[0,Math.PI,0]} width={1.04} station={b.id}/>

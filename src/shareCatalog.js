@@ -18,4 +18,3 @@ export function supplementSharedLiterature(catalog,notes,archive){
  for(const book of catalog.books||[]){const row=rows.get(book.id)||{id:book.id};if(archive.books?.[book.id]&&!row.literature){rows.set(book.id,{...row,literature:structuredClone(archive.books[book.id])});count++}}
  return {count,data:{catalog,notes:{...notes,books:[...rows.values()]}}}
 }
-export const validPrivatePin=value=>/^\d{6}$/.test(value)&&!/^([0-9])\1{5}$/.test(value)&&!['123456','654321'].includes(value)

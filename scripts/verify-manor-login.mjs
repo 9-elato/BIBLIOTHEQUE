@@ -9,6 +9,7 @@ import React from 'react'
 import {createRoot} from 'react-dom/client'
 import ManorDoor from '/src/ManorDoor.jsx'
 import ManorSettings from '/src/ManorSettings.jsx'
+import AccountSettings from '/src/AccountSettings.jsx'
 import AccountSync,{SyncStatus} from '/src/AccountSync.jsx'
 import {recordStorage} from '/src/recordStorage.js'
 import {randomKey} from '/src/manorAccess.js'
@@ -53,7 +54,7 @@ const db={
 }}}}
 function Fixture(){
  const [s,enter]=React.useState()
- if(s===null)return <AccountSync db={db}>{()=> <><p>{recordStorage.getItem('mll-world-note')}</p><button onClick={()=>recordStorage.setItem('mll-world-note','이메일에서 수정')}>이메일 수정</button><SyncStatus/></>}</AccountSync>
+ if(s===null)return <AccountSync db={db}>{()=> <><p>{recordStorage.getItem('mll-world-note')}</p><button onClick={()=>recordStorage.setItem('mll-world-note','이메일에서 수정')}>이메일 수정</button><SyncStatus/><AccountSettings session={{user}} db={db}/></>}</AccountSync>
  if(!s)return <ManorDoor db={db} enter={enter}/>
  return <><ManorSettings manor={s.manor}/><button onClick={()=>recordStorage.setItem('mll-world-note','테스트 전용 메모')}>테스트 기록</button><p>{recordStorage.getItem('mll-world-note')}</p></>
 }
@@ -78,7 +79,7 @@ try{
   await page.goto('http://127.0.0.1:5242/__gate?legacy')
   if(process.env.MANOR_SCREENSHOTS)await page.screenshot({animations:'disabled',path:process.env.MANOR_SCREENSHOTS+'/legacy-'+width+'.png'})
   await click('이전 기록 이어가기')
-  await page.getByText(/4자리 개인 접속은 준비 중/).waitFor()
+  await page.getByText(/서버에 4자리 입장 설정/).waitFor()
   if(process.env.MANOR_SCREENSHOTS)await page.screenshot({animations:'disabled',path:process.env.MANOR_SCREENSHOTS+'/door-'+width+'.png'})
   assert.equal(await page.getByText('새 도서관 만들기').count(),0)
   await page.getByRole('button',{name:/기존 이메일로 입장/}).click()
@@ -112,7 +113,12 @@ try{
   assert.ok(!page.url().includes('share'))
   await click('← 처음으로')
   await page.getByRole('button',{name:'새 도서관 만들기',exact:true}).waitFor()
+  assert.ok(await page.locator('.invitation-actions').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth))
   if(process.env.MANOR_SCREENSHOTS)await page.screenshot({animations:'disabled',path:process.env.MANOR_SCREENSHOTS+'/home-'+width+'.png'})
+  await click('4자리 비밀번호 설정')
+  await page.getByLabel('기존 이메일').waitFor()
+  await click('← 입장 방법 선택')
+  await click('← 처음으로')
   await click('새 도서관 만들기')
   await page.getByLabel('도서관 이름').fill('별이 내리는 밤')
   await tap('01720173')
@@ -179,6 +185,22 @@ try{
   await page.getByLabel('기존 이메일').fill('reader@example.test')
   await page.getByLabel('기존 비밀번호').fill('local-only')
   await click('기존 이메일로 입장')
+  await page.getByText('테스트 전용 메모',{exact:true}).waitFor()
+  // Exercise the settings path with a fresh mock device and the same email records.
+  await page.evaluate(()=>{localStorage.removeItem('manor-devices-v1');sessionStorage.removeItem('mock')})
+  await page.reload()
+  await click('이전 기록 이어가기')
+  await page.getByRole('button',{name:/기존 이메일로 입장/}).click()
+  await page.getByLabel('기존 이메일').fill('reader@example.test')
+  await page.getByLabel('기존 비밀번호').fill('local-only')
+  await click('기존 이메일로 입장')
+  await page.getByText('4자리 비밀번호 설정',{exact:true}).click()
+  await tap('08630863')
+  await click('비밀번호 저장')
+  await click('안전한 곳에 보관했습니다')
+  await page.reload()
+  await click('서가·기록 바로 열기')
+  await tap('0863')
   await page.getByText('테스트 전용 메모',{exact:true}).waitFor()
   assert.deepEqual(errors,[])
   console.log('PASS email/PIN continuity, shared link, keypad, import, backup, logout and re-entry',width)

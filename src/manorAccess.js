@@ -54,6 +54,13 @@ export async function backup(id,records,key){
  if(JSON.stringify((await unseal(key,data)).records)!==JSON.stringify(records))throw Error('백업 검증에 실패했습니다.')
  download('my-library-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json',data)
 }
+// Both first-time setup routes back up the authenticated owner's records before linking.
+export async function linkAccount(db,userId,args){
+ const row=await db.from('account_records').select('payload').eq('user_id',userId).maybeSingle()
+ if(row.error)throw Error('원본 기록을 확인하지 못했습니다. 연결을 중단했습니다.')
+ await backup(userId,row.data?.payload||{},args.newRecovery)
+ return call(db,'link',args)
+}
 export function checkRecords(payload){
  if(!payload||typeof payload!=='object'||Array.isArray(payload)||Object.values(payload).some(v=>typeof v!=='string'))throw Error('기록을 해석할 수 없습니다. 원본을 보존합니다.')
  for(const k of ['mll-personal-books-v1','mll-library-archive-v1','mll-private-book-notes-v1','mll-editor-drafts']){
@@ -144,6 +151,12 @@ export async function startManor(db,auth,report,lock){
  if(pendingValue){dirty=true;sync()}
  else report('서버 기록 확인 완료')
  return {id,name:auth.name,catalog:auth.catalog,linked:auth.linked,deviceId:auth.deviceId,api,sync,stop,
+  async share(method,args){
+   if(!auth.linked||!['publish_shared_catalog','open_owner_notes','revoke_shared_catalog'].includes(method))throw Error('공유한 계정으로 입장하세요.')
+   const {data,error}=await db.rpc(method,{...args,p_ticket:ticket})
+   if(error)throw Error(error.code==='PGRST202'?'공유 서버 설정을 업데이트해 주세요.':'공유 서가를 확인하지 못했습니다.')
+   return data
+  },
   analyze:body=>db.functions.invoke('book-analysis',{body:{...body,ticket}}),
   async logout(){
    if(dirty&&!(await sync()))throw Error('서버 저장을 확인할 수 없습니다. 연결과 수정본 비교를 확인하세요.')
