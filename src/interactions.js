@@ -114,7 +114,10 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
       return {type:'door',label:entranceOpen?'문 닫기':'문 열기'}
     if (!gateReady&&Math.abs(s.x)<2&&s.z>-14.1&&s.z<-11.2)
       return gateOpening?{type:'wait',label:'비밀 책장 열리는 중…'}:{type:'key',label:'황동 장식 책 눌러 비밀 책장 열기'}
-    if (DESKS.some(([x,z])=>near(x,z))||(s.z<-19.3&&Math.abs(s.x)<2.7))
+    const desk=DESKS.findIndex(([x,z])=>near(x,z,1.75))
+    if(desk===0)return s.x<DESKS[0][0]?{type:'notes',section:'cabinet',label:'기록 서랍 열기'}:{type:'notes',section:'ledger',label:'독서 장부 펼치기'}
+    if(desk===1)return {type:'notes',section:'tower',label:'책 탑 살펴보기'}
+    if (s.z<-19.3&&Math.abs(s.x)<2.7)
       return {type:'notes',label:'독서 노트 작성'}
     const shelf=bookcases.find(p=>near(p.x,p.z,2.25))
     if (shelf) return {type:'shelf',label:'장르 서가 열기',genre:shelf.genre}

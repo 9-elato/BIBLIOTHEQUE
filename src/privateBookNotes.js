@@ -8,7 +8,7 @@ export function readPrivateBookNotes(){
  return value
 }
 // Always strip private text before a row can enter the publicly readable table.
-export function publicBook(book){const row=Object.fromEntries(Object.entries(book).filter(([k])=>k!=='link'&&!Object.hasOwn(fields,k)));return {...row,...(['잠시 중단','읽기 포기'].includes(row.status)?{status:'읽는 중'}:{}),notes:'',quote:'',completed:book.completed||null}}
+export function publicBook(book){const row=Object.fromEntries(Object.entries(book).filter(([k])=>k!=='link'&&!Object.hasOwn(fields,k)));return {...row,...(['잠시 중단','읽기 포기','중단','재독'].includes(row.status)?{status:'읽는 중'}:{}),notes:'',quote:'',completed:book.completed||null}}
 export function withPrivateBookNotes(book,notes={}){
  return {...book,notes:notes[book.id]?.notes||'',quote:notes[book.id]?.quote||''}
 }

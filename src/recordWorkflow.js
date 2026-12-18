@@ -1,3 +1,4 @@
+import {currentSession,readingNow} from './readingArchive.js'
 import {localDateKey} from './activityRecords.js'
 
 export function statusPatch(current,status,today=localDateKey()){
@@ -16,7 +17,7 @@ export function positionInBook(value,pages){
 export function readingFields(book,entry={}){
  return {status:book.status||'읽고 싶음',completed:book.completed||'',rating:Number(book.rating)||0,
   notes:book.notes||'',quote:book.quote||'',progress:entry.journal?.progress||'',
-  question:entry.journal?.question||'',after:entry.journal?.after||''}
+  started:currentSession(book,entry)?.start||'',entries:entry.journal?.entries||[],free:entry.journal?.free||'',question:entry.journal?.question||'',after:entry.journal?.after||''}
 }
 
 const same=(a,b)=>a===b||(a&&b&&typeof a==='object'&&JSON.stringify(a)===JSON.stringify(b))
@@ -41,12 +42,12 @@ export function readingChanges(current,base,edits){
 
 export function activityBooks(books,archive,query=''){
  const match=query.trim().toLowerCase()
- const hasRecord=b=>b.status==='읽는 중'||b.notes||b.quote||archive.books[b.id]?.journal
- const rank=b=>b.status==='읽는 중'?0:hasRecord(b)?1:2
+ const hasRecord=b=>readingNow(b.status)||b.notes||b.quote||archive.books[b.id]?.journal
+ const rank=b=>readingNow(b.status)?0:hasRecord(b)?1:2
  const date=b=>archive.books[b.id]?.journal?.updatedAt||b.completed||''
  return books.filter(b=>{
   const j=archive.books[b.id]?.journal
-  return [b.title,b.author,b.notes,b.quote,b.keywords,j?.question,j?.after].filter(Boolean).join(' ').toLowerCase().includes(match)
+  return [b.title,b.author,b.notes,b.quote,b.keywords,j?.question,j?.after,j?.free,...(j?.entries||[]).map(n=>n.text)].filter(Boolean).join(' ').toLowerCase().includes(match)
  }).sort((a,b)=>rank(a)-rank(b)||date(b).localeCompare(date(a)))
 }
 

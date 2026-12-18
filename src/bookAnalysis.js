@@ -1,5 +1,6 @@
 import {fields,extras,mergeExtras,kinds} from './literaryData.js'
-const keys=['overview','period','setting','events','themes','author']
+import {ARCHIVE_SECTIONS} from './libraryArchive.js'
+const keys=ARCHIVE_SECTIONS.map(([id])=>id)
 export function emptyAnalysisSections(entry,spoilers='none'){
  return keys.filter(k=>(spoilers!=='none'||k!=='events')&&!entry?.sections?.[k]?.ai?.trim())
 }
@@ -8,7 +9,7 @@ export function applyAnalysisDraft(entry,result,selected){
  const sections={...entry.sections}
  for(const row of result.sections||[]){
   if(!keys.includes(row.key)||!selected.includes(row.key)||sections[row.key]?.ai?.trim())continue
-  sections[row.key]={...sections[row.key],ai:row.text,sources:[sections[row.key]?.sources,...row.sources.map(s=>s.title+' '+s.url)].filter(Boolean).join('\n'),aiGeneratedAt:result.generatedAt,aiReviewed:false,scope:result.scope,page:result.page}
+  sections[row.key]={...sections[row.key],ai:row.text,aiOriginal:row.text,sources:[sections[row.key]?.sources,...row.sources.map(s=>s.title+' '+s.url)].filter(Boolean).join('\n'),aiGeneratedAt:result.generatedAt,aiReviewed:false,scope:result.scope,page:result.page}
  }
  if(result.newSynthesis&&selected.includes('synthesis'))entry={...entry,newSynthesis:result.newSynthesis}
  return selected.includes('extras')?mergeExtras({...entry,sections},result):{...entry,sections}

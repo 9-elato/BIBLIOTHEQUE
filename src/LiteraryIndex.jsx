@@ -50,7 +50,7 @@ function Explorer({books:input,archive,onArchive,owner,onSelect}){
   const year=v=>Number(String(v).match(/\d{1,4}/)?.[0]||Infinity)
   times.sort((a,b)=>year(a.value)-year(b.value))
  }
- const places=tab==='세계 지도'?books.flatMap(b=>(archive.books[b.id]?.places||[]).filter(p=>archive.books[b.id]?.volume?b.status==='완독':visible(p,full?'full':'none')).map(p=>({...p,book:b}))):[]
+ const places=tab==='세계 지도'?books.flatMap(b=>(archive.books[b.id]?.places||[]).filter(p=>b.status==='완독'&&visible(p,full?'full':'none')).map(p=>({...p,book:b}))):[]
  const selected=places.find(p=>p.id===marker)
  return <><nav className="lit-tabs">{['분류','연대표','세계 지도','문학의 우주'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</nav>
  {tab==='분류'&&<><div className="literary-meta"><label>탐색 기준<select value={facet} onChange={e=>{setFacet(e.target.value);choose('')}}>{Object.entries(facets).map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label><label>항목<select value={group?.id||''} onChange={e=>choose(e.target.value)}>{[...groups.values()].map(g=><option key={g.id} value={g.id}>{g.name} · {g.rows.length}권</option>)}</select></label></div>

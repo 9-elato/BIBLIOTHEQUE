@@ -26,6 +26,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_OWNER_UID: ${{ vars.VITE_OWNER_UID }}
+          VITE_BOOK_ANALYSIS: ${{ vars.VITE_BOOK_ANALYSIS }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

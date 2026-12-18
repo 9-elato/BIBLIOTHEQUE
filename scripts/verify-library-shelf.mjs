@@ -27,6 +27,8 @@ try{
   console.log('PASS book detail action rows',width)
  }
  await page.setViewportSize({width:1366,height:900})
+ await page.getByRole('button',{name:'내 기록',exact:true}).click()
+ await page.locator('.reading-record').getByLabel('독서 상태',{exact:true}).selectOption('완독')
  await page.getByRole('button',{name:'문학 분석',exact:true}).click();const archive=page.locator('.literary-archive')
  await archive.locator('.classification summary').click()
  await archive.getByLabel('국가',{exact:true}).fill('France');await archive.getByLabel('소장 판본 출판 연도',{exact:true}).fill('1810')

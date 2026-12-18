@@ -123,14 +123,49 @@ function Rug({x,z,w,d,c}) {
     <Ring p={[x,.052,z]} r={Math.min(w,d)*.3} rot={[Math.PI/2,0,0]}/>
   </group>
 }
-function Desk({x,z,wide=false,onNote}) {
+// The two existing desks already have collision and seat anchors. Everything
+// sits inside their tops, keeping the first aisle and both chairs clear.
+function ArchiveDesk({index,onNote,tower}){
+ if(index===0)return <>
+  <group name="기록 서랍" position={[-.52,1.215,-.08]} {...click(()=>onNote('cabinet'))}>
+   <Box p={[0,0,0]} s={[.75,.56,.49]} c="#533729"/>
+   <Box p={[0,.293,0]} s={[.81,.045,.53]} c="#855e42"/>
+   {[-1,1].flatMap(x=>[-1,1].map(y=><group key={x+'-'+y} position={[x*.18,y*.13,.256]}>
+    <Box p={[0,0,0]} s={[.34,.232,.035]} c="#845a3f"/>
+    <Box p={[0,.03,.02]} s={[.198,.089,.009]} c="#b29258" metal={.45}/>
+    <Box p={[0,.03,.026]} s={[.17,.061,.006]} c="#eddfc6"/>
+    <Box p={[0,-.055,.034]} s={[.112,.03,.046]} c="#b29258" metal={.45}/>
+   </group>))}
+  </group>
+  <group name="독서 장부" position={[.265,.956,.084]} rotation={[0,-.12,0]} {...click(()=>onNote('ledger'))}>
+   {[-1,1].map(sign=><group key={sign} position={[sign*.158,0,0]} rotation={[0,0,sign*.08]}>
+    <Box p={[0,0,0]} s={[.32,.035,.436]} c="#405248"/>
+    <Box p={[0,.04,0]} s={[.3,.055,.405]} c="#ecdbb6"/>
+    {[-.12,-.06,0,.06,.12].map(z=><Box key={z} p={[0,.069,z]} s={[.236,.002,.008]} c="#ad9874"/>)}
+   </group>)}
+   <Box p={[.042,.066,.04]} s={[.022,.009,.49]} c="#883b30"/>
+  </group>
+ </>
+ return <group name="올해의 책 탑" position={[-.25,.95,0]} {...click(()=>onNote('tower'))}>
+  <Box p={[0,0,0]} s={[1.24,.042,.595]} c="#543c2d"/>
+  <Box p={[0,.025,.25]} s={[.32,.012,.09]} c={gold} metal={.4}/>
+  {tower.slice(0,30).map((book,i)=>{
+   const level=Math.floor(i/2),offset=tower.length>1?i%2?.3:-.3:0
+   return <group key={book.id} position={[offset,.073+level*.102,-.025]} rotation={[0,Math.sin(i*19)*.095,0]}>
+    <Box p={[0,0,0]} s={[.53,.098,.355]} c={book.color||covers[i%covers.length]}/>
+    <Box p={[0,0,.18]} s={[.42,.009,.005]} c="#d9c49d"/>
+   </group>
+  })}
+ </group>
+}
+function Desk({x,z,wide=false,onNote,tower,index}) {
   const w=wide?3.2:1.95
   return <group position={[x,0,z]}>
     <Box p={[0,.86,0]} s={[w,.15,.8]}/>
     {[-w/2+.14,w/2-.14].flatMap(a=>[-.28,.28].map(b=><Box key={a+'/'+b} p={[a,.42,b]} s={[.12,.82,.12]} c="#503226"/>))}
-    <group {...click(onNote)}><Box p={[-.25,.95,.06]} s={[.53,.05,.36]} c="#ead6ab"/><Box p={[-.25,.981,.06]} s={[.012,.012,.34]} c="#95704d"/></group>
-    <Round p={[.55,1.14,-.16]} r={.17} c="#d9ae59"/>
-    <Box p={[.55,1,-.16]} s={[.07,.19,.08]} c={gold}/>
+    <ArchiveDesk index={index} onNote={onNote} tower={tower}/>
+    <Round p={[.76,1.25,-.19]} r={.15} c="#d9ae59"/>
+    <Box p={[.76,1.055,-.19]} s={[.07,.24,.08]} c={gold}/>
     <group position={[0,0,.78]}><StacksSeatModel id="desk-chair"/></group>
   </group>
 }
@@ -214,7 +249,7 @@ export function Bookcase({item,genre,onGenre,onPick,heldBook}) {
     </group>
   </group>
 }
-function Stacks({layout,onGenre,onPick,heldBook}) {
+function Stacks({layout,onGenre,onPick,heldBook,onNote,tower}) {
   const w=layout.end-7.15,x=7.15+w/2
   return <group>
     <RoomFloor region="stacks" end={layout.end} c="#825e43"/>
@@ -242,7 +277,7 @@ function Stacks({layout,onGenre,onPick,heldBook}) {
      </group>)}
      <Rug x={layout.end+4.5} z={-10} w={6} d={4} c="#939576"/>
     </group></StaticBatch>
-    {DESKS.map(([a,z])=><Desk key={a+'/'+z} x={a} z={z}/>)}
+    {DESKS.map(([a,z],index)=><Desk key={a+'/'+z} x={a} z={z} index={index} onNote={onNote} tower={tower}/>)}
     {layout.sections.map(({genre,cases,start})=><group key={genre.id}>
       <Rug x={start} z={0} w={2.45} d={3.45} c={genre.wood}/>
 
@@ -314,7 +349,7 @@ function North({open,onKey,onReady,onNote}) {
     </>}
   </group>
 }
-export default function GroundFloor({sceneTime,event,layout,map,weather,time,open,onKey,onReady,onGenre,onPick,onNote,heldBook}) {
+export default function GroundFloor({sceneTime,event,layout,map,weather,time,open,onKey,onReady,onGenre,onPick,onNote,tower=[],heldBook}) {
   return <group>
     {VESTIBULE_FLOORS.map(({id,rect})=><Box key={id} {...slab(rect,0,.27)} c={id.startsWith('sill')||id.startsWith('garden')?'#aa8360':'#76685c'}/>)}
     <RoomFloor region="hall" end={layout.end} c="#8a654a"/>
@@ -328,7 +363,7 @@ export default function GroundFloor({sceneTime,event,layout,map,weather,time,ope
     </group>)}
     <Arch z={-6.82} title="북쪽 복도"/><Arch z={7.25} turn={Math.PI} title="중앙 홀"/>
     <LoungeRoom time={sceneTime||time} weather={weather} event={event}/>
-    <Stacks layout={layout} onGenre={onGenre} onPick={onPick} heldBook={heldBook}/>
+    <Stacks layout={layout} onGenre={onGenre} onPick={onPick} heldBook={heldBook} onNote={onNote} tower={tower}/>
     <North open={open} onKey={onKey} onReady={onReady} onNote={onNote}/>
   </group>
 }

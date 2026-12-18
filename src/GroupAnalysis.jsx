@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import {statusLabel} from './readingArchive.js'
 import {ARCHIVE_SECTIONS} from './libraryArchive.js'
 import {types} from './workGroups.js'
 import CastMap from './CastMap.jsx'
@@ -16,7 +17,7 @@ export default function GroupAnalysis({group,volume}){
  return <section className="volume-panel">
  <small>{types[group.type]}　/　현재 {volume.no}권</small>
  <h4>{group.name}</h4>
- <div className="volume-list">{members.map(m=><span key={m.id} aria-current={m.no===volume.no}>{m.no}권 · {m.status==='읽고 싶음'?'읽기 전':m.status}{m.status==='완독'&&!completed.has(m.id)?' · 분석 대기':''}<br/>{m.title}</span>)}</div>
+ <div className="volume-list">{members.map(m=><span key={m.id} aria-current={m.no===volume.no}>{m.no}권 · {statusLabel(m.status)}{m.status==='완독'&&!completed.has(m.id)?' · 분석 대기':''}<br/>{m.title}</span>)}</div>
  {!members.some(m=>m.no===1)&&<p>1권은 아직 등록되지 않았습니다.</p>}
  {prior.length>0&&<p>이전 분석 연결됨 · {refs(prior.map(m=>m.no))}</p>}
  <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'개별 권으로 돌아가기':group.type==='split'?'작품 통합 분석':'시리즈 연결과 통합 분석'}</button>

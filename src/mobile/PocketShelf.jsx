@@ -1,4 +1,5 @@
 import React,{useMemo,useState} from 'react'
+import {statusLabel} from '../readingArchive.js'
 import {Plus,Search,Settings} from 'lucide-react'
 import {activityBooks,positionInBook} from '../recordWorkflow.js'
 import {CoverImage} from '../CoverImage.jsx'
@@ -23,7 +24,7 @@ function Cover({book}){
 function Progress({book,entry}){
  const mark=entry?.journal?.progress
  const {page,percent}=positionInBook(mark,book.pages)
- return <span className="pocket-progress">{book.status}{mark&&<> · {page?page+'쪽':mark}</>}{percent!=null&&<> · {percent}%</>}</span>
+ return <span className="pocket-progress">{statusLabel(book.status)}{mark&&<> · {page?page+'쪽':mark}</>}{percent!=null&&<> · {percent}%</>}</span>
 }
 
 export function PocketShelf({books,archive,open,add,page,editable,explore}){
@@ -79,7 +80,9 @@ export function PocketReading({book,entry,write}){
   {book.notes&&<p>{book.notes}</p>}
   {j?.question&&<><h3>읽으며 떠오른 질문</h3><p>{j.question}</p></>}
   {j?.after&&<><h3>책을 덮은 뒤의 생각</h3><p>{j.after}</p></>}
-  {!book.quote&&!book.notes&&!j?.question&&!j?.after&&<p>인용문과 감상을 남기면 이곳에서 이어 읽을 수 있어요.</p>}
+  {j?.free&&<><h3>자유 기록</h3><p>{j.free}</p></>}
+  {j?.entries?.filter(n=>n.text).map(n=><section key={n.id}><small>{n.day}</small><p>{n.text}</p></section>)}
+  {!book.quote&&!book.notes&&!j?.question&&!j?.after&&!j?.free&&!j?.entries?.some(n=>n.text)&&<p>인용문과 감상을 남기면 이곳에서 이어 읽을 수 있어요.</p>}
   <button type="button" className="accent" onClick={write}>기록 쓰기</button>
   <ReadingPreferences/>
  </article>

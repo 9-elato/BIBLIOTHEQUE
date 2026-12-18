@@ -144,6 +144,7 @@ export async function startManor(db,auth,report,lock){
  if(pendingValue){dirty=true;sync()}
  else report('서버 기록 확인 완료')
  return {id,name:auth.name,catalog:auth.catalog,linked:auth.linked,deviceId:auth.deviceId,api,sync,stop,
+  analyze:body=>db.functions.invoke('book-analysis',{body:{...body,ticket}}),
   async logout(){
    if(dirty&&!(await sync()))throw Error('서버 저장을 확인할 수 없습니다. 연결과 수정본 비교를 확인하세요.')
    await api('logout');stop();location.reload()

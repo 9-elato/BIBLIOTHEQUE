@@ -1,7 +1,7 @@
 import {GENRES} from './layout.js'
 import {validPlacement,placementKey} from './placements.js'
 export const ARCHIVE_KEY='mll-library-archive-v1'
-export const ARCHIVE_SECTIONS=[['overview','작품 개요·줄거리'],['period','시대적 배경'],['setting','공간적 배경'],['events','주요 사건'],['themes','주제·상징'],['author','작가 정보']]
+export const ARCHIVE_SECTIONS=[['overview','작품 개요·줄거리'],['period','시대적 배경'],['setting','공간적 배경'],['events','주요 사건'],['themes','주제·상징'],['author','작가 정보'],['cast','등장인물과 관계'],['narration','서술 방식'],['motifs','상징과 반복 소재'],['questions','철학적 질문'],['interpretation','문학적 해석']]
 export const emptyArchive=()=>({books:{},collections:{},decorations:{}})
 export function readArchive(storage){const value=JSON.parse(storage.getItem(ARCHIVE_KEY)||'null');if(value===null)return emptyArchive();if(!value||typeof value!=='object'||Array.isArray(value)||!value.books||!value.collections)throw Error('문학 기록을 읽지 못했습니다. 기존 원본은 유지됩니다.');return {...emptyArchive(),...value}}
 export function sortLibrary(books,sort,placements={}){return [...books].sort((a,b)=>{if(sort==='manual'){const x=placements[a.id],y=placements[b.id];return String(x?.genre||x?.tableId||'').localeCompare(String(y?.genre||y?.tableId||''))||(x?.slot||0)-(y?.slot||0)}if(sort==='year')return Number(a.publicationYear||a.year||0)-Number(b.publicationYear||b.year||0);if(sort==='status')return String(a.status).localeCompare(String(b.status),'ko');return String(a[sort]||'').localeCompare(String(b[sort]||''),'ko')||a.title.localeCompare(b.title,'ko')})}
@@ -32,5 +32,8 @@ export function readingStateEntry(entry={},book,previousStatus,today=new Date().
  }else if(!changed&&book.status==='완독'&&book.completed&&history.at(-1)?.status==='완독'&&history.at(-1).end===entry.meta?.completed){
   history[history.length-1]={...history.at(-1),end:book.completed}
  }
- return {...entry,history,meta:{...entry.meta,...Object.fromEntries(['isbn','edition','originalTitle','series','firstYear'].filter(k=>book[k]!=null).map(k=>[k,book[k]])),country:book.country||'',language:book.language||'',movement:book.movement||'',publicationYear:book.publicationYear||'',status:book.status,completed:book.completed||''}}
+ return {...entry,history,meta:readingMetadata(entry,book)}
+}
+export function readingMetadata(entry,book){
+ return {...entry.meta,...Object.fromEntries(['isbn','edition','originalTitle','series','firstYear'].filter(k=>book[k]!=null).map(k=>[k,book[k]])),country:book.country||'',language:book.language||'',movement:book.movement||'',publicationYear:book.publicationYear||'',status:book.status,completed:book.completed||''}
 }

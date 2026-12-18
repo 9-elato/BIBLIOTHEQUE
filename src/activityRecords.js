@@ -10,4 +10,4 @@ export function readVisits(storage){
  if(!Array.isArray(days)||days.some(d=>typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)))throw new Error('출석 기록을 읽지 못했습니다. 기존 데이터는 유지됩니다.')
  return [...new Set(days)].sort()
 }
-export function activityCounts(books){return {registered:books.filter(b=>b.status==='완독').length,orders:books.filter(b=>b.status==='읽고 싶음').length,reading:books.filter(b=>b.status==='읽는 중').length}}
+export function activityCounts(books){return {registered:books.filter(b=>b.status==='완독').length,orders:books.filter(b=>b.status==='읽고 싶음').length,reading:books.filter(b=>b.status==='읽는 중'||b.status==='재독').length}}

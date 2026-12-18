@@ -1,4 +1,4 @@
-export const SECTION_KEYS=['overview','period','setting','events','themes','author']
+export const SECTION_KEYS=['overview','period','setting','events','themes','author','cast','narration','motifs','questions','interpretation']
 export function validateAnalysisInput(input){
  const text=(v,max)=>typeof v==='string'?v.trim().slice(0,max):''
  const title=text(input?.title,200),author=text(input?.author,120)

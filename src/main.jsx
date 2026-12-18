@@ -20,7 +20,11 @@ import {bookSpinePixels} from './bookAppearance.js'
 import LibraryShelf from './LibraryShelf.jsx'
 import BookLiteraryArchive from './BookLiteraryArchive.jsx'
 import useLibraryArchive from './useLibraryArchive.js'
-import {discussionLink,readingStateEntry} from './libraryArchive.js'
+import {discussionLink} from './libraryArchive.js'
+import {bookView,currentSession,saveReadingEntry,statusLabel,yearSummary,readingSessionRows} from './readingArchive.js'
+import {readingChanges,readingFields} from './recordWorkflow.js'
+import useAnalysisService from './useAnalysisService.js'
+import './readingArchive.css'
 import {spineSource} from './bookMetadata.js'
 
 import PlacePassport,{PassportNotice} from './PlacePassport.jsx'
@@ -65,7 +69,7 @@ import CinemaActions from './CinemaActions.jsx'
 import {missingRequestedBooks,requestedCuration,BOOK_IMPORT_KEY} from './requestedBooks'
 import LegacyBookImport from './LegacyBookImport'
 import {SyncStatus} from './AccountSync'
-import {recordStorage} from './recordStorage'
+import {recordAccount,recordStorage} from './recordStorage.js'
 import CafePanel from './CafePanel'
 import {DEFAULT_CAFE} from './cafeData'
 import {qualityChoice,setQualityChoice} from './useGraphicsQuality'
@@ -128,7 +132,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  const blanket=chair?(overrideCover??(pickedBlanket||coveredByDefault(chair.id))):pickedBlanket
  const toggleBlanket=()=>{if(!blanket)stampPassport('blanket');if(chair)setCover(!blanket);else setPickedBlanket(!blanket)}
  const changeSeat=(status,seat)=>{setSeatStatus(status);setChair(seat);if(!seat)setCover(null)}
- const [experience,setExperience]=useState(null);const [registrationStatus,setRegistrationStatus]=useState('읽고 싶음');const [bookRows,setBooks]=useState(()=>personal?shelfWithEdits(sourceBooks.current):db?initialBooks||[]:read()),[privateNotes,setPrivateNotes]=useState(()=>{try{return readPrivateBookNotes()}catch{return {}}}),[booksReady,setBooksReady]=useState(!db||!!initialBooks),[selected,setSelected]=useState(null),[heldBook,setHeldBook]=useState(null),[panel,setPanel]=useState(()=>new URLSearchParams(window.location.search).has('share')?'settings':''),[editing,setEditing]=useState(false),[adding,setAdding]=useState(false),[search,setSearch]=useState(''),[category,setCategory]=useState('전체'),[mode,setMode]=useCameraMode(),[cameraMenuOpen,setCameraMenuOpen]=useState(false),[weather,setWeather]=useState(()=>readEnvironment(recordStorage).weather),[time,setTime]=useState(()=>readEnvironment(recordStorage).time),[zone,setZone]=useState('저택 정원'),[seatStatus,setSeatStatus]=useState(''),[shelfGenre,setShelfGenre]=useState(null),[interactHint,setInteractHint]=useState(''),[interactAction,setInteractAction]=useState(null),[teleport,setTeleport]=useState(()=>({room:'estate',seq:0,spot:arrival?.spot})),[joy,setJoy]=useState({x:0,y:0}),[copyDone,setCopyDone]=useState(false),[mobile,setMobile]=useState(false),[character,setCharacter]=useState(()=>savedCharacter(recordStorage.getItem(CHAR_KEY))),[showRooms,setShowRooms]=useState(false),[showWelcome,setShowWelcome]=useState(()=>initialWelcome&&recordStorage.getItem('mll-welcome-open')!=='false'),[mapOpen,setMapOpen]=useState(false),[mapFloor,setMapFloor]=useState(0),[season,setSeason]=useState(()=>readEnvironment(recordStorage).season),[recordSelection,setRecordSelection]=useState(null),[recordTracks,setRecordTracks]=useState([]),[noteText,setNoteText]=useState(()=>recordStorage.getItem('mll-world-note')||'');const canEditShelf=!archive.error;const books=useMemo(()=>(db&&session?.user?bookRows.map(b=>withPrivateBookNotes(b,privateNotes)):bookRows).map(b=>({...b,...archive.data.books[b.id]?.meta})),[bookRows,privateNotes,session?.user?.id,archive.data.books]);const current=books.find(b=>b.id===selected);const matches=useMemo(()=>books.filter(b=>(category==='전체'||b.category===category)&&(!shelfGenre||genreOf(b.category)===shelfGenre)&&(`${b.title} ${b.author} ${b.notes||''} ${b.translator||''} ${b.publisher||''} ${b.keywords||''}`).toLowerCase().includes(search.toLowerCase())),[books,category,search,shelfGenre]);const completed=books.filter(b=>b.status==='완독');const avg=completed.filter(b=>b.rating).reduce((s,b)=>s+Number(b.rating),0)/Math.max(1,completed.filter(b=>b.rating).length);const stopJoy=()=>setJoy({x:0,y:0});
+ const [experience,setExperience]=useState(null);const [registrationStatus,setRegistrationStatus]=useState('읽고 싶음');const [bookRows,setBooks]=useState(()=>personal?shelfWithEdits(sourceBooks.current):db?initialBooks||[]:read()),[privateNotes,setPrivateNotes]=useState(()=>{try{return readPrivateBookNotes()}catch{return {}}}),[booksReady,setBooksReady]=useState(!db||!!initialBooks),[selected,setSelected]=useState(null),[heldBook,setHeldBook]=useState(null),[panel,setPanel]=useState(()=>new URLSearchParams(window.location.search).has('share')?'settings':''),[editing,setEditing]=useState(false),[adding,setAdding]=useState(false),[search,setSearch]=useState(''),[category,setCategory]=useState('전체'),[mode,setMode]=useCameraMode(),[cameraMenuOpen,setCameraMenuOpen]=useState(false),[weather,setWeather]=useState(()=>readEnvironment(recordStorage).weather),[time,setTime]=useState(()=>readEnvironment(recordStorage).time),[zone,setZone]=useState('저택 정원'),[seatStatus,setSeatStatus]=useState(''),[shelfGenre,setShelfGenre]=useState(null),[interactHint,setInteractHint]=useState(''),[interactAction,setInteractAction]=useState(null),[teleport,setTeleport]=useState(()=>({room:'estate',seq:0,spot:arrival?.spot})),[joy,setJoy]=useState({x:0,y:0}),[copyDone,setCopyDone]=useState(false),[mobile,setMobile]=useState(false),[character,setCharacter]=useState(()=>savedCharacter(recordStorage.getItem(CHAR_KEY))),[showRooms,setShowRooms]=useState(false),[showWelcome,setShowWelcome]=useState(()=>initialWelcome&&recordStorage.getItem('mll-welcome-open')!=='false'),[mapOpen,setMapOpen]=useState(false),[mapFloor,setMapFloor]=useState(0),[season,setSeason]=useState(()=>readEnvironment(recordStorage).season),[recordSelection,setRecordSelection]=useState(null),[recordTracks,setRecordTracks]=useState([]),[noteText,setNoteText]=useState(()=>recordStorage.getItem('mll-world-note')||'');const canEditShelf=!archive.error;const books=useMemo(()=>(db&&session?.user?bookRows.map(b=>withPrivateBookNotes(b,privateNotes)):bookRows).map(b=>bookView(b,archive.data.books[b.id])),[bookRows,privateNotes,session?.user?.id,archive.data.books]);const current=books.find(b=>b.id===selected);const matches=useMemo(()=>books.filter(b=>(category==='전체'||b.category===category)&&(!shelfGenre||genreOf(b.category)===shelfGenre)&&(`${b.title} ${b.author} ${b.notes||''} ${b.translator||''} ${b.publisher||''} ${b.keywords||''}`).toLowerCase().includes(search.toLowerCase())),[books,category,search,shelfGenre]);const completed=books.filter(b=>b.status==='완독');const avg=completed.filter(b=>b.rating).reduce((s,b)=>s+Number(b.rating),0)/Math.max(1,completed.filter(b=>b.rating).length);const stopJoy=()=>setJoy({x:0,y:0});
  useEffect(()=>{try{recordStorage.setItem(ENVIRONMENT_KEY,JSON.stringify({season,weather,time}))}catch{}},[season,weather,time]);
  useEffect(()=>{const refresh=()=>{try{if(personal)setBooks(shelfWithEdits(sourceBooks.current));setPrivateNotes(readPrivateBookNotes());setCafeConfig({...DEFAULT_CAFE,...JSON.parse(recordStorage.getItem('mll-book-cafe')||'{}')});setNoteText(recordStorage.getItem('mll-world-note')||'');setCharacter(recordStorage.getItem(CHAR_KEY)||'ghost')}catch{}};window.addEventListener('library-records-updated',refresh);return()=>window.removeEventListener('library-records-updated',refresh)},[personal])
  useEffect(()=>{if(!booksReady||!canEditShelf)return;setCafeConfig(old=>{const next=requestedCuration(old,books);if(next!==old){try{recordStorage.setItem('mll-book-cafe',JSON.stringify(next))}catch{return old}}return next})},[books,booksReady,canEditShelf])
@@ -153,23 +157,40 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  };
 
  useEffect(()=>{if(initialWrites.current.has(CHAR_KEY)){if(recordStorage.getItem(CHAR_KEY)!==character)recordStorage.setItem(CHAR_KEY,character)}else initialWrites.current.add(CHAR_KEY)},[character]);useEffect(()=>{if(initialWrites.current.has('mll-world-note')){if(recordStorage.getItem('mll-world-note')!==noteText)recordStorage.setItem('mll-world-note',noteText)}else initialWrites.current.add('mll-world-note')},[noteText]);useEffect(()=>{if(launchBlocked||!db||pin&&!pin.catalog)return;let active=true;const fetch=async()=>{const {data,error}=await db.from('books').select('*').order('created_at',{ascending:true});if(active&&!error&&data){sourceBooks.current=data;if(personal){setBooks(shelfWithEdits(data));setBooksReady(true);return}if(publisher){const flags=JSON.parse(recordStorage.getItem(BOOK_IMPORT_KEY)||'{}');if(!flags.books20261126){const missing=missingRequestedBooks(data).map(b=>({...b,completed:null}));if(missing.length){const saved=await db.from('books').upsert(missing,{onConflict:'id',ignoreDuplicates:true});if(saved.error){console.warn('Requested books import pending');setBooks(data);setBooksReady(true);return}data.push(...missing)}recordStorage.setItem(BOOK_IMPORT_KEY,JSON.stringify({...flags,books20261126:true}))}}setBooks(data);setBooksReady(true)};};fetch();const timer=setInterval(()=>{if(document.visibilityState==='visible')fetch()},15000);window.addEventListener('focus',fetch);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',fetch)}},[launchBlocked,publisher])
- async function saveBook({link,...book},journal){if(!canEditShelf)return false
+ const analysis=useAnalysisService(db,session,archive,books)
+ const account=recordAccount()
+ function saveReading(book,base,edits){
+  if(!canEditShelf||account!==recordAccount())return false
+  let written=false,completion
+  const ok=archive.update(a=>{
+   const entry=a.books[book.id]||{},previous=bookView(book,entry)
+   const values=readingFields(previous,entry)
+   const {updates,conflicts}=readingChanges(values,base,edits)
+   if(conflicts.length)return a
+   const {progress,question,after,free,started,entries,...fields}={...values,...updates}
+   const next={...previous,...fields}
+   const saved=saveReadingEntry(entry,previous,next,{progress,question,after,free,started,entries,updatedAt:new Date().toISOString()})
+   written=true;completion=[previous,next,saved]
+   return saveVolume(a,book.id,saved,entry.volume)
+  })
+  if(ok&&completion)analysis.complete(...completion)
+  return ok&&written
+ }
+ async function saveBook({link,...book}){if(!canEditShelf)return false
  const previous=books.find(b=>b.id===book.id),isNew=!previous
- const journalOnly=journal&&previous&&['notes','quote','rating','completed','status'].every(key=>previous[key]===book[key])
- if(journalOnly)return archive.update(a=>{
-  const existing=a.books[book.id]||{}
-  return {...a,books:{...a.books,[book.id]:{...existing,journal:{...existing.journal,...journal}}}}
- })
+ let registered
  if(personal){
   try{
    if(session?.user)savePrivateBookNotes(book)
    setBooks(writeShelfEdit(sourceBooks.current,book.id,session?.user?{...publicBook(book),status:book.status}:book))
   }catch(e){alert('기록을 저장하지 못했습니다. 편집한 내용을 확인해 주세요. '+e.message);return false}
  }else if(publisher){try{savePrivateBookNotes(book)}catch(e){alert('개인 감상 저장 실패: '+e.message);return false}const {error}=await db.from('books').upsert(publicBook(book));if(error){alert('저장 실패: '+error.message);return false;}const {data}=await db.from('books').select('*').order('created_at',{ascending:true});if(data)setBooks(data);else setBooks(rows=>[...rows.filter(b=>b.id!==book.id),publicBook(book)])}else {const next=isNew?[...books,book]:books.map(x=>x.id===book.id?book:x);try{recordStorage.setItem(KEY,JSON.stringify(next))}catch{alert('브라우저 저장 공간이 부족합니다. 책등 이미지 크기를 줄이거나 불필요한 이미지를 제거해 주세요.');return false}setBooks(next);}if(!archive.update(a=>{
-  const entry=readingStateEntry(a.books[book.id],book,previous?.status)
-  if(journal)entry.journal={...entry.journal,...journal}
+  const entry=saveReadingEntry(a.books[book.id],previous,book)
+  // The registration form already wrote these fields to the original book store.
+  delete entry.journal.notes;delete entry.journal.quote;delete entry.journal.rating
+  registered=entry
   return saveVolume(a,book.id,entry,link)
- }))return false;setSelected(book.id);setAdding(false);setEditing(false);if(!journal)document.querySelector('.drawer')?.scrollTo(0,0);setPlacementNotice(journal?'':isNew?'서가에 새 책을 꽂았습니다.':'수정한 기록을 저장했습니다.');return true}
+ }))return false;analysis.complete(previous,book,registered);setSelected(book.id);setAdding(false);setEditing(false);document.querySelector('.drawer')?.scrollTo(0,0);setPlacementNotice(isNew?'서가에 새 책을 꽂았습니다.':'수정한 기록을 저장했습니다.');return true}
  async function deleteBook(id){if(!canEditShelf)return false;if(personal)writeShelfEdit(sourceBooks.current,id,null);else if(publisher){const {error}=await db.from('books').delete().eq('id',id);if(error){alert(error.message);return false}}const remaining=books.filter(x=>x.id!==id);if(!db&&!personal){try{recordStorage.setItem(KEY,JSON.stringify(remaining))}catch{alert('삭제 결과를 저장하지 못했습니다. 다시 시도해 주세요.');return false}}archive.update(a=>saveVolume(a,id,null,null));setBooks(remaining);if(heldBook===id)setHeldBook(null);setSelected(null);setEditing(false);return true}
  const close=()=>{setSelected(null);setAdding(false);setEditing(false);setPanel('')};async function copyText(t){try{await navigator.clipboard.writeText(t);setCopyDone(true);setTimeout(()=>setCopyDone(false),1800)}catch{window.prompt('아래 내용을 복사해 주세요',t)}}
  const [recordMenuOpen,setRecordMenuOpen]=useState(false);
@@ -178,12 +199,15 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  useArtsSound(zone,weather,Boolean(recordSelection))
  useManorSound(zone,season,time,!!seatStatus,Boolean(recordSelection))
  const shelfScroll=useRef(0)
+ const [activity,setActivity]=useState('reading'),[origin,setOrigin]=useState(null)
+ const tower=useMemo(()=>yearSummary(books.flatMap(b=>readingSessionRows(b,archive.data.books[b.id])),String(new Date().getFullYear())).tower.map(r=>r.book),[books,archive.data.books])
  const returnShelf=()=>{setAdding(false);setEditing(false);setSelected(null);setPlacementNotice('');setPanel(panel==='pocket'?(onExplore?'':'pocket'):panel==='activities'?'activities':'books');requestAnimationFrame(()=>{const el=document.querySelector('.drawer');if(el)el.scrollTop=shelfScroll.current})}
  const leaveBookList=()=>{setPlacementNotice('');const drawer=document.querySelector('.drawer');shelfScroll.current=drawer?.scrollTop||0;drawer?.scrollTo(0,0)}
- const openFromShelf=id=>{leaveBookList();setSelected(id)}
- const registerBook=status=>{leaveBookList();setRegistrationStatus(status);setAdding(true)}
+ const openFromShelf=(id,target)=>{leaveBookList();setOrigin(target?.tab?target:null);setSelected(id)}
+ const [suggestedBook,setSuggestedBook]=useState(null)
+ const registerBook=(status,suggestion=null)=>{leaveBookList();setOrigin(null);setRegistrationStatus(status);setSuggestedBook(suggestion);setAdding(true)}
  useEffect(()=>{if(editing||adding||selected)document.querySelector('.drawer')?.scrollTo(0,0)},[editing,adding,selected])
- const page=(p)=>{stopJoy();setRecordMenuOpen(false);setMapOpen(false);setShelfGenre(null);setPanel(p);setSelected(null);setAdding(false);setEditing(false);setMobile(false)};const jump=(p)=>{dream.cancel();stopJoy();setExperience(null);setTeleport(t=>({room:p,seq:t.seq+1}));if(specialCameraMode(mode))setMode('restore');setMapOpen(false);close()};const openGenre=id=>{page('books');setShelfGenre(id);setCategory('전체');setSearch('')}
+ const page=(p,section='reading')=>{setOrigin(null);if(p==='activities')setActivity(section);stopJoy();setRecordMenuOpen(false);setMapOpen(false);setShelfGenre(null);setPanel(p);setSelected(null);setAdding(false);setEditing(false);setMobile(false)};const jump=(p)=>{dream.cancel();stopJoy();setExperience(null);setTeleport(t=>({room:p,seq:t.seq+1}));if(specialCameraMode(mode))setMode('restore');setMapOpen(false);close()};const openGenre=id=>{page('books');setShelfGenre(id);setCategory('전체');setSearch('')}
  const menu=[['activities','개인 기록'],['passport','공간 여행 수첩'],['movies','영화 기록'],['music','음악 플레이'],['inventory','소지품']]
  const performInteract=()=>{if(interactAction==='seat'){/* seat state is controlled in 3D scene */}window.dispatchEvent(new CustomEvent('library-interact'))};
  const isOverlay=Boolean(selected||adding||panel)
@@ -202,7 +226,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  useEffect(()=>{if(current&&!editing)rememberBook(current.id)},[current?.id,editing])
  const canExpand=Boolean(current||adding||editing||['books','activities','movies'].includes(panel))
  const notebook=maximized&&canExpand
- const editorTitle=adding?(registrationStatus==='완독'?'읽은 책 등록':panel==='activities'&&registrationStatus==='읽고 싶음'?'희망 도서 주문 등록':'새 책 등록'):'독서 기록 수정'
+ const editorTitle=adding?(suggestedBook?'추천 도서 등록':registrationStatus==='완독'?'읽은 책 등록':panel==='activities'&&registrationStatus==='읽고 싶음'?'희망 도서 주문 등록':'새 책 등록'):'독서 기록 수정'
  const drawerTitle=editing||adding?editorTitle:current?'독서 기록':panel==='settings'?'설정':pocket||panel==='books'?'서가':panel==='movies'?'영화 기록':panel==='activities'?'개인 기록':panel?.startsWith('cafe')?'북카페':'도서관'
  const readerActions=current&&!editing&&<div className="reader-actions">
   {!(onExplore&&pocket)&&<button type="button" className="shelf-return" aria-label={panel==='activities'?'개인 기록으로':'서가로 돌아가기'} onClick={returnShelf}><ArrowLeft size={15} aria-hidden="true"/>{panel==='activities'?'개인 기록':'서가'}</button>}
@@ -225,7 +249,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  return <div className={showRooms?'app rooms-visible':'app'} data-direct={onExplore?'true':undefined} data-dreaming={dreaming} data-camera-observer={observerMode(mode)} data-ui-open={isOverlay||mapOpen||recordMenuOpen||Boolean(experience)}>{dream.transition}<ResponsiveInterface/><SoundCaption/>
  <RecordPlayer selection={recordSelection} onSelect={selectRecord} onTracks={setRecordTracks} onStop={()=>setRecordSelection(null)} onOpenShelf={()=>page('music')}/>
  {onExplore?<main className="direct-reading" inert={isOverlay||undefined}>{quickShelf}{archive.error&&<p role="alert">{archive.error}</p>}</main>:<>
- <div className="world"><SceneBoundary onError={onWorldError}><ArchiveScene arrival={arrival} dragonFlight={experience==='dream:flight'} onWorldReady={onWorldReady} onWorldError={onWorldError} cafeConfig={cafeConfig} blanket={blanket} onBlanket={toggleBlanket} onMusic={index=>{page('music');if(Number.isInteger(index))selectRecord(index)}} onExperience={kind=>{stopJoy();if(kind?.type==='cafe-sign'||['cafe','cafe-mail','cafe-menu','cafe-books','cafe-posters'].includes(kind)){setCafeNotice(kind?.type==='cafe-sign'?kind:null);setPanel(kind?.type==='cafe-sign'?'cafe-sign':kind);setSelected(null);setAdding(false);setEditing(false)}else setExperience(kind)}} books={books} decorations={archive.data.decorations} placements={placementState.placements} canPlace={canEditShelf&&booksReady} onPlaceNearby={placeNearby} heldBook={heldBook} onPick={id=>{window.dispatchEvent(new Event('library-hand-action'));stampPassport('book:pick');setSelected(id);setPanel('')}} mode={mode} weather={weather} time={time} blocked={isOverlay||mapOpen||recordMenuOpen||launchBlocked||cameraMenuOpen||(Boolean(experience)&&!['tea','meditation'].includes(experience))} joy={joy} onZone={setZone} onSeatStatus={changeSeat} teleport={teleport} onDoor={jump} onRead={readHeldBook} character={character} season={season} onOpenNotes={()=>page('activities')} onGenre={openGenre} onInteraction={(label,action)=>{setInteractHint(label||'');setInteractAction(action||null)}}/></SceneBoundary></div><div className="warm-vignette"/><PerformancePanel onTravel={jump}/><FurnitureTour/><PassportNotice/><BookHoverInfo/>
+ <div className="world"><SceneBoundary onError={onWorldError}><ArchiveScene arrival={arrival} dragonFlight={experience==='dream:flight'} onWorldReady={onWorldReady} onWorldError={onWorldError} cafeConfig={cafeConfig} blanket={blanket} onBlanket={toggleBlanket} onMusic={index=>{page('music');if(Number.isInteger(index))selectRecord(index)}} onExperience={kind=>{stopJoy();if(kind?.type==='cafe-sign'||['cafe','cafe-mail','cafe-menu','cafe-books','cafe-posters'].includes(kind)){setCafeNotice(kind?.type==='cafe-sign'?kind:null);setPanel(kind?.type==='cafe-sign'?'cafe-sign':kind);setSelected(null);setAdding(false);setEditing(false)}else setExperience(kind)}} books={books} decorations={archive.data.decorations} placements={placementState.placements} canPlace={canEditShelf&&booksReady} onPlaceNearby={placeNearby} heldBook={heldBook} onPick={id=>{window.dispatchEvent(new Event('library-hand-action'));stampPassport('book:pick');setSelected(id);setPanel('')}} mode={mode} weather={weather} time={time} blocked={isOverlay||mapOpen||recordMenuOpen||launchBlocked||cameraMenuOpen||(Boolean(experience)&&!['tea','meditation'].includes(experience))} joy={joy} onZone={setZone} onSeatStatus={changeSeat} teleport={teleport} onDoor={jump} onRead={readHeldBook} character={character} season={season} onOpenNotes={section=>page('activities',section)} tower={tower} onGenre={openGenre} onInteraction={(label,action)=>{setInteractHint(label||'');setInteractAction(action||null)}}/></SceneBoundary></div><div className="warm-vignette"/><PerformancePanel onTravel={jump}/><FurnitureTour/><PassportNotice/><BookHoverInfo/>
  <header className="site-header" aria-label="저택 환경 설정과 지도">
    <div className="top-tools">
     <button type="button" className="gear-button shelf-shortcut" onClick={()=>page(matchMedia(compactScreen).matches?'pocket':'books')}>서가</button>
@@ -278,13 +302,13 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  </div>
  {pocket&&!onExplore&&<div hidden={Boolean(current)||adding}>{quickShelf}</div>}
  {panel==='books'&&<div hidden={Boolean(current)||adding}><LibraryShelf books={books} placements={placementState.placements} archive={archive.data} onArchive={archive.update} onPlacements={placementState.replace} onSelect={openFromShelf} onAdd={()=>registerBook('읽고 싶음')} owner={canEditShelf} initialGenre={shelfGenre}/></div>}{archive.error&&isOverlay&&<p role="alert">{archive.error}</p>}
- {current&&!editing&&<><div className="reader-summary"><h2>{current.title}</h2><span>{[current.author,current.category].filter(Boolean).join(' · ')}</span>{(placementState.error||placementNotice)&&<small role="status">{placementState.error||placementNotice}</small>}<RecordSaveStatus/></div><BookDetailTabs key={current.id} bookId={current.id} reading={pocket} initialTab={pocket?(writing?'record':'read'):panel==='activities'?'record':undefined}>{(tab,writeNote)=><>
+ {current&&!editing&&<><div className="reader-summary"><h2>{current.title}</h2><span>{[current.author,current.category].filter(Boolean).join(' · ')}</span>{(placementState.error||placementNotice)&&<small role="status">{placementState.error||placementNotice}</small>}<RecordSaveStatus/></div><BookDetailTabs key={current.id} bookId={current.id} reading={pocket} initialTab={pocket?(writing?'record':'read'):panel==='activities'?origin?.tab||'record':undefined}>{(tab,writeNote)=><>
  {tab==='read'&&<PocketReading book={current} entry={archive.data.books[current.id]} write={writeNote}/>}
  <div className="record-info" hidden={tab!=='info'}>
   <NotebookSpread labels={['책과 표지','작품 정보']}>
    <div>
     <div className="book-preview-pair"><div className="detail-book" style={{background:current.color}}>{current.cover?<CoverImage url={current.cover} title={current.title}/>:<>✦<h3>{current.title}</h3><p>{current.author}</p></>}</div><div className="book-preview-spine" style={{'--book-color':current.color||'#536354','--book-width':`${bookSpinePixels(current.pages)}px`}}>{spineSource(current.spine)?<img src={spineSource(current.spine)} alt={current.title+' 책등'}/>:current.title}</div></div>
-    <div className="stats-tile">{current.status} · {current.rating?`★ ${current.rating}/5`:'별점 없음'}{current.completed?` · ${current.completed}`:''}</div>
+    <div className="stats-tile">{statusLabel(current.status)} · {current.rating?`★ ${current.rating}/5`:'별점 없음'}{current.completed?` · ${current.completed}`:''}</div>
     <div className="editor-buttons book-tools">{!onExplore&&<button onClick={()=>{setHeldBook(current.id);close()}}><BookOpen size={15}/>책 들고 돌아가기</button>}{heldBook===current.id&&<button onClick={()=>setHeldBook(null)}><Library size={15}/>책 돌려놓기</button>}<a className="button" href={discussionLink(current)} target="_blank" rel="noopener noreferrer">독서 토론 <ExternalLink size={14}/></a></div><button className="book-favorite" disabled={!canEditShelf} aria-pressed={Boolean(archive.data.books[current.id]?.favorite)} onClick={()=>archive.update(a=>({...a,books:{...a.books,[current.id]:{...a.books[current.id],favorite:!a.books[current.id]?.favorite}}}))}><Star size={14}/>{archive.data.books[current.id]?.favorite?'아끼는 책 전시에서 빼기':'아끼는 책으로 전시'}</button>
    </div>
    <div>
@@ -292,7 +316,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
      ['원제',current.originalTitle],['ISBN',current.isbn],['판본',current.edition],['최초 출간',current.firstYear],
      ['국가',current.country],['원어',current.language],['장르',current.genre],['역자',current.translator],
      ['출판사',current.publisher],['페이지 수',current.pages?`${current.pages}쪽`:null],['키워드',current.keywords],
-     ['소장 판본 출판 연도',current.publicationYear],['독서 상태',current.status],['완독 날짜',current.completed],
+     ['소장 판본 출판 연도',current.publicationYear],['독서 상태',statusLabel(current.status)],['완독 날짜',current.completed],
      ['분류',current.category]
     ].filter(([,value])=>value).map(([label,value])=><div key={label}><b>{label}</b><span>{value}</span></div>)}</div>
     {placementState.error&&<p className="help-text">{placementState.error}</p>}
@@ -302,14 +326,25 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
    </div>
   </NotebookSpread>
  </div>
- {tab==='record'&&<ReadingRecord expanded={notebook} key={current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={saveBook}/>}
- {['analysis','history'].includes(tab)&&<BookLiteraryArchive expanded={notebook} library={books} archive={archive.data} view={tab} key={tab+current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={entry=>archive.update(a=>{
+ {tab==='record'&&<ReadingRecord focus={origin} expanded={notebook} key={current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={(base,edits)=>saveReading(current,base,edits)}/>}
+ {['analysis','history'].includes(tab)&&<BookLiteraryArchive aiAccess={analysis} expanded={notebook} library={books} archive={archive.data} focus={origin} view={tab} key={tab+current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={entry=>archive.update(a=>{
   const existing=a.books[current.id]||{}
-  const updated={...existing,...entry,favorite:existing.favorite,journal:existing.journal,meta:{...existing.meta,...entry.meta,status:current.status}}
+  const updated={...existing,...entry,sessionId:existing.sessionId,favorite:existing.favorite,journal:existing.journal,meta:{...existing.meta,...entry.meta,status:current.status}}
+  if(tab==='history'){
+   const active=currentSession(current,existing)
+   if(active){
+    const row=entry.history.find(h=>h.id===active.id)
+    if(!row){
+     updated.sessionId=null
+     updated.journal={notes:'',quote:'',rating:0}
+     updated.meta={...updated.meta,status:'읽고 싶음',completed:''}
+    }else if(row.status==='완독')updated.meta.completed=row.end||''
+   }
+  }
   return saveVolume(a,current.id,updated,existing.volume)
  })}/>}
  </>}</BookDetailTabs></>}
- {(adding||editing)&&<>{publisher&&<p className="eyebrow">공개 서재 관리 · 책 정보가 공개됩니다</p>}<BookEditor onShelf={onExplore&&pocket&&!editing?undefined:returnShelf} fromActivity={panel==='activities'} archive={archive.data} library={books} initialStatus={registrationStatus} key={adding?'new-'+registrationStatus:current?.id} book={editing?current:null} onSave={saveBook} onDelete={deleteBook} onCancel={()=>{setEditing(false);setAdding(false);if(!current&&panel!=='activities')returnShelf()}}/></>}
+ {(adding||editing)&&<>{publisher&&<p className="eyebrow">공개 서재 관리 · 책 정보가 공개됩니다</p>}<BookEditor suggestion={adding?suggestedBook:null} onShelf={onExplore&&pocket&&!editing?undefined:returnShelf} fromActivity={panel==='activities'} archive={archive.data} library={books} initialStatus={registrationStatus} key={adding?'new-'+registrationStatus:current?.id} book={editing?current:null} onSave={saveBook} onDelete={deleteBook} onCancel={()=>{setEditing(false);setAdding(false);if(!current&&panel!=='activities')returnShelf()}}/></>}
  {['cafe','cafe-mail','cafe-menu','cafe-books','cafe-posters','cafe-sign'].includes(panel)&&<CafePanel character={character} onClose={()=>setPanel('')} key={panel} notice={cafeNotice} initialSection={{'cafe-mail':'mail','cafe-menu':'menu','cafe-books':'books','cafe-posters':'posters'}[panel]||'invitation'} config={cafeConfig} books={books} owner={!db||catalogOwner||!!pin} onSave={saveCafe}/>}
  {panel==='inventory'&&<><h2>소지품</h2><p>들고 있는 책 · {books.find(b=>b.id===heldBook)?.title||'없음'}</p><p>담요 · {blanket?'사용 중':'보관 중'}</p><button onClick={()=>page('passport')}>공간 여행 수첩</button><button onClick={()=>page('books')}>서가 열기</button></>}
  {panel==='passport'&&<PlacePassport/>}
@@ -339,7 +374,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  ]}/></>}
 
  {panel==='music'&&<RecordShelf selection={recordSelection} onSelect={selectRecord} tracks={recordTracks}/>}
- {panel==='activities'&&<div hidden={Boolean(current)||adding}><LibraryActivity books={books} archive={archive.data} owner={canEditShelf} legacyNote={noteText} onRegister={()=>registerBook('완독')} onOrder={()=>registerBook('읽고 싶음')} onBook={openFromShelf} onCatalog={()=>page('books')} onMusic={()=>page('music')} onMovies={()=>page('movies')}/></div>}
+ {panel==='activities'&&<div hidden={Boolean(current)||adding}><LibraryActivity analysis={analysis} initial={activity} key={activity} books={books} archive={archive.data} onArchive={archive.update} owner={canEditShelf} legacyNote={noteText} onRegister={()=>registerBook('완독')} onOrder={suggestion=>registerBook('읽고 싶음',suggestion)} onBook={openFromShelf} onCatalog={()=>page('books')} onMusic={()=>page('music')} onMovies={()=>page('movies')}/></div>}
  {panel==='movies'&&<MovieJournal/>}
  {panel==='travel'&&<><p className="eyebrow">LITTLE MOMENTS</p><h2>{({movies:'영화 기록',travel:'여행 기록'})[panel]}</h2><div className="placeholder"><span>{({movies:'🎞️',travel:'✈️'})[panel]}</span><h3>이 방의 기록을 준비하고 있어요.</h3><p>메뉴는 연결되어 있으며, 실제 기록 저장과 음악 재생 기능은 다음 개발 단계에서 구현합니다.</p></div></>}
  </aside></div>}

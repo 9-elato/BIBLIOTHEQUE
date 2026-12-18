@@ -1,3 +1,4 @@
+import {statusLabel,beginAgain} from './readingArchive.js'
 import {editFields,readingChanges,statusPatch} from './recordWorkflow.js'
 import VolumeFields from './VolumeFields.jsx'
 import {validateLink,compareBooks} from './workGroups.js'
@@ -10,8 +11,8 @@ import {CATEGORIES,STATUSES} from './data.js'
 import {STAR_RATINGS,validateBook} from './bookMetadata.js'
 import {localDateKey} from './activityRecords.js'
 import {normalizeCoverUrl} from './coverUrl.js'
-export default function BookEditor({library=[],archive={},onShelf,fromActivity,book,initialStatus='읽고 싶음',onSave,onDelete,onCancel}){
- const draft=useEditorDraft('book:'+(book?.id||'new-'+initialStatus),()=>book?{base:{},edits:{}}:{title:'',author:'',category:'소설',status:initialStatus,rating:0,year:new Date().getFullYear(),completed:initialStatus==='완독'?localDateKey():'',notes:'',quote:'',cover:'',color:'#b97d56'})
+export default function BookEditor({library=[],archive={},onShelf,fromActivity,book,suggestion,initialStatus='읽고 싶음',onSave,onDelete,onCancel}){
+ const draft=useEditorDraft('book:'+(book?.id||(suggestion?'pick-'+suggestion.title:'new-'+initialStatus)),()=>book?{base:{},edits:{}}:{title:suggestion?.title||'',author:suggestion?.author||'',category:suggestion?.category||'소설',country:suggestion?.country||'',status:initialStatus,rating:0,year:new Date().getFullYear(),completed:initialStatus==='완독'?localDateKey():'',notes:'',quote:'',cover:'',color:'#b97d56'})
  const original=book&&{...book,link:archive.books?.[book.id]?.volume}
  // Older drafts hold a full book. Keep them recoverable and ask before replacing newer writing.
  const legacy=book&&!draft.value.edits
@@ -38,7 +39,7 @@ export default function BookEditor({library=[],archive={},onShelf,fromActivity,b
   <fieldset disabled={saving} className="book-editor-info">{!book&&<p className="help-text">제목만 입력해도 등록할 수 있어요.</p>}{f.cover&&<div className="book-image-view"><CoverImage url={f.cover} title={f.title}/></div>}<div className="edit-grid">
    {[['title','책 제목'],['author','저자']].map(([k,label])=><label key={k}>{label}<input value={f[k]||''} onChange={e=>upd(k,e.target.value)}/></label>)}
    <label>분류<select value={f.category} onChange={e=>upd('category',e.target.value)}>{CATEGORIES.slice(1).map(c=><option key={c}>{c}</option>)}</select></label>
-   <label>상태<select value={f.status} onChange={e=>patch(statusPatch(f,e.target.value))}>{STATUSES.map(c=><option key={c}>{c}</option>)}</select></label>
+   <label>상태<select value={f.status==='읽고 싶음'?f.status:statusLabel(f.status)} onChange={e=>patch({...statusPatch(f,e.target.value),...(beginAgain(f.status,e.target.value)?{notes:'',quote:'',rating:0}:{})})}>{STATUSES.map(c=><option key={c} value={c}>{statusLabel(c)}</option>)}</select></label>
    <label>별점<select value={f.rating||0} onChange={e=>upd('rating',+e.target.value)}><option value={0}>미평가</option>{STAR_RATINGS.map(n=><option key={n} value={n}>★ {n.toFixed(1)}</option>)}</select></label>
    {f.status==='완독'&&<label>완독일<input type="date" value={f.completed||''} onChange={e=>upd('completed',e.target.value)}/></label>}
   </div><VolumeFields book={f} library={library} archive={archive} change={v=>upd("link",v)}/><details className="book-advanced"><summary>상세 정보 · 표지와 책등</summary><div className="edit-grid">
