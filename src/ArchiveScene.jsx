@@ -24,9 +24,11 @@ import {RainCorridor,HerbTeaCorner} from './QuietSpaces.jsx'
 import {useRainCorridorAudio} from './rainCorridorAudio.js'
 import {quietActionAt} from './quietLayout.js'
 import {quietMotion} from './quietActivities.js'
-import {SPA_ZONES,SPA_BATH,spaActionAt} from './forestSpaLayout.js'
-import {SPRING_BATH,SPRING_POOL} from './basementLayout.js'
-import {advanceSpaWater,requestSpaReturn} from './forestSpaMotion.js'
+import {spaVisitSnapshot,updateSpaVisit,endSpaRest,leaveSpa} from './forestSpaState.js'
+import {startSpaRest,isSpaSeat,sipAtSpa,advanceSpaSip,spaPosture} from './spaRest.js'
+import {SPA_ZONES,spaBathAt,spaActionAt} from './forestSpaLayout.js'
+import {SPRING_POOL} from './basementLayout.js'
+import {waterPosition,advanceSpaWater,requestSpaReturn} from './forestSpaMotion.js'
 import useForestSpaAudio from './useForestSpaAudio.js'
 import {beginSpringVisit,leaveSpringVisit,springDryProgress,SPRING_CUP_SHELF} from './springRest.js'
 import {setPrivateSeat,privateSnapshot,privateSeatMotion} from './privateRest.js'
@@ -124,6 +126,8 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
   const flightCollision=useMemo(()=>createFlightCollision(scene),[scene]);const transportInput=useRef({vertical:0,boost:0});
   const transportTick=useRef(0)
   const lastSeatStatus=useRef('')
+  const inSpa=useRef(false)
+  useEffect(()=>()=>{if(inSpa.current)leaveSpa()},[])
   const currentZone=useRef('')
   const lastHint=useRef('')
   const hintScheduler=useMemo(()=>createHintScheduler(),[])
@@ -217,7 +221,7 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
       else if(action.type==='forestSpa')ui.onExperience('forest-spa-'+action.station)
       else if(action.type==='quiet')ui.onExperience(action.kind)
       else if(action.type==='place')ui.onPlaceNearby?.(action.target)
-      else if(action.type==='stand'){s.skyGaze=false;s.cinema=false;s.verandaPending=null;if(requestSpaReturn(s.seated,true)){}else if(requestBookBarStand(s.seated)){}else if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
+      else if(action.type==='stand'){s.skyGaze=false;s.cinema=false;s.verandaPending=null;if(s.seated?.spaDrink?.coaster&&s.seated.spaDrink.stage!=='parked'){s.seated.waitForCup=true}else if(requestSpaReturn(s.seated,true)){}else if(requestBookBarStand(s.seated)){}else if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
       else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;if(cameraSettings().autoLifestyle){s.walkingCamera={yaw:s.yaw,pitch:s.pitch,zoom:zoom.current};s.yaw=action.seat.id.startsWith('veranda-')?0:-action.seat.turn-.4;s.pitch=0}}}
       else if(action.type==='door'){
         // Do not swing the door through a visitor standing in its sweep.
@@ -394,17 +398,27 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
     const spaOpen=e=>{if(status.current.blocked||s.ladder||s.seated)return;const a=spaActionAt(s);if(a?.station===e.detail){autoWalk.current=null;s.keys.clear();status.current.onExperience('forest-spa-'+a.station)}}
     const spaCommand=e=>{
       const command=e.detail;if(s.level> -5||s.ladder||tour.current?.running)return
-      if(command==='posture'&&s.seated?.phase==='seated'&&(s.seated.seat.canLie||s.seated.seat.id==='spring-court-bench')){s.seated.posture=s.seated.posture==='lying'?'sitting':'lying';return}
-      if(command==='sip'&&s.seated?.phase==='seated'&&!s.seated.seat.bathing&&s.seated.posture!=='lying'&&drinkSnapshot()){if(s.seated.spaDrink?.stage!=='sipping')s.seated.spaDrink={...createBookBarRest(true),stage:'sipping'};return}
+      if(s.seated&&['posture','sitting','reclined','lying'].includes(command)){
+        const next=command==='posture'?(s.seated.posture==='lying'?'sitting':'lying'):command
+        if(spaPosture(s.seated,next))updateSpaVisit({posture:next,pack:false})
+        return
+      }
+      if(command==='sip'){sipAtSpa(s.seated,drinkSnapshot());return}
       if(command==='rest'){requestSpaReturn(s.seated);return}
       const station=spaActionAt(s)?.station
-      if(command==='mirror'&&['dressing','locker'].includes(station)){s.bodyYaw=-Math.PI/2;s.yaw=Math.PI/2;return}
-      if(!['soak','swim','walk','edge'].includes(command)||!['pool','onsen'].includes(station)||s.seated||station==='onsen'&&['swim','walk'].includes(command))return
-      const bath=station==='onsen'?SPA_BATH:SPRING_BATH
-      const seat=command==='edge'?{...bath,id:'spa-'+station+'-edge',label:bath.label+' 가장자리',bathing:false,height:.23,anchor:station==='onsen'?{x:SPA_BATH.rim.x,z:SPA_BATH.rim.z}:{x:SPRING_POOL.x+SPRING_POOL.rx+.08,z:SPRING_POOL.z}}:bath
+      if(command==='mirror'&&station==='dressing'){
+        s.bodyYaw=-Math.PI/2;s.yaw=Math.PI/2;s.pitch=0;s.cameraSnap=true
+        updateSpaVisit({mirror:true})
+        window.dispatchEvent(new Event('library-third-person'))
+        return
+      }
+      const bath=spaBathAt(station),moving=['swim','walk','float'].includes(command)
+      if(!bath||s.seated||(moving?station!=='pool':!['soak','edge'].includes(command)))return
+
+      const seat=command==='edge'?{...bath,id:'spa-'+station+'-edge',label:bath.label+' 가장자리',bathing:false,height:.23,anchor:bath.rim?{x:bath.rim.x,z:bath.rim.z}:{x:SPRING_POOL.x+SPRING_POOL.rx+.08,z:SPRING_POOL.z}}:bath
       const sitting=startSitting(s,seat,status.current.world);if(!sitting)return
-      if(command==='swim'||command==='walk')sitting.spaWater={mode:command,elapsed:0}
-      s.seated=sitting;s.keys.clear();autoWalk.current=null;s.skyGaze=false;if(station==='onsen'){s.yaw=Math.PI/2;s.pitch=0}if(seat.bathing)beginSpringVisit()
+      if(moving)sitting.spaWater={mode:command,elapsed:0}
+      s.seated=sitting;s.keys.clear();autoWalk.current=null;s.skyGaze=false;if(station!=='pool'){s.yaw=Math.PI-bath.turn;s.pitch=0}if(seat.bathing)beginSpringVisit()
     }
     window.addEventListener('forest-spa-open',spaOpen)
     window.addEventListener('forest-spa-action',spaCommand)
@@ -558,12 +572,23 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
     const hint=active&&!blocked?(action?.label||''):''
     const hintKey=hint+'|'+(action?.type||'')
     if(hintKey!==lastHint.current){lastHint.current=hintKey;onInteraction?.(hint,action?.type||null)}
+    const underground=s.level< -5
+    if(inSpa.current&&!underground)leaveSpa()
+    inSpa.current=underground
+    if(spaVisitSnapshot().mirror&&Math.hypot(s.x-15.9,s.z+1.69)>1.24)updateSpaVisit({mirror:false})
+    const resting=spaVisitSnapshot().rest
+    if(resting&&resting.id!==s.seated?.seat.id)endSpaRest()
     let visualY=s.level
     if(s.seated){
       if(s.seated.character!==character)s.seated={...s.seated,character}
       const oldSeat=s.seated
-      const result=advanceSeating(oldSeat,active?dt:0,world)
+      if(isSpaSeat(oldSeat.seat)&&resting?.id!==oldSeat.seat.id){
+        updateSpaVisit({character,rest:startSpaRest(oldSeat,drinkSnapshot()),posture:oldSeat.posture,pack:false})
+      }
+      const placing=oldSeat.phase==='entering'&&oldSeat.spaDrink?.coaster&&oldSeat.spaDrink.stage==='placing'
+      const result=advanceSeating(oldSeat,active&&!placing?dt:0,world)
       const spaResult=advanceSpaWater(result.seating,result.pose,active&&!blocked?dt:0);result.pose=spaResult.pose
+      if(oldSeat.seat.bathing){waterPosition.x=result.pose.x;waterPosition.z=result.pose.z}
       if(spaResult.exit)result.seating=startStanding(result.seating,world)
       if(result.seating&&isDrinkRestSeat(oldSeat.seat.id)){
         result.seating.bookbar=advanceBookBarRest(oldSeat.bookbar||createBookBarRest(isCafeDrinkSeat(oldSeat.seat.id)),dt,result.seating.phase==='seated',!!drinkSnapshot())
@@ -574,7 +599,15 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
         result.pose.recline+=result.seating.bookbar.lean
       }
       if(result.seating){result.seating.snack=result.seating.phase==='seated'?advanceCinemaSnack(oldSeat.snack,dt):null}
-      if(result.seating&&oldSeat.spaDrink)result.seating.spaDrink=advanceBookBarRest(oldSeat.spaDrink,dt,result.seating.phase==='seated',!!drinkSnapshot())
+      if(result.seating&&oldSeat.spaDrink){
+        const cup=oldSeat.spaDrink
+        result.seating.spaDrink=cup.coaster?advanceSpaSip(cup,active&&!blocked?dt*(placing?1.75:1):0):advanceBookBarRest(cup,dt,result.seating.phase==='seated',!!drinkSnapshot())
+        const parked=result.seating.spaDrink.stage==='parked'
+        if(parked&&result.seating.waitForCup){
+          result.seating=startStanding({...result.seating,waitForCup:false},world)
+        }
+        if(cup.coaster&&resting&&parked!==resting.parked)updateSpaVisit({rest:{...resting,parked}})
+      }
       completedSeatActivities(oldSeat,result.seating,!!drinkSnapshot()).forEach(id=>stampPassport(id))
       pose.current={...result.pose,seatId:oldSeat.seat.id,bookbar:result.seating?.bookbar,spaDrink:result.seating?.spaDrink,cinema:Boolean(oldSeat.seat.recliner),snack:result.seating?.snack,ritual:s.ritual}
       if(oldSeat.seat.recliner)pose.current.recline=cinemaBodyRecline(result.pose.recline||0,result.seating?.snack)
@@ -621,7 +654,7 @@ function WalkControl({arrival,time,weather,gardenDoor,cafeDoor,entranceDoor,play
       avatar.current.rotation.set(motion.lean,motion.turn,motion.roll,'YXZ')
     }
     Object.assign(playerPosition.current,{x:s.x,z:s.z,level:s.level});setInteractionWorld(playerPosition.current,scene)
-    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'?(pose.current.bathStage==='edge'?'가장자리에 앉는 중':pose.current.bathStage==='feet'?'발부터 천천히 담그는 중':pose.current.bathStage==='lower'?'몸을 천천히 낮추는 중':'앉는 중'):s.seated.phase==='leaving'?(s.seated.seat.bathing?'가장자리에 앉아 발을 빼는 중':'일어나는 중'):s.seated.bookbar?bookBarRestLabel(s.seated.bookbar):s.seated.spaWater?(s.seated.spaWater.returning?'가장자리로 돌아오는 중':s.seated.spaWater.mode==='swim'?'천천히 수영 중':'물속에서 걷는 중'):s.seated.seat.bathing?'따뜻한 물에서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='lying'?(s.skyGaze&&s.seated.seat.id==='attic-daybed'?'천창 바라보는 중':'누워 읽기'):heldBook?'독서 중':'휴식 중'}`:''
+    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'&&s.seated.spaDrink?.stage==='placing'?'받침에 내려놓는 중':s.seated.phase==='entering'?(pose.current.bathStage==='edge'?'가장자리에 앉는 중':pose.current.bathStage==='feet'?'발부터 천천히 담그는 중':pose.current.bathStage==='lower'?'몸을 천천히 낮추는 중':'앉는 중'):s.seated.phase==='leaving'?(s.seated.seat.bathing?'가장자리에 앉아 발을 빼는 중':'일어나는 중'):s.seated.bookbar?bookBarRestLabel(s.seated.bookbar):s.seated.spaWater?(s.seated.spaWater.returning?'가장자리로 돌아오는 중':s.seated.spaWater.mode==='float'?'물 위에 떠 있는 중':s.seated.spaWater.mode==='swim'?'천천히 수영 중':'물속에서 걷는 중'):s.seated.seat.bathing?'반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='reclined'?'기대어 쉬는 중':isSpaSeat(s.seated.seat)&&s.seated.posture==='lying'?'누워 쉬는 중':s.seated.posture==='lying'?(s.skyGaze&&s.seated.seat.id==='attic-daybed'?'천창 바라보는 중':'누워 읽기'):heldBook?'독서 중':'휴식 중'}`:''
     if(seatText!==lastSeatStatus.current){lastSeatStatus.current=seatText;onSeatStatus?.(seatText,s.seated?.seat)}
     const zone=realm?REALMS[realm].name:s.ride&&s.ride.kind!=='hover'?(alleyZone(s.x,s.z)||(s.z>32?'잔디 동산':s.z>12?'저택 정원':'동쪽 잔디 들판')):s.ladder?'서가':floorName(s.x,s.z,s.level)||alleyZone(s.x,s.z)||zoneAt(s.x,s.z,layout.end)
     checkpoint.current+=dt

@@ -5,6 +5,7 @@ export function drinkGripPoint(drink){return cocktailDesign(drink)?.grip||[.14,.
 // open cups tilt gently around the lip rather than entering the face.
 export function drinkSipContact(drink){
  const design=cocktailDesign(drink)
+ if(drink.vessel==='bottle')return {point:[0,.32,-.035],tilt:.73}
  if(design)return {point:[0,design.height,-design.rim+.006],tilt:-.65}
  if(drink.vessel==='glass'&&drink.straw!==false){
   return {point:[.055+Math.sin(.13)*.38*.35,.38*.85+Math.cos(.13)*.38*.35,0],tilt:0}

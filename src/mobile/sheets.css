@@ -46,7 +46,7 @@
  #root [data-sheet] :is(h2,h3,.eyebrow,.world-map-head) {touch-action:auto;cursor:auto}
  #root [data-sheet]>header {top:32px;padding-block:2px 9px}
  #root [data-sheet].dream-panel {--sheet-paper:#1d2c43}
- #root [data-sheet].manor-card:not([data-notebook]) {--sheet-paper:#1e1e1d}
+ #root [data-sheet].manor-card:not([data-notebook]) {--sheet-paper:#fffbf1}
  #root [data-sheet].world-map {gap:4px;overflow:auto;z-index:42}
  #root [data-sheet].world-map #floor-map-panel {min-height:170px}
  #root [data-sheet].world-map .map-canvas {touch-action:none;scroll-behavior:auto;overflow-anchor:none;scrollbar-gutter:auto}

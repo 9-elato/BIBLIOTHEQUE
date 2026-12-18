@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-  <meta name="theme-color" content="#1b1b1a"/>
+  <meta name="theme-color" content="#fcf6e9"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-title" content="MA PETITE BIBLIOTHÈQUE"/>
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
   <link rel="manifest" href="%BASE_URL%library.webmanifest"/>
   <link rel="apple-touch-icon" href="%BASE_URL%library-180.png"/>
   <link rel="icon" type="image/png" href="%BASE_URL%library-192.png"/>
@@ -16,14 +16,14 @@
   <meta property="og:title" content="MA PETITE BIBLIOTHÈQUE"/>
   <meta property="og:site_name" content="MA PETITE BIBLIOTHÈQUE"/>
   <meta name="twitter:title" content="MA PETITE BIBLIOTHÈQUE"/>
-  <link rel="preload" as="image" media="(orientation: portrait)" href="%BASE_URL%images/manoir-portrait.webp"/>
-  <link rel="preload" as="image" media="(orientation: landscape)" href="%BASE_URL%images/manoir-landscape.webp"/>
+  <link rel="preload" as="image" media="(orientation: portrait)" href="%BASE_URL%images/manoir-matin-portrait.webp"/>
+  <link rel="preload" as="image" media="(orientation: landscape)" href="%BASE_URL%images/manoir-matin-landscape.webp"/>
   <style>
-    html,body{margin:0;background:#1b1b1a}
-    .initial-manor{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#f7e7cc;
-      background:linear-gradient(#1b1b1ad9,#1b1b1af5),url('%BASE_URL%images/manoir-landscape.webp') center/cover;
-      font:clamp(16px,3.6vw,28px)/1.45 Georgia,serif;letter-spacing:.12em;text-shadow:0 2px 9px black}
-    @media(orientation:portrait){.initial-manor{background-image:linear-gradient(#1b1b1ad9,#1b1b1af5),url('%BASE_URL%images/manoir-portrait.webp')}}
+    html,body{margin:0;background:#fcf6e9}
+    .initial-manor{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#382f26;
+      background:linear-gradient(#fcf6e9db,#fcf6e9f7),url('%BASE_URL%images/manoir-matin-landscape.webp') center/cover;
+      font:clamp(16px,3.6vw,28px)/1.45 Georgia,serif;letter-spacing:.12em}
+    @media(orientation:portrait){.initial-manor{background-image:linear-gradient(#fcf6e9db,#fcf6e9f7),url('%BASE_URL%images/manoir-matin-portrait.webp')}}
   </style>
 </head>
 <body><div id="root"><div class="initial-manor"><span lang="fr">MA PETITE<br/>BIBLIOTHÈQUE</span><noscript>JavaScript를 켜면 저택에 입장할 수 있습니다.</noscript></div></div><script type="module" src="/src/entry.jsx"></script></body>

@@ -70,7 +70,7 @@ test('home screen assets work from the repository path and allow both orientatio
  const html=readFileSync('index.html','utf8')
  assert.ok(html.includes('<title>'+SITE_TITLE+'</title>'))
  for(const orientation of ['portrait','landscape']){
-  assert.ok(html.includes('media="(orientation: '+orientation+')" href="%BASE_URL%images/manoir-'+orientation+'.webp"'))
+  assert.ok(html.includes('media="(orientation: '+orientation+')" href="%BASE_URL%images/manoir-matin-'+orientation+'.webp"'))
  }
  assert.equal(manifest.orientation,'any')
  assert.equal(manifest.display,'standalone')

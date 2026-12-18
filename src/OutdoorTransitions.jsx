@@ -1,7 +1,7 @@
 import {groundColor,hasSnowCover} from './seasonPalette.js'
 import {SeasonContext} from './SeasonContext.js'
 import React,{useContext,useMemo} from 'react'
-import {COURT_PASSAGE_LINTEL,FOREST_BANKS,RAIN_GARDEN} from './outdoorTransitions.js'
+import {COURT_PASSAGE_LINTEL,FOREST_BANKS,LOWER_BANKS,RAIN_GARDEN} from './outdoorTransitions.js'
 import NaturalRocks from './NaturalRocks.jsx'
 import ForestTrees from './ForestTrees.jsx'
 import {CarvedBox as B} from './StorybookDecor.jsx'
@@ -21,7 +21,7 @@ export function ForestBanks({weather,spaView=false}){
  const {rect:[ll,lr,lb,lf],bottom,top}=COURT_PASSAGE_LINTEL
  return <group><StaticBatch revision={season+weather+spaView}>
  <B p={[(ll+lr)/2,(bottom+top)/2,(lb+lf)/2]} s={[lr-ll,top-bottom,lf-lb]} c="#626555"/>
-  {FOREST_BANKS.map(({id,rect:[l,r,b,f]})=>{const low=spaView&&['forest-bank-east','forest-bank-south'].includes(id);return <group key={id}>
+  {(spaView?LOWER_BANKS:FOREST_BANKS).map(({id,rect:[l,r,b,f]})=>{const low=spaView&&['forest-bank-east','forest-bank-south'].includes(id);return <group key={id}>
    <B p={[(l+r)/2,low?-5.13:-2.85,(b+f)/2]} s={[r-l,low?.5:5.7,f-b]} c="#626555"/>
    <B p={[(l+r)/2,low?-4.83:.1,(b+f)/2]} s={[r-l,.2,f-b]} c={groundColor(season,weather)} r={.08}/>
   </group>})}

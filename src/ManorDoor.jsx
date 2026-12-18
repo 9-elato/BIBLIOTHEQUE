@@ -30,7 +30,7 @@ export function RecoveryCard({value,done}){
  <button className="enter-manor" onClick={done}>안전한 곳에 보관했습니다</button></div>
 }
 const art=import.meta.env.BASE_URL+'images/'
-export const manorArt={portrait:art+'manoir-portrait.webp',landscape:art+'manoir-landscape.webp'}
+export const manorArt={portrait:art+'manoir-matin-portrait.webp',landscape:art+'manoir-matin-landscape.webp'}
 export function ManorSky(){
  return <picture className="door-sky" aria-hidden="true">
   <source media="(orientation: portrait)" srcSet={manorArt.portrait}/>

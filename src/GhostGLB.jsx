@@ -22,7 +22,7 @@ export function FloatingBook({book,pose,drink,model,character}){
  const contact=useMemo(()=>({probe:createMouthProbe(),inverse:new Matrix4(),mouth:new Vector3()}),[])
  useFrame(({clock},dt)=>{
   if(!root.current)return
-  root.current.visible=avatarActionState(pose?.current).carry&&(!drink||(pose?.current?.bookbar?.cafe&&pose.current.bookbar.stage==='parked'))
+  root.current.visible=avatarActionState(pose?.current).carry&&(!drink||pose?.current?.spaDrink?.stage==='parked'||(pose?.current?.bookbar?.cafe&&pose.current.bookbar.stage==='parked'))
   const sit=pose?.current?.amount||0,t=clock.elapsedTime
   opened.current=MathUtils.damp(opened.current,1,6,dt)
   root.current.scale.setScalar(Math.max(.01,opened.current))

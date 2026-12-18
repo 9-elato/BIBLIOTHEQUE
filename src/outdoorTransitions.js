@@ -8,12 +8,14 @@ export const FOREST_BANKS=[
  {id:'forest-bank-south',rect:[8.95,31.5,27.1,30]},
  {id:'forest-bank-east',rect:[28.15,31.5,6.7,27.1]},
 ]
+// The terrace continues beneath the upper garden's south bank.
+export const LOWER_BANKS=FOREST_BANKS.map(bank=>bank.id==='forest-bank-south'?{...bank,rect:[8.95,31.5,34,36]}:bank)
 export const COURT_PASSAGE_LINTEL={rect:[12.85,13.85,8.6,11.6],bottom:-2.3,top:.2}
 export const RAIN_GARDEN={rect:[19.9,25.7,-12.8,-8.3],tree:[23.8,0,-9.7],basin:[21.7,.18,-11.15]}
 export const OUTDOOR_TRANSITION_SOLIDS=[
  ...FOREST_BANKS.map(bank=>({...bank,floor:0})),
  {id:'forest-court-bridge-upper',rect:COURT_PASSAGE_LINTEL.rect,floor:0},
- ...FOREST_BANKS.map(bank=>({...bank,id:bank.id+'-lower',floor:-5.2})),
+ ...LOWER_BANKS.map(bank=>({...bank,id:bank.id+'-lower',floor:-5.2})),
  {id:'rain-view-garden',floor:0,rect:RAIN_GARDEN.rect},
 ]
 export function inRainGarden(x,z){const [l,r,b,f]=RAIN_GARDEN.rect;return x>=l&&x<=r&&z>=b&&z<=f}

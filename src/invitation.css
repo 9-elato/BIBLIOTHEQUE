@@ -1,20 +1,35 @@
+.game-launch.manor-door,.game-launch:is(.launch-title,.launch-boot,.launch-entering){
+ --paper:#fcf6e9;--ink:#342f27;--gold:#806037;background:var(--paper);color-scheme:light
+}
 .manor-door{min-height:100dvh}
+.game-launch:is(.manor-door,.launch-title,.launch-boot,.launch-entering) .launch-backdrop{filter:saturate(.79)}
+.game-launch:is(.manor-door,.launch-title,.launch-boot,.launch-entering) .door-sky{background:var(--paper);filter:none}
+.game-launch:where(.manor-door,.launch-title,.launch-boot,.launch-entering) .door-sky::after{background:#fcf6e9d9}
+.game-launch:is(.manor-door,.launch-title,.launch-boot,.launch-entering) .launch-brand h1 span,.manor-door .launch-header{color:#705431}
+.game-launch:is(.manor-door,.launch-title,.launch-boot,.launch-entering) button:not(.enter-manor){background:#fffbf4c9;border-color:#baa889}
+.game-launch:is(.manor-door,.launch-title,.launch-boot,.launch-entering) button:focus-visible{outline-color:#755126}
+.game-launch:is(.manor-door,.launch-title) :is(.manor-card button.enter-manor,.launch-menu[data-saved=false] button:first-child,.launch-menu[data-saved=true] button:nth-child(2)){background:#31382e;color:#fff9e9}
+.game-launch:is(.launch-boot,.launch-entering) .launch-progress{background:#d8ccb6}
+.game-launch:is(.launch-boot,.launch-entering) .launch-progress i{background:#866a43}
+.game-launch.manor-door .manor-card :is(.door-back,.door-option,.door-link){background:none}
+@media(hover:hover){.game-launch:is(.manor-door,.launch-title) button:not(.enter-manor):hover:not(:disabled){background:#f1e7d4}}
 .door-sky{position:fixed;inset:0;z-index:-3;pointer-events:none;background:#1b1b1a;overflow:hidden}
 .door-sky::after{content:"";position:absolute;inset:0;background:#14141375}
 .game-launch .door-link,.game-launch .door-back{padding:6px 10px;min-height:44px;border:0;background:none;font-size:.94em}
-.manor-card{margin:auto;width:min(100%,420px);padding:clamp(16px,3vw,28px);background:#1e1e1dfa;border:1px solid #ece4cd33;box-shadow:0 12px 50px #0004;border-radius:10px;text-align:center}
+.manor-card{margin:auto;width:min(100%,420px);padding:clamp(16px,3vw,28px);background:#fffbf1;border:1px solid #deceb4;box-shadow:0 12px 50px #634a2521;border-radius:10px;text-align:center}
 .manor-card h2{font-size:1.18em;font-weight:550;margin:8px 0 16px}
 .manor-card button.enter-manor{margin:10px 0}
 .manor-settings .enter-manor{background:var(--ink,#242321);color:var(--cream,#fbf7ee);padding:10px 18px;border-radius:6px}
 .manor-card form,.manor-card label,.key-card,.manor-settings fieldset{display:grid;gap:8px;min-width:0}
-.manor-card label,.prepare-options label{font-size:.9em;color:#e0dcd4;text-align:left}
+.manor-card label,.prepare-options label{font-size:.9em;text-align:left}
+.prepare-options label{color:#e0dcd4}
 .manor-card :is(input,select),.prepare-options select{display:block;width:100%;min-width:0;border:1px solid #c7bda9;border-radius:6px;background:#faf8f2;color:#30221a;font-family:inherit;line-height:1.4;min-height:44px;padding:8px 12px;font-size:16px}
 .pin-fields{display:flex;gap:8px;justify-content:center}
 .pin-fields label{flex:1;min-width:0}
 .pin-fields input{text-align:center;font-size:17px!important;letter-spacing:.42em;width:100%}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:5px 0}
 .pin-pad button,.game-launch .pin-pad button{font-size:16px;padding:6px;min-height:44px}
-.manor-card [role=alert]{color:#ffd899;margin:10px 0;font-weight:bold}
+.manor-card [role=alert]{color:#943d23;margin:10px 0;font-weight:bold}
 .key-card code{display:block;overflow-wrap:anywhere;padding:14px;background:#161412;color:#ffe3a7;user-select:all}
 .manor-reset[open]{border:1px solid #ebcf8c;max-width:min(93vw,510px);max-height:90dvh;margin:auto;position:fixed;inset:0;z-index:30000;display:grid;place-items:center;background:#1e1e1dfa;color:#fffdeb;padding:22px;overflow:auto}
 .manor-reset .key-card{max-width:440px}
@@ -33,9 +48,9 @@
 
 
 .door-options,.recovery-input{display:grid;gap:4px;min-width:0;grid-template-columns:minmax(0,1fr)}
-.game-launch .door-option{display:grid;text-align:left;padding:12px 16px;background:none;gap:3px;width:100%;border:none;border-bottom:1px solid #fff2;border-radius:0}
-.door-option strong{font-size:1em;font-weight:550;color:#f1eee6}
-.door-option span,.door-availability,.manor-card form p{font-size:.88em;color:#c6c0b6;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.game-launch .door-option{display:grid;text-align:left;padding:12px 16px;background:none;gap:3px;width:100%;border:none;border-bottom:1px solid #d9cdb9;border-radius:0}
+.door-option strong{font-size:1em;font-weight:550;color:#382e20}
+.door-option span,.door-availability,.manor-card form p{font-size:.88em;color:#685c4b;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .door-availability{margin:0 0 10px}
 .door-options summary{cursor:pointer;padding:8px 0}
 .door-options details button{margin-top:8px}

@@ -24,7 +24,8 @@ export const COURT_DECK_OPENING=[8.6,11.6]
 export const COURT_BENCH={id:'spring-court-bench',label:'습식 사우나 벤치',x:8.15,z:13.6,turn:Math.PI/2,level:BASEMENT_HEIGHT,height:.57,rect:[7.7,8.6,12.3,14.9]}
 export const COURT_WALLS=[{id:'court-west-wall',rect:[7.15,7.4,6.4,20.2]},{id:'court-south-wall',rect:[7.15,13.9,19.85,20.2]}]
 export const SPRING_CURBS=[
- {id:'spring-rear-curb',rect:[10,28,26.85,27.05]},
+ {id:'spring-rear-curb',rect:[10,17.5,26.85,27.05]},
+ {id:'spring-rear-curb-east',rect:[20.5,28,26.85,27.05]},
  ...[ [6.2,8.6],[11.6,20] ].map(([b,f],i)=>({id:'spring-west-curb-'+i,rect:[13.9,14.1,b,f]})),
  {id:'spring-garden-west-curb',rect:[9.9,10.1,20,27]},
  {id:'spring-east-curb',rect:[27.85,28.05,6.2,27]},

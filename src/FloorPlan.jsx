@@ -3,6 +3,7 @@ import React,{useId} from 'react'
 import MapIllustration,{MapLandscape,CoveredRoof} from './MapIllustration.jsx'
 import {wallSegments} from './worldMapLayout.js'
 import {STAIRS} from './navigation.js'
+import {GARDEN_BATHS} from './forestSpaLayout.js'
 import {SPRING_POOL} from './basementLayout.js'
 import {mapMiniGames} from './mapMiniGames.js'
 
@@ -90,6 +91,14 @@ export default function FloorPlan({plan,floor,zone='',onTravel,stackLayout,zoom=
    {plan.rooms.filter(r=>r.label&&currentMapRoom(r,zone)).map(r=><g key={r.name+r.space.join(',')} transform={`translate(${r.space[0]+unit*1.5} ${r.space[2]+unit*1.5})`}><circle className="plan-current-marker" r={unit*.7}/><circle r={unit*1.1} fill="none" stroke="#6e8054" strokeWidth={unit*.12}/></g>)}
    <g className="plan-north" transform={`translate(${right-unit*4} ${north+unit*4.5})`}><path d={`M0 0v${unit*3}m${-unit*.65} ${-unit*2.1}L0 0l${unit*.65} ${unit*.9}`}/><text y={unit*6} textAnchor="middle" style={{fontSize:unit*3.2}}>N</text></g>
   </g>
+  {floor===3&&zoom>=1.45&&GARDEN_BATHS.map(b=>{
+   const travel=()=>onTravel?.(b.seat.id)
+   return <g key={b.id} role="button" tabIndex={0} aria-label={b.name+' 이동'} style={{cursor:'pointer'}}
+    onClick={travel} onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();travel()}}}>
+    <rect x={b.x-1.72} y={b.z-2.4} width={3.44} height={4.2} fill="transparent"/>
+    <text x={b.x} y={b.z-1.57} textAnchor="middle" className="plan-label" style={{fontSize:.63,strokeWidth:.1}}>{b.name.replace(' 온천','')}</text>
+   </g>
+  })}
   {games.map(game=><g key={game.id} className="map-game-marker" data-map-game={game.id} role="img" aria-label={`${game.roomName} 미니게임: ${game.title}`} transform={`translate(${game.point.join(' ')}) scale(${unit})`}><title>{`${game.title} · 미니게임`}</title><MiniGameSymbol/></g>)}
  </svg>
 }

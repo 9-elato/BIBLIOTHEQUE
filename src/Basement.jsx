@@ -10,6 +10,7 @@ import SpringRestStations from './SpringRestStations.jsx'
 import {BASEMENT_WALLS} from './basementLayout.js'
 import {BASEMENT_TIMBER_JOINTS,basementLightProfile} from './springSurfaces.js'
 import React,{useSyncExternalStore} from 'react'
+import SpaBathGarden from './SpaBathGarden.jsx'
 import {spaSnapshot,subscribeSpa} from './forestSpaState.js'
 import * as THREE from 'three'
 import StaticBatch from './StaticBatch'
@@ -56,12 +57,12 @@ export default function Basement({time,weather,visible=true,occupied=false}){con
  {[[7.4,COURT_DOOR[0]],[COURT_DOOR[1],17.8]].map(([l,r])=><group key={l}>{[H+.08,-.42].map(y=><B key={y} p={[(l+r)/2,y,6.54]} s={[r-l,.14,.18]} c="#3b493c"/>)}<B p={[(l+r)/2,H+2.45,6.56]} s={[r-l,4.7,.12]} c="#d7cbb5"/></group>)}
  <B p={[(COURT_DOOR[0]+COURT_DOOR[1])/2,-.42,6.54]} s={[COURT_DOOR[1]-COURT_DOOR[0],.14,.18]} c="#3b493c"/>
  <WovenRug p={[13,H+.035,2.3]} size={[7.4,5.5]} color="#c3b397"/>
- <group position={[13,H,4.4]}><Soft p={[0,.34,0]} s={[5.9,.5,1.5]} c="#cfccb9" r={.22}/><Soft p={[0,.88,.62]} s={[5.9,1.05,.30]} c="#ddd6c1" r={.14}/>{[-2,-1,0,1,2].map(a=><group key={a}><Soft p={[a,.64,-.06]} s={[1.03,.23,1.3]} c="#e4dfcb" r={.11}/><Soft p={[a,1.02,.39]} s={[.73,.55,.22]} c="#e2dcc7" r={.12} rot={[.12,.08*a,.09*a]}/></group>)}{[-2.85,2.85].map(a=><Soft key={a} p={[a,.7,0]} s={[.32,.66,1.5]} c="#d5cfbb" r={.15}/>)}</group>
+ <group position={[13,H,4.4]}><Soft p={[0,.34,0]} s={[5.9,.5,1.5]} c="#cfccb9" r={.22}/><Soft p={[0,.88,.62]} s={[5.9,1.05,.30]} c="#ddd6c1" r={.14}/>{[-2,-1,0,1,2].map(a=><group key={a}><Soft p={[a,.64,-.06]} s={[1.03,.23,1.3]} c="#e4dfcb" r={.11}/><Soft p={[a,1.02,.39]} s={[.73,.55,.22]} c={a%2===0?"#adb999":"#e2dcc7"} r={.12} rot={[.12,.08*a,.09*a]}/></group>)}{[-2.85,2.85].map(a=><Soft key={a} p={[a,.7,0]} s={[.32,.66,1.5]} c="#d5cfbb" r={.15}/>)}</group>
  <group position={[13,H+.47,2.5]}><mesh scale={[1.65,1,.65]}><BlenderPropGeometry kind="cylinder" args={[1,1,.13,40]}/><meshStandardMaterial color="#695534" roughness={.7}/></mesh><B p={[0,-.25,0]} s={[1.5,.4,.55]} c="#453a28"/><Folios p={[-.4,.09,0]}/><Candle p={[.45,.2,.1]}/></group>
  <B p={[7.75,H+1.25,2.1]} s={[.8,2.5,4.1]} c="#393d32"/><B p={[8.18,H+.95,2.1]} s={[.05,1.3,2.8]} c="#171e19"/>
  {[-2.8,3.2].map(z=><pointLight key={'screen-fill'+z} position={[17.4,H+.45,z]} color="#ffe2b5" intensity={lighting.fill*settings.lights.lounge} distance={5} decay={2}/>)}
 
  <B p={[15.1,H+.45,-.7]} s={[2.5,.12,.75]} c="#806b50"/>{[14.1,16.1].map(x=><B key={x} p={[x,H+.23,-.7]} s={[.12,.46,.65]} c="#5c4937"/>)}
 
- </StaticBatch><ForestSpaInterior time={time} weather={weather}/>{occupied&&<><ForestBanks weather={weather} spaView/><ForestSpaLandscape time={time} weather={weather}/></>}<SpringRestStations/><SpringCourtyard time={time}/><ForestSpring time={time} weather={weather} active={visible}/></group>
+ </StaticBatch><ForestSpaInterior time={time} weather={weather}/>{occupied&&<><ForestBanks weather={weather} spaView/><ForestSpaLandscape time={time} weather={weather}/><SpaBathGarden time={time} weather={weather}/></>}<SpringRestStations/><SpringCourtyard time={time}/><ForestSpring time={time} weather={weather} active={visible}/></group>
  </group>}

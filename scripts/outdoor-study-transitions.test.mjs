@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {walkHeight,movePlayer} from '../src/navigation.js'
 import {findClickPath,clearClickSegment} from '../src/clickNavigation.js'
-import {FOREST_BANKS,RAIN_GARDEN} from '../src/outdoorTransitions.js'
+import {FOREST_BANKS,LOWER_BANKS,RAIN_GARDEN} from '../src/outdoorTransitions.js'
 import {RAIN_BENCH,RAIN_PAVING} from '../src/quietLayout.js'
 import {STUDY_CHAIR} from '../src/roomFurniture.js'
 import {STUDY_RECORD_CONSOLE,STUDY_LAMP_TABLE} from '../src/studyFurnitureLayout.js'
@@ -12,7 +12,9 @@ import {SEATS} from '../src/seating.js'
 const world={end:45,gateReady:true,entranceOpen:true}
 
 test('planted banks block both levels while the sunken opening has no phantom upper floor',()=>{
- for(const {id,rect:[l,r,b,f]} of FOREST_BANKS)for(const level of [0,-5.2])assert.equal(walkHeight((l+r)/2,(b+f)/2,level,world),null,id)
+ for(const [banks,level] of [[FOREST_BANKS,0],[LOWER_BANKS,-5.2]])for(const {id,rect:[l,r,b,f]} of banks)assert.equal(walkHeight((l+r)/2,(b+f)/2,level,world),null,id)
+ assert.equal(walkHeight(19,28.55,0,world),null)
+ assert.equal(walkHeight(19,28.55,-5.2,world),-5.2)
  assert.equal(walkHeight(11,23,0,world),null)
  assert.equal(walkHeight(11,23,-5.2,world),-5.2)
  let p={x:8,z:22,level:0}

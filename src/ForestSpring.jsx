@@ -57,8 +57,9 @@ export default function ForestSpring({time,weather,active=true}){
  const settings=useSyncExternalStore(subscribeSpa,spaSnapshot)
  const trees=useMemo(()=>[[29.3,H,21]],[])
  return <group><StaticBatch revision={time+':'+settings.lights.pool+':'+settings.lights.deck}>
- {cutFloor(SPRING_WALK_REGION,BASEMENT_BOUNDS).flatMap(bounds=>cutFloor(bounds,[P.x-P.rx,P.x+P.rx,P.z-P.rz,P.z+P.rz])).map(([l,r,b,f],i)=><B key={'slab'+i} p={[(l+r)/2,H-.11,(b+f)/2]} s={[r-l,.22,f-b]} c="#465449"/>)}
+ {cutFloor(SPRING_WALK_REGION,BASEMENT_BOUNDS).flatMap(bounds=>cutFloor(bounds,[P.x-P.rx,P.x+P.rx,P.z-P.rz,P.z+P.rz])).map(([l,r,b,f],i)=><B key={'slab'+i} p={[(l+r)/2,H-.11,(b+f)/2]} s={[r-l,.22,f-b]} c="#c1b69d"/>)}
  {[SPRING_OUTDOOR_REGION].map(([l,r,b,f])=><B key="outside-deck" p={[(l+r)/2,H-.11,(b+f)/2]} s={[r-l,.22,f-b]} c="#70664e"/>)}
+ {[0,1,2].map(i=><B key={'stair'+i} p={[P.x,H-.19-i*.23,P.z-P.rz+.26+i*.47]} s={[2.8,.17,.5]} c="#c7cfbd"/>)}
  <B p={[P.x,H-1.04,P.z]} s={[P.rx*2,.16,P.rz*2]} c="#94afa4"/>
  {[-1,1].map(side=><group key={'rim'+side}>
  <B p={[P.x+side*(P.rx+.08),H-.46,P.z]} s={[.16,1.08,P.rz*2+.32]} c="#c9c3b2"/>

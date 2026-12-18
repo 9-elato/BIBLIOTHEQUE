@@ -3,7 +3,7 @@ import {BETWEEN_SOLIDS,groundZone,STAND_X,STAND_Z} from './between/plan.js'
 import {artsHeight,artsFloorName,ART_SOLIDS,TABLE_POSITIONS,LOFT} from './arts/plan.js'
 import {artsSnapshot} from './arts/collection.js'
 import {DREAM_FIXTURES,dreamFloor} from './dream/atlas.js'
-import {SPA_SOLIDS,spaZone} from './forestSpaLayout.js'
+import {SPA_SOLIDS,spaZone,BATH_GARDEN} from './forestSpaLayout.js'
 import {onRainPaving} from './quietLayout.js'
 import {STATION_SOLIDS} from './transportLayout.js'
 import {transportSnapshot,parkedTransportBlocks} from './transportState.js'
@@ -129,7 +129,7 @@ function occupied(x,z,y){
   return false
 }
 const SUPPORT_OFFSETS=[[0,0],[PLAYER_RADIUS,0],[-PLAYER_RADIUS,0],[0,PLAYER_RADIUS],[0,-PLAYER_RADIUS]]
-const basementRegions=[SPRING_COURT,BASEMENT_BOUNDS,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION]
+const basementRegions=[BATH_GARDEN,SPRING_COURT,BASEMENT_BOUNDS,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION]
 const atticRegions=[ATTIC_TERRACE_BOUNDS,[atticX(-19.5),-11.65,-6.35,6.35],[-12,-11.43,ATTIC_DOOR_Z-.62,ATTIC_DOOR_Z+.62]]
 const atticLanding=[-11.7,-11.43,ATTIC_DOOR_Z-.5,ATTIC_DOOR_Z+.5]
 function supported(regions,x,z){

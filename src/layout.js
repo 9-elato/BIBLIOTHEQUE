@@ -4,6 +4,7 @@ import {cafeWalk,inCafe} from './cafeLayout.js'
 import {STATION} from './transportLayout.js'
 import {cafeX,cafeZ} from './cafeExpansion.js'
 import {alleyWalk,alleyZone,ALLEY_ROOM_SPOTS} from './villageLayout.js'
+import {GARDEN_BATHS} from './forestSpaLayout.js'
 import {onSunkenGardenVoid} from './outdoorTransitions.js'
 import {wingWalk} from './stacksLayout.js'
 import {archBlocks} from './groundArchitecture.js'
@@ -29,7 +30,8 @@ export const ROOM_SPOTS = {
   ...ARTS_SPOTS,
   station:[STATION.boarding.x,STATION.boarding.z,0,-1.79],
   ...ALLEY_ROOM_SPOTS,
-  'spa-dry':[10.6,10.4,-5.2,Math.PI/2],'spa-steam':[10.6,14.15,-5.2,Math.PI/2],'spa-clay':[10.5,17.9,-5.2,Math.PI/2],'spa-pool':[25.27,8.6,-5.2,Math.PI/2],'spa-deck':[20.2,22.4,-5.2,0],
+  ...Object.fromEntries(GARDEN_BATHS.map(({seat})=>[seat.id,[seat.entry.x,seat.entry.z,seat.level,Math.PI]])),
+  'spa-garden':[19,28.7,-5.2,Math.PI],'spa-dry':[10.6,10.4,-5.2,Math.PI/2],'spa-steam':[10.6,14.15,-5.2,Math.PI/2],'spa-clay':[10.5,17.9,-5.2,Math.PI/2],'spa-pool':[25.27,8.6,-5.2,Math.PI/2],'spa-deck':[20.2,22.4,-5.2,0],
   raincorridor:[24.1,-15.9,0,0],
   eastmeadow:[21,-19,0,Math.PI/2],
   roofrest:[-9.42,-6.85,7.8,-.29],tent:[atticX(-15.6),8,10.6,Math.PI],springcourt:[11.9,9.8,-5.2,Math.PI/2],terrace:[atticX(-14.3),11.72,10.6,Math.PI],basement:[14,-2.9,-5.2,-2.75],bathroom:[19.35,-3.45,-5.2,Math.PI/2],basementstairs:[3,-4.8,0,-Math.PI/2],

@@ -31,8 +31,8 @@ const sofaNames=['월넛 긴 소파','올리브 소파','가죽 소파','독서 
 export const SEATS=[
  ...SPA_SEATS,
  ...DREAM_SEATS,
- seat('basement-sofa-west','지하 크림 소파',10.7,4.4,Math.PI,-5.2,.68,0,.14,1.25),
- seat('basement-sofa-east','지하 숲 전망 소파',15,4.4,Math.PI,-5.2,.68,0,.14,1.25),
+ {...seat('basement-sofa-west','지하 크림 소파',10.7,4.4,Math.PI,-5.2,.68,0,.14,1.25),spa:true,canLie:true,lieTurn:-Math.PI/2,lieX:11.65},
+ {...seat('basement-sofa-east','지하 숲 전망 소파',15,4.4,Math.PI,-5.2,.68,0,.14,1.25),spa:true,canLie:true,lieTurn:Math.PI/2,lieX:14.34},
  seat('forest-sofa-west','숲 전망 소파',9.3,4.05,Math.PI,0,.75,0,.16,1.15),
  seat('forest-sofa-center','숲 전망 소파 가운데',10.7,4.05,Math.PI,0,.75,0,.16,1.15),
  seat('veranda-west','바다 마루 서쪽 방석',-17.5,-11.8,Math.PI,0,.24,0,0,1.12),
@@ -151,18 +151,19 @@ export function startStanding(sitting,world){
 function sampleSeating(sitting,dt){
   const next={...sitting,elapsed:Math.min(sitting.duration,sitting.elapsed+Math.max(0,Math.min(dt,.1)))}
   if(next.phase==='entering'&&next.elapsed>=next.duration)next.phase='seated'
-  const bedExit=next.phase==='leaving'&&['attic-daybed','meadow-rest'].includes(next.seat.id)
+  const spaExit=next.seat.spa&&next.seat.canLie&&next.exitRecline>.5
+  const bedExit=next.phase==='leaving'&&(spaExit||['attic-daybed','meadow-rest'].includes(next.seat.id))
   const t=next.elapsed/next.duration
   const progress=next.phase==='seated'?1:smooth(bedExit?Math.max(0,(t-.45)/.55):t)
   const routeAmount=next.phase==='leaving'?1-progress:progress
   const {seat:s,origin:o}=next
-  next.recline=(sitting.recline||0)+((next.phase!=='leaving'?(s.recliner?(next.posture==='reclined'?.42:0):next.posture==='lying'?Math.PI/2:0):0)-(sitting.recline||0))*(1-Math.exp(-5*Math.max(0,Math.min(dt,.1))))
+  next.recline=next.seat.spa&&next.phase==='entering'?0:(sitting.recline||0)+((next.phase!=='leaving'?(s.recliner?(next.posture==='reclined'?.42:0):next.posture==='lying'?Math.PI/2:s.spa&&next.posture==='reclined'?.31:0):0)-(sitting.recline||0))*(1-Math.exp(-5*Math.max(0,Math.min(dt,.1))))
   if(bedExit)next.recline=(next.exitRecline||0)*(1-smooth(Math.min(1,t/.45)))
   const lie=next.recline/(Math.PI/2)
   // Follow the clear floor connector before moving onto the owning cushion.
   // Reversing this route avoids a diagonal shortcut across adjacent furniture.
   const lieTurn=s.lieTurn??s.turn
-  const anchor=s.spa?{x:s.anchor.x+Math.sin(lieTurn)*.3*lie,z:s.anchor.z+Math.cos(lieTurn)*.3*lie}:{x:s.anchor.x-(s.recliner?0:.22*lie),z:s.anchor.z}
+  const anchor=s.spa?{x:lerp(s.anchor.x,s.lieX??s.anchor.x+Math.sin(lieTurn)*.3,lie),z:s.anchor.z+Math.cos(lieTurn)*.3*lie}:{x:s.anchor.x-(s.recliner?0:.22*lie),z:s.anchor.z}
   const groundDistance=Math.hypot(o.x-s.entry.x,o.z-s.entry.z)
   const cushionDistance=Math.hypot(anchor.x-s.entry.x,anchor.z-s.entry.z)
   const split=groundDistance>.001?Math.min(.65,groundDistance/(groundDistance+cushionDistance||1)):0
@@ -172,6 +173,12 @@ function sampleSeating(sitting,dt){
     y:s.level+(s.id==='attic-daybed'?daybedHeight(next.recline,next.character):s.height)*amount+.10*Math.sin(Math.PI*amount),
     rotation:angle(o.bodyYaw??-o.yaw,angle(s.turn,lieTurn,lie)+Math.PI,amount),amount,recline:next.recline,
     walking:split>0&&routeAmount<split&&next.phase!=='seated'}
+  if(s.spa&&s.canLie){
+   // The origin is at the feet. Raise the reclining torso by its back depth
+   // as the avatar rolls onto the long axis of a cushion or a clay mat.
+   const depth=({ghost:.52,noa:.52,labrador:.385,jindo:.39,rabbit:.455,oat:.455})[next.character]??.418
+   pose.y+=depth*Math.sin(next.recline)**2*amount
+  }
   if(s.bathing&&routeAmount>=split){
    Object.assign(pose,springEntryPose(s,amount))
    pose.rotation=angle(o.bodyYaw??-o.yaw,s.turn+Math.PI,pose.amount)

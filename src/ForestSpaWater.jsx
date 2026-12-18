@@ -1,7 +1,8 @@
 import React,{useMemo,useRef,useEffect,useSyncExternalStore} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
-import {spaSnapshot,subscribeSpa} from './forestSpaState.js'
+import {spaSnapshot,subscribeSpa,spaVisitSnapshot} from './forestSpaState.js'
+import {waterPosition} from './forestSpaMotion.js'
 import {ambientUpdateDue} from './ambientUpdates.js'
 
 export function SpaSteam({position=[0,0,0],width=2,depth=2,amount=1}){
@@ -21,14 +22,35 @@ export function SpaWindowWeather({weather,winter=false}){
 }
 export default function ForestSpaWater({pool,level=-5.2,time='noon'}){
  const settings=useSyncExternalStore(subscribeSpa,spaSnapshot),water=useRef(),caustic=useRef(),last=useRef(null)
- const shape=useMemo(()=>{const {rx:x,rz:z,radius=.05}=pool,r=Math.min(radius,x,z),s=new THREE.Shape();s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return s},[pool])
- const uniforms=useMemo(()=>({clock:{value:0},strength:{value:.6},lit:{value:1}}),[])
+ const shape=useMemo(()=>{if(pool.round){const s=new THREE.Shape();s.absellipse(0,0,pool.rx,pool.rz,0,Math.PI*2);return s}
+ const {rx:x,rz:z,radius=.27}=pool,r=Math.min(radius,x,z),s=new THREE.Shape();s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return s},[pool])
+ const uniforms=useMemo(()=>({clock:{value:0},strength:{value:.6},lit:{value:1},
+  tint:{value:new THREE.Color(pool.tint||'#96cfdb').convertLinearToSRGB()},
+  opacity:{value:pool.id==='milk'?.98:.78},wake:{value:new THREE.Vector2()},disturb:{value:0}}),[pool])
  uniforms.strength.value=settings.ripples;uniforms.lit.value=settings.underwater?1:.25
- useFrame(({clock})=>{if(!ambientUpdateDue(water.current,clock.elapsedTime,last.current))return;last.current=clock.elapsedTime;uniforms.clock.value=clock.elapsedTime;if(water.current)water.current.position.y=.13+Math.sin(clock.elapsedTime*.6)*.008*settings.ripples})
+ useFrame(({clock})=>{if(!ambientUpdateDue(water.current,clock.elapsedTime,last.current))return;last.current=clock.elapsedTime;uniforms.clock.value=clock.elapsedTime
+ const rest=spaVisitSnapshot().rest
+ const active=rest?.id===(pool.seat?.id||(pool.round?'spa-forest-bath':'spring-bath'))
+ uniforms.disturb.value+=((active?1:0)-uniforms.disturb.value)*.12
+ if(active)uniforms.wake.value.set(waterPosition.x-pool.x,pool.z-waterPosition.z)
+ if(water.current)water.current.position.y=.13+Math.sin(clock.elapsedTime*.6)*.008*settings.ripples})
  return <group position={[pool.x,level,pool.z]} name="Spa living water" userData={{noCameraCollision:true}}>
- <mesh ref={water} position={[0,.13,0]} rotation={[-Math.PI/2,0,0]}><shapeGeometry args={[shape]}/><shaderMaterial uniforms={uniforms} transparent depthWrite={false} side={THREE.DoubleSide} vertexShader="varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader="varying vec2 p;uniform float clock;uniform float strength;uniform float lit;void main(){float a=sin(p.x*5.+clock*.6)*sin(p.y*4.-clock*.8);float b=sin(p.x*9.+p.y*3.-clock*.7);float glint=pow(max(0.,a*b),5.)*strength;vec3 c=mix(vec3(.22,.48,.46),vec3(.60,.77,.74),.5+.18*sin(p.y*1.2+p.x));gl_FragColor=vec4(c+vec3(.4,.35,.20)*glint*lit,.78);}"/></mesh>
+ <mesh ref={water} position={[0,.13,0]} rotation={[-Math.PI/2,0,0]}><shapeGeometry args={[shape]}/><shaderMaterial uniforms={uniforms} transparent depthWrite={false} side={THREE.DoubleSide} vertexShader="varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader={`
+  varying vec2 p;
+  uniform float clock,strength,lit,opacity,disturb;
+  uniform vec3 tint;
+  uniform vec2 wake;
+  void main(){
+   float d=distance(p,wake);
+   float wave=disturb*sin(d*15.-clock*4.)*exp(-d*1.1);
+   float a=sin(p.x*5.+clock*.6)*sin(p.y*4.-clock*.8);
+   float b=sin(p.x*9.+p.y*3.-clock*.7);
+   float glint=pow(max(0.,a*b),5.)*.28+wave*.23;
+   float depth=.88+.07*sin(p.y*1.2+p.x)+.04*lit;
+   gl_FragColor=vec4(tint*depth+glint*strength*lit,opacity);
+  }`}/></mesh>
  <mesh ref={caustic} position={[0,-.89,0]} rotation={[-Math.PI/2,0,0]}><shapeGeometry args={[shape]}/><shaderMaterial uniforms={uniforms} transparent depthWrite={false} vertexShader="varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader="varying vec2 p;uniform float clock;uniform float strength;uniform float lit;void main(){float c=pow(max(0.,sin(p.x*5.+sin(p.y*3.+clock*.5))*cos(p.y*5.-clock*.4)),6.);gl_FragColor=vec4(.85,.94,.79,c*.32*strength*lit);}"/></mesh>
- <SpaSteam position={[0,.15,0]} width={pool.rx*2} depth={pool.rz*2} amount={pool.radius?1:.45}/>
+ <SpaSteam position={[0,.15,0]} width={pool.rx*2} depth={pool.rz*2} amount={pool.mist??(pool.round?1:.45)}/>
  {settings.underwater&&[-1,1].map(side=><mesh key={side} position={[side*(pool.rx-.07),-.38,0]} rotation={[0,-side*Math.PI/2,0]}><circleGeometry args={[.10,16]}/><meshBasicMaterial color={['evening','night'].includes(time)?'#b5ded0':'#d1e6d5'}/></mesh>)}
  </group>
 }
