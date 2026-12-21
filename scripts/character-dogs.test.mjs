@@ -27,16 +27,25 @@ test('small glossy dog eyes are inset into the satin face and crown glasses stay
    assert.ok(node.material.specularIntensity>.5&&node.material.specularIntensity<1)
   }
   const glasses=[];model.copy.traverse(o=>{if(o.name.startsWith('Rado_crown_sunglass'))glasses.push(o)})
-  assert.equal(glasses.length,id==='labrador'?7:0)
+  assert.equal(glasses.length,id==='labrador'?11:0)
   for(const o of glasses){assert.equal(o.userData.avatarRemovable,true);assert.ok(new Box3().setFromObject(o,true).min.y>new Box3().setFromObject(model.eyes[0].node,true).max.y,'glasses above eyes')}
   disposeLabrador(model)
  }
 })
 
+test('Rado has the broader retriever muzzle and Jindo has the longer tapered profile',()=>{
+ const nose=scene=>new Box3().setFromObject(scene.getObjectByName('Body_material_14'),true)
+ const a=nose(rado),b=nose(jindo)
+ assert.ok(b.max.z>a.max.z+.06&&b.max.z<1.31&&a.max.z>1.10)
+ assert.ok(a.getSize(new Vector3()).x>b.getSize(new Vector3()).x*1.27)
+ const cheek=(scene,y)=>new Raycaster(new Vector3(0,y,4),new Vector3(0,0,-1)).intersectObject(scene.getObjectByName('Body_material_3'))[0].point.z
+ assert.ok(cheek(jindo,2.41)>cheek(rado,2.41)+.09)
+ assert.ok(cheek(jindo,2.41)-cheek(jindo,2.7)>.15)
+ const tail=scene=>new Box3().setFromObject(scene.getObjectByName('LabradorTail'),true)
+ assert.ok(tail(jindo).max.y>tail(rado).max.y+.7)
+})
+
 test('Jindo has a compact rear curl and a lowered fabric hood with attached cords',()=>{
- const nose=new Box3().setFromObject(jindo.getObjectByName('Body_material_14'))
- assert.ok(nose.max.z<1.16,'nose is tucked back toward the rounded face')
- assert.ok(new Box3().setFromObject(rado.getObjectByName('Body_material_14')).max.z<1.23,'Labrador muzzle is also shortened')
  const tailBounds=new Box3().setFromObject(jindo.getObjectByName('LabradorTail')),tail=tailBounds.getSize(new Vector3())
  assert.ok(tail.x>.65&&tail.x<1.05&&tail.z>.70,'compact curl rises behind the body')
  assert.ok(Math.abs(tailBounds.getCenter(new Vector3()).x)<.20,'tail no longer wraps around one hip')

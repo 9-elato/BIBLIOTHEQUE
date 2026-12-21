@@ -3,7 +3,7 @@
 export const CHARACTER_PROFILES=[
  {id:'ghost',name:'여백',species:'흰 유령',family:'ghost',color:'#ffffff',model:'models/ghost_avatar.glb',personality:'말수가 거의 없고 무뚝뚝한 편입니다.',tastes:['편지','시','빗소리'],feature:'말 대신 조용히 곁을 지키는 흰 유령'},
  {id:'noa',name:'누아',species:'검은 유령',family:'ghost',color:'#24252b',model:'models/noa_ghost.glb',personality:'밤의 상영기사. 침착한 척하지만 갑자기 놀래키는 장면에는 약합니다.',tastes:['무성영화','심야 재즈'],feature:'검은 몸과 따뜻한 아이보리색 눈'},
- {id:'fox',name:'우여',species:'주황 여우',family:'fox',color:'#de873d',model:'models/fox_librarian.glb',personality:'꼼꼼한 큐레이터. 설명할 근거 없이 좋아진 책 앞에서는 당황합니다.',tastes:['추리소설','에스프레소'],feature:'삐뚤어진 동그란 안경'},
+ {id:'fox',name:'우여',species:'주황 여우',family:'fox',color:'#de873d',model:'models/fox_librarian.glb',personality:'꼼꼼한 큐레이터. 설명할 근거 없이 좋아진 책 앞에서는 당황합니다.',tastes:['추리소설','에스프레소'],feature:'황동 경첩이 달린 동그란 안경'},
  {id:'saha',name:'사하',species:'사막여우',family:'fox',color:'#dec398',model:'models/saha_fennec.glb',personality:'새로운 장소와 소리에 귀를 기울이는 호기심 많은 탐험가입니다.',tastes:['여행기','지도','소리 수집'],feature:'큰 귀와 목에 건 카메라'},
  {id:'labrador',name:'라도',species:'베이지 래브라도',family:'dog',color:'#f3ddbb',model:'models/labrador_arsenal.glb',personality:'축구를 좋아하는 아스날의 팬입니다.',tastes:['축구','아스날'],feature:'아스날 목도리와 유니폼'},
  {id:'jindo',name:'진도',species:'흰 진돗개',family:'dog',color:'#fffdf7',model:'models/jindo_ufc.glb',personality:'UFC 경기를 즐겨 보는 진돗개입니다.',tastes:['UFC'],feature:'UFC 패치가 달린 회색 후드와 빨간 손목 밴드'},

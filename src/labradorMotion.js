@@ -44,7 +44,8 @@ export function prepareLabrador(scene,character='labrador'){
   // axes even though Blender exports the mesh with a rotated coordinate frame.
   const g=eye.geometry.clone().applyMatrix4(eye.matrixWorld),box=new Box3().setFromBufferAttribute(g.attributes.position),center=box.getCenter(new Vector3()),size=box.getSize(new Vector3())
   g.translate(-center.x,-center.y,-center.z)
-  g.scale(DOG_EYE_SIZE[0]/scale/size.x,DOG_EYE_SIZE[1]/scale/size.y,DOG_EYE_SIZE[2]/depthScale/size.z)
+  const eyeHeight=DOG_EYE_SIZE[1]*(character==='jindo'?.8:1)
+  g.scale(DOG_EYE_SIZE[0]/scale/size.x,eyeHeight/scale/size.y,DOG_EYE_SIZE[2]/depthScale/size.z)
   g.translate(center.x,center.y,center.z);g.applyMatrix4(eye.matrixWorld.clone().invert());g.computeBoundingBox();g.computeBoundingSphere()
   eye.geometry=g;ownedGeometries.add(g)
   eye.material=avatarEyeMaterial();eye.material.roughness=.28;eye.material.specularIntensity=.76;eye.material.envMapIntensity=.45;eye.material.clearcoat=0

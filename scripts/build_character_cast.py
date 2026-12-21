@@ -400,7 +400,7 @@ for char,label,source,output in CAST:
     scene=studio(root,label)
     scene.render.filepath=str(OUTPUT/(char+'.png'))
     text=bpy.data.texts.new('build_character_cast.py');text.write(Path(__file__).read_text(encoding='utf-8'))
-    if char in ['fox','rabbit','oat']:
+    if char in ['fox','rabbit','oat','labrador']:
         text=bpy.data.texts.new('character_surface_details.py');text.write((ROOT/'scripts/character_surface_details.py').read_text(encoding='utf-8'))
     if char in ['labrador','jindo']:
         text=bpy.data.texts.new('character_dogs.py');text.write((ROOT/'scripts/character_dogs.py').read_text(encoding='utf-8'))

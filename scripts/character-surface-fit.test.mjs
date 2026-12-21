@@ -21,8 +21,7 @@ test('Rado pushes forward-facing sunglasses onto the forehead and wears a loose 
  const head=box(rado.getObjectByName('Body_material_3'))
  const lenses=['L','R'].map(side=>rado.getObjectByName('Rado_crown_sunglass_lens_'+side))
  const [left,right]=lenses.map(lens=>box(lens).getCenter(new Vector3()))
- assert.ok(left.y-right.y>.10&&left.y-right.y<.22,'one lens sits diagonally higher')
- assert.ok(Math.abs(left.z-right.z)>.07,'frame retains a slight diagonal turn')
+ assert.ok(Math.abs(left.y-right.y)<.001&&Math.abs(left.z-right.z)<.001,'level, symmetric crown lenses')
  for(const lens of lenses){
   assert.ok(box(lens).max.y<head.max.y+.18,'glasses rest close to the crown without standing up like antennae')
   const p=lens.geometry.attributes.position,points=[]
@@ -64,26 +63,32 @@ test('Jindo ears retain a broad white border and both dog noses fit the face',()
  }
  for(const scene of [rado,jindo]){
   const head=box(scene.getObjectByName('Body_material_3')),nose=box(scene.getObjectByName('Body_material_14'))
-  assert.ok(nose.getSize(new Vector3()).x/head.getSize(new Vector3()).x<.14,'small nose remains proportionate to the cheeks')
+  const ratio=nose.getSize(new Vector3()).x/head.getSize(new Vector3()).x
+  assert.ok(scene===rado?ratio>.15&&ratio<.18:ratio>.11&&ratio<.14,'nose width matches the breed')
   const center=nose.getCenter(new Vector3())
   const hit=new Raycaster(new Vector3(center.x,center.y,4),new Vector3(0,0,-1)).intersectObject(scene.getObjectByName('Body_material_3'),true)[0]
   assert.ok(hit&&nose.min.z<hit.point.z&&nose.max.z>hit.point.z,'nose is mounted into the muzzle')
  }
 })
 
-test('Uyeo glasses have a mild tilt, close-fitting rims and supported removable details',()=>{
+test('Uyeo has rigid level frames in front of both eyes with pads resting on the muzzle',()=>{
  const head=fox.getObjectByName('Head_•_cream_cheek_mask'),ray=new Raycaster()
  const left=box(fox.getObjectByName('Spectacle_rim_L')).getCenter(new Vector3())
  const right=box(fox.getObjectByName('Spectacle_rim_R')).getCenter(new Vector3())
- assert.ok(left.y-right.y>.04&&left.y-right.y<.09,'crooked fit is a slight coherent tilt')
+ assert.ok(Math.abs(left.y-right.y)<.001&&Math.abs(left.z-right.z)<.001)
  for(const side of ['L','R']){
   const rim=fox.getObjectByName('Spectacle_rim_'+side),position=rim.geometry.attributes.position
+  const centre=box(rim).getCenter(new Vector3()),eye=box(fox.getObjectByName('Eye_'+side))
+  assert.ok(centre.z>eye.max.z+.015&&centre.z<eye.max.z+.05)
+  assert.ok(Math.abs(centre.y-eye.getCenter(new Vector3()).y)<.004)
   for(let i=0;i<position.count;i+=19){
    const p=new Vector3().fromBufferAttribute(position,i).applyMatrix4(rim.matrixWorld)
    ray.set(new Vector3(p.x,p.y,4),new Vector3(0,0,-1))
    const hit=ray.intersectObject(head,true)[0]
    assert.ok(hit,'rim remains over the face')
-   assert.ok(p.z-hit.point.z>=-.003&&p.z-hit.point.z<.10,'rim follows the cheek with a small frame clearance')
+   assert.ok(p.z-hit.point.z>.045&&p.z-hit.point.z<.34,'rigid rim clears the raised cheeks')
+   const plane=p.z+.285*(Math.abs(p.x)-.425)+.223*(p.y-2.46)
+   assert.ok(Math.abs(plane-centre.z)<.027,'only the wire thickness extends outside the lens plane')
   }
   for(const prefix of ['Temple_','Spectacle_hinge_','Spectacle_hinge_screw_','Spectacle_nose_pad_','Spectacle_pad_support_']){
    const detail=fox.getObjectByName(prefix+side)
@@ -93,6 +98,32 @@ test('Uyeo glasses have a mild tilt, close-fitting rims and supported removable 
   ray.set(new Vector3(c.x,c.y,4),new Vector3(0,0,-1))
   const hit=ray.intersectObject(head,true)[0]
   assert.ok(hit&&Math.abs(pad.min.z-hit.point.z)<.025,'nose pad rests on the face')
+ }
+})
+
+test('both pairs have continuous, level temples from the rim to the hooked tip',()=>{
+ for(const [scene,rims,arms,hinges] of [
+  [fox,'Spectacle_rim_','Temple_','Spectacle_hinge_'],
+  [rado,'Rado_crown_sunglass_rim_','Rado_crown_sunglass_temple_','Rado_crown_sunglass_hinge_']
+ ]){
+  const sides=['L','R'].map(side=>{
+   const arm=scene.getObjectByName(arms+side),pivot=scene.getObjectByName(hinges+side)
+   assert.equal(bathAccessory(pivot,scene===fox?'fox':'labrador'),true)
+   const rim=box(scene.getObjectByName(rims+side)),hinge=box(pivot),p=arm.geometry.attributes.position
+   const centres=[],points=[]
+   for(let i=0;i<p.count;i++)points.push(new Vector3().fromBufferAttribute(p,i).applyMatrix4(arm.matrixWorld))
+   assert.ok(points.some(v=>rim.containsPoint(v))&&points.some(v=>hinge.containsPoint(v)))
+   for(const z of [.22,.10,0,-.10,-.2,-.3,-.40]){
+    const section=points.filter(v=>Math.abs(v.z-z)<.035)
+    assert.ok(section.length,'no gap along the arm')
+    centres.push(new Box3().setFromPoints(section).getCenter(new Vector3()))
+   }
+   const heights=centres.slice(0,4).map(c=>c.y)
+   assert.ok(Math.max(...heights)-Math.min(...heights)<.08,'smooth line to the ear')
+   assert.ok(centres.at(-1).y<centres[2].y-.12,'tip hooks behind the ear')
+   return centres
+  })
+  sides[0].forEach((p,i)=>assert.ok(p.setX(-p.x).distanceTo(sides[1][i])<.009,'mirrored fit'))
  }
 })
 

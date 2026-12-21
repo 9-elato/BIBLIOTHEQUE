@@ -35,10 +35,11 @@ def soft_ear_shading(obj, fur, side, profile):
         p=obj.matrix_world@vertex.co;t=max(0,min(1,(3.31-p.z)/1.24))
         center,width,depth=profile(t)
         u=side*(p.x-center.x)/max(.02,width)
-        front=max(0,min(1,(center.y+1.10*width*u-p.y)/.20))
+        front=max(0,min(1,(center.y+1.24*width*u-p.y)/.20))
         fade=min(1,distance[i]/.12);fade=fade*fade*(3-2*fade)
         shade=1-.22*math.exp(-((u-.10)/.68)**2)*math.sin(math.pi*t)**.7*front*fade
-        colors.data[i].color=(base[0]*shade,base[1]*shade,base[2]*shade,1)
+        warmth=fade*(.06+.21*t)
+        colors.data[i].color=(base[0]*shade,base[1]*shade*(1-warmth),base[2]*shade*(1-1.53*warmth),1)
 
 
 def continuous_scarf(mesh,curve,red,cream,body,shirt_front,parent_world):

@@ -5,7 +5,7 @@ Called by build_character_cast.py; all authored limb pivots stay intact.
 import math
 import bpy
 import bmesh
-from mathutils import Vector, Euler
+from mathutils import Vector, Quaternion
 from dog_sculpt import surface,join_head_regions,front_hit
 from dog_clothing import textile_finish,tube_uv,tailor_torso,garment_roles,continuous_scarf,soft_ear_shading
 
@@ -26,7 +26,7 @@ def build_dog(root,jindo,helpers):
         return obj
     source=helpers['SOURCE']
     body=bpy.data.objects['LabradorBody']
-    root['designRevision']='designer-toys-v1-rounded-volume-and-draped-fabric'
+    root['designRevision']='designer-toys-v2-breed-profiles'
     root['eyeShape']='same rounded mesh as fox Eye L'
     root['coatColor']='#FFFDF7' if jindo else '#F3DDBB'
 
@@ -198,31 +198,43 @@ def build_dog(root,jindo,helpers):
     for name in ['LabradorEyeL','LabradorEyeR','Body_material_2','Body_material_4','Body_material_8','Body_material_10','Body_material_11','Body_material_14']+(['Body_material_5','Body_material_7'] if jindo else []):
         remove(bpy.data.objects.get(name))
 
-    sx,sz=(1.00,.87) if jindo else (1.025,.89)
+    sx,sz=(.982,.87) if jindo else (1.054,.89)
     sy,cz=.84,2.66
-    cheek=.045 if jindo else .065
-    cheek_spread=.43
     def muzzle(x,z):
+        # The stop, nose bridge and paired lips are sculpted directly into
+        # the skull. A retriever has a broad stop and a square, soft bite.
         if jindo:
-            cushions=sum(math.exp(-((x-side*.20)/.30)**2) for side in [-1,1])
-            return (.045*cushions+.025*math.exp(-(x/.50)**2))*math.exp(-((z+.30)/.37)**2)
-        # Two soft muzzle cushions blend into fuller cheeks, under a round crown.
-        cushions=sum(math.exp(-((x-side*.24)/.37)**2) for side in [-1,1])
-        return (.075*cushions+.035*math.exp(-(x/.65)**2))*math.exp(-((z+.30)/.35)**2)
+            width=.29+.095*max(0,-z)
+            bridge=.38*math.exp(-(x/width)**2-((z+.29)/.34)**2)
+            jaw=.13*math.exp(-(x/.35)**2-((z+.52)/.26)**2)
+        else:
+            bridge=.27*math.exp(-(x/.416)**4-((z+.35)/.306)**4)
+            jaw=.092*math.exp(-(x/.40)**2-((z+.54)/.27)**2)
+        lips=sum(math.exp(-((x-k*(.142 if jindo else .189))/.174)**2) for k in (-1,1))
+        brow=.037*math.exp(-((abs(x)-.41)/.217)**2-((z-.20)/.13)**2)
+        socket=math.exp(-((abs(x)-.391)/.20)**2-((z-.012)/.174)**2)
+        return brow+bridge*(1-.94*socket)+jaw+(.07 if jindo else .087)*lips*math.exp(-((z+.44)/.16)**2)
     def head_width(z):
-        lower=max(0,(-z-.05)/.95)
-        return 1+cheek*math.exp(-((z+.20)/cheek_spread)**2)-.16*lower*lower
+        if jindo:
+            return 1+.066*math.exp(-((z+.145)/.275)**2)-.298*max(0,-z-.10)**1.4
+        return 1+.032*math.exp(-((z+.23)/.43)**2)+.058*z*z
     head=sphere('Body_material_3',(0,.015,cz),(sx,sy,sz),fur,body)
+    # Subdivide before shaping so the bridge and cheek contours survive the
+    # final voxel union without horizontal faceting on the white coat.
+    refine=head.modifiers.new('Muzzle contour','SUBSURF')
+    refine.levels=2
+    bpy.context.view_layer.objects.active=head
+    bpy.ops.object.modifier_apply(modifier=refine.name)
     for v in head.data.vertices:
         x,y,z=v.co
         v.co.x*=head_width(z)
-        if y<0:v.co.y-=muzzle(x,z)*(-y)**2
+        if y<0:v.co.y-=muzzle(x,z)*(-y)**1.32
     head.data.update()
     def analytical_front(x,z):
         zn=(z-cz)/sz
         xn=x/(sx*head_width(zn))
         yn=-math.sqrt(max(.001,1-xn*xn-zn*zn))
-        yn-=muzzle(xn,zn)*yn*yn
+        yn-=muzzle(xn,zn)*(-yn)**1.32
         return .015+sy*yn
 
     # Labrador: broad, short-haired pendulous ears. Jindo: triangular cones
@@ -232,11 +244,11 @@ def build_dog(root,jindo,helpers):
         vertices,faces=[],[];rows,sides=48,40
         def shape(t,side=side):
             if jindo:
-                center=Vector((side*(.64+.18*t+.04*math.sin(math.pi*t)),.12-.20*t,3.07+.88*t))
+                center=Vector((side*(.637+.084*t+.032*math.sin(math.pi*t)),.117-.322*t**1.42,3.07+.88*t))
                 # A single smooth taper avoids the former slope break near
                 # the tip, which read as a lumpy cone from the side.
-                w=.41*max(.000001,1-t)**.50
-                d=.35*max(.000001,1-t)**.58
+                w=.461*max(.000001,1-t)**.72
+                d=.344*max(.000001,1-t)**.61
                 # Bury the root inside the skull; a full-width open base made
                 # a straight seam visible in the side and rear silhouettes.
                 w*=.55+.45*min(1,t/.25)
@@ -245,16 +257,16 @@ def build_dog(root,jindo,helpers):
                 # A thin, folded pinna hangs from a buried upper attachment.
                 # Its lower flap sits in front of the cheek with a free edge,
                 # rather than swelling out of the entire side of the skull.
-                center=Vector((side*(.76+.43*math.sin(t*math.pi/2)**.70-.06*t**3),
-                    .04-.17*math.sin(t*math.pi/2)**.70+.035*t**4-.14*min(1,t/.28)**2,3.31-1.24*t))
-                w=.38*max(.00001,math.sin(math.pi*t))**.58*(.78+.22*t)+.10*math.exp(-(t/.09)**2)
-                d=.16*max(.00001,math.sin(math.pi*t))**.45+.11*math.exp(-(t/.16)**2)
+                center=Vector((side*(.775+.411*math.sin(t*math.pi/2)**.69-.12*t**2),
+                    -.012-.255*math.sin(t*math.pi/2)**.87-.12*t**4-.103*min(1,t/.30)**2,3.31-1.24*t))
+                w=.393*max(.00001,math.sin(math.pi*t))**.66*(.986-.216*t)+.10*math.exp(-(t/.09)**2)
+                d=.155*max(.00001,math.sin(math.pi*t))**.49+.11*math.exp(-(t/.16)**2)
             return center,w,d
         for j in range(rows+1):
             t=j/rows;center,w,d=shape(t)
             for i in range(sides):
                 a=math.tau*i/sides
-                sweep=0 if jindo else side*1.10*w*math.cos(a)
+                sweep=0 if jindo else side*1.24*w*math.cos(a)
                 vertices.append(tuple(center+Vector((w*math.cos(a),d*math.sin(a)+sweep,0))))
                 if j<rows:
                     q=j*sides+i;n=j*sides+(i+1)%sides
@@ -277,7 +289,7 @@ def build_dog(root,jindo,helpers):
                     v.co.y+=.055*math.exp(-((u+.35)/.28)**2)*math.sin(math.pi*t)**1.5
                     v.co.y+=.045*math.exp(-((t-.22)/.15)**2-((u+.40)/.50)**2)
         ears.append(ear);ear_profiles.append((label,shape))
-    sculpt_options={'voxel_size':.024,'smoothing':6,'ratio':.30} if jindo else {'voxel_size':.028,'smoothing':5,'ratio':.40}
+    sculpt_options={'voxel_size':.024,'smoothing':6,'ratio':.30} if jindo else {'voxel_size':.028,'smoothing':5,'ratio':.36}
     neck=sphere('Jindo short neck' if jindo else 'Rado covered neck',(0,.015,1.79),(.405 if jindo else .43,.33,.25),fur,body)
     regions,head_surface=join_head_regions([head,*ears,neck],fur,mesh,remove,**sculpt_options)
     head=regions[0]
@@ -289,8 +301,8 @@ def build_dog(root,jindo,helpers):
             inner=material('Jindo / ivory ear inset '+label,'DFDCD3',.70,.20)
             vertices,faces=[],[]
             for j in range(29):
-                t=.32+.52*j/28;center,w,d=shape(t)
-                iw=w*.52*max(.001,math.sin(math.pi*j/28))**.30
+                t=.27+.546*j/28;center,w,d=shape(t)
+                iw=w*.57*max(.001,math.sin(math.pi*j/28))**.30
                 for i in range(17):
                     x=center.x+iw*(2*i/16-1)
                     vertices.append((x,front(x,center.z)-.0015,center.z))
@@ -301,7 +313,7 @@ def build_dog(root,jindo,helpers):
             for loop in inset.data.loops:
                 index=loop.vertex_index;uv.data[loop.index].uv=((index%17)/16,(index//17)/28)
             colors=inset.data.color_attributes.new(name='EarBowl',type='FLOAT_COLOR',domain='POINT')
-            white_color,shallow,deep=rgba('FFFDF7'),rgba('E2DFD6'),rgba('BFB9AC')
+            white_color,shallow,deep=rgba('FFFDF7'),rgba('F2DDD0'),rgba('C79982')
             for index,color in enumerate(colors.data):
                 u=2*(index%17)/16-1;v=(index//17)/28
                 edge=min(1,max(0,(1-u*u)*4))*min(1,math.sin(math.pi*v)*5)
@@ -327,49 +339,37 @@ def build_dog(root,jindo,helpers):
             if other not in old_scenes:bpy.data.scenes.remove(other)
     for side,label in [(-1,'L'),(1,'R')]:
         eye=mesh('LabradorEye'+label,*_fox_eye,[ink])
-        eye_x=side*(.36 if jindo else .375);eye_z=2.68
-        eye.location=(eye_x,front(eye_x,eye_z)+.015,eye_z)
+        eye_x=side*(.377 if jindo else .406);eye_z=2.708 if jindo else 2.711
+        eye.location=(eye_x,front(eye_x,eye_z)+.010,eye_z)
         normal=head_surface.ray_cast(Vector((eye_x,-4,eye_z)),Vector((0,1,0)),8)[1]
         eye.rotation_mode='QUATERNION';eye.rotation_quaternion=Vector((0,-1,0)).rotation_difference(normal)
-        eye.scale=(.10404,.050,.1377);eye['sharedEyeSource']='fox_librarian.glb / Eye L'
+        if jindo:
+            eye.rotation_quaternion @= Quaternion((0,1,0),side*math.radians(12))
+        eye.scale=(.107,.050,.113 if jindo else .131);eye['sharedEyeSource']='fox_librarian.glb / Eye L'
     if not jindo:
-        frame=material('Rado / charcoal sunglasses frame','282922',.36,.30)
-        lens=material('Rado / smoked sunglasses lens','38403B',.23,.35)
-        rotation=Euler((math.radians(46),math.radians(8),math.radians(-8))).to_matrix()
-        origin=Vector((.02,-.51,3.33))
-        def mounting(x,y):return origin+rotation@Vector((x,y,0))
-        # The glasses are pushed up from the eyes: their lenses still face
-        # forward, tilted onto the forehead, and long temples reach the ears.
-        support=[]
-        for side in [-1,1]:
-            for ix in range(-5,6):
-                for iy in range(-4,5):
-                    if (ix/5)**2+(iy/4)**2>1:continue
-                    p=mounting(side*.39+.29*ix/5,.19*iy/4)
-                    hit=head_surface.ray_cast(Vector((p.x,-4,p.z)),Vector((0,1,0)),8)[0]
-                    if hit is not None:support.append(hit.y-p.y-.032)
-        origin.y+=min(support)
-        for side,label in [(-1,'L'),(1,'R')]:
-            points=[tuple(mounting(side*.39+.29*math.cos(i*math.tau/48),.19*math.sin(i*math.tau/48))) for i in range(49)]
-            rim=curve('Rado crown sunglass rim '+label,points,.022,frame,body);rim['avatarRemovable']=True
-            rim.data.resolution_u=2
-            vertices=[tuple(mounting(side*.39,0))]+[tuple(mounting(side*.39+.267*math.cos(i*math.tau/48),.167*math.sin(i*math.tau/48))) for i in range(48)]
-            pane=mesh('Rado crown sunglass lens '+label,vertices,[(0,i+1,(i+1)%48+1) for i in range(48)],[lens]);pane['avatarRemovable']=True
-            hinge=mounting(side*.665,.055)
-            points=[tuple(hinge)]
-            for y,z in [(-.30,3.39),(-.05,3.36),(.20,3.27),(.38,3.14),(.40,3.08)]:
-                hit=head_surface.ray_cast(Vector((side*4,y,z)),Vector((-side,0,0)),8)[0]
-                points.append(((hit.x if hit else side*.85)+side*.024,y,z))
-            arm=curve('Rado crown sunglass temple '+label,points,.019,frame,body);arm['avatarRemovable']=True
-            arm.data.resolution_u=6
-        bridge=curve('Rado crown sunglass bridge',[tuple(mounting(x,0)) for x in [-.10,-.05,0,.05,.10]],.02,frame,body);bridge['avatarRemovable']=True
-        root['crownEyewearFit']='pushed up from the eyes; forward-facing lenses and temples behind the ear roots'
-    nose=sphere('Body_material_14',(0,front(0,2.42)-.022,2.42),(.147,.071 if jindo else .080,.107),nose_mat,body)
-    for v in nose.data.vertices:v.co.x*=.87+.13*v.co.z
-    mouth_points=[(-.18,2.27),(-.09,2.25),(0,2.27),(.09,2.25),(.18,2.27)] if jindo else [(-.20,2.285),(-.12,2.255),(0,2.29),(.12,2.255),(.20,2.285)]
-    mouth=curve('Body_material_8',[(x,front(x,z)-.010,z) for x,z in mouth_points],.012,smile,body)
-    mouth.data.resolution_u=10
-    curve('Dog philtrum',[(0,front(0,z)-.013,z) for z in [2.32,2.29]],.011,smile,body)
+        from character_surface_details import fitted_rado_glasses
+        fitted_rado_glasses(root,body,head_surface,mesh,helpers)
+    nz=2.412 if jindo else 2.382
+    nose=sphere('Body_material_14',(0,front(0,nz)-.016,nz),
+                (.151,.084,.102) if jindo else (.192,.099,.123),nose_mat,body)
+    for v in nose.data.vertices:
+        x,y,z=v.co
+        # Round the edges of the nose leather, with a pair of recessed nares.
+        v.co.x*=.85+.18*z if jindo else .943+.118*z
+        if z>0:v.co.z*=1-.20*z
+        if y<0:
+            v.co.y+=.245*math.exp(-((abs(x)-.57)/.204)**2-((z-.028)/.26)**2)
+    # Follow the new muzzle in depth, with a defined central groove.
+    width=.194 if jindo else .256
+    mid=2.256 if jindo else 2.202
+    points=[]
+    for i in range(-10,11):
+        t=i/10
+        x=width*t;z=mid-(.032 if jindo else .044)*math.sin(math.pi*abs(t))+.019*t*t
+        points.append((x,front(x,z)-.007,z))
+    mouth=curve('Body_material_8',points,.011 if jindo else .014,smile,body)
+    mouth.data.resolution_u=2
+    curve('Dog philtrum',[(0,front(0,z)-.009,z) for z in [nz-.066,(nz+mid-.066)*.5,mid]],.010,smile,body)
 
     tailor_torso(shirt,jindo)
     shirt_surface=surface(shirt)
@@ -400,7 +400,7 @@ def build_dog(root,jindo,helpers):
     if not jindo:
         tail=bpy.data.objects['LabradorTail']
         for child in list(tail.children):remove(child)
-        soft_tail('Rado tapered otter tail',[(0,.47,.76),(.08,.72,.82),(.18,.97,.90),(.28,1.12,.99),(.33,1.18,1.04)],[.19,.20,.17,.11,.035],tail)
+        soft_tail('Rado tapered otter tail',[(0,.47,.76),(.098,.71,.80),(.27,.952,.861),(.465,1.128,.954),(.625,1.216,1.033)],[.214,.227,.184,.123,.055],tail)
         # Retain the unlettered red/cream scarf design as one continuous
         # padded ribbon, including the turn from the neck to the free end.
         remove(bpy.data.objects['Body_material_5']);remove(bpy.data.objects['Body_material_7'])
@@ -422,7 +422,7 @@ def build_dog(root,jindo,helpers):
     else:
         tail=bpy.data.objects['LabradorTail']
         for child in list(tail.children):remove(child)
-        soft_tail('Jindo curled tail',[(0,.47,.79),(.12,.88,1.04),(.24,1.04,1.32),(.18,1.10,1.58),(-.10,1.14,1.70),(-.35,1.15,1.57),(-.43,1.14,1.34),(-.32,1.12,1.23)],[.16,.17,.16,.15,.145,.135,.055,.025],tail)
+        soft_tail('Jindo curled tail',[(0,.47,.79),(.16,.86,1.028),(.295,1.042,1.36),(.192,1.086,1.668),(-.106,1.079,1.755),(-.36,1.05,1.574),(-.367,1.06,1.314),(-.18,1.077,1.223),(-.07,1.08,1.315)],[.168,.189,.193,.194,.18,.154,.117,.063,.02],tail)
         # A hollow, lowered fabric hood with an inner surface and folded rim.
         # Its center hangs down the upper back instead of forming a neck roll.
         hood_inner=fabric('Uniform / red fabric','Jindo / inner hood cotton','828580',.99)

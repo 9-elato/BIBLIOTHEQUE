@@ -97,7 +97,7 @@ export const REALMS={
  ],{bridge:[-10,10],spawn:[0,7.15,0]}),
  castle:island('오래된 성의 섬','망원경 너머의 성. 열쇠에는 비늘 모양 홈이 있다.','bridge','garden',[
   prop('key','성문 앞의 오래된 열쇠','key',[-3.53,-2.42],[-2.11,-2.42],{token:'key',r:.86}),
-  prop('hatchling','작은 용 루미','hatchling',[2.39,-2.42],[1.46,-1.68],{r:.75})
+  prop('hatchling','작은 용 루미','hatchling',[1.81,-1.87],[.9,-1.15],{r:.75})
  ]),
  garden:island('꽃과 폭포의 섬','거꾸로 솟는 샘의 물방울에 꽃이 핀다.','castle','lens',[
   prop('lily','연못의 별수련','pond',[-3,-1.3],[-1.08,-1.3],{token:'lily',r:1.56}),

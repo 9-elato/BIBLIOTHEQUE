@@ -15,7 +15,7 @@ export function prepareFoxAvatar(scene,character='fox'){
   o.castShadow=!o.userData.rabbitFur&&!o.userData.rabbitSunglassLens
   const sources=Array.isArray(o.material)?o.material:[o.material]
   const refined=sources.map(source=>{
-   const kind=/frames/i.test(source.name)?'metal':/black|Espresso|smile|nose/i.test(source.name)?'leather':'fur'
+   const kind=/frames|hinges/i.test(source.name)?'metal':/black|Espresso|smile|nose/i.test(source.name)?'leather':'fur'
    const key=o.name.startsWith('Eye')?'shared-eye':source
    if(!materials.has(key)){
     // Keep the rabbit's smooth matte coat free of grain and sharp sheen.

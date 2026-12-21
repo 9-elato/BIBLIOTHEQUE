@@ -17,9 +17,9 @@ function CirclingDragon({ride}){
   // parked by the keeper, ready for the visitor to step down at any time.
   if(ride){
    const point=(x,z)=>[-x*Math.cos(a)+z*Math.sin(a),x*Math.sin(a)+z*Math.cos(a)]
-   const [x,z]=point(18,-2.1),[u,v]=point(11,10)
-   camera.position.set(x,SKY_LEVEL+y+6.44+Math.sin(t*.89)*.42,z)
-   camera.lookAt(u,SKY_LEVEL+y-2.35,v)
+   const [x,z]=point(18,-3.8),[u,v]=point(14,12)
+   camera.position.set(x,SKY_LEVEL+y+8.15+Math.sin(t*.89)*.42,z)
+   camera.lookAt(u,SKY_LEVEL+y+3.12,v)
   }
  })
  return <group ref={pivot}><group position={[-18,0,0]} rotation={[.17,0,-.27]}><Dragon flying/></group></group>
@@ -40,9 +40,9 @@ export default function Valley({season,weather,dragonFlight}){
  <Star p={[k*5.82,2.56,-3.05]} r={.22}/>
  {[0,1,2].map(i=><Post key={i} p={[k*(3.23+i*.49),.56,-8.12+i*.22]} r={.013} b={.46} h={1.7+i*.42} rot={[0,0,k*(i-1)*.31]} n={5} c="#9281e8" m="lit"/>)}
  <Rock p={[k*7.36,2,-6.97]} s={[2.7,5.92,4]} c="#383648"/>
- {Array.from({length:8},(_,i)=><Post key={i} p={[k*(2.15+i*.52),5.32,-4.56+Math.cos(i)]} h={1.45+i%4*.51} r={.48} b={.04} n={6} c="#555563"/>)}
+ {Array.from({length:8},(_,i)=><Post key={i} p={[k*(2.15+i*.52),6.57,-4.56+Math.cos(i)]} h={1.45+i%4*.51} r={.48} b={.04} n={6} c="#555563"/>)}
  </group>)}
- <Rock p={[0,6.79,-8.18]} s={[10,2.4,5.9]} c="#454453"/>
+ <Rock p={[0,8.04,-8.18]} s={[10,2.4,5.9]} c="#454453"/>
  <Ball p={[-8.43,0,.41]} r={1} s={[3.62,.12,4.78]} c="#418588"/>
  {Array.from({length:16},(_,i)=><Rock key={i} p={[Math.sin(i*1.3)*.41,-.023,9.26-.86*i]} s={[1.45,.09,.55]} c={i%2?'#8d887e':'#777875'}/>)}
  </StaticBatch>
