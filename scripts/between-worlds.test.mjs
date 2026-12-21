@@ -70,7 +70,7 @@ test('all first-floor interaction targets support point-and-click and the physic
  fresh();observe(...Object.keys(finds))
  const from={bell:'estate',glass:'vestibule',folio:'main',spine:'stacks',sea:'veranda',scallop:'beach',bottle:'beach',skim:'beach',drawer:'secret',notes:'secret',tea:'secret',arrow:'station',timetable:'station',brick:'station'}
  for(const p of STOPS){
-  const origin=start(p.room||from[p.id]||p.back||'court')
+  const origin=start(p.shore?'beach':p.room||from[p.id]||p.back||'court')
   assert.equal(walkHeight(p.x,p.z,p.level,world),p.level,p.id)
   assert.equal(interaction(p)?.station,p.id,p.id)
   const route=findClickPath(origin,p,world)

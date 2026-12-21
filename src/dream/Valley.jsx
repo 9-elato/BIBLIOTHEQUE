@@ -1,30 +1,11 @@
-import React,{useRef} from 'react'
-import {useFrame} from '@react-three/fiber'
+import React from 'react'
 import StaticBatch from '../StaticBatch.jsx'
-import {Dragon} from './Guardians.jsx'
+import DragonFlight from './DragonFlight.jsx'
 import {Land,Rock} from './Islands.jsx'
 import {Waterfall,Tree} from './Garden.jsx'
-import {SKY_LEVEL} from './atlas.js'
 import {Ball,Post,Ring,Star,Sparkles,gold} from './Workshop.jsx'
 
-function CirclingDragon({ride}){
- const pivot=useRef()
- useFrame(({clock,camera})=>{
-  const t=clock.elapsedTime,a=t*.17,y=18+Math.sin(t*.72)*1.65
-  pivot.current.rotation.y=a
-  pivot.current.position.y=y
-  // A fixed saddle view tracks the animated dragon. Keep the walking pose
-  // parked by the keeper, ready for the visitor to step down at any time.
-  if(ride){
-   const point=(x,z)=>[-x*Math.cos(a)+z*Math.sin(a),x*Math.sin(a)+z*Math.cos(a)]
-   const [x,z]=point(18,-3.8),[u,v]=point(14,12)
-   camera.position.set(x,SKY_LEVEL+y+8.15+Math.sin(t*.89)*.42,z)
-   camera.lookAt(u,SKY_LEVEL+y+3.12,v)
-  }
- })
- return <group ref={pivot}><group position={[-18,0,0]} rotation={[.17,0,-.27]}><Dragon flying/></group></group>
-}
-export default function Valley({season,weather,dragonFlight}){
+export default function Valley({season,weather,dragonFlight,saddle}){
  return <>
  <StaticBatch revision={season+weather}>
  <Land r={13} c="#52665d"/>
@@ -47,7 +28,7 @@ export default function Valley({season,weather,dragonFlight}){
  {Array.from({length:16},(_,i)=><Rock key={i} p={[Math.sin(i*1.3)*.41,-.023,9.26-.86*i]} s={[1.45,.09,.55]} c={i%2?'#8d887e':'#777875'}/>)}
  </StaticBatch>
  <Waterfall p={[-10.79,6.7,.36]} h={6.7}/>
- <CirclingDragon ride={dragonFlight}/>
+ <DragonFlight saddle={saddle} ride={dragonFlight}/>
  <pointLight position={[2,3,-5]} intensity={36} distance={11} color="#ffa75b"/>
  <Sparkles p={[0,2.17,-6.31]} span={[10,4.2,5]} count={100} color="#ffa969"/>
  </>

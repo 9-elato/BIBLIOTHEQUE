@@ -8,7 +8,7 @@ import {BookOpen,Feather,X,ArrowUpRight,Flower2,NotebookPen} from 'lucide-react'
 import {PLANTS,artsSnapshot,subscribeArts} from '../arts/collection.js'
 
 import {perfumes} from '../scentCollection.js'
-import {SEA_ZONES} from '../seaWalk.js'
+import {SEA_ZONES,SHORE_STOPS} from '../seaWalk.js'
 import {BOTANY,byId,WORLDS,TRAINS,twinSea,present,originOf,STAND_X,STAND_Z} from './plan.js'
 import {categories,dated,previousDay,finds,teas,china,observe,cross,journal,subscribeJournal,writeJournal,shelfEcho} from './journal.js'
 import './between.css'
@@ -153,6 +153,7 @@ export default function BetweenPanel({playerNear,id,zone,time,weather,books,jump
  <section className="bw-journal" role="dialog" aria-modal="true" aria-label={title}><SheetHandle/>
   <header><div><small>THE HOUSE BETWEEN WORLDS</small><h2>{title}</h2></div><button onClick={close} aria-label="닫기"><X size={21}/></button></header>
   {d.error&&<p role="alert">{d.error}</p>}
+  {(guide&&SEA_ZONES.includes(zone)||id==='sea')&&<div className="bw-actions">{SHORE_STOPS.map(stop=><button key={stop.id} onClick={()=>jump(stop.id)}>{({rowboat:'나룻배',camp:'텐트',camper:'캠핑카'})[stop.id]} 앞까지</button>)}</div>}
   {guide&&<div className="bw-actions">{leave}{zone==='향과 차의 방'&&<button onClick={()=>open('between:tea')}>찻상 차리기</button>}{zone==='정거장 대합실'&&<button onClick={()=>open('between:timetable')}>시간표</button>}</div>}
   {study&&<><div className="bw-actions"><button onClick={()=>customize(!custom)} aria-pressed={custom}>책상 주변 꾸미기</button><button onClick={records}>개인 기록 열기</button></div>
     {custom&&warning&&<p role="alert">{warning}</p>}

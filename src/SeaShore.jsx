@@ -1,3 +1,4 @@
+import {seaSwell} from './oceanGeometry.js'
 import React,{useEffect,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {B,Hoop,Orb,Rod,seq,ivory} from './arts/Decor.jsx'
@@ -57,7 +58,7 @@ function SkippingStone(){
    r.visible=a>0&&a<1.24
    if(r.visible){
     const x=r.position.x,z=r.position.z,time=clock.elapsedTime
-    r.position.y=SEA_LEVEL+.047+Math.sin(x*.22+z*.38-time*.65)*.12+Math.sin(-x*.51+z*.19-time*.91)*.055
+    r.position.y=SEA_LEVEL+.047+seaSwell(x,z,time)
     r.scale.setScalar(.12+a*(1.22-k*.086))
     r.material.opacity=.87*(1-a/1.24)
    }

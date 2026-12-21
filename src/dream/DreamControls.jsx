@@ -1,11 +1,11 @@
 import React,{useEffect,useState,useSyncExternalStore} from 'react'
-import {subscribeDream,dreamSnapshot,loadDream,crossing,chartReturn,saveDream,brightNight,collect,passage} from './discoveries.js'
+import {subscribeDream,dreamSnapshot,loadDream,FLIGHT_REALMS,flightLanding,crossing,chartReturn,saveDream,brightNight,collect,passage} from './discoveries.js'
 import {drinkRecipe,drinkSnapshot,holdDrink} from '../cafeDrink.js'
 import {REALMS} from './atlas.js'
 import './dream.css'
 
 export const useDream=()=>useSyncExternalStore(subscribeDream,dreamSnapshot)
-export function useDreamPassage({teleport,setTeleport,setExperience,setMode,stopJoy}){
+export function useDreamPassage({teleport,experience,setTeleport,setExperience,setMode,stopJoy}){
  const [pending,travel]=useState(null)
  useEffect(()=>{
   const refresh=()=>loadDream()
@@ -15,6 +15,11 @@ export function useDreamPassage({teleport,setTeleport,setExperience,setMode,stop
  },[])
  useEffect(()=>{
   if(!pending)return
+  if(pending.id==='flight'&&experience!=='dream:flight'){travel(null);return}
+  if(pending.arriving){
+   const timer=setTimeout(()=>{travel(null);setExperience(null)},2600)
+   return()=>clearTimeout(timer)
+  }
   passage.opening=pending.id
   let cancelled=false
   const {dest}=pending
@@ -22,16 +27,16 @@ export function useDreamPassage({teleport,setTeleport,setExperience,setMode,stop
   // leaves the visitor at the original door with the route still available.
   const ready=dest.realm?import('./DreamStage.jsx').then(m=>m.loadScene(dest.realm)):Promise.resolve()
   let finish
-  const animation=new Promise(resolve=>{finish=setTimeout(resolve,650)})
+  const animation=new Promise(resolve=>{finish=setTimeout(resolve,pending.id==='flight'?2400:650)})
   Promise.all([ready,animation]).then(()=>{
    if(cancelled)return
    const s=dreamSnapshot()
    if(dest.realm)saveDream({visited:[...s.visited,dest.realm],bridge:!!s.bridge||dest.realm==='bridge'})
    setTeleport(t=>({...dest,seq:t.seq+1}))
-   travel(null)
+   travel(pending.id==='flight'?{...pending,arriving:true,started:performance.now()}:null)
   },()=>{if(!cancelled){travel(null);setExperience('dream:retry')}})
   return()=>{cancelled=true;clearTimeout(finish);passage.opening=null}
- },[pending,setTeleport,setExperience])
+ },[pending,setTeleport,setExperience,experience])
  function enter(id,to){
   const dest=crossing(teleport.realm,id,to,teleport.origin)
   if(!dest||pending)return
@@ -42,7 +47,28 @@ export function useDreamPassage({teleport,setTeleport,setExperience,setMode,stop
   if(!dest||pending)return
   stopJoy();setExperience(null);setMode('third');travel({id:'chart',dest})
  }
- return {enter,revisit,cancel:()=>travel(null),transition:pending&&<div role="status" className="dream-crossing">✧　{REALMS[pending.dest.realm]?.name||'다락으로 돌아가는 길'}</div>}
+ function flyTo(to){
+  const dest=flightLanding(teleport.realm,to,teleport.origin)
+  if(dest&&!pending)travel({id:'flight',dest,started:performance.now()})
+ }
+ const flight=pending?.id==='flight'?pending:null
+ return {enter,revisit,flyTo,flight,cancel:()=>travel(null),transition:pending&&!flight&&<div role="status" className="dream-crossing">✧　{REALMS[pending.dest.realm]?.name||'다락으로 돌아가는 길'}</div>}
+}
+export function FlightControls({realm,dream,land}){
+ const {flight,flyTo,cancel}=dream
+ useEffect(()=>{
+  const back=e=>{if(e.key==='Escape'){cancel();land()}}
+  window.addEventListener('keydown',back)
+  return()=>window.removeEventListener('keydown',back)
+ },[cancel,land])
+ return <div className="dream-flight">
+  {flight?<span role="status">{REALMS[flight.dest.realm].name} {flight.arriving?'착륙 중':'비행 중'}</span>:
+  <select aria-label="비행 목적지" value="" onChange={e=>flyTo(e.target.value)}>
+   <option disabled value="">다른 섬으로 비행</option>
+   {FLIGHT_REALMS.filter(id=>id!==realm).map(id=><option key={id} value={id}>{REALMS[id].name}</option>)}
+  </select>}
+  <button onClick={()=>{cancel();land()}}>{flight&&!flight.arriving?'비행 취소':'여기 내리기'}</button>
+ </div>
 }
 export function DreamBed({status,time,weather,onTime,onWeather,setMode}){
  const s=useDream(),[sleeping,sleep]=useState(false)

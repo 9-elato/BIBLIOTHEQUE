@@ -49,6 +49,10 @@ for(const [character,file] of [['labrador','labrador_arsenal'],['fox','fox_libra
   assert.equal(quilt.attributes.position.count,bed.attributes.position.count)
   assert.ok(quilt.boundingBox.max.x>bed.boundingBox.max.x+.10)
   assert.ok(quilt.boundingBox.min.y<bed.boundingBox.min.y-.21)
+  const hem=quilt.attributes.position
+  let bottom=Infinity
+  for(let i=0;i<hem.count;i++)if(hem.getY(i)<-.45&&Math.abs(hem.getX(i))<.18)bottom=Math.min(bottom,hem.getZ(i))
+  assert.ok(bottom<-.24,character+' blanket closes over the toes')
   for(const style of ['bed','lying','study','cloud','roof']){
    const fit=style==='bed'?bed:style==='lying'?quilt:fitCinemaBlanket(scene,new Matrix4(),character,style)
    cloth.geometry=fit

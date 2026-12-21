@@ -1,4 +1,6 @@
 import {WORLDS,BETWEEN_SEATS,STAND_X,STAND_Z} from './between/plan.js'
+import {CINEMA_LOCAL_CHAIRS} from './cafeExpansion.js'
+import {CINEMA_ROOM} from './cinemaRoomLayout.js'
 import {journal} from './between/journal.js'
 import {ART_SEATS,ART_SOLIDS,ROOMS,inBounds,LOFT,TABLE_POSITIONS,station} from './arts/plan.js'
 import {artsSnapshot} from './arts/collection.js'
@@ -79,7 +81,7 @@ export function roomFurniture(room,stackLayout={}){
  if(id==='arcade'&&name==='온실 회랑')return furniture(room.space,[item('arcade-seat','sofa',12.8,-7.99,2.24,.8,{seats:2})])
  const shop=ALLEY_SHOPS.find(s=>s.id===id)
  if(shop)return furniture(shopBounds(shop),shopFixtures(shop).map(f=>{const [x,z]=shopPoint(shop,f.x,f.z);return item(shop.id+'-'+f.id,f.type,x,z,f.w,f.d,{turn:shop.turn})}),[.08,.08,.22,.06])
- if(name==='북카페 영화관')return furniture([-34,-16,32,43],[item('cinema-screen','screen',-25,33,8,.35),...[-29,-24,-19].flatMap((x,i)=>[36,40].map(z=>item('cinema-'+i+'-'+z,'sofa',x,z,1.4,1.8,{seats:1})))])
+ if(name==='북카페 영화관')return furniture([-34,-16,CINEMA_ROOM.back,CINEMA_ROOM.front],[item('cinema-screen','screen',-23,CINEMA_ROOM.screen,CINEMA_ROOM.screenWidth,.35),...CINEMA_LOCAL_CHAIRS.map(([x,z],i)=>item('cinema-'+i,'sofa',x,z,1.6,2.3,{seats:1,turn:Math.PI}))])
  if(name==='북카페 테라스')return furniture([-16,-12.8,15,31],[17.2,28.1].map(z=>item('cafe-terrace-'+z,'sofa',-14.9,z,.77,2.5,{seats:2,turn:Math.PI/2})))
  if(id==='lounge')return furniture([-20.5,-7.15,-6.6,6.6],[
   item('lounge-rug','rug',-13.66,-.25,7,7.2),item('lounge-fireplace','fireplace',-13.8,-5.9,4.3,1.4),

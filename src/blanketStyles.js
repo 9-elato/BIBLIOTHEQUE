@@ -23,7 +23,7 @@ export const BLANKETS={
  attic:cut('#818251','velvet',.018,.019,.14,.069),
  cushion:cut('#cca777','knit',.036,.023,.12,.103),
  bed:cut('#3f527a','plush',.098,.032,.164,.129),
- lying:cut('#3f527a','plush',.231,.032,.42,.262),
+ lying:cut('#3f527a','plush',.252,.032,.51,.262),
  roof:cut('#a07151','knit',.069,.03,.188,.117),
  terrace:cut('#5d638b','knit',.089,.027,.192,.124),
  cloud:cut('#c1bbdb','plush',.075,.034,.177,.121),

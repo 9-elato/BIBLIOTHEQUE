@@ -25,7 +25,7 @@ export function CinemaRoomShell(){
 }
 export default function CafeCinema({config,Sign}){
  const open=useContext(CafeSignContext)
- const stars=useMemo(()=>new Float32Array(Array.from({length:50},(_,i)=>[-30+(i*73%137)/137*13,6.3,22.5+(i*37%113)/113*7.5]).flat()),[])
+ const stars=useMemo(()=>new Float32Array(Array.from({length:78},(_,i)=>[-33+(i*73%137)/137*16,6.3,22.5+(i*37%113)/113*(CINEMA_ROOM.front-23)]).flat()),[])
  return <group position={[0,0,22.25]} scale={[1,1,.65]}>
  {Sign&&<Sign action="cafe-posters" text={'CINEMA · 상영표\n'+config.filmTitle+'\n'+upcomingScreenings(config.startTime)[0]+' · '+(config.startTime||'시작 시각 미정')+'\n클릭하여 상영 안내'} position={[-30,3,21.64]} rotation={[0,Math.PI,0]} size={[1.7,1.3]} dark compact/>}
  <Text position={[-23,5.8,21.64]} rotation={[0,Math.PI,0]} fontSize={.24} color="#f2e3ca">커튼을 열고 입장하세요</Text>
@@ -35,13 +35,20 @@ export default function CafeCinema({config,Sign}){
  <CinemaCurtain/>
  <CinemaLobbyDetails onPrepare={open}/>
  {cafeFilmPosters(config).slice(0,6).map(({url,title},i)=><group key={url} position={[-27.4+i*2,4.65,15.12]} scale={[1/CAFE_SCALE,1,1]}><CinemaPoster url={url} title={title} onOpen={open}/></group>)}
- <B p={[-23,3.25,CINEMA_ROOM.screen+.1]} s={[6.4,3.72,.12]} c="#111111"/>
+ <B p={[-23,3.25,CINEMA_ROOM.screen+.1]} s={[CINEMA_ROOM.screenWidth+.36,CINEMA_ROOM.screenWidth*9/16+.36,.12]} c="#111111"/>
+ {[-1,1].map(side=><group key={side}>
+  {[23.1,26.8,32.3,37.83].map(z=><group key={z} position={[-25+side*8.86,3.14,z]}>
+   <B s={[.09,5.34,1.72]} c="#493c3a"/>
+   <B p={[-side*.055,0,0]} s={[.024,5.34,.046]} c="#b79661"/>
+  </group>)}
+  <B p={[-25+side*8.77,.33,30.6]} s={[.15,.11,16.5]} c="#9b815b"/>
+ </group>)}
  <CafeCinemaScreen config={config}/><CinemaSpeakers/>
  {CINEMA_LOCAL_CHAIRS.map(([x,z,y],i)=><group key={i} position={[x,y,z]} scale={[1/CAFE_SCALE,1,1/(CAFE_SCALE*.65)]}>
  <CinemaRecliner id={`cinema-recliner-${i}`}/>
  </group>)}
  <mesh receiveShadow><bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array([-33.6,0,22.2,-16.4,0,22.2,-33.6,.36,23,-16.4,0,22.2,-16.4,.36,23,-33.6,.36,23,-33.6,.36,23,-16.4,.36,23,-33.6,.36,27,-16.4,.36,23,-16.4,.36,27,-33.6,.36,27,-33.6,.36,27,-16.4,.36,27,-33.6,0,27.8,-16.4,.36,27,-16.4,0,27.8,-33.6,0,27.8]),3]}/><bufferAttribute attach="attributes-normal" args={[new Float32Array(Array.from({length:18},()=>[0,1,0]).flat()),3]}/></bufferGeometry><meshStandardMaterial color="#66564b" roughness={1} side={2}/></mesh>
  <points userData={{noCameraCollision:true}}><bufferGeometry><bufferAttribute attach="attributes-position" args={[stars,3]}/></bufferGeometry><pointsMaterial color="#f1d8a5" size={.035} sizeAttenuation depthWrite={false}/></points>
- {[-30.8,-16.5].map(x=><mesh key={x} position={[x,.025,26.4]} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><BlenderPropGeometry kind="plane" args={[.035,8.1]}/><meshBasicMaterial color="#bd965b"/></mesh>)}
+ {[-30.8,-16.5].map(x=><mesh key={x} position={[x,.025,33.35]} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><BlenderPropGeometry kind="plane" args={[.035,10.75]}/><meshBasicMaterial color="#bd965b"/></mesh>)}
  </group>
 }

@@ -1,3 +1,4 @@
+import {daybedHeight,DAYBED_QUILT_TOP} from './daybedContact.js'
 import {BLANKETS} from './blanketStyles.js'
 import {isFoxFamily,isDogFamily,isGhostFamily} from './avatarCharacters.js'
 import {BufferGeometry,Float32BufferAttribute,Matrix4,Vector3} from 'three'
@@ -5,11 +6,15 @@ import {clothThickness} from './clothThickness.js'
 import bookbarQuilt from './generated/bookbarQuilt.json' with {type:'json'}
 // Fit once in avatar space. Conservatively rasterize the body's front surface;
 // the fitted cloth follows the same recline transform as the body afterwards.
-export function fitCinemaBlanket(model,inverse,character,profile='cinema'){
+export function fitCinemaBlanket(model,inverse,character,profile='cinema',seatProfile=profile){
  const padded=profile==='bookbar',lying=profile==='lying',cut=BLANKETS[profile]||BLANKETS.cinema
  const nx=padded?bookbarQuilt.nx:24,ny=padded?bookbarQuilt.ny:18
  const half=(isGhostFamily(character)?.65:isFoxFamily(character)?.53:.57)+cut.width
  const top=profile==='cinema-snack'?.32:isDogFamily(character)?.67:padded&&isGhostFamily(character)?.56:.61,bottom=-cut.depth
+ // Below the toes, roll the edge down to the support instead of leaving
+ // an open arch at the foot of the bed. Z is height once the body reclines.
+ const support=lying?(seatProfile==='bed'?daybedHeight(Math.PI/2,character)-DAYBED_QUILT_TOP:
+  isGhostFamily(character)?.52:isDogFamily(character)?.387:.43):0
  const z=new Float32Array((nx+1)*(ny+1)),positions=[],indices=[],uv=[]
  // Anchor the centre over the knees and let the edges hang. The mattress
  // supports the long sleeping quilt once the body turns horizontal.
@@ -45,7 +50,11 @@ export function fitCinemaBlanket(model,inverse,character,profile='cinema'){
   // On the fireplace sofas, drape in front of the rolled arms, not through them.
   const edge=Math.abs(i*2/nx-1)
   const fold=padded?bookbarQuilt.folds[j*(nx+1)+i]:(.008+cut.fall*.143*edge)*Math.sin(i*1.6+j*.3)**2
-  positions.push(-half+2*half*i/nx,top-(top-bottom)*j/ny,Math.max(profile==='lounge'||padded?.42:0,front+(padded?.075:.05)+fold))
+  const y=top-(top-bottom)*j/ny
+  const tuck=lying?Math.max(0,Math.min(1,(-y-.12)/(cut.depth-.12))):0
+  const drape=Math.max(profile==='lounge'||padded?.42:0,front+(padded?.075:.05)+fold)
+  const close=tuck*tuck*(3-2*tuck)
+  positions.push(-half+2*half*i/nx,y,drape*(1-close)+(.025-support)*close)
   uv.push(i/nx,j/ny)
   if(i<nx&&j<ny){const a=j*(nx+1)+i;indices.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}
  }

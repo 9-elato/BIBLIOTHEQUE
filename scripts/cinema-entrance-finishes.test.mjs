@@ -24,16 +24,17 @@ test('actual interior entrance returns block scenery rays without relying on cul
   for(const x of [-1,0,1])assert.ok(hits([x,5.9,10.9],[0,0,1],1).length,'lintel must close upper gap')
   assert.equal(hits([0,1.5,10.9],[0,0,1],1).length,0,'the working door opening stays clear')
   await mounted.dispose();mounted=await mountBookcase(CinemaRoomShell,{})
-  for(const z of [22.5,28,31,33.9])for(const side of [-1,1])assert.ok(hits([-25,3,z],[side,0,0],9.2).length,'side wall extends to new screen')
-  for(const x of [-32,-25,-18]){assert.ok(hits([x,3,33],[0,0,1],1.6).length,'new end wall');assert.ok(hits([x,3,33],[0,1,0],4).length,'ceiling meets new end');assert.ok(hits([x,1,33],[0,-1,0],1.2).length,'floor reaches new end')}
+  for(const z of [22.5,28,31,33.9,CINEMA_ROOM.front-.6])for(const side of [-1,1])assert.ok(hits([-25,3,z],[side,0,0],9.2).length,'side wall extends to new screen')
+  for(const x of [-32,-25,-18]){assert.ok(hits([x,3,CINEMA_ROOM.front-1],[0,0,1],1.6).length,'new end wall');assert.ok(hits([x,3,CINEMA_ROOM.front-1],[0,1,0],4).length,'ceiling meets new end');assert.ok(hits([x,1,CINEMA_ROOM.front-1],[0,-1,0],1.2).length,'floor reaches new end')}
   await mounted.dispose();mounted=await mountBookcase(CinemaSpeakers,{})
+  assert.equal(CINEMA_SPEAKERS.length,10)
   for(const spec of CINEMA_SPEAKERS){const node=mounted.scene.getObjectByName(spec.id);assert.ok(node);const box=new THREE.Box3().setFromObject(node);assert.ok(box.min.y>3&&box.max.y<6.3);assert.ok(box.min.x>=-34.1&&box.max.x<=-15.9&&box.max.z<=CINEMA_ROOM.front+.05,'speaker stays inside shell')}
  }finally{await mounted?.dispose();await rm(dir,{recursive:true,force:true})}
 })
 
 test('expanded screen aisle is reachable, shell blocks walking and front row has generous reclined clearance',()=>{
  const screenZ=cafeZ(cinemaZ(CINEMA_ROOM.screen+17))
- for(const seat of CINEMA_CHAIRS.slice(0,2))assert.ok(screenZ-seat.z-1.32>2.8,'at least 2.8m from extended footrest to screen')
+ for(const seat of CINEMA_CHAIRS.slice(0,2))assert.ok(screenZ-seat.z-1.32>6.2,'at least 6.2m from extended footrest to screen')
  cinemaCurtain.clear=true
  try{
   const start={x:cafeX(-23),z:cafeZ(cinemaZ(37.5)),level:0},target={x:cafeX(-23),z:screenZ-.8,level:0}

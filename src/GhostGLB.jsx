@@ -1,8 +1,8 @@
 import {avatarActionState,heldProps} from './avatarActionState.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import AvatarCafeAccessories from './AvatarCafeAccessories'
-import {useSyncExternalStore} from 'react'
-import {subscribeDrink,drinkSnapshot} from './cafeDrink'
+import {useCarriedDrink} from './useCarriedItem.js'
+import {companionMotion,liftProgress} from './companionMotion.js'
 import {bookDimensions} from './bookAppearance'
 import {BookCoverMesh} from './BookCover'
 import React,{useMemo,useRef,useEffect,useState} from 'react'
@@ -35,14 +35,14 @@ function BookMotion({book,pose,drink,model,character,returning,onReturned}){
   if(returning&&opened.current<=0){root.current.visible=false;onReturned();return}
   if(!root.current.visible)return
   const sit=pose?.current?.amount||0,t=clock.elapsedTime
-  opened.current=MathUtils.clamp(opened.current+Math.min(dt,.09)*(returning?-3.3:2.7),0,1)
-  const open=MathUtils.smoothstep(opened.current,0,1)
-  root.current.scale.setScalar(.68+.32*open)
+  opened.current=liftProgress(opened.current,!returning,dt,companionMotion(character))
+  const lift=MathUtils.smoothstep(opened.current,0,.86),open=MathUtils.smoothstep(opened.current,.23,1)
+  root.current.scale.setScalar(.96+.04*lift)
   root.current.parent.updateWorldMatrix(true,false)
   contact.inverse.copy(root.current.parent.matrixWorld).invert()
   avatarMouthPoint(model,character,contact.inverse,contact.mouth,contact.probe)
-  root.current.position.set(0,contact.mouth.y-.33+Math.sin(t*1.2)*.012-(1-open)*.30,contact.mouth.z+.14+sit*.09+(1-open)*.12)
-  root.current.rotation.set(.15+.43*sit,Math.PI,.012*Math.sin(t*.7))
+  root.current.position.set(0,contact.mouth.y-.33+Math.sin(t*1.2)*.012-(1-lift)*.34,contact.mouth.z+.14+sit*.09+.08*Math.sin(lift*Math.PI))
+  root.current.rotation.set(.15+.43*sit+.42*(1-lift),Math.PI,.012*Math.sin(t*.7))
   // Pivot each cover around the spine. The paws follow the outer edges.
   const fold=(1-open)*.98+.12
   left.current.position.set(-.18*Math.cos(fold),0,-.18*Math.sin(fold))
@@ -66,7 +66,7 @@ function BookMotion({book,pose,drink,model,character,returning,onReturned}){
 }
 
 export default function GhostGLB({moving,book=null,pose,player,character='ghost'}){
- const drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
+ const carry=useCarriedDrink(),drink=carry.item,style=companionMotion(character)
  const {scene}=useLibraryModel(import.meta.env.BASE_URL+characterProfile(character).model)
  const model=useMemo(()=>{
   const copy=scene.clone(true),bounds=new Box3().setFromObject(copy)
@@ -96,14 +96,16 @@ export default function GhostGLB({moving,book=null,pose,player,character='ghost'
   model.sheet?.material.dispose()
   model.eyes.forEach(({object})=>object.material.dispose())
  },[model])
- const root=useRef(),body=useRef(),lastAmount=useRef(-1),reading=useRef(0)
+ const root=useRef(),body=useRef(),lastAmount=useRef(-1),reading=useRef(0),glide=useRef(0)
  useFrame(({clock},dt)=>{
   if(!root.current)return
   const t=clock.elapsedTime,amount=pose?.current?.amount||0
   const step=pose?.current?.arts?.step||0
+  glide.current=MathUtils.damp(glide.current,moving?.current&&!amount?1:0,7,dt)
+  const drift=glide.current*Math.sin(t*style.pace)
   reading.current=MathUtils.damp(reading.current,book&&!book.isKey&&avatarActionState(pose?.current).carry?1:0,5,dt)
-  root.current.position.y=.14*(1-amount)+.015*amount+.052*step*step+Math.sin(t*1.8)*(.045*(1-amount)+.008*amount)
-  root.current.rotation.z=.012*Math.sin(t*1.3)*(1-amount*.8)+.045*step
+  root.current.position.y=.14*(1-amount)+.015*amount+style.bounce*drift+.052*step*step*style.flair+Math.sin(t*1.8)*(.045*(1-amount)+.008*amount)
+  root.current.rotation.z=.012*Math.sin(t*1.3)*(1-amount*.8)+.045*step*style.flair+.025*drift
   body.current.rotation.x=amount*(.035+.07*reading.current)
   if(model.original&&Math.abs(lastAmount.current-amount)>.001){
    const array=model.sheet.geometry.attributes.position.array,source=model.original
@@ -124,6 +126,6 @@ export default function GhostGLB({moving,book=null,pose,player,character='ghost'
   model.eyes.forEach(({object,scale})=>{object.scale.y=scale*blink*(1-.85*avatarActionState(pose?.current).eyeRest)})
  },-2)
  return <group ref={root} rotation={[0,Math.PI,0]}>
-  <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character={character} player={player} pose={pose} book={book}/><FloatingBook book={book} pose={pose} drink={drink} model={model.copy} character={character}/></group>
+  <group ref={body}><primitive object={model.copy}/><AvatarCafeAccessories carry={carry} model={model.copy} character={character} player={player} pose={pose} book={book}/><FloatingBook book={book} pose={pose} drink={drink} model={model.copy} character={character}/></group>
  </group>
 }

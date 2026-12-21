@@ -29,7 +29,7 @@ export function Wizard(){
 export function Dragon({small=false,flying=false,player,item}){
  const {scene}=useLibraryModel(import.meta.env.BASE_URL+'models/valley_guardian.glb')
  const rig=useMemo(()=>prepareGuardian(scene,small,flying),[scene,small,flying])
- useFrame(({clock},dt)=>animateGuardian(rig,clock.elapsedTime,dt,player?.current,item))
+ useFrame(({clock},dt)=>animateGuardian(rig,clock.elapsedTime,dt,player?.current,item),flying?-3.2:0)
  return <group scale={small?.51:flying?2.75:1.82}>
   {!flying&&<mesh position={[0,.009,0]} rotation={[-Math.PI/2,0,0]} raycast={()=>null}>
    <planeGeometry args={[2.32,3.1]}/>

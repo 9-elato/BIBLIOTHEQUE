@@ -12,25 +12,26 @@ import {createCinemaArm,poseCinemaArm,disposeCinemaArm} from './cinemaArmRig.js'
 import {createCinemaHead,poseCinemaHead,restoreCinemaHead} from './cinemaHeadPose.js'
 import {PENS} from './quietActivities.js'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
-import React,{useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react'
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {Box3,Matrix4,Vector3,MathUtils} from 'three'
 import {recordStorage} from './recordStorage'
 import {readCinemaKit} from './cinemaKitState'
 import {cinemaInside} from './cafeExpansion'
-import {subscribeDrink,drinkSnapshot} from './cafeDrink'
+import {companionMotion,liftProgress} from './companionMotion.js'
 import SnowmanSlipper from './SnowmanSlipper'
 import CafeDrinkModel from './CafeDrinkModel'
 import CinemaBlanket from './CinemaBlanket.jsx'
 import {cinemaSnackMotion,cinemaStrawTip} from './cinemaActions.js'
 const readKit=()=>{try{return readCinemaKit(recordStorage.getItem('mll-cinema-kit'))}catch{return readCinemaKit(null)}}
-export default function AvatarCafeAccessories({model,character,player,pose,book}){
+export default function AvatarCafeAccessories({model,character,player,pose,book,carry}){
+ const style=companionMotion(character),sleeves=useRef({}),up=useMemo(()=>new Vector3(0,1,0),[])
 
  const dryTowel=useRef(),pen=useRef(),popcornBucket=useRef(),ghostHands=useRef({left:null,right:null})
  const weights=useRef({}),carryLift=useRef(0)
  const [kit,setKit]=useState(readKit)
  useEffect(()=>{const sync=()=>setKit(readKit());window.addEventListener('library-records-dirty',sync);window.addEventListener('library-records-updated',sync);return()=>{window.removeEventListener('library-records-dirty',sync);window.removeEventListener('library-records-updated',sync)}},[])
- const root=useRef(),cup=useRef(),snackRoot=useRef(),kernel=useRef(),soda=useRef(),teaCup=useRef(),feet=useRef([]),drink=useSyncExternalStore(subscribeDrink,drinkSnapshot,drinkSnapshot)
+ const root=useRef(),cup=useRef(),snackRoot=useRef(),kernel=useRef(),soda=useRef(),teaCup=useRef(),feet=useRef([]),drink=carry.item
  const rig=useMemo(()=>{const nodes=avatarHandNodes(model,character);return {feet:isFoxFamily(character)?['Boot_L','Boot_R'].map(n=>model.getObjectByName(n)):isDogFamily(character)?['LabradorLegL','LabradorLegR'].map(n=>model.getObjectByName(n)):[],hand:nodes.left,right:nodes.right,mouth:model.getObjectByName(isFoxFamily(character)?'Mouth_•_small_smile':'Body_material_8'),box:new Box3(),inverse:new Matrix4(),parentInverse:new Matrix4(),size:new Vector3(),center:new Vector3(),target:new Vector3(),mouthPoint:new Vector3(),delta:new Vector3()}},[model,character])
  const hands=useMemo(()=>({left:{target:new Vector3(),reach:0},right:{target:new Vector3(),reach:0}}),[model])
  const cinemaCupPose=useMemo(createCupPose,[]),mouthProbe=useMemo(createMouthProbe,[])
@@ -49,9 +50,18 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
  useFrame((_,dt)=>{
   if(!root.current)return
   root.current.updateWorldMatrix(true,false);rig.inverse.copy(root.current.matrixWorld).invert()
-  for(const hand of Object.values(ghostHands.current))if(hand)hand.visible=false
+  for(const side of ['left','right']){if(ghostHands.current[side])ghostHands.current[side].visible=false;if(sleeves.current[side])sleeves.current[side].visible=false}
   for(const weight of Object.values(weights.current))if(weight)weight.visible=false
-  const ghostHand=(side,target,reach)=>{const hand=ghostHands.current[side];if(!hand)return;hand.visible=isGhostFamily(character)&&reach>.01;hand.position.set(HAND_SIGN[side]*.30,.45,.20).lerp(target,reach)}
+  const ghostHand=(side,target,reach)=>{const hand=ghostHands.current[side];if(!hand)return;hand.visible=isGhostFamily(character)&&reach>.01;hand.position.set(HAND_SIGN[side]*.30,.45,.20).lerp(target,reach)
+   const sleeve=sleeves.current[side]
+   if(!sleeve||!hand.visible)return
+   sleeve.visible=true
+   sleeve.position.set(HAND_SIGN[side]*.29,.58,.19)
+   rig.delta.subVectors(hand.position,sleeve.position)
+   sleeve.position.addScaledVector(rig.delta,.5)
+   sleeve.scale.set(.072*style.width,rig.delta.length()*.5+.03,.072*style.width)
+   sleeve.quaternion.setFromUnitVectors(up,rig.delta.normalize())
+  }
   const q=pose?.current?.quiet,writing=q?.kind==='quiet-copy'&&q.stage==='writing'
   const drying=q?.kind==='quiet-spring-dry'
   dryTowel.current.visible=!!drying
@@ -81,6 +91,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    rig.target.set(SPRING_CUP_SHELF.cup[0],-5.2+SPRING_CUP_SHELF.cup[1],SPRING_CUP_SHELF.cup[2]).applyMatrix4(rig.inverse)
    teaCup.current.position.lerp(rig.target,blend);teaCup.current.position.y+=.06*Math.sin(blend*Math.PI)
   }
+  if(carry.returning&&(!props.cup||bar||carryLift.current===0))carry.release()
   if(!props.cup)carryLift.current=0
   else if(bar)carryLift.current=1
   if(cup.current&&drink&&!bar){
@@ -89,10 +100,10 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
    cup.current.visible=props.cup
    if(props.cup){
     const sit=pose?.current?.amount||0
-    carryLift.current=Math.min(1,carryLift.current+Math.min(dt,.1)*3.8)
+    carryLift.current=liftProgress(carryLift.current,!carry.returning,dt,style)
     const lift=MathUtils.smoothstep(carryLift.current,0,1)
     const forward=isGhostFamily(character)?.59:isDogFamily(character)?.52:.44
-    cup.current.position.set(.41+.06*(1-lift),.47-.1*sit-.19*(1-lift),forward+.065*Math.sin(Math.PI*lift))
+    cup.current.position.set(.41+.06*(1-lift),.47-.1*sit-.26*(1-lift),forward+.085*Math.sin(Math.PI*lift)+.045*(1-lift))
     root.current.getWorldQuaternion(seatCupPose.rotation).invert()
     rig.delta.set(0,0,1).transformDirection(root.current.matrixWorld)
     seatCupPose.world.setFromAxisAngle(seatCupPose.delta.set(0,1,0),Math.atan2(rig.delta.x,rig.delta.z))
@@ -132,8 +143,8 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
     const swimming=pose?.current?.swimming;const hand=hands[side],barHand=props.cup&&side===(bar?barSide:'left'),active=Boolean(swimming||handlebar||balancing||drying||carriedBook||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
     const arts=pose?.current?.arts
     if(arts){
-     const sign=HAND_SIGN[side],arc=sign*(arts.flourish||0)
-     hand.target.set(sign*(arts.reach+.09*arc),arts.raise+sign*.14*arts.step+.12*arc,arts.forward-.13*arc)
+     const sign=HAND_SIGN[side],arc=sign*(arts.flourish||0)*(arts.kind==='dance'?style.flair:1)
+     hand.target.set(sign*(arts.reach+.09*arc),arts.raise+sign*.14*arts.step*style.flair+.12*arc,arts.forward-.13*arc)
     }
     else if(swimming){const t=Date.now()*.0018+(side==='left'?0:Math.PI);hand.target.set(HAND_SIGN[side]*(.4+.12*Math.sin(t)),.55+.25*Math.cos(t),.2+.35*Math.sin(t))}
     else if(handlebar){hand.target.fromArray(anchorWorld(player.current.ride,transportAnchor(player.current.ride,'grip',-HAND_SIGN[side]))).applyMatrix4(rig.inverse)}
@@ -146,12 +157,12 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
     }
     else if(climbing)hand.target.set(HAND_SIGN[side]*.28,1.18+.10*Math.sin(Date.now()*.003+(side==='left'?0:Math.PI)),.55)
     else if(active)hand.target.copy(teaCup.current.visible?teaCup.current.position:pen.current.position).add(rig.delta.set(teaCup.current.visible?.14:0,teaCup.current.visible?.14:0,0))
-    hand.reach=MathUtils.damp(hand.reach,active||arts?(handlebar?player.current.ride.mount??1:1):0,12,Math.min(dt,.1))
+    hand.reach=MathUtils.damp(hand.reach,active||arts?(handlebar?player.current.ride.mount??1:1):0,barHand||carriedBook?22:12,Math.min(dt,.1))
     if(hand.reach<.001)hand.reach=0
     ghostHand(side,hand.target,hand.reach)
     // Keep the elbow constraint during the return to rest too. Switching to
     // a free reach on the first idle frame would extend the paw for one beat.
-    if(active||arts)hand.articulated=handlebar||balancing||Boolean(arts&&arts.kind!=='climb')
+    if(active||arts)hand.articulated=handlebar||balancing||Boolean(arts&&arts.kind!=='climb'&&arts.kind!=='rowing')
     rig.target.copy(hand.target).applyMatrix4(root.current.matrixWorld)
     poseCinemaArm(arms.current[side],rig.target,hand.reach,hand.articulated)
     if(arts?.kind==='weights'&&weights.current[side]){
@@ -181,7 +192,8 @@ export default function AvatarCafeAccessories({model,character,player,pose,book}
   <CinemaBlanket model={model} character={character} pose={pose} enabled={kit.blanket}/>
   <group name="Cinema popcorn kernel" ref={snackRoot} visible={false}><mesh ref={kernel}><BlenderPropGeometry kind="sphere" args={[.045,1]}/><meshStandardMaterial color="#f1deb0"/></mesh></group>
   <group name="Cinema cola" ref={soda} visible={false}><CafeDrinkModel drink={{vessel:'glass',color:'#362820',straw:'cinema',strawTip}}/></group>
-  {["left","right"].map(side=><mesh key={side} name={"Ghost hand "+side} ref={node=>ghostHands.current[side]=node} visible={false} scale={[.065,.07,.065]}><BlenderPropGeometry kind="sphere" args={[1,12,8]}/><meshStandardMaterial color={characterProfile(character).color} roughness={.98}/></mesh>)}
+  {isGhostFamily(character)&&["left","right"].map(side=><mesh key={side} ref={node=>sleeves.current[side]=node} visible={false}><sphereGeometry args={[1,12,10]}/><meshStandardMaterial color={characterProfile(character).color} roughness={.98}/></mesh>)}
+  {["left","right"].map(side=><mesh key={side} name={"Ghost hand "+side} ref={node=>ghostHands.current[side]=node} visible={false} scale={[.07*style.width,.076,.07*style.width]}><BlenderPropGeometry kind="sphere" args={[1,12,8]}/><meshStandardMaterial color={characterProfile(character).color} roughness={.98}/></mesh>)}
   <group name="Cinema popcorn bucket" ref={popcornBucket} visible={false} position={[.60,.575,.48]}><mesh><BlenderPropGeometry kind="cylinder" args={[.18,.13,.35,14]}/><meshStandardMaterial color="#eadfc5"/></mesh>{Array.from({length:9},(_,i)=><mesh key={i} position={[Math.cos(i*2.4)*.1,.18+Math.sin(i)*.03,Math.sin(i*2.4)*.1]}><BlenderPropGeometry kind="sphere" args={[.055,0]}/><meshStandardMaterial color="#efe0ac"/></mesh>)}</group>
   {drink&&<group name="Carried drink" ref={cup}><CafeDrinkModel drink={drink}/></group>}
  </group>

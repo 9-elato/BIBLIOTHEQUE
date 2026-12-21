@@ -4,7 +4,7 @@ import StaticBatch from './StaticBatch.jsx'
 import NaturalRocks from './NaturalRocks.jsx'
 import {B,Link,Rod,seq,gold,wood} from './arts/Decor.jsx'
 import {Lantern} from './between/Details.jsx'
-import {WALK,STEPS,JETTY,BEACH,SHORE_BENCH,SEA_LEVEL,sandHeight,stairHeight,maruZ} from './seaWalk.js'
+import {WALK,STEPS,JETTY,BEACH,SHORE_BENCH,SEA_LEVEL,sandHeight,stairHeight,maruZ,occupiedSand,sandPoint} from './seaWalk.js'
 
 const boards=['#af8965','#ac8565','#b49070','#aa8669','#b59172']
 const posts='#584438'
@@ -59,8 +59,8 @@ function DuneGrass(){
  return <>{seq(20,i=>{
   const a=i<12?(.35+i*.205):3.24+(i-12)*.128
   const r=.77+.034*Math.sin(i*12)
-  const x=BEACH.x+BEACH.rx*r*Math.cos(a),z=BEACH.z+BEACH.rz*r*Math.sin(a)
-  if(x>-31&&z< -22)return null
+  const [x,z]=sandPoint(a,r)
+  if(occupiedSand(x,z)||x>-31&&z< -22)return null
   return <group key={i} position={[x,sandHeight(r)-.05,z]}>
    {seq(11,k=>{
     const b=5.7*k+i,h=.34+.27*Math.cos(i+k*31)**2
@@ -78,7 +78,8 @@ function sandBar(){
  for(let j=0;j<=rings;j++)for(let i=0;i<n;i++){
   const r=j/25,a=i*2*Math.PI/n,edge=Math.max(0,r-.89)
   const swell=r+edge*(.23*Math.sin(5*a)+.14*Math.sin(12*a))
-  p.push(BEACH.x+Math.cos(a)*swell*BEACH.rx,sandHeight(r),BEACH.z+Math.sin(a)*swell*BEACH.rz)
+  const [x,z]=sandPoint(a,swell)
+  p.push(x,sandHeight(r),z)
   const u=p[p.length-3],v=p[p.length-1]
   colors.push(...beach.clone().lerp(wet,Math.min(1,Math.max(0,(r-.75)*4.6))).multiplyScalar(.95+.035*Math.cos(u*2+v)+.017*Math.cos(u*12-v*5)).toArray())
   if(j){const u=j*n+i,v=j*n+(i+1)%n;faces.push(u-n,v,u,u-n,v-n,v)}
@@ -86,9 +87,10 @@ function sandBar(){
  g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('color',new Float32BufferAttribute(colors,3));g.setIndex(faces);g.computeVertexNormals()
  return g
 }
+const insertHeight=([x,z])=>[x,SEA_LEVEL+.06,z]
 const rocks=[
- ...seq(16,i=>[-39.8+i*1.35,-6.94,-16.1+Math.cos(i)*.44,1.6,.74+(i%4)*.47,1.05]),
- ...seq(8,i=>[-51.7+Math.sin(i*.8),-7.4,-19-i*1.7,1.7,.86+i%3*.56,1.6]),
+ ...seq(16,i=>[...insertHeight(sandPoint(.45+i*.127,.993+.018*Math.cos(i))),1.6,.74+(i%4)*.47,1.05]),
+ ...seq(8,i=>[...insertHeight(sandPoint(2.64+i*.12,1.03+.024*Math.sin(i))),1.7,.86+i%3*.56,1.6]),
  ...seq(10,i=>[-20+i*1.18,-5.64,maruZ(-11.4)+Math.sin(i)*.65,1.84,3.27+(i%3)*.54,2.54]),
  ...seq(6,i=>[-36+i,-6.99,-32+.23*i,1,.42+.35*(i%2),.74])
 ].map(([x,y,z,w,h,d],i)=>({position:[x,y,z],scale:[w,h,d],seed:210+i,waterLevel:SEA_LEVEL,moss:i%4===1}))

@@ -1,4 +1,4 @@
-import {maruZ,BEACH} from '../seaWalk.js'
+import {maruZ,BEACH,SHORE_STOPS} from '../seaWalk.js'
 // Positions are in manor coordinates. A threshold has a separate landing on each side.
 export const WORLDS={
  passage:{name:'열세 번째 복도',x:-320,z:-40,w:5,d:36,article:'창문마다 다른 계절이 머문다.'},
@@ -83,6 +83,7 @@ export const STOPS=[
  point('scallop','가리비 껍데기 줍기',-35,-26,-34.5,-27.1,{level:BEACH.y,coastal:true}),
  point('bottle','유리병 속 편지 읽기',-45,-27.6,-45.55,-28.54,{level:BEACH.y,coastal:true}),
  point('skim','물수제비 뜨기',-40,-46.6,-39.5,-47.57,{level:BEACH.y,coastal:true}),
+ ...SHORE_STOPS.map(({id,label,x,z,tx,tz})=>point(id,label,x,z,tx,tz,{level:BEACH.y,coastal:true,shore:true,range:id==='rowboat'?1.04:1.53})),
  point('drawer','서랍 열기',3.85,-27.46,3.85,-28.48),
  point('notes','작업실 수첩 펴기',1.95,-26.65,.76,-28.35,{range:.85}),
  point('tea','찻상 차리기',-4.46,-17.3,-4.6,-18.12,{range:.68}),

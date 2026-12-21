@@ -1,3 +1,4 @@
+import {companionMotion} from './companionMotion.js'
 import {Box3,MathUtils,Vector3,MeshPhysicalMaterial} from 'three'
 import {avatarEyeMaterial,eyeOpenness} from './avatarEyes.js'
 import {prepareDogGarments} from './dogGarments.js'
@@ -52,9 +53,10 @@ export function prepareLabrador(scene,character='labrador'){
   ownedMaterials.add(eye.material);eyes.push({node:eye,scale:eye.scale.clone()})
  }
  copy.scale.set(scale,scale,depthScale);copy.position.y=-bounds.min.y*scale
- const parts={}
+ const style=companionMotion(character),parts={}
  for(const name of ['LegL','LegR','ArmL','ArmR','Tail','Football']){
   const node=copy.getObjectByName('Labrador'+name)
+  if(node&&name.startsWith('Arm')){node.scale.x*=style.width;node.scale.z*=style.width}
   if(node)parts[name]={node,position:node.position.clone(),rotation:node.rotation.clone()}
  }
  const materials=new Map()
@@ -70,7 +72,7 @@ export function prepareLabrador(scene,character='labrador'){
   if(!materials.has(o.material))materials.set(o.material,recolorMaterial(o.material,swatch))
   o.material=materials.get(o.material);ownedMaterials.add(o.material)
  })
- const model={copy,scale,parts,eyes,read:0,materials,ownedGeometries,ownedMaterials}
+ const model={copy,style,scale,parts,eyes,read:0,materials,ownedGeometries,ownedMaterials}
  model.garments=prepareDogGarments(model)
  return model
 }
@@ -81,6 +83,7 @@ export function disposeLabrador(model){
  for(const material of model.ownedMaterials)material.dispose()
 }
 export function animateLabrador(model,t,dt,moving,reading,sit,relax=0,bathFeet=0,arts=null){
+ const {style}=model,phase=t*style.pace
  for(const eye of model.eyes){eye.node.scale.copy(eye.scale);eye.node.scale.y*=eyeOpenness(t,relax)}
  const a=MathUtils.clamp(sit||0,0,1),stride=MathUtils.damp(model.walk||0,moving&&!arts?1-a:0,12,Math.min(.1,dt))
  const walk=model.walk=stride<.0001?0:stride
@@ -94,11 +97,14 @@ export function animateLabrador(model,t,dt,moving,reading,sit,relax=0,bathFeet=0
    node.rotation.x-=step*.34
    node.position.y+=Math.max(0,step)*.11
    node.position.z+=step*.09
-   node.rotation.x+=Math.sin(t*9)*.38*walk*sign-.65*a*(1-bathFeet)
-   node.position.z+=.20*a*(1-bathFeet);node.position.y+=Math.max(0,Math.cos(t*9)*sign)*.07*walk-.10*bathFeet
+   if(walk||a)node.rotation.x+=Math.sin(phase)*.38*walk*sign-.65*a*(1-bathFeet)
+   node.position.z+=.20*a*(1-bathFeet);node.position.y+=Math.max(0,-Math.cos(phase)*sign)*.07*walk-.10*bathFeet
   }
-  if(name.startsWith('Arm'))node.rotation.x+=Math.sin(t*9)*.08*walk*sign-.42*model.read
-  if(name==='Tail'){node.rotation.y+=Math.sin(t*2.6)*.14*(1-.7*a);node.rotation.x+=.15*a}
-  if(name==='Football'){node.visible=!reading&&!arts;node.position.y+=Math.sin(t*9)*.025*walk}
+  if(name.startsWith('Arm')){
+   node.rotation.x-=Math.sin(phase-.16)*style.swing*walk*sign+.42*model.read
+   node.rotation.z+=sign*.04*walk*(1+Math.cos(phase*2))
+  }
+  if(name==='Tail'){node.rotation.y+=(Math.sin(t*2.6)*.14+walk*Math.sin(phase-.5)*.12)*(1-.7*a);node.rotation.x+=.15*a}
+  if(name==='Football'){node.visible=!reading&&!arts;node.position.y+=Math.sin(phase)*.025*walk}
  }
 }

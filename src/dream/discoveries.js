@@ -79,6 +79,12 @@ export function destinations(realm,id,origin,s=state){
  if(realm==='cosmos'&&['window','planetMap'].includes(id))return PLANETS
  return obj.to?[obj.to]:[]
 }
+export const FLIGHT_REALMS=['valley','rock','lens','garden','castle','clouds']
+export function flightLanding(from,to,origin,s=state){
+ if(!s.found.includes('feather')||!FLIGHT_REALMS.includes(from)||!FLIGHT_REALMS.includes(to)||to===from)return null
+ const [x,z,yaw]=REALMS[to].spawn
+ return {realm:to,origin:origin==='lens'?'lens':'tower',spot:[x,z,SKY_LEVEL,yaw]}
+}
 export function chartReturn(id,origin,s=state){
  if(!s.visited.includes(id)||!Object.hasOwn(REALMS,id))return null
  const [x,z,yaw]=REALMS[id].spawn

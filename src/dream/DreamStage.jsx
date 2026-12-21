@@ -1,3 +1,4 @@
+import DragonFlight from './DragonFlight.jsx'
 import React,{lazy,useSyncExternalStore} from 'react'
 import {REALMS,SKY_LEVEL} from './atlas.js'
 import {subscribeDream,dreamSnapshot,dreamClimate} from './discoveries.js'
@@ -69,14 +70,15 @@ function ObjectModel({item,state,player,season,weather}){
  default:return <Relic kind={kind} found={state.found.includes(item.token||'compass')}/>
  }
 }
-export default function DreamStage({realm,time,weather,season,player,dragonFlight}){
+export default function DreamStage({realm,time,weather,season,player,dragonFlight,saddle}){
  const state=useSyncExternalStore(subscribeDream,dreamSnapshot),map=REALMS[realm]
  const local=dreamClimate(realm,time,weather,state),family=familyFor(realm),Scene=scenes[family]
  const props={realm,season,player,state,...local}
  return <>
  <Sky {...local} season={season} space={map.cosmic} storm={realm==='valley'} inside={family==='tower'||realm==='cosmos'}/>
  <group position={[0,SKY_LEVEL,0]}>
- <Scene {...props} dragonFlight={dragonFlight}/>
+ <Scene {...props} saddle={saddle} dragonFlight={dragonFlight}/>
+ {dragonFlight&&realm!=='valley'&&<DragonFlight saddle={saddle} ride={dragonFlight}/>}
  {map.stops.map(item=><Inspect key={item.id} item={item}><ObjectModel item={item} {...props}/></Inspect>)}
  {map.seats?.map(seat=><GardenBench key={seat.id} seat={seat}/>)}
  </group>

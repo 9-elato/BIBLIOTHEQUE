@@ -1,4 +1,4 @@
-"""Build the indigo guardian. Run Blender --background --python scripts/build_valley_guardian.py.
+"""Build the pearl valley dragon. Run Blender --background --python scripts/build_valley_guardian.py.
 
 Model space follows the valley (+Y up, +Z forward). Each mesh is local to its
 pivot. Paired limbs, eyes and wings share their right-hand mesh in the GLB.
@@ -12,14 +12,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_conservatory as sculpt
 from build_conservatory import bpy, ball, begin, cord, flush, ring_mesh, root, tau
 
-sculpt.mat.name = 'Midnight enamel'
+sculpt.mat.name = 'Pearl satin'
 sculpt.bs.inputs['Roughness'].default_value = .48
-sculpt.bs.inputs['Metallic'].default_value = .12
-skin, shadow, ridge, breast = '233151','121A34','435D87','518599'
-pearl, brass, glow = 'FFF1CA','CF955C','ACF3EF'
+sculpt.bs.inputs['Metallic'].default_value = .025
+skin, shadow, ridge, breast = 'F8F5F6','595469','E9E4F1','D3DDF2'
+pearl, glow = 'FFFDF8','D6FCFF'
 
 
 def part(name, p=(0,0,0), parent=None, pair=False):
+    # Smooth the stone grain from the shared sculpt brushes on pearl scales.
+    for i,rgba in enumerate(sculpt.colors):
+        if min(rgba[:3]) > .47 and name not in ('Sail','Eye'):
+            normal=.965/max(rgba[:3])
+            sculpt.colors[i]=tuple(c*(.19+.81*normal) for c in rgba[:3])+(1,)
     flush(name+'R' if pair else name)
     obj = bpy.data.objects[name+'R' if pair else name]
     obj.parent = parent
@@ -68,18 +73,10 @@ def form(rows, coat=skin, belly=breast, n=28):
                  min(.92,max(0,-v-.32)*1.7) if v<0 else .42*v*v)
 
 
-def quill(p, scale, color):
-    x,y,z = p
-    taper([(x,y-.025,z,scale*.34),(x,y+scale*.33,z-.025,scale*.39),
-           (x,y+scale*.78,z-scale*.38,scale*.19),(x,y+scale,z-scale*.75,.002)],color)
-
-
 begin()
 form([(-1.09,.64,.098,.093),(-.89,.677,.396,.342),(-.51,.71,.576,.494),
-      (-.16,.76,.575,.548),(.28,.806,.54,.568),(.57,.829,.45,.493),
+      (-.16,.76,.575,.548),(.28,.806,.486,.506),(.57,.829,.422,.458),
       (.774,.845,.302,.35),(.886,.81,.056,.087)])
-for i in range(6):
-    quill((0,1.35-.028*i-.012*i*i,.213-.21*i),.246-.023*i,brass if i==0 else ridge)
 for side in (-1,1):
     # A pale bib lies flush with the chest and narrows to a point.
     for i,(x,back,y) in enumerate(sculpt.verts):
@@ -95,10 +92,10 @@ body = part('Guardian')
 for fore in (True,False):
     begin()
     if fore:
-        taper([(0,0,0,.159),(.042,-.205,-.058,.181),(.02,-.401,.009,.126),
+        taper([(-.049,.149,0,.059),(-.02,.06,0,.148),(0,0,0,.159),(.025,-.205,-.058,.166),(.02,-.401,.009,.126),
                (.006,-.57,.118,.103),(.008,-.626,.14,.118)],skin,16)
     else:
-        ball((.002,-.144,.048),(.253,.334,.34),skin,22)
+        ball((.002,-.144,.048),(.232,.325,.316),skin,22)
         taper([(.019,-.226,.062,.17),(.065,-.394,-.119,.137),
                (.038,-.516,-.06,.113),(.01,-.595,.106,.122)],skin,14)
     y = -.638 if fore else -.604
@@ -108,8 +105,8 @@ for fore in (True,False):
         z = .318-.037*abs(i)
         ball((x,y,z),(.076,.083,.124),ridge,12)
         taper([(x,y+.002,z+.07,.043),(x+.006*i,y-.013,z+.117,.034),
-               (x+.017*i,y-.066,z+.168,.003)],pearl,8)
-    part('Fore' if fore else 'Hind',(.389,.743,.413) if fore else (.438,.712,-.532),body,True)
+               (x+.017*i,y-.066,z+.168,.003)],shadow,8)
+    part('Fore' if fore else 'Hind',(.362,.743,.413) if fore else (.414,.712,-.532),body,True)
 
 begin()
 taper([(0,-.16,-.087,.339),(0,.082,.059,.355),(0,.348,.222,.309),
@@ -117,78 +114,58 @@ taper([(0,-.16,-.087,.339),(0,.082,.059,.355),(0,.348,.222,.309),
 for i,(x,back,y) in enumerate(sculpt.verts):
     if -back>.562*y+.12:
         t=max(0,min(1,(.24-abs(x))/.089))
-        tint(i,'6BA5AF',t*(.77+.17*cos(41*(y-abs(x)*.4))))
-for j in range(4):
-    quill((0,.189+j*.116,-.192+j*.077),.132,ridge)
+        tint(i,breast,t*(.77+.17*cos(41*(y-abs(x)*.4))))
 neck = part('Neck',(0,.93,.409),body)
 
-# The guardian carries a compass mark above its brow and a pair of
-# swept crescent horns with copper root collars and ivory tips.
+# Low rounded brow, short muzzle and a shallow crease following the jaw.
 begin()
-form([(-.51,.025,.034,.023),(-.42,.026,.31,.261),(-.216,.027,.47,.413),
-      (.054,.032,.526,.441),(.274,.018,.458,.346),(.415,-.047,.349,.223),
-      (.572,-.086,.281,.161),(.69,-.088,.236,.135),(.742,-.094,.104,.082),
-      (.75,-.098,.012,.013)],skin,breast,36)
+form([(-.47,.027,.04,.035),(-.375,.046,.365,.31),(-.2,.05,.514,.422),
+      (.035,.031,.58,.449),(.227,.012,.552,.386),(.38,-.023,.474,.302),
+      (.493,-.055,.337,.212),(.569,-.075,.203,.154),(.606,-.085,.095,.09),
+      (.614,-.088,.012,.012)],skin,'EEE8F5',44)
 for s in (-1,1):
     def point(x,y,z):
         return (s*x,y,z)
-    # Side fins swept back like the barbs of a feather.
-    for i in range(3):
-        h=.105-.118*i
-        taper([(*point(.351,h,.075),.113),(*point(.477,h-.023,.021),.099),
-               (*point(.614-.04*i,h-.051,-.113),.052),
-               (*point(.707-.061*i,h+.025,-.328+.024*i),.002)],
-              (ridge,'376884','478798')[i],12)
-    # Nostril, smile and luminous freckle markings.
-    ball(point(.121,-.015,.692),(.045,.026,.041),shadow,14)
-    ball(point(.124,-.01,.698),(.026,.019,.034),'080D1C',10)
-    taper([(*point(0,-.132,.749),.009),(*point(.115,-.148,.737),.012),
-           (*point(.219,-.155,.689),.012),(*point(.275,-.141,.565),.01),
-           (*point(.336,-.119,.426),.003)],'091323',8)
-    for i in range(4):
-        r=.017-.002*i
-        ball(point(.403+.031*i,-.072-.009*i,.325-.06*i),(r,r,r),glow,8)
-    taper([(*point(.142,.221,.374),.015),(*point(.269,.263,.311),.041),
-           (*point(.403,.244,.191),.046),(*point(.52,.224,.002),.004)],ridge,10)
-# Raised four-point enamel inlay following the slope of the forehead.
-for s in (-1,1):
-    taper([(0,.265,.349,.046),(s*.069,.265,.339,.022),(s*.137,.265,.322,.001)],brass)
-taper([(0,.147,.438,.001),(0,.266,.355,.05),(0,.337,.293,.024),(0,.414,.206,.001)],pearl)
-head = part('Crown',(0,.638,.399),neck)
+    # Small, soft-tipped cheek fins, flush with the head.
+    taper([(*point(.432,.07,.04),.104),(*point(.534,.055,-.044),.085),
+           (*point(.609,.092,-.17),.066),(*point(.625,.13,-.228),.041),
+           (*point(.624,.144,-.248),.003)],skin,16)
+    ball(point(.085,-.014,.586),(.021,.01,.013),'B196A2',12)
+    taper([(*point(0,-.136,.61),.006),(*point(.105,-.15,.593),.008),
+           (*point(.212,-.163,.549),.008),(*point(.312,-.157,.488),.007),
+           (*point(.409,-.125,.412),.002)],'B696A1',8)
+head = part('Crown',(0,.686,.399),neck)
+head.scale=(1.075,1,.90)
 
 begin()
-taper([(0,-.035,0,.121),(.073,.077,-.103,.112),(.164,.165,-.284,.089),
-       (.195,.282,-.423,.053),(.149,.414,-.521,.028),(.053,.52,-.568,.001)],pearl,16,8)
-for i in range(len(sculpt.verts)):
-    row=i//16
-    if row<9 or row in (12,13):
-        tint(i,brass if row<9 else '9D7254',.98)
-part('Crescent',(.268,.309,-.153),head,True)
+taper([(0,-.068,0,.123),(.015,.023,-.06,.124),(.042,.117,-.19,.103),
+       (.049,.154,-.254,.071),(.052,.17,-.29,.045),(.052,.175,-.308,.002)],skin,22,5)
+part('Crescent',(.246,.341,-.118),head,True)
 
 begin()
-sculpt.transform=Matrix.Rotation(.606,4,'Y')@Matrix.Rotation(.13,4,'Z')
+sculpt.transform=Matrix.Rotation(.58,4,'Y')@Matrix.Rotation(-.34,4,'X')@Matrix.Rotation(.12,4,'Z')
 # One continuous convex eye. Nested spheres fighting for the same depth
 # cause noisy iris edges when the valley camera is in motion.
-layers=[(-.099,.063,.061,shadow),(-.043,.149,.146,shadow),
-        (-.013,.161,.157,shadow),(.021,.151,.152,'141A2B'),
-        (.031,.143,.146,'B7955C'),(.036,.137,.14,'B7955C'),
-        (.04,.135,.137,'237684'),(.063,.119,.129,'50C4CA'),
-        (.078,.098,.117,'9CF4DD'),(.085,.082,.106,'A9EDD7'),
-        (.086,.079,.103,'071023'),(.098,.055,.071,'08132B'),
-        (.105,.003,.003,'0B1628')]
-ring_mesh([[(w*sin(tau*i/32),h*cos(tau*i/32),z) for i in range(32)]
+layers=[(-.103,.06,.061,skin),(-.037,.164,.139,skin),
+        (-.009,.178,.151,'C4BFDD'),(.014,.166,.145,'8889A3'),
+        (.022,.162,.141,'ECF6FF'),(.034,.146,.139,'D4F2FF'),
+        (.04,.131,.138,'397398'),(.057,.126,.132,'55CEF7'),
+        (.073,.106,.12,'93E8FF'),(.078,.076,.105,'7DDEFF'),
+        (.08,.071,.101,'141931'),(.094,.048,.07,'091021'),
+        (.101,.003,.003,'0B1628')]
+ring_mesh([[(w*sin(tau*i/32)-max(0,z-.021)*.48,h*cos(tau*i/32),z*.73) for i in range(32)]
            for z,w,h,c in layers],shadow)
 for i in range(len(sculpt.verts)):
     tint(i,layers[i//32][3],1)
-ball((-.042,.055,.097),(.03,.031,.013),'FFFCEC',12)
-ball((.042,-.052,.097),(.011,.011,.008),glow,10)
-part('Eye',(.331,.088,.317),head,True)
+ball((-.059,.044,.071),(.021,.024,.009),'FFFCEC',12)
+ball((.002,-.052,.071),(.011,.011,.008),glow,10)
+part('Eye',(.298,.056,.428),head,True)
 
 begin()
-form([(-.067,.021,.063,.05),(.056,.018,.252,.081),(.251,.027,.272,.079),
-      (.39,.036,.235,.068),(.438,.042,.151,.049),(.463,.056,.029,.022)],
-     breast,'8ABBB9',20)
-part('Chin',(0,-.245,.266),head)
+form([(-.065,.02,.09,.06),(.046,.024,.306,.097),(.164,.036,.296,.091),
+      (.269,.043,.209,.067),(.31,.06,.109,.058),(.337,.067,.038,.021)],
+     'F3EDF3',breast,24)
+part('Chin',(0,-.239,.246),head)
 
 # A fan of five curved spars tensions a continuous, scalloped sail.
 begin()
@@ -214,42 +191,52 @@ for j in range(4):
             u = b/10
             x,y,z = sail(j,u,t)
             sculpt.verts.append((x,-z,y))
-            sculpt.colors.append((.012,.023,.082,1))
+            sculpt.colors.append((.87,.825,.90,1))
             v = len(sculpt.verts)-1
-            tint(v,'49729E',(.14+.7*sin(pi*t)**2)*sin(pi*u)**.7)
-            tint(v,'6EDAD5',.68*t**9)
+            tint(v,'FFFBF8',(.14+.7*sin(pi*t)**2)*sin(pi*u)**.7)
+            tint(v,'C4CCE7',.68*t**9)
             if a and b:
                 sculpt.polys.append((v-12,v-11,v,v-1))
-    cord([sail(j,k/20,1) for k in range(21)],[.011]*21,'7DCFC5',7)
-    # A chain of pearl stars within each bay, following the relief on both sides.
-    stars = [sail(j,u,t) for u,t in ((.24,.53),(.46,.68),(.65,.585),(.81,.74))]
-    for k,p in enumerate(stars):
-        r = .026 if k==1 else .014
-        ball(p,(r,r,r),pearl,8)
-    for dy in (-.009,.009):
-        cord([p+Vector((0,dy,0)) for p in stars],[.004]*4,'B1DBDB',5)
+    cord([sail(j,k/20,1) for k in range(21)],[.011]*21,ridge,7)
 for i in range(5):
     radius = .083 if i in (0,4) else .031
     cord([rib(i,j/18) for j in range(19)],
          [radius*(1-.92*j/18) if i else .086+.016*j/18 for j in range(19)],skin,10)
-taper([(.855,.815,.028,.093),(.946,.894,.046,.087),
-       (1.018,.982,.068,.036),(1.125,1.019,.025,.001)],pearl,12)
 part('Sail',(.392,1.011,-.011),body,True)
 
-# Flexible tail in two sections, ending in a fan of three comet feathers.
+# Ribbon-like paired stabilisers at the hips and on the flexible tail tip.
+def fins(origin, length, span, rise):
+    x,y,z=origin
+    for side in (-1,1):
+        for j in range(3):
+            start=len(sculpt.verts)
+            for i in range(13):
+                t=i/12
+                r=sin(pi*t)**.68
+                for b in range(6):
+                    u=b/5
+                    s=(j+u)/3
+                    dx=span*side*(s*(.68*t+.39*r)+.10*t)
+                    dy=rise*t*t+span*(.09*sin(pi*s)+.055*sin(pi*u))*r
+                    dz=length*t*(1-.13*s+.14*sin(pi*s)) + .04*sin(pi*u)*r
+                    sculpt.verts.append((x+dx,-z+dz,y+dy))
+                    sculpt.colors.append((.85,.81,.91,1))
+                    v=len(sculpt.verts)-1
+                    tint(v,'B9C4E8',t*.85)
+                    tint(v,pearl,.68*(1-sin(pi*u)))
+                    if b and i:
+                        face=(v-7,v-6,v,v-1)
+                        sculpt.polys.append(face if side==1 else face[::-1])
+
 begin()
 taper([(0,0,0,.358),(.027,-.081,-.237,.281),(.109,-.214,-.52,.205),
        (.216,-.294,-.83,.147),(.244,-.327,-1.017,.124)],skin,20)
-for i in range(4):
-    quill((.015+.067*i,.23-.144*i,-.22-.221*i),.147-.015*i,ridge)
+fins((.061,-.08,-.201),.82,.64,.16)
 tail = part('Tail',(0,.659,-.682),body)
 begin()
 taper([(0,0,0,.122),(-.034,-.04,-.295,.096),(-.147,.002,-.6,.072),
-       (-.258,.088,-.89,.057),(-.381,.225,-1.181,.002)],skin,15)
-for s in (-1,0,1):
-    taper([(-.15,.014,-.654,.054),(-.254+.105*s,.068,-.872,.096),
-           (-.336+.23*s,.173,-1.092,.067),(-.44+.29*s,.312,-1.529+.267*abs(s),.001)],
-          '71C4C1' if s else brass,10)
+       (-.188,.088,-.96,.052),(-.18,.325,-1.49,.003)],skin,16)
+fins((-.147,.012,-.6),.95,.51,.318)
 part('Plume',(.244,-.327,-1.017),tail)
 
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'assets/blender/valley_guardian.blend'),compress=True)

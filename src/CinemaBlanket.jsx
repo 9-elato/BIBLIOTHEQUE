@@ -23,12 +23,15 @@ export default function CinemaBlanket({model,character,pose,enabled}){
    const {color,weave}=BLANKETS[profile]
    material.copy(upholstery(color,weave));material.transparent=true;material.needsUpdate=true
   }
-  if(active&&(profile==='cinema'||profile==='bed')){
+  const sleeping=profile!=='bookbar'&&profile!=='cinema'&&(profile==='bed'||p.recline>.44||folds.current?.source===geometry.current)
+  if(active&&(profile==='cinema'||sleeping)){
    if(folds.current?.source!==geometry.current){
-    const lower=fitCinemaBlanket(model,inverse,character,profile==='bed'?'lying':'cinema-snack')
+    mesh.current.parent.updateWorldMatrix(true,false)
+    inverse.copy(mesh.current.parent.matrixWorld).invert()
+    const lower=fitCinemaBlanket(model,inverse,character,sleeping?'lying':'cinema-snack',profile)
     folds.current={source:geometry.current,rest:geometry.current.attributes.position.array.slice(),lower:lower.attributes.position.array.slice(),blend:-1};lower.dispose()
    }
-   const f=folds.current,blend=profile==='bed'?MathUtils.smoothstep(p.recline||0,0,Math.PI/2):cinemaSnackMotion(p.snack).upright
+   const f=folds.current,blend=sleeping?MathUtils.smoothstep(p.recline||0,.44,Math.PI/2):cinemaSnackMotion(p.snack).upright
    if(Math.abs(f.blend-blend)>1e-5){
     const attr=geometry.current.attributes.position
     for(let i=0;i<attr.array.length;i++)attr.array[i]=f.rest[i]+(f.lower[i]-f.rest[i])*blend

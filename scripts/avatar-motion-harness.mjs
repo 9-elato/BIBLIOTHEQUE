@@ -41,7 +41,7 @@ export async function avatarHarness(){
     mounted.scene.updateMatrixWorld(true)
    }
    step(initialPose)
-   return {...mounted,pose,moving,step,async dispose(){await mounted.dispose();globalThis.localStorage=savedStorage}}
+   return {...mounted,pose,moving,step,holdDrink:components.holdDrink,async dispose(){await mounted.dispose();globalThis.localStorage=savedStorage}}
   },
   async dispose(){delete globalThis.__avatarAuditModels;await rm(folder,{recursive:true,force:true})},
  }

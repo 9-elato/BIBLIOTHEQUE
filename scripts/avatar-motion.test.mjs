@@ -203,3 +203,25 @@ test('books leave faces visible and both hands follow the book through posture c
   }finally{await actor.dispose()}
  })}finally{await harness.dispose()}
 })
+
+test('carried drinks rise, remain level during the return stroke and leave the hand only at the bottom',async t=>{
+ const harness=await avatarHarness()
+ try{for(const character of characters)await t.test(character,async()=>{
+  const actor=await harness.mount(character)
+  try{
+   await act(async()=>actor.holdDrink({name:'tea',vessel:'mug',color:'#944a25'}))
+   actor.step({},3)
+   const cup=actor.scene.getObjectByName('Carried drink'),low=cup.position.y
+   actor.step({},30)
+   const high=cup.position.y
+   assert.ok(high-low>.2)
+   await act(async()=>actor.holdDrink(null))
+   actor.step({},9)
+   assert.ok(cup.visible&&cup.position.y<high-.09&&cup.position.y>low)
+   const axis=new Vector3(0,1,0).transformDirection(cup.matrixWorld)
+   assert.ok(axis.y>.999)
+   await act(async()=>actor.step({},14))
+   assert.equal(actor.scene.getObjectByName('Carried drink'),undefined)
+  }finally{await actor.dispose()}
+ })}finally{await harness.dispose()}
+})

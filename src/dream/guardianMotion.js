@@ -3,6 +3,16 @@ import {MathUtils} from 'three'
 const {sin,cos}=Math
 const {damp,clamp}=MathUtils
 
+// Use the animated spine transform, including its lift, pitch and bank.
+export function seatRider(avatar,pose,mount){
+ avatar.visible=true
+ avatar.position.set(0,1.26,-.16)
+ mount.localToWorld(avatar.position)
+ mount.getWorldQuaternion(avatar.quaternion)
+ avatar.rotateY(Math.PI);avatar.rotateX(-.12)
+ pose.current={amount:1,arts:{kind:'saddle',reach:.37,raise:.39,forward:.43,step:0}}
+}
+
 // Only the pose belongs to each visitor. All three dragons use the same
 // cached geometry and pigments, including the mirrored left-hand meshes.
 export function prepareGuardian(scene,small=false,flying=false){
@@ -15,7 +25,7 @@ export function prepareGuardian(scene,small=false,flying=false){
   if(o.scale.x<0){o.scale.set(-1,1,1);o.rotation.set(0,0,0)}
  })
  if(small){
-  parts.Crown.scale.setScalar(1.16)
+  parts.Crown.scale.multiplyScalar(1.16)
   for(const horn of [parts.CrescentL,parts.CrescentR])horn.scale.multiplyScalar(.58)
   for(const sail of [parts.SailL,parts.SailR])sail.scale.multiplyScalar(.79)
   parts.Tail.scale.setScalar(.82)
@@ -38,17 +48,23 @@ export function animateGuardian(rig,elapsed,dt,player,item){
  // the neck attached as the guardian leans down to greet the visitor.
  p.Neck.rotation.x=(flying?.62:.72*(1-alert))+.044*breath
  p.Neck.rotation.y=damp(p.Neck.rotation.y,look*.45,3,dt)
- p.Crown.rotation.x=-p.Neck.rotation.x+(flying?.07:small?-.22:.26)*alert+.06*sin(t)
+ p.Crown.rotation.x=-p.Neck.rotation.x+(flying?.07:small?-.14:.16)*alert+.06*sin(t)
  p.Crown.rotation.y=damp(p.Crown.rotation.y,look*.55,4,dt)
  p.Crown.rotation.z=.07*sin(t*.74)*alert
  p.Chin.rotation.x=.012+.037*(1+breath)*alert
  p.EyeL.scale.y=p.EyeR.scale.y=blink
+ p.EyeL.scale.z=p.EyeR.scale.z=.22+.78*blink
  p.Tail.rotation.y=.29*sin(t*.69)
  p.Tail.rotation.x=flying?.16+.132*sin(t*.89):.042*sin(t*.84)
  p.Plume.rotation.y=.38*sin(t*.69-.81)
  p.Plume.rotation.x=.061*sin(t*(small?1.72:.87))
- const lift=flying?.12+.66*sin(beat):.585-.4*alert+(.043+.096*alert)*breath
- const sweep=flying?.06+.13*cos(beat):.43-.27*alert
+ // Fold the outer spars back against the flanks when perched.
+ if(!flying){
+  const span=(small?.79:1)*(.71+.19*alert)
+  p.SailR.scale.x=span;p.SailL.scale.x=-span
+ }
+ const lift=flying?.12+.66*sin(beat):.24-.17*alert+(.043+.096*alert)*breath
+ const sweep=flying?.06+.13*cos(beat):.53-.29*alert
  const twist=flying?.14*cos(beat):.09*breath
  p.SailL.rotation.set(twist,-sweep,-lift,'YXZ')
  p.SailR.rotation.set(twist,sweep,lift,'YXZ')
