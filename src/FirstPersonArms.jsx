@@ -5,6 +5,7 @@ import {cameraSettings} from './cameraPreferences.js'
 import {BookCoverMesh} from './BookCover.jsx'
 import CafeDrinkModel from './CafeDrinkModel.jsx'
 import {drinkSnapshot,subscribeDrink} from './cafeDrink.js'
+import {heldProps} from './avatarActionState.js'
 import {bookBarGlassMotion} from './bookBarRest.js'
 import {cinemaSnackMotion} from './cinemaActions.js'
 import {reducedMotion} from './interfacePreferences.js'
@@ -24,10 +25,11 @@ export default function FirstPersonArms({player,pose,moving,character,book}){
   // first-person views. Scale around a point in front of the eye, not the eye.
   const fovRatio=Math.tan(camera.fov*Math.PI/360)/Math.tan(35*Math.PI/180),scale=Math.min(1,camera.aspect/1.3)*Math.min(1,fovRatio)
   rig.current.scale.setScalar(scale);rig.current.position.set(0,-.22*fovRatio*(1-scale),-.55*(1-scale))
-  const data=pose.current,bar=bookBarGlassMotion(data.bookbar||data.spaDrink),snack=cinemaSnackMotion(data.snack),ritual=data.ritual,teaLift=ritual?.stage==='sipping'?1:ritual?.stage==='lifting'?.5:0
-  const hasDrink=!!drink&&(data.bookbar||data.spaDrink)?.stage!=='parked',hasCola=data.snack?.kind==='cola',hasTea=ritual?.kind==='tea',lift=hasCola?snack.lift:hasTea?teaLift:bar.sip||0
+  const data=pose.current,bar=bookBarGlassMotion(data.bookbar||data.spaDrink),snack=cinemaSnackMotion(data.snack),ritual=data.ritual,teaLift=ritual?.stage==='sipping'?Math.sin(Math.PI*Math.min(1,(ritual.elapsed||0)/2.4)):0
+  const {book:carryingBook,cup:hasDrink,tea:hasTea}=heldProps(data,book,drink)
+  const hasCola=data.snack?.kind==='cola',lift=hasCola?snack.lift:hasTea?teaLift:bar.sip||0
   const reach=p.handAction?Math.sin(Math.PI*Math.max(0,Math.min(1,(performance.now()-p.handAction)/700))):0,bob=prefs.shake&&!reducedMotion()&&moving.current?Math.sin(clock.elapsedTime*8)*.008:0
-  const carryingBook=!!book&&!hasDrink&&!hasCola&&!hasTea
+
   left.current.position.set(carryingBook?-.21:-.28,-.36+bob+reach*.05,carryingBook?-.67:-.48-reach*.13)
   const shelf=hasDrink?bar.shelf:0
   right.current.position.set(carryingBook?.21:.28-lift*.13+shelf*.12,-.36+bob+lift*.23+reach*.08-shelf*.10,carryingBook?-.67:-.48-lift*.08-reach*.25-shelf*.3)

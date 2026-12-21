@@ -268,7 +268,7 @@ export function Grounds(props){
  </>
 }
 const sails=new Float32Array([-.07,.62,0,-1.36,.7,.18,-.07,3.05,0, .09,.61,0,1.25,.72,.19,.09,2.54,0])
-function Sea({time,weather,season}){
+function Sea({time,weather}){
  const boat=useRef()
  useFrame(({clock})=>{
   const t=clock.elapsedTime
@@ -277,11 +277,9 @@ function Sea({time,weather,season}){
  })
  return <>
   <Floor rect={[-20.31,-9.14,-13.71,-7.27]} kind="boards" level={.016}/>
-  <StaticBatch revision={season}>
+  <StaticBatch>
    {seq(15,i=><Rod key={i} p={[-20.16+i*.78,.365,-13.68]} h={.73} w={.028} c={ivory}/>)}
    <B p={[-14.7,.75,-13.68]} s={[11.31,.092,.126]} c={gold}/>
-   {[-19.92,-9.7].map(x=><group key={x}><Rod p={[x,.293,-13.04]} h={.59} w={.237} top={.363} c="#8fc2b6"/>
-   {[-1,0,1].map(i=><Blossom key={i} p={[x+i*.16,.54,-13.04]} c={seasonProfile(season).flower}/>)}</group>)}
   </StaticBatch>
   <Touch id="sea"><Rod p={[-15,.96,-13.68]} h={.46} w={.041}/><Hoop p={[-15,1.216,-13.68]} w={.22} t={.034}/><Rod p={[-15,1.264,-13.726]} h={.466} w={.084} r={[Math.PI/2,0,0]}/></Touch>
 

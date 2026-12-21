@@ -9,7 +9,12 @@ export default function SessionHistory({history,update,focus,active,editable}){
   update({history:history.map(h=>h.id===row.id?{...h,...patch}:h)})
  }
  const target=React.useRef(null)
- React.useEffect(()=>{if(focus?.tab==='history'&&!focus?.noteId)target.current?.scrollIntoView({block:'nearest'})},[focus])
+ React.useEffect(()=>{
+  if(focus?.tab!=='history'||focus.noteId)return
+  const field=focus.field&&target.current?.querySelector('[data-note="'+focus.field+'"]')
+  const element=field||target.current
+  element?.scrollIntoView({block:field?'center':'nearest'})
+ },[focus])
  return <div className="session-history">
   {history.map((row,i)=><fieldset key={row.id} ref={row.id===focus?.session?target:null} disabled={!editable}>
    <legend>{i+1}번째 읽기</legend>
@@ -23,7 +28,7 @@ export default function SessionHistory({history,update,focus,active,editable}){
    {row.reading&&<details open={row.id===focus?.session}>
     <summary>이 회차의 독서 노트</summary>
     {Object.entries(noteFields).map(([key,label])=><label key={key}>{label}
-     <textarea rows={2} aria-label={label} value={row.reading[key]||''} onChange={e=>edit(row,{reading:{...row.reading,[key]:e.target.value}})}/>
+     <textarea data-note={key} rows={2} aria-label={label} value={row.reading[key]||''} onChange={e=>edit(row,{reading:{...row.reading,[key]:e.target.value}})}/>
     </label>)}
     <DatedNotes items={row.reading.entries} focus={row.id===focus?.session?focus?.noteId:undefined} change={entries=>edit(row,{reading:{...row.reading,entries}})}/>
    </details>}

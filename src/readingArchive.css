@@ -17,6 +17,29 @@
 #root .app .drawer .dated-note :is(label,textarea,select){margin:0;min-width:0;max-width:100%}
 #root .app .drawer .dated-note select{min-height:44px;width:100%}
 .app .library-activity{min-width:0;overflow-wrap:anywhere}
+.app .activity-ledger .record-match {
+ grid-column:1/-1;display:block;min-width:0;text-align:left;white-space:normal;
+ font-weight:400;line-height:1.65;color:var(--ink);overflow-wrap:anywhere
+}
+.app .record-match mark {background:#eee2c3;color:#46331b;border-radius:2px}
+#root .app .drawer .dated-preview {
+ display:grid;gap:4px;width:100%;min-width:0;line-height:1.55;text-align:left;
+ background:none;color:var(--ink);border:0;border-top:1px solid var(--rule);
+ border-radius:0;box-shadow:none;margin:0;padding:10px 2px
+}
+#root .app .drawer .dated-preview small {font-size:var(--control-note);color:var(--ui-muted)}
+.app .dated-preview span {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .reading-record .record-warning {margin:0;color:#91402f;line-height:1.6;font-size:var(--control-note)}
+.app .reading-record [aria-invalid=true]{outline:1px solid #a65c43}
+.app .reading-record fieldset>.reading-dates {margin:0}
+.app .reading-record :is(textarea,input) {scroll-margin-block:14px}
+.app .reading-record .record-submit span {overflow-wrap:anywhere}
+@supports (field-sizing:content){
+ .app .drawer:not([data-notebook]) .reading-record textarea {
+  field-sizing:content;min-height:5em;max-height:clamp(9rem,40dvh,24rem)
+ }
+ .app .drawer:not([data-notebook]) .reading-record textarea[data-note=notes]{min-height:7em}
+}
 @media (min-width:1060px) and (pointer:fine){
  #root .app .library-activity .activity-tabs{grid-template-columns:repeat(auto-fit,minmax(min(86px,100%),1fr));gap:0 3px}
  #root .app .library-activity .activity-tabs button{font-size:calc(13px * var(--font-scale,1))}

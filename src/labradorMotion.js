@@ -79,20 +79,25 @@ export function disposeLabrador(model){
  for(const geometry of model.ownedGeometries)geometry.dispose()
  for(const material of model.ownedMaterials)material.dispose()
 }
-export function animateLabrador(model,t,dt,moving,reading,sit,relax=0,bathFeet=0){
+export function animateLabrador(model,t,dt,moving,reading,sit,relax=0,bathFeet=0,arts=null){
  for(const eye of model.eyes){eye.node.scale.copy(eye.scale);eye.node.scale.y*=eyeOpenness(t,relax)}
- const a=MathUtils.clamp(sit||0,0,1),walk=moving?(1-a):0
+ const a=MathUtils.clamp(sit||0,0,1),stride=MathUtils.damp(model.walk||0,moving&&!arts?1-a:0,12,Math.min(.1,dt))
+ const walk=model.walk=stride<.0001?0:stride
  model.read=MathUtils.damp(model.read,reading?1:0,7,Math.min(dt,.1))
  model.copy.scale.y=MathUtils.damp(model.copy.scale.y,model.scale*(1-.16*a),8,Math.min(dt,.1))
  for(const [name,{node,position,rotation}] of Object.entries(model.parts)){
   node.position.copy(position);node.rotation.copy(rotation)
   const sign=name.endsWith('L')?1:-1
   if(name.startsWith('Leg')){
+   const step=sign*(arts?.step||0)
+   node.rotation.x-=step*.34
+   node.position.y+=Math.max(0,step)*.11
+   node.position.z+=step*.09
    node.rotation.x+=Math.sin(t*9)*.38*walk*sign-.65*a*(1-bathFeet)
    node.position.z+=.20*a*(1-bathFeet);node.position.y+=Math.max(0,Math.cos(t*9)*sign)*.07*walk-.10*bathFeet
   }
   if(name.startsWith('Arm'))node.rotation.x+=Math.sin(t*9)*.08*walk*sign-.42*model.read
   if(name==='Tail'){node.rotation.y+=Math.sin(t*2.6)*.14*(1-.7*a);node.rotation.x+=.15*a}
-  if(name==='Football'){node.visible=!reading;node.position.y+=Math.sin(t*9)*.025*walk}
+  if(name==='Football'){node.visible=!reading&&!arts;node.position.y+=Math.sin(t*9)*.025*walk}
  }
 }

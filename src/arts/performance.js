@@ -34,15 +34,46 @@ export function finishIfDue(now=performance.now()){
  update({...live,finished:true,feedback:detail})
  appendRecord('sessions',EXERCISES[kind],detail)
 }
+// A song can also be started at the gramophone or wardrobe. Cross the
+// distance during the first and last measure without moving the navigation anchor.
+export function stagePose(session,now,player){
+ const pose=movementPose(session,now)
+ pose.x+=session.x
+ pose.z+=session.z
+ if(session.kind==='dance'&&player){
+  const beat=seconds(session,now)/session.beat
+  const t=Math.max(0,Math.min(1,beat/3,(24-beat)/3))
+  const center=t*t*(3-2*t)
+  pose.x=player.x+(pose.x-player.x)*center
+  pose.z=player.z+(pose.z-player.z)*center
+  pose.y*=center
+  pose.turn+=Math.atan2(Math.sin(player.bodyYaw),Math.cos(player.bodyYaw))*(1-center)
+ }
+ return pose
+}
+
 export function movementPose(session,now){
  const {kind,beat,course,step,last}=session,elapsed=seconds(session,now)
  const phase=elapsed/beat*Math.PI,wave=Math.sin(phase),slow=Math.sin(phase/3),lift=(1-Math.cos(phase))/2
  const p={kind,x:0,y:.064,z:0,turn:0,roll:0,lean:0,amount:0,reach:.52,raise:.88,forward:.22,step:0}
  if(session.finished&&kind!=='climb')return p
- if(kind==='dance')Object.assign(p,{x:Math.sin(phase/3)*1.03,z:Math.cos(phase/3)*.85,turn:phase/3,roll:.12*slow,y:.06+.09*lift,step:wave,raise:1.1+.13*slow})
+ if(kind==='dance'){
+  // Eight three-beat measures. Ease into the first step and return to
+  // the mark on both feet, facing the same way, before the final rest.
+  const beats=Math.min(24,elapsed/beat)
+  const edge=Math.min(1,beats,24-beats),weight=edge*edge*(3-2*edge)
+  const turn=2*Math.PI*(beats-Math.sin(beats*Math.PI/12)*12/Math.PI)/12
+  const step=wave*weight,sway=Math.sin(phase*2/3)*weight
+  Object.assign(p,{
+   x:.64*Math.sin(turn),z:.49*(1-Math.cos(turn)),turn,
+   roll:.062*sway,lean:.026*step,y:.035+.029*step*step,
+   step,reach:.47+.1*weight,raise:.66+.29*weight+.075*sway,
+   forward:.22+.11*weight,flourish:weight*Math.cos(phase/3)
+  })
+ }
  if(kind==='barre'){
   const figure=Math.floor(elapsed/(4*beat))%4
-  Object.assign(p,{amount:figure===0?.45*lift:0,step:figure===1?lift:0,raise:.8+.65*lift,turn:figure===3?phase/2:0,roll:figure===1?-.22*lift:0,y:figure===2?.36*lift:.045})
+  Object.assign(p,{amount:figure===0?.45*lift:0,step:figure===1?lift:0,raise:.8+.65*lift,turn:figure===3?(phase-12*Math.PI)/2:0,roll:figure===1?-.22*lift:0,y:figure===2?.36*lift:.045})
  }
  if(kind==='yoga')Object.assign(p,{turn:Math.PI,lean:.21*slow,raise:1.25+.32*slow,reach:.31,roll:Math.sin(phase/4)*.21})
  if(kind==='stretch')Object.assign(p,{turn:Math.PI,roll:slow*.47,reach:.64,raise:1.24+.15*slow})

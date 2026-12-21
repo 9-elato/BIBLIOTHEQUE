@@ -40,7 +40,7 @@ export function prepareFoxAvatar(scene,character='fox'){
 }
 
 export function animateFoxAvatar(model,t,dt,moving,pose={}){
- const a=pose.amount||0,walk=model.walk=MathUtils.damp(model.walk,moving?1:0,9,dt)
+ const a=pose.amount||0,walk=model.walk=MathUtils.damp(model.walk,moving&&!pose.arts?1:0,9,dt)
  model.copy.scale.y=MathUtils.damp(model.copy.scale.y,model.scale*(1-a*.18),8,dt)
  for(const {o,p,r,s} of model.parts){
   const sign=foxSide(o.name)
@@ -52,9 +52,10 @@ export function animateFoxAvatar(model,t,dt,moving,pose={}){
    o.position.y+=Math.max(0,Math.cos(t*10)*sign)*.09*walk-.10*feet
    if(pose.transport==='bicycle'){const cycle=(pose.transportDistance||0)*4,effort=Math.min(1,(pose.transportSpeed||0)/.5);o.position.y+=Math.sin(cycle)*.035*sign*effort;o.position.z+=Math.cos(cycle)*.035*sign*effort}
   }
+  if(o.name.startsWith('Relaxed_forepaw'))o.rotation.x-=Math.sin(t*10)*.13*walk*sign
   if(o.name.startsWith('Plume')){o.rotation.y+=Math.sin(t*(2+walk))*(.07+.04*walk);o.scale.z=s.z*(1-a*.22)}
   if(o.name==='Rabbit_tail')o.rotation.y+=Math.sin(t*3)*.045
-  if(o.name.startsWith('Sculpted_ear'))o.rotation.z+=sign*Math.sin(t*3+sign)*(.012+.018*walk)
+  if(o.name.startsWith('Sculpted_ear'))o.rotation.z+=sign*Math.sin(t*3+sign)*(.012+.018*walk)+sign*.055*(pose.arts?.step||0)
   if(o.name.startsWith('Eye'))o.scale.y=s.y*eyeOpenness(t,avatarActionState(pose).eyeRest)
  }
  return .025+Math.sin(t*10)*.025*walk

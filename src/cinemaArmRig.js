@@ -19,8 +19,9 @@ export function createCinemaArm(node,character){
  const points=parts.flatMap(p=>p.points),sorted=[...points].sort((a,b)=>b.distanceToSquared(shoulder)-a.distanceToSquared(shoulder)),palm=new Vector3()
  const count=Math.max(1,Math.ceil(sorted.length*.12));for(let i=0;i<count;i++)palm.add(sorted[i]);palm.divideScalar(count)
  const axis=palm.clone().sub(shoulder),length=axis.length();axis.normalize()
+ // Leave the shoulder seam attached to the original skin in every pose.
  for(const p of parts)p.weights=p.points.map(q=>{const t=Math.max(0,Math.min(1,(q.clone().sub(shoulder).dot(axis)/length-.18)/.65));return t*t*(3-2*t)})
- const rig={node,parts,shoulder,palm,axis,length,inverse,delta:new Vector3(),point:new Vector3(),active:false,amount:0,roundBend:isDogFamily(character),radial:new Vector3(),tangent:new Vector3(),bend:new Quaternion(),articulated:false,start:new Vector3(),elbow:new Vector3(),end:new Vector3(),upper:new Vector3(),lower:new Vector3(),normal:new Vector3(),reached:new Vector3()}
+ const rig={node,parts,shoulder,palm,axis,length,inverse,delta:new Vector3(),point:new Vector3(),active:false,amount:0,radial:new Vector3(),tangent:new Vector3(),bend:new Quaternion(),articulated:false,start:new Vector3(),elbow:new Vector3(),end:new Vector3(),upper:new Vector3(),lower:new Vector3(),normal:new Vector3(),reached:new Vector3()}
  deformationStates.set(node,rig)
  return rig
 }
@@ -43,7 +44,7 @@ export function deformCinemaPoint(rig,rest,out){
  const w=t*t*(2-t),derivative=(4*t-3*t*t)/.82
  out.copy(rest).addScaledVector(rig.delta,w)
  out.z+=Math.sin(Math.PI*w)*.10*rig.amount
- if(rig.roundBend&&derivative>0){
+ if(derivative>0){
   rig.radial.copy(rest).sub(rig.shoulder).addScaledVector(rig.axis,-u*rig.length)
   out.sub(rig.radial)
   rig.tangent.copy(rig.axis).multiplyScalar(rig.length).addScaledVector(rig.delta,derivative)
@@ -78,12 +79,8 @@ export function poseCinemaArm(rig,targetWorld,amount,preserveLength=false){
  deformCinemaPoint(rig,rig.palm,rig.reached);rig.reached.applyMatrix4(rig.node.matrixWorld)
  for(const p of rig.parts){const attr=p.geometry.attributes.position
   for(let i=0;i<attr.count;i++){
-   if(rig.roundBend||rig.articulated)deformCinemaPoint(rig,p.points[i],rig.point)
-   else{
-    const w=p.weights[i];rig.point.copy(p.points[i]).addScaledVector(rig.delta,w)
-    // A slight forward elbow arc keeps the middle of the arm off the torso.
-    rig.point.z+=Math.sin(Math.PI*w)*.10*amount
-   }
+   if(p.weights[i]===0)rig.point.copy(p.points[i])
+   else deformCinemaPoint(rig,p.points[i],rig.point)
    rig.point.applyMatrix4(p.fromArm);attr.setXYZ(i,rig.point.x,rig.point.y,rig.point.z)
   }
   // Tiny fur blades carry the skin's authored normals. Recomputing their face

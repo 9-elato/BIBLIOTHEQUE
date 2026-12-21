@@ -7,7 +7,7 @@ import {inGarden} from './conservatory/plan.js'
 import {exhibits,available} from './conservatory/catalog.js'
 
 import {plantStops,artsSnapshot} from './arts/collection.js'
-import {performanceSnapshot,subscribePerformance,movementPose} from './arts/performance.js'
+import {performanceSnapshot,subscribePerformance,stagePose} from './arts/performance.js'
 import Costume from './arts/Costume.jsx'
 import {HALL,arrivalStep} from './arrival.js'
 import {subscribeDream,dreamSnapshot,dreamClimate} from './dream/discoveries.js'
@@ -566,6 +566,7 @@ function WalkControl({trail,arrival,season,thermalDoors,time,weather,gardenDoor,
       const step=((realm||s.level>=7.8||s.z>32||isSeaSide(s.x,s.z))&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joy.x||0,joy.y||0)>.9)?6.4:3.6)*Math.min(dt,.05),direction=movementVector(viewYaw,front,side)
       const beforeX=s.x,beforeZ=s.z
       Object.assign(s,movePlayer(s,direction.x*step,direction.z*step,world))
+      moving.current=Math.hypot(s.x-beforeX,s.z-beforeZ)>.0001
       s.bodyYaw=facingForMovement(s.bodyYaw,s.x-beforeX,s.z-beforeZ,dt)
     }
     if(front||side||blocked||s.ride||s.seated||s.ladder||!active)autoWalk.current=null
@@ -673,10 +674,11 @@ function WalkControl({trail,arrival,season,thermalDoors,time,weather,gardenDoor,
     visualY+=bookBarFloorLift(s.x,s.z,s.level,pose.current.amount||0)+alleyFloorLift(s.x,s.z)
     avatar.current.position.set(s.x,visualY*WORLD_HEIGHT_SCALE,s.z)
     const performanceState=performanceSnapshot()
-    if(performanceState&&s.level===LOFT&&!s.seated&&!realm){
-      const motion=movementPose(performanceState,performance.now())
+    if(performanceState&&(!performanceState.finished||performanceState.kind==='climb')&&s.level===LOFT&&!s.seated&&!realm){
+      moving.current=false
+      const motion=stagePose(performanceState,performance.now(),s)
       pose.current.arts=motion;pose.current.amount=motion.amount
-      avatar.current.position.set(performanceState.x+motion.x,visualY+motion.y,performanceState.z+motion.z)
+      avatar.current.position.set(motion.x,visualY*WORLD_HEIGHT_SCALE+motion.y,motion.z)
       avatar.current.rotation.set(motion.lean,motion.turn,motion.roll,'YXZ')
     }
     if(Number.isFinite(trail?.elapsed))advanceTrail(trail,s,active&&!blocked?dt:0)

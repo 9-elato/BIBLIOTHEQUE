@@ -16,15 +16,12 @@ export default function LabradorAvatar({moving,book,pose,player,character='labra
  useEffect(()=>()=>disposeLabrador(model),[model])
  useFrame(({clock},dt)=>{
   const sit=pose?.current?.amount||0,t=clock.elapsedTime
-  animateLabrador(model,t,dt,moving.current,avatarActionState(pose?.current).carry&&Boolean(book||drink),sit,avatarActionState(pose?.current).eyeRest,pose?.current?.bathFeet||0)
-  if(pose?.current?.quiet&&model.parts.Football)model.parts.Football.node.visible=false
-  if(pose?.current?.cinema&&model.parts.Football)model.parts.Football.node.visible=false
-  if(pose?.current?.transport&&model.parts.Football)model.parts.Football.node.visible=false
-  if(pose?.current?.climbing){for(const key of ['ArmL','ArmR']){const part=model.parts[key];if(part){part.node.rotation.x-=1.2;}}if(model.parts.Football)model.parts.Football.node.visible=false}
-  if((pose?.current?.bathing||pose?.current?.ritual||pose?.current?.bookbar)&&model.parts.Football)model.parts.Football.node.visible=false
-  root.current.position.y=.02+Math.sin(t*9)*.018*(moving.current?1:0)*(1-sit)
+  animateLabrador(model,t,dt,moving.current,avatarActionState(pose?.current).carry&&Boolean(book||drink),sit,avatarActionState(pose?.current).eyeRest,pose?.current?.bathFeet||0,pose?.current?.arts)
+  if(!avatarActionState(pose?.current).carry&&model.parts.Football)model.parts.Football.node.visible=false
+  if(pose?.current?.climbing)for(const key of ['ArmL','ArmR']){const part=model.parts[key];if(part)part.node.rotation.x-=1.2}
+  root.current.position.y=.02+Math.sin(t*9)*.018*model.walk
  },-2)
  // Hand IK runs at -1; cloth uses its final reach before the frame is drawn.
  useFrame(({clock},dt)=>updateDogGarments(model,clock.elapsedTime,dt,pose?.current,moving.current),-.5)
- return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character={character} player={player} pose={pose} book={book}/>{book&&<FloatingBook key={book.id} book={book} pose={pose} drink={drink} model={model.copy} character={character}/>}</group>
+ return <group ref={root} rotation={[0,Math.PI,0]}><primitive object={model.copy}/><AvatarCafeAccessories model={model.copy} character={character} player={player} pose={pose} book={book}/><FloatingBook book={book} pose={pose} drink={drink} model={model.copy} character={character}/></group>
 }

@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {currentReview,recordReviewer} from '../src/recordReview.js'
-import {editFields,statusPatch,positionInBook,readingFields,readingChanges,activityBooks,movieStatusPatch} from '../src/recordWorkflow.js'
+import {editFields,statusPatch,positionInBook,readingFields,readingChanges,activityResults,activityBooks,movieStatusPatch} from '../src/recordWorkflow.js'
 import {readingStateEntry} from '../src/libraryArchive.js'
 
 test('current page accepts Korean page labels and preserves older non-numeric bookmarks',()=>{
@@ -40,6 +40,21 @@ test('personal reading list prioritises current books and can search notes, quot
  assert.deepEqual(ids(' d '),['d'])
  assert.equal(books[0].id,'a')
 })
+test('a matching excerpt links to its exact dated note or past round without duplicate rows',()=>{
+ const books=[{id:'a',title:'산책'}],past={id:'old',reading:{after:'작은 새와 걸었다'}}
+ const archive={books:{a:{history:[past],journal:{entries:[{id:'today',day:'2026-01-02',kind:'quote',text:'오늘도 작은 새를 보았다'}]}}}}
+ const results=activityResults(books,archive,'작은 새')
+ assert.equal(results.length,1)
+ assert.equal(results[0].match.target.noteId,'today')
+ assert.equal(results[0].match.hit,'작은 새')
+ assert.equal(results[0].match.target.tab,'record')
+ const old=activityResults(books,archive,'걸었다')[0].match
+ assert.equal(old.target.tab,'history')
+ assert.equal(old.target.session,'old')
+ assert.equal(old.target.field,'after')
+ assert.equal(activityResults(books,archive,'산책')[0].match,undefined)
+})
+
 test('a planned movie does not acquire a viewing date until watched',()=>{
  const today='2026-12-15'
  const planned=movieStatusPatch({date:'2026-12-01'},'보고 싶음',today)

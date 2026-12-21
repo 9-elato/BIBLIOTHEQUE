@@ -1,4 +1,4 @@
-import {currentSession,readingNow} from './readingArchive.js'
+import {currentSession,readingNow,noteFields} from './readingArchive.js'
 import {localDateKey} from './activityRecords.js'
 
 export function statusPatch(current,status,today=localDateKey()){
@@ -40,15 +40,51 @@ export function readingChanges(current,base,edits){
  return {updates,conflicts}
 }
 
+function matchingNote(reading,query,session){
+ const find=(text,field,note)=>{
+  if(!text)return
+  const at=text.toLowerCase().indexOf(query)
+  if(at<0)return
+  const start=Math.max(0,at-14),end=at+query.length
+  return {
+   target:{tab:session?'history':'record',session,field,noteId:note?.id},
+   label:[session&&'이전 회차',note?.day,noteFields[field]].filter(Boolean).join(' · '),
+   before:(start?'…':'')+text.slice(start,at),hit:text.slice(at,end),
+   after:text.slice(end,end+28)+(text.length>end+28?'…':'')
+  }
+ }
+ for(const field of Object.keys(noteFields)){
+  const match=find(reading[field],field)
+  if(match)return match
+ }
+ for(const note of reading.entries||[]){
+  const match=find(note.text,note.kind,note)
+  if(match)return match
+ }
+}
+
+// Show a book once, preferring the live journal to an older reading.
+export function activityResults(books,archive,query=''){
+ const term=query.trim().toLowerCase()
+ const rows=[]
+ for(const book of books){
+  const entry=archive.books[book.id],journal=entry?.journal
+  let match
+  if(term){
+   match=matchingNote({...journal,notes:book.notes??journal?.notes,quote:book.quote??journal?.quote},term)
+   const history=entry?.history||[]
+   for(let i=history.length-1;i>=0&&!match;i--){
+    if(history[i].reading)match=matchingNote(history[i].reading,term,history[i].id)
+   }
+   if(!match&&![book.title,book.author,book.keywords].filter(Boolean).join(' ').toLowerCase().includes(term))continue
+  }
+  rows.push({book,match,rank:readingNow(book.status)?0:book.notes||book.quote||journal?1:2,date:journal?.updatedAt||book.completed||''})
+ }
+ return rows.sort((a,b)=>a.rank-b.rank||b.date.localeCompare(a.date))
+}
+
 export function activityBooks(books,archive,query=''){
- const match=query.trim().toLowerCase()
- const hasRecord=b=>readingNow(b.status)||b.notes||b.quote||archive.books[b.id]?.journal
- const rank=b=>readingNow(b.status)?0:hasRecord(b)?1:2
- const date=b=>archive.books[b.id]?.journal?.updatedAt||b.completed||''
- return books.filter(b=>{
-  const j=archive.books[b.id]?.journal
-  return [b.title,b.author,b.notes,b.quote,b.keywords,j?.question,j?.after,j?.free,...(j?.entries||[]).map(n=>n.text)].filter(Boolean).join(' ').toLowerCase().includes(match)
- }).sort((a,b)=>rank(a)-rank(b)||date(b).localeCompare(date(a)))
+ return activityResults(books,archive,query).map(row=>row.book)
 }
 
 export function movieStatusPatch(current,status,today=localDateKey()){

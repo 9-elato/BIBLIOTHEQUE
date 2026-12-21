@@ -2,11 +2,80 @@ import {CHARACTER_PROFILES,isGhostFamily} from '../src/avatarCharacters.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Matrix4,Vector3} from 'three'
+import {act} from 'react'
+import {movementPose,stagePose} from '../src/arts/performance.js'
 import {avatarHarness} from './avatar-motion-harness.mjs'
 import {avatarHandNodes,avatarMouthPoint,createMouthProbe} from '../src/avatarHandPose.js'
 import {cinemaStrawTip,CINEMA_SNACK_DURATION,cinemaSnackMotion,returnCinemaSnack,cinemaBodyRecline} from '../src/cinemaActions.js'
 
 const characters=CHARACTER_PROFILES.map(({id})=>id)
+const waltz=beat=>movementPose({kind:'dance',beat:.5,start:0},beat*500)
+
+test('all eight actors put a cup down, read, release props for a waltz and resume',async t=>{
+ const harness=await avatarHarness()
+ try{for(const character of characters)await t.test(character,async()=>{
+  const actor=await harness.mount(character,{}, {id:'novel',pages:240},{vessel:'mug',color:'#ba9767'})
+  try{
+   const cup=actor.scene.getObjectByName('Carried drink'),volume=actor.scene.getObjectByName('Carried book')
+   const nodes=avatarHandNodes(actor.scene,character)
+   const hand=actor.scene.getObjectByName('Ghost hand left')
+   const grip=()=>new Vector3(.14,.14,0).applyMatrix4(cup.matrixWorld)
+   const check=()=>{
+    assertUpright(cup,'even a swaying actor keeps the cup upright')
+    if(isGhostFamily(character))assert.ok(hand.getWorldPosition(new Vector3()).distanceTo(grip())<.005)
+    else assert.ok(nearestVertex(nodes.left,grip())<.1)
+   }
+   for(const yaw of [0,.73,1.64]){
+    actor.step({yaw},2)
+    assert.ok(cup.visible&&!volume.visible)
+    check()
+   }
+   const seat=(stage,elapsed)=>({amount:1,seatId:'glass-settee',bookbar:{stage,elapsed,cafe:true,hasDrink:true}})
+   actor.step(seat('placing',.6),12)
+   assert.ok(cup.visible&&!volume.visible)
+   actor.step(seat('parked',0),40)
+   assert.ok(volume.visible)
+   actor.step(seat('lifting',.2),12)
+   assert.equal(volume.visible,false)
+   const foot=actor.scene.getObjectByName('LabradorLegL')||actor.scene.getObjectByName('Boot_L')
+   const sample=beat=>{
+    actor.step({arts:waltz(beat)},30)
+    assert.equal(cup.visible,false)
+    assert.equal(volume.visible,false)
+    assert.ok(!actor.scene.getObjectByName('LabradorFootball')?.visible)
+    return (foot||hand).getWorldPosition(new Vector3())
+   }
+   assert.ok(sample(2.5).distanceTo(sample(3.5))>.03,'opposite beats have distinct poses')
+   actor.step({},40)
+   assert.ok(cup.visible)
+   check()
+  }finally{await actor.dispose()}
+ })}finally{await harness.dispose()}
+})
+
+test('waltz finishes at its starting mark without a jump or a held step',()=>{
+ for(const beat of [0,24,24.24]){
+  const p=waltz(beat)
+  assert.ok(Math.hypot(p.x,p.z,p.step,p.roll,p.lean,Math.sin(p.turn))<1e-8)
+  assert.ok(Math.cos(p.turn)>.9999)
+ }
+})
+
+test('a waltz begun at the gramophone eases onto the floor and returns to the same heading',()=>{
+ const guest={x:5.8,z:14.85,bodyYaw:-1.24}
+ const song={x:1.5,z:19,kind:'dance',beat:.5,start:0}
+ let previous
+ for(let frame=0;frame<=720;frame++){
+  const point=stagePose(song,frame*1000/60,guest)
+  if(frame===0||frame===720){
+   assert.ok(Math.hypot(point.x-guest.x,point.y,point.z-guest.z)<1e-8)
+   assert.ok(Math.cos(point.turn-guest.bodyYaw)>.9999)
+  }
+  if(frame===360)assert.ok(Math.hypot(point.x-song.x,point.z-song.z)<.001)
+  if(previous)assert.ok(Math.hypot(point.x-previous.x,point.z-previous.z)<.13)
+  previous=point
+ }
+})
 const up=new Vector3(0,1,0),probe=createMouthProbe(),inverse=new Matrix4()
 function accessories(actor){return actor.scene.getObjectByName('Avatar accessories')}
 function mouth(actor,character){
@@ -125,6 +194,12 @@ test('books leave faces visible and both hands follow the book through posture c
      else assert.ok(nearestVertex(nodes[side],target)<.12,'walking paws keep hold of the book')
     }
    }
+   const volume=actor.scene.getObjectByName('Carried book'),raised=volume.position.y
+   await actor.render({volume:null})
+   actor.step({},8)
+   assert.ok(volume.visible&&volume.position.y<raised-.04&&volume.userData.fold>.25)
+   await act(async()=>actor.step({},14))
+   assert.equal(volume.visible,false)
   }finally{await actor.dispose()}
  })}finally{await harness.dispose()}
 })
