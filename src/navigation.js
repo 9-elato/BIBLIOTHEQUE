@@ -10,7 +10,9 @@ import {SPA_SOLIDS,spaZone,BATH_GARDEN} from './forestSpaLayout.js'
 import {onRainPaving} from './quietLayout.js'
 import {STATION_SOLIDS} from './transportLayout.js'
 import {transportSnapshot,parkedTransportBlocks} from './transportState.js'
-import {ALLEY_SOLIDS,onAlleyGround} from './villageLayout.js'
+import {filmHeight} from './filmAlley/terrain.js'
+import {roomAt} from './filmAlley/places.js'
+import {ALLEY_SOLIDS,onAlleyGround,factoryLevel,factoryRoom} from './villageLayout.js'
 import {GROUND_SHELL_SOLIDS} from './groundShellLayout.js'
 import {OUTDOOR_TRANSITION_SOLIDS} from './outdoorTransitions.js'
 import {STUDY_FURNITURE_SOLIDS} from './studyFurnitureLayout.js'
@@ -146,6 +148,10 @@ function supported(regions,x,z){
 
 export function walkHeight(x,z,previousY,world,flight=false){
  if(world.realm)return dreamFloor(world.realm,x,z,previousY)
+ const level=factoryLevel(x,z,previousY)
+ if(level!==undefined)return level
+ const film=filmHeight(x,z,previousY)
+ if(film!==undefined)return film
  if(z< -29.72&&previousY>=7){
   const floor=gardenHeight(x,z,previousY,artsSnapshot().vault||gateInBloom(world.time,world.season))
   if(floor!==undefined)return floor
@@ -235,6 +241,9 @@ export function movePlayer(position,dx,dz,world,scratch){
   return next
 }
 export function floorName(x,z,y){
+ if(y>0&&factoryLevel(x,z,y)!==undefined)return factoryRoom.name
+ const film=roomAt(x,z)
+ if(film)return film.name
  if(y<.15&&isSeaSide(x,z)&&z< -6.7)return seaZone(x,z)
  if(Math.abs(y)<.12){const special=groundZone(x,z);if(special)return special}
  const arts=gardenZone(x,z,y)||artsFloorName(x,z,y)

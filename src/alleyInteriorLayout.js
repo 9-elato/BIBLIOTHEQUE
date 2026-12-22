@@ -28,17 +28,21 @@ export function interiorShell(s){const gap=s.kind==='pub'?3:2.4,side=(s.w-.22-ga
  ...(s.kind==='pub'?[]:[{id:'back',role:'wall',p:[0,s.height/2,-s.d/2],s:[s.w-.22,s.height,.22]}]),
 ]}
 
-export const CHOCOLATE_RIVER={left:-9.15,right:9.15,width:2.6,bridgeHalfWidth:1.25,bridgeBack:-3.1,bridgeFront:2.7}
-export const chocolateCenter=x=>-.3+Math.sin(x*.47)*.85
-export const CANDY_TREES=[{x:6.1,z:-4.4,fruit:'orange'},{x:-4.8,z:5.4,fruit:'strawberry'},{x:2.8,z:-7,fruit:'pear'}]
-export const CANDY_BEDS=[{x:-5.7,z:-5.8,rx:3.5,rz:3.5},{x:-4.8,z:5.1,rx:2.65,rz:2.75},{x:5.1,z:-5.4,rx:3.6,rz:3.1}]
+export const CHOCOLATE_RIVER={
+ left:-FACTORY_SIZE[0]/2,right:FACTORY_SIZE[0]/2,width:10.4,level:-2.28,bottom:-6.6,
+ bridgeHalfWidth:1.61,bridgeBack:-6.89,bridgeFront:6.89,crossings:[-14.9,0,14.9]
+}
+export const onChocolateBridge=(x,padding=0)=>CHOCOLATE_RIVER.crossings.some(cx=>Math.abs(x-cx)<CHOCOLATE_RIVER.bridgeHalfWidth-padding)
+export const chocolateCenter=x=>.18+Math.sin(x*.25)*.52
+export const CANDY_TREES=[{x:7.42,z:-8.72,fruit:'orange'},{x:-5.06,z:10.24,fruit:'strawberry'},{x:3.6,z:-10.8,fruit:'pear'}]
+export const CANDY_BEDS=[{x:-6,z:-10.64,rx:4.33,rz:3.66},{x:-5.83,z:9.66,rx:4.27,rz:2.61},{x:6.09,z:-9.98,rx:4.01,rz:3.44}]
 export const LOLLIPOPS=[
- ...Array.from({length:29},(_,i)=>({x:-5.7+Math.sin(i*2.399)*(1+(i%5)*.48),z:-5.6+Math.cos(i*2.399)*(1+(i%4)*.48),height:1.0+(i%5)*.29,size:.72+(i%3)*.16})),
- ...[{x:-2.8,z:3.4},{x:-3.4,z:3.0},{x:-6.9,z:3.4},{x:-7.3,z:7.3},{x:7.9,z:-2.8},{x:8,z:-6.6}].map((p,i)=>({...p,height:1.05+(i%3)*.26,size:.8})),
+ ...Array.from({length:29},(_,i)=>({x:-5.7+Math.sin(i*2.399)*(1+(i%5)*.48),z:-10.67+Math.cos(i*2.399)*(1+(i%4)*.48),height:1.0+(i%5)*.29,size:.72+(i%3)*.16})),
+ ...[{x:-2.85,z:9.6},{x:-3.4,z:8.2},{x:-6.9,z:8.3},{x:-7.3,z:10.94},{x:8.92,z:-10.12},{x:9.89,z:-7.4}].map((p,i)=>({...p,height:1.05+(i%3)*.26,size:.8})),
 ].map((p,i)=>({...p,color:['#dc81a6','#e9bc57','#91bfac','#bca1cf'][i%4]}))
 export function candyGardenBlocks(x,z,r=.23){
- const river=CHOCOLATE_RIVER,bridge=Math.abs(x)<river.bridgeHalfWidth-r
+ const river=CHOCOLATE_RIVER,bridge=onChocolateBridge(x,r)
  if(!bridge&&x>river.left-r&&x<river.right+r&&Math.abs(z-chocolateCenter(x))<river.width/2+r+.18)return true
  return [...CANDY_TREES,...LOLLIPOPS].some(p=>Math.hypot(x-p.x,z-p.z)<r+(p.fruit?.23:.08))
 }
-export function candyBridgeLift(x,z){const r=CHOCOLATE_RIVER;if(Math.abs(x)>r.bridgeHalfWidth||z<r.bridgeBack||z>r.bridgeFront)return 0;return .04+.13*Math.sin(Math.PI*(z-r.bridgeBack)/(r.bridgeFront-r.bridgeBack))}
+export function candyBridgeLift(x,z){const r=CHOCOLATE_RIVER;if(!onChocolateBridge(x)||z<r.bridgeBack||z>r.bridgeFront)return 0;return .039+.58*Math.sin(Math.PI*(z-r.bridgeBack)/(r.bridgeFront-r.bridgeBack))}

@@ -1,26 +1,33 @@
-import React,{useRef,useMemo,useState} from 'react'
+import React,{useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
-import * as THREE from 'three'
+import CandyFactoryMachines from './CandyFactoryMachines.jsx'
+import FactoryStaff from './FactoryStaff.jsx'
+import FactoryVault from './FactoryVault.jsx'
 import CandyGarden from './CandyGarden.jsx'
 import CandyFactoryArchitecture from './CandyFactoryArchitecture.jsx'
-import CandyFactoryMachines from './CandyFactoryMachines.jsx'
-import CandyFactoryGarden from './CandyFactoryGarden.jsx'
-import {FactoryLabel,SoftBlock} from './CandyFactoryPrimitives.jsx'
-import {FACTORY_STATIONS,factoryZoneAt} from './candyFactoryLayout.js'
+import {localShopPoint} from './alleyInteriorLayout.js'
 import useCandyProgress from './useCandyProgress.js'
-import useCandyFactoryAudio from './useCandyFactoryAudio.js'
 import {canReachEvent} from './interactionReach.js'
 
-export default function CandyFactory({shop,time,season,onOpen=()=>{},exitView}){
- const ref=useRef(),poll=useRef(0),point=useMemo(()=>new THREE.Vector3(),[]),[zone,setZone]=useState('garden'),[progress]=useCandyProgress()
- useFrame(({camera},dt)=>{poll.current+=dt;if(poll.current<.5||!ref.current)return;poll.current=0;ref.current.worldToLocal(point.copy(camera.position));const next=factoryZoneAt(point.x,point.z);setZone(old=>old===next?old:next)})
- useCandyFactoryAudio(progress,zone)
- return <group ref={ref} name="bonbon-grand-factory">
-  <CandyFactoryArchitecture shop={shop} time={time} season={season} ticket={progress.ticket}/>
-  <CandyGarden/><CandyFactoryGarden/><CandyFactoryMachines/>{exitView}
-  {FACTORY_STATIONS.map(s=><group key={s.id} name={'factory-station-'+s.id} position={[s.x,0,s.z]} userData={{noBatch:true,noCameraCollision:true}} onClick={e=>{e.stopPropagation();if(canReachEvent(e))onOpen('candy-factory-'+s.id)}}>
-   <SoftBlock p={[0,.55,0]} s={[.08,1.1,.08]} c="#b69759"/>
-   <FactoryLabel text={s.title} sub={s.detail} p={[0,1.45,0]} w={s.id==='welcome'?3.8:2.6} h={.65}/>
-  </group>)}
+export default function CandyFactory({shop,time,season,onOpen=()=>{},exitView,player}){
+ const [progress]=useCandyProgress(),focus=useRef({x:0,z:32})
+ useFrame(()=>{
+  if(!player?.current)return
+  const [x,z]=localShopPoint(shop,player.current.x,player.current.z)
+  focus.current.x=x
+  focus.current.z=z
+ })
+ const action=id=>e=>{
+  e.stopPropagation()
+  if(id==='lookout'&&player?.current.level<4.57)return
+  if(canReachEvent(e,3.65))onOpen('candy-factory-'+id)
+ }
+ return <group name="bonbon-grand-factory">
+  <CandyFactoryArchitecture shop={shop} time={time}/>
+  <CandyGarden focus={focus}/>
+  <CandyFactoryMachines time={time} progress={progress}/>
+  <FactoryVault action={action} time={time} progress={progress}/>
+  <FactoryStaff {...{time,progress,focus,action,onOpen}}/>
+  {exitView}
  </group>
 }

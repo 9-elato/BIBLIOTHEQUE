@@ -13,7 +13,7 @@ import {scentRoomAction} from './scentRoomLayout.js'
 import {quietActionAt} from './quietLayout.js'
 import {BOOK_BAR} from './readingLoungeLayout.js'
 import {cafeBrowseAction} from './cafeInteractionPoints.js'
-import {nearbyAlleyShop,nearbyCandyStation} from './villageLayout.js'
+import {nearbyFilm,nearbyAlleyShop,nearbyCandyStation} from './villageLayout.js'
 import {cafeX,cafeZ,cinemaZ,cinemaCurtain} from './cafeExpansion.js'
 import {inCafe as isCafe} from './cafeLayout.js'
 import {meadowRest} from './meadowLayout.js'
@@ -49,6 +49,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
     if(seat)return {type:'seat',seat,sitting,label:seat.label+'에 앉기'}
     if(world?.realm)return heldBook?{type:'read',label:'들고 있는 책 읽기'}:null
   }
+  const film=nearbyFilm(s);if(film)return film
   const factory=nearbyCandyStation(s);if(factory)return {type:'candyFactory',station:factory.id,label:factory.title}
   const tavern=tavernActionAt(s);if(tavern)return tavern
   const shop=nearbyAlleyShop(s);

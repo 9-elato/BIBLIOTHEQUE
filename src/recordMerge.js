@@ -1,3 +1,4 @@
+import {FILM_KEY,earliestTickets} from './filmAlley/records.js'
 import {mergeCandyProgress,CANDY_PROGRESS_KEY} from './candyFactoryState.js'
 import {mergePassport} from './passport.js'
 import {mergeMembershipStamps} from './cafeMembership.js'
@@ -29,7 +30,10 @@ export function mergeRecords(base,local,remote){
   }
   if(key==='mll-world-note'){if(local[key]!==undefined)result[key]=local[key];continue}
   const b=parse(base[key]),l=parse(local[key]),r=parse(remote[key]);let value
-  if(key===CANDY_PROGRESS_KEY)value=mergeCandyProgress(b,l,r)
+  if(key===FILM_KEY&&object(l)&&object(r)){
+   value={...mergeFields(b,l,r),tickets:earliestTickets(l.tickets,r.tickets)}
+  }
+  else if(key===CANDY_PROGRESS_KEY)value=mergeCandyProgress(b,l,r)
   else if(key==='mll-alley-favourites'||key==='mll-reading-reactions-v1')value=[...new Set([...(l||[]),...(r||[])])].filter(id=>!(b||[]).includes(id)||(l||[]).includes(id)&&(r||[]).includes(id))
   else if(key==='mll-recent-book-v1')value=r?.at>l?.at?r:l
   else if(key==='mll-dreaming-attic-v1'&&object(l)&&object(r)){

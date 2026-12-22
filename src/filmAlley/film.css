@@ -1,0 +1,20 @@
+.film-panel{width:min(500px,94vw);text-align:left;line-height:1.75}
+.film-panel h2{font:600 clamp(20px,3vw,26px)/1.4 Georgia,serif;margin:.5em 0;color:#463525}
+.film-panel .accent{margin-top:14px}
+.film-panel [role=status]:not(:empty){padding:.7em;color:#3c594c}
+.film-panel button,.film-book summary{min-height:42px}
+.film-choices{display:flex;gap:6px;flex-wrap:wrap;margin:.7em 0}
+.film-choices button[aria-pressed=true]{background:#594638;color:ivory}
+.film-book{border-block:1px solid #99806050;padding:.5rem .15rem;margin:.7rem 0;font-size:14px}
+.film-book summary{cursor:pointer;align-content:center;font-weight:600;line-height:1.5}
+.film-book .film-ticket{display:grid;grid-template-columns:clamp(40px,11vw,68px) 1fr 28px;gap:11px;align-items:center;margin:8px 0;padding:12px 8px 12px 13px;border:1px solid #b8a17c80;border-radius:5px;box-shadow:inset 0 0 0 4px var(--ticket-paper),inset 0 0 0 5px color-mix(in srgb,var(--ticket-ink) 50%,transparent);color:var(--ticket-ink);background:var(--ticket-paper);word-break:keep-all}
+.film-ticket :is(b,span,time,small){display:block;color:inherit;line-height:1.55}
+.film-ticket b{font:600 17px/1.55 Georgia,serif}
+.film-ticket time,.film-ticket small{font-size:11px}
+.film-ticket small{align-self:stretch;border-inline-start:1px dashed currentColor;writing-mode:vertical-rl;letter-spacing:.2em;text-align:center;padding-left:4px}
+.film-ticket span{font-size:12px}
+.film-book .film-volume{display:grid;grid-template-columns:auto 1fr 45px;gap:10px;align-items:center;min-height:46px}
+.film-volume input{width:100%;min-width:0;accent-color:#896045}
+.film-notice{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#fff8e9f5;color:#473728;padding:.65em 1.1em;border:1px solid #c7ab7a;z-index:17;border-radius:5px;pointer-events:none;display:flex;align-items:center;gap:.6em;width:max-content;max-width:90vw;font-size:13px}
+.film-notice svg{width:30px;flex-shrink:0}
+@media(max-width:640px){.film-panel,.film-book{font-size:13px}.film-ticket b{font-size:15px}}

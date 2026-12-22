@@ -1,3 +1,4 @@
+import {FILM_KEY,validateFilm} from './filmAlley/records.js'
 import {recordAccount,recordSnapshot,guestSnapshot,physical,inVault,RECORD_KEYS,notifyRecords} from './recordStorage.js'
 import {readLetters} from './futureLetters.js'
 import {draftKey} from './editorDrafts.js'
@@ -35,6 +36,7 @@ export function readBackup(raw,account=recordAccount()){
   if(key==='mll-reading-seconds-v1')requireData(dict(row)&&Object.values(row).every(v=>Number.isFinite(v)&&v>=0))
   if(['mll-library-attendance-v1','mll-alley-favourites','mll-reading-reactions-v1'].includes(key))requireData(row.every(v=>typeof v==='string'))
   if(key===CANDY_PROGRESS_KEY)checkedCandyProgress(row)
+  if(key===FILM_KEY)validateFilm(row)
   if(key==='mll-recent-book-v1')requireData(typeof row.id==='string'&&Number.isFinite(Date.parse(row.at)))
 
  }
@@ -69,7 +71,7 @@ export function describeBackup({records,legacyBooks,drafts}){
  const readings=archive.flatMap(b=>[b.journal,...(b.history||[]).map(r=>r.reading)])
  const notes=readings.reduce((n,r)=>n+(r?.entries?.length||0),0)
  const journal=read('mll-between-worlds-v1')
- return '기록 묶음 '+Object.keys(records).length+'개 · 개인 도서/수정 '+books.size+'권 · 독서 자료 '+archive.length+'권 · 날짜별 메모 '+notes+'건 · 저택 수첩 '+(journal.notes?.length||0)+'건 · 책 배치 '+Object.keys(read('mll-book-placements').placements||{}).length+'권 · 영화 '+count('mll-movie-journal-v1')+'편 · 편지 '+count('mll-future-letters-v1')+'통 · 초안 '+(Object.keys(drafts||{}).length+count('mll-editor-drafts'))+'건 · 사탕 상자 '+candy.boxes.length+'개 · 황금 티켓 '+(candy.ticket?'있음':'없음')+' · 특별 사탕 '+Object.keys(candy.collection).length+'종 · 찜 '+count('mll-alley-favourites')+'개'
+ return '기록 묶음 '+Object.keys(records).length+'개 · 개인 도서/수정 '+books.size+'권 · 독서 자료 '+archive.length+'권 · 날짜별 메모 '+notes+'건 · 저택 수첩 '+(journal.notes?.length||0)+'건 · 책 배치 '+Object.keys(read('mll-book-placements').placements||{}).length+'권 · 영화 '+count('mll-movie-journal-v1')+'편 · 편지 '+count('mll-future-letters-v1')+'통 · 초안 '+(Object.keys(drafts||{}).length+count('mll-editor-drafts'))+'건 · 사탕 상자 '+candy.boxes.length+'개 · 황금 티켓 '+(candy.ticket?'있음':'없음')+' · 특별 사탕 '+Object.keys(candy.collection).length+'종 · 직접 만든 사탕 '+(candy.creations?.length||0)+'개 · 공장 기념품 '+Object.keys(candy.finds||{}).length+'개 · 찜 '+count('mll-alley-favourites')+'개 · 영화 골목 기념표 '+Object.keys(read(FILM_KEY).tickets||{}).length+'장'
 }
 // A missing key in an old file never deletes a newer record family.
 export function planRestore(before,incoming){

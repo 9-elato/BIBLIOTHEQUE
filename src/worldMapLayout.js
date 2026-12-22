@@ -4,6 +4,7 @@ import {discovery,skyChart,thresholds} from './mapDiscoveries.js'
 import {ROOMS,ARCADE} from './arts/plan.js'
 import {SPA_ROOMS,BATH_GARDEN} from './forestSpaLayout.js'
 import {CINEMA_ROOM} from './cinemaRoomLayout.js'
+import {filmRooms} from './filmAlley/places.js'
 import {alleyZ} from './alleyPlacement.js'
 import {GREENHOUSE_REGIONS} from './greenhouseLayout.js'
 import {SPRING_COURT,COURT_DOOR,COURT_DECK_OPENING,BASEMENT_BOUNDS,BASEMENT_PORTAL,SPRING_WALK_REGION,SPRING_OUTDOOR_REGION} from './basementLayout.js'
@@ -19,7 +20,7 @@ const windowRun=(from,to)=>({from,to})
 // A connection plan: furniture uses the scene's coordinates, while the ground
 // floor's long east wing is compressed to keep the complete estate readable.
 export const floorNames=['1층','2층','3층','지하','골목','2.5층']
-export function floors(end,arts={},{found={}}={},visited=[],ticket=false){
+export function floors(end,arts={},{found={}}={},visited=[],ticket=false,tickets={}){
  const hidden=(id,name,space,kind)=>discovery(id,name,space,found[id==='path'?'arrow':id],...thresholds[id],kind)
  const beyond=Object.keys(WORLDS).map((id,i)=>{
   const x=3+i%3*32,z=113+Math.floor(i/3)*12
@@ -107,8 +108,15 @@ export function floors(end,arts={},{found={}}={},visited=[],ticket=false){
  ],doors:[opening([17.5,27],[20.5,27]),...SPA_ROOMS.map(r=>opening([8.95,r.door-1.05],[8.95,r.door+1.05])),opening([COURT_DOOR[0],6.5],[COURT_DOOR[1],6.5]),opening([14,COURT_DECK_OPENING[0]],[14,COURT_DECK_OPENING[1]]),opening([BASEMENT_PORTAL.x,-1.1],[BASEMENT_PORTAL.x,1]),opening([18.7,6.2],[25.2,6.2])],
  windows:[windowRun([26,-6.5],[26,6.2])],
  links:[['basementstairs','1층 중앙 홀']]},
- {bounds:[-39,9,alleyZ(55),alleyZ(119)],rooms:[
-  discovery('candySecret','과자 공장 비밀의 방',[-32,-17,alleyZ(108),alleyZ(115)],ticket,'Bonbon & Co.에서 사탕을 포장하고 상자 속 황금 티켓을 찾아보세요.','candy-shop'),
+ {bounds:[-39,9,alleyZ(55),alleyZ(156)],rooms:[
+  discovery('candySecret','과자 공장 비밀 창고',[-32,-17,alleyZ(108),alleyZ(115)],ticket,'Bonbon & Co.의 보석 회랑에 놓인 병이나 상자 속 황금 티켓을 찾아보세요.','candy-shop'),
+  room('film-fork','두 갈래 길',[-13,-3,alleyZ(115),alleyZ(139)],[-8,alleyZ(135)],'outdoor'),
+  ...filmRooms.map(f=>{
+   const [x,z]=f.gate
+   if(f.secret)return discovery(f.id,f.name,[x-7,x+7,alleyZ(141),alleyZ(154)],tickets[f.id],f.hint,'film-fork')
+   const side=x< -8?-1:1
+   return room(f.id,f.name,[Math.min(x,x+side*11),Math.max(x,x+side*11),alleyZ(z-7),alleyZ(z+7)],[x+side*5.5,alleyZ(z)])
+  }),
   room('alley','작은 골목',ALLEY_LANE,[-8,alleyZ(114.2)],'outdoor'),
   room('estate','도서관 산책길',[-12,-6,alleyZ(55),alleyZ(60)],[-9,alleyZ(57.2)],'outdoor'),
   room('cafe','북카페',[cafeX(-34),cafeX(-16),cafeZ(15),cafeZ(31)],[-25,alleyZ(78.2)]),
@@ -117,6 +125,7 @@ export function floors(end,arts={},{found={}}={},visited=[],ticket=false){
   ...ALLEY_SHOPS.map(s=>room(s.id,s.name,shopBounds(s),[s.x,s.z-(s.kind==='pub'?2.8:2.7)])),
  ],doors:[
   opening([cafeX(-16),cafeZ(21)],[cafeX(-16),cafeZ(23.5)],'double',-1),
+  ...filmRooms.filter(f=>!f.secret).map(({gate:[x,z]})=>opening([x,alleyZ(z-1.4)],[x,alleyZ(z+1.4)],'swing',1)),
   opening([-10.5,alleyZ(60)],[-7.5,alleyZ(60)]),opening([-10.5,alleyZ(70)],[-7.5,alleyZ(70)]),
   ...ALLEY_SHOPS.filter(s=>s.kind!=='pub').map(s=>opening([-3,s.z-.95],[-3,s.z+.95],'swing',-1)),
  ],windows:[

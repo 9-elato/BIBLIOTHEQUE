@@ -34,12 +34,12 @@ function HangingEmblem({kind,shop}){
  return <group name="wheat-shop-sign"><mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.48,.48,.08,32]}/><meshStandardMaterial color={shop.trim}/></mesh>{[-1,0,1].map(a=><group key={a} position={[a*.14,0,.055]} rotation={[0,0,-a*.15]}><Box p={[0,-.07,0]} s={[.018,.6,.018]} c={shop.accent}/>{[-1,1].flatMap(side=>[0,.13,.26].map(y=><mesh key={side+':'+y} position={[side*.065,y,0]} rotation={[0,0,-side*.45]} scale={[.045,.09,.022]}><sphereGeometry args={[1,8,6]}/><meshStandardMaterial color={shop.accent}/></mesh>))}</group>)}</group>
 }
 export default function AlleyShopSigns({shop:s,onClick}){
- const front=s.d/2,candy=s.kind==='candy',mainY=s.height-.4
+ const front=s.d/2,mainY=s.height-.4
  return <group>
-  {candy?<group position={[0,mainY,front+.24]}><GoldenTicket text={s.name} onClick={onClick}/></group>:<Sign text={s.kind==='bakery'?'BOULANGERIE':s.name} sub={s.kind==='bakery'?'동네 빵집':s.mark} position={[0,mainY,front+.18]} width={s.w-.5} height={.8} color={s.trim} ink={s.kind==='pottery'?'#f1ebdf':'#e5d5b5'} onClick={onClick}/>}
+  {<Sign text={s.kind==='bakery'?'BOULANGERIE':s.name} sub={s.kind==='bakery'?'동네 빵집':s.mark} position={[0,mainY,front+.18]} width={s.w-.5} height={.8} color={s.trim} ink={s.kind==='pottery'?'#f1ebdf':'#e5d5b5'} onClick={onClick}/>}
   <group position={[s.w/2-.4,3.1,front+.12]} userData={{noCameraCollision:true}}>
    <Box p={[0,.55,.42]} s={[.07,.075,.95]} c={s.trim}/><Box p={[0,.27,.83]} s={[.035,.55,.035]} c={s.trim}/>
-   <group position={[0,-.2,.84]} rotation={[0,Math.PI/2,0]}>{candy?<><GoldenTicket text={s.name} width={1.65} height={.75} onClick={onClick}/><group rotation={[0,Math.PI,0]} position={[0,0,-.035]}><GoldenTicket text={s.name} width={1.65} height={.75} onClick={onClick}/></group></>:<HangingEmblem kind={s.kind} shop={s}/>}</group>
+   <group position={[0,-.2,.84]} rotation={[0,Math.PI/2,0]}>{<HangingEmblem kind={s.kind} shop={s}/>}</group>
   </group>
  </group>
 }

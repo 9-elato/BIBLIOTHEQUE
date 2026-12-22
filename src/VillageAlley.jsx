@@ -14,6 +14,10 @@ import AlleyShopSigns,{Sign} from './AlleySigns.jsx'
 import {surfaceRelief} from './surfaceRelief.js'
 import AlleyFacadeDetails from './AlleyFacadeDetails.jsx'
 import {SeasonalShopDisplay} from './AlleyShopDetails.jsx'
+import CandyFront from './CandyFront.jsx'
+import {filmZone,isDark} from './filmAlley/places.js'
+import FilmRoom from './filmAlley/Rooms.jsx'
+import Street from './filmAlley/Street.jsx'
 import AlleyInterior from './AlleyInterior.jsx'
 
 function Gable({width,rise,position,color}){
@@ -23,9 +27,10 @@ function Gable({width,rise,position,color}){
 
 function FlowerBox({season,width=1.5}){const p=seasonProfile(season);return <group><Box p={[0,0,0]} s={[width,.25,.34]} c="#7f6c4f"/>{Array.from({length:5},(_,i)=><group key={i} position={[(i-2)*width/5,.16,0]}><Ball p={[0,.12,0]} s={[.16,.2,.14]} c={p.leaf}/><Ball p={[.03,.29,0]} s={[.08,.06,.08]} c={p.flower}/></group>)}</group>}
 function Lantern({position,evening=false}){return <group position={position}><Box p={[0,0,0]} s={[.22,.34,.22]} c="#ead6a0" glow={evening?'#ffc87f':undefined}/>{[-1,1].map(a=><Box key={a} p={[a*.13,0,0]} s={[.035,.42,.27]} c="#3c473d"/>)}{[-1,1].map(a=><Box key={a} p={[0,a*.2,0]} s={[.30,.05,.3]} c="#3c473d"/>)}</group>}
-function Shop({shop:s,time,weather,season,onOpen}){
+function Shop({shop:s,time,weather,season,onOpen,player}){
+ if(s.kind==='candy')return <CandyFront player={player} shop={s} time={time} season={season} snow={hasSnowCover(season,weather)} onOpen={onOpen}/>
  if(s.kind==='pub')return <TavernExterior shop={s} time={time} weather={weather} season={season} onOpen={onOpen}/>
- const pub=s.kind==='pub',gap=pub?3:1.9,h=s.height,front=s.d/2,night=time==='evening',snow=hasSnowCover(season,weather),rise=1.1,roofAngle=Math.atan2(rise,s.w/2),open=e=>{e.stopPropagation();if(canReachEvent(e))onOpen('alley-'+s.id)}
+ const pub=s.kind==='pub',gap=pub?3:1.9,h=s.height,front=s.d/2,night=isDark(time),snow=hasSnowCover(season,weather),rise=1.1,roofAngle=Math.atan2(rise,s.w/2),open=e=>{e.stopPropagation();if(canReachEvent(e))onOpen('alley-'+s.id)}
  return <group name={'alley-shop-'+s.id} position={[s.x,0,s.z]} rotation={[0,s.turn,0]}>
  <StaticBatch revision={season+weather+time}>
   <Box p={[0,-.09,0]} s={[s.w,.18,s.d]} c={s.floor}/>
@@ -52,7 +57,7 @@ function Shop({shop:s,time,weather,season,onOpen}){
   <AlleyArchitecture shop={s} snow={snow}/><AlleyFacadeDetails shop={s}/><AlleyFixtures shop={s} windowOnly/>
   {pub&&<><Box p={[-3,.43,front-.7]} s={[1.2,.86,.7]} c={s.trim}/><group position={[-3,.86,front-.7]}><SeasonalShopDisplay kind="pub"/></group></>}
  </StaticBatch>
- <pointLight position={[0,h-.95,-.6]} intensity={night?24:30} color={s.kind==='pottery'?'#fff1d9':'#ffe0b3'} distance={15} decay={2}/>
+ <pointLight position={[0,h-.95,-.6]} intensity={night?(time!=='night'?26:4):15} color={s.kind==='pottery'?'#fff1d9':'#ffe0b3'} distance={15} decay={2}/>
  <AlleyShopSigns shop={s} onClick={open}/>
  <Sign text="문 안쪽으로 걸어 들어오세요" sub="작은 문 너머, 더 넓은 공간" position={[0,2.75,front-.42]} width={gap-.12} height={.28} color={s.trim}/>
  {pub&&<><Sign text="작은 골목" sub="THROUGH THE BRICK ARCH" position={[0,3.55,-front+.18]} width={6.4} height={.66} color={s.trim}/><Sign text={s.name} sub="BACK TO THE LIBRARY" position={[0,3.55,-front-.18]} rotation={[0,Math.PI,0]} width={6.4} height={.66} color={s.trim}/></>}
@@ -64,11 +69,18 @@ function Cobblestones({rect,wet,snow}){
  useLayoutEffect(()=>{const o=new THREE.Object3D(),c=new THREE.Color();for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){const i=row*cols+col;o.position.set(l+.3+col*.6+(row%2?.10:0),-.012,b+.24+row*.48);o.scale.set(.565,.036,.445);o.updateMatrix();ref.current.setMatrixAt(i,o.matrix);c.set(snow&&col%9===0?'#e4e9df':wet?'#8b9894':'#b4ab94').multiplyScalar(.9+(i%7)*.025);ref.current.setColorAt(i,c)}ref.current.instanceMatrix.needsUpdate=true;ref.current.instanceColor.needsUpdate=true;ref.current.computeBoundingSphere()},[l,r,b,f,cols,rows,wet,snow])
  return <instancedMesh name="alley-cobblestones" ref={ref} args={[null,null,count]} receiveShadow userData={{noBatch:true,noCameraCollision:true}}><boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={wet?.28:.93}/></instancedMesh>
 }
-export default function VillageAlley({time,weather,onOpen,activeZone}){
+export default function VillageAlley({time,weather,onOpen,activeZone,player}){
  const materials=useMemo(()=>({wood:surfaceRelief('wood'),plaster:surfaceRelief('stone'),fabric:surfaceRelief('fabric')}),[])
  useEffect(()=>()=>Object.values(materials).forEach(m=>m.dispose()),[materials])
- const season=useContext(SeasonContext),night=time==='evening',snow=hasSnowCover(season,weather),[l,r,b,f]=ALLEY_BOUNDS
+ const season=useContext(SeasonContext),night=isDark(time),snow=hasSnowCover(season,weather),[l,r,b,f]=ALLEY_BOUNDS
+ const film=filmZone(activeZone)
+ if(film?.id==='bonbon'){
+  const shop=ALLEY_INTERIORS.find(s=>s.id===film.shop)
+  return <AlleyMaterials.Provider value={materials}><AlleyInterior shop={shop} player={player} time={time} season={season} onOpen={onOpen}/></AlleyMaterials.Provider>
+ }
+ if(film?.gate)return <AlleyMaterials.Provider value={materials}><FilmRoom film={film} open={onOpen} time={time}/></AlleyMaterials.Provider>
  return <AlleyMaterials.Provider value={materials}><group name="village-alley">
+ {(activeZone==='작은 골목'||ALLEY_SHOPS.some(s=>s.name===activeZone))&&<><Street season={season} time={time} weather={weather}/><Cobblestones rect={[-13,-3,alleyZ(115),alleyZ(136)]} wet={weather==='rain'} snow={snow}/></>}
  <StaticBatch revision={season+weather+time}>
   <Box name="station-alley-path-bed" p={[(ALLEY_APPROACH[0]+ALLEY_APPROACH[1])/2,-.065,(ALLEY_APPROACH[2]+ALLEY_APPROACH[3])/2]} s={[ALLEY_APPROACH[1]-ALLEY_APPROACH[0],.13,ALLEY_APPROACH[3]-ALLEY_APPROACH[2]]} c={snow?'#e2e9df':'#a99f88'}/>
   <Box p={[(l+r)/2,-.27,(b+f)/2]} s={[r-l,.44,f-b]} c={groundColor(season,weather)}/>
@@ -80,8 +92,8 @@ export default function VillageAlley({time,weather,onOpen,activeZone}){
  </StaticBatch>
  <Sign text="작은 골목 ↓" sub="북카페 · 공방 · 작은 가게들" position={[-14.4,2.25,34.45]} rotation={[0,Math.PI,0]} width={2.6} height={.8}/>
  <Cobblestones rect={ALLEY_APPROACH} wet={weather==='rain'} snow={snow}/><Cobblestones rect={ALLEY_LANE} wet={weather==='rain'} snow={snow}/>
- {ALLEY_SHOPS.map(s=><Shop key={s.id} shop={s} time={time} weather={weather} season={season} onOpen={onOpen}/>)}
- {ALLEY_INTERIORS.filter(s=>s.name===activeZone).map(s=><AlleyInterior key={s.id} shop={s} time={time} season={season} onOpen={onOpen}/>)}
+ {ALLEY_SHOPS.map(s=><Shop player={player} key={s.id} shop={s} time={time} weather={weather} season={season} onOpen={onOpen}/>)}
+ {ALLEY_INTERIORS.filter(s=>s.name===activeZone).map(s=><AlleyInterior player={player} key={s.id} shop={s} time={time} season={season} onOpen={onOpen}/>)}
  {night&&[-12.2,-3.8].map((x,i)=><pointLight key={x} position={[x,3,alleyZ(78+i*26)]} intensity={5} color="#ffd49b" distance={11} decay={2}/>)}
  </group></AlleyMaterials.Provider>
 }

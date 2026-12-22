@@ -57,8 +57,11 @@ import CinemaKit from './CinemaKit'
 import {cinemaCurtain} from './cafeExpansion'
 import {findClickPathAsync,enteringCafe} from './clickNavigation'
 import BookCafe from './BookCafe'
+import useCandyFactoryAudio from './useCandyFactoryAudio.js'
 import VillageAlley from './VillageAlley.jsx'
-import {alleyZone,alleyPortalTransition,alleyFloorLift} from './villageLayout.js'
+import {entry,filmZone,approachPitch as streetPitch} from './filmAlley/places.js'
+import {collectTicket} from './filmAlley/records.js'
+import {visitAt,factoryRoom,factoryArrival,alleyZone,alleyPortalTransition,alleyFloorLift} from './villageLayout.js'
 import {cafeEntranceBlocks} from './cafeEntrance.js'
 import {studyGardenDoorBlocks} from './studyGardenDoor.js'
 import VegetationSun from './VegetationSun'
@@ -125,6 +128,10 @@ const DreamStage=lazy(()=>import('./dream/DreamStage.jsx'))
 import ArtsWing from './arts/ArtsWing.jsx'
 const AtticDiscoveries=lazy(()=>import('./dream/AtticDiscoveries.jsx'))
 const AtticGLB=lazy(()=>import('./AtticGLB'))
+function approachPitch(x,z,mode){
+ if(mode==='third'&&visitAt(x,z)==='bonbon')return Math.abs(x-factoryRoom.x)<13?-.14:-.405
+ return streetPitch(x,z,mode)
+}
 function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermalDoors,time,weather,gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,glassDoor,studyDoor,onMusic,ladders,onExperience,onCloseSecret,mode,blocked,joy,books,onZone,teleport,character,heldBook,layout,entranceOpen,gateReady,gateOpening,onKey,onInteraction,onToggleEntrance,onOpenNotes,onGenre,onTravel,onRead,canPlace,onPlaceNearby,onSeatStatus}) {
   const realm=teleport?.realm
   const {gl,scene,camera,invalidate,size}=useThree()
@@ -141,7 +148,7 @@ function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermal
   const lastSeatStatus=useRef('')
   const inSpa=useRef(false)
   useEffect(()=>()=>{if(inSpa.current)leaveSpa()},[])
-  const currentZone=useRef('')
+  const currentZone=useRef(''),filmVisit=useRef(null)
   const lastHint=useRef('')
   const hintScheduler=useMemo(()=>createHintScheduler(),[])
   const state=useRef({x:0,z:23,level:0,yaw:0,bodyYaw:0,pitch:0,keys:new Set(),pointer:null,lx:0,ly:0,seated:null})
@@ -198,14 +205,14 @@ function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermal
       }
       const s=state.current
       if(s.ride&&s.ride.kind!=='hover')parkTransport(s.ride.kind,{x:s.ride.x,z:s.ride.z,level:s.ride.ground,yaw:s.ride.yaw});s.ride=null;publishTransport({riding:false,message:''})
-      Object.assign(s,{x,z,level,yaw,bodyYaw:bodyYaw??-yaw,pitch:realm==='bridge'?-.38:(realm||((room==='veranda'||level>=7&&z< -30.3)&&status.current.mode==='third'))?-.22:0,manualOrbit:false,cameraSnap:true,skyGaze:false,cinema:false})
+      Object.assign(s,{x,z,level,yaw,bodyYaw:bodyYaw??-yaw,pitch:realm==='bridge'?-.38:(realm||((room==='veranda'||level>=7&&z< -30.3)&&status.current.mode==='third'))?-.22:approachPitch(x,z,status.current.mode),manualOrbit:false,cameraSnap:true,skyGaze:false,cinema:false})
       cameraYaw.current=yaw;hintScheduler.invalidate();s.lastCafePoint=null
       autoWalk.current=null;s.keys.clear();s.seated=null;s.verandaPending=null;s.ritual=null;if(s.ladder)s.ladder.item.occupied=false;s.ladder=null;pose.current={amount:0}
     }
   },[teleport])
   useEffect(()=>{
     const s=state.current
-    if(s.level===0&&s.x>layout.end-.95){s.x=layout.end-1.2;s.z=0}
+    if(s.level===0&&Math.abs(s.z)<7&&s.x>layout.end-.95){s.x=layout.end-1.2;s.z=0}
   },[layout.end])
   useEffect(()=>{
     const s=state.current
@@ -261,6 +268,10 @@ function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermal
       else if(action.type==='board')ui.onExperience(action.type)
       else if(action.type==='cinemaCurtain')cinemaCurtain.open=true
       else if(action.type==='tavernDoor')openTavernDoor()
+      else if(action.type==='filmGate'){
+       Object.assign(s,action.gate.kind==='candy'?factoryArrival(ui.mode):entry(action.gate));s.pitch=approachPitch(s.x,s.z,ui.mode);cameraYaw.current=s.yaw;s.cameraSnap=true;s.manualOrbit=false;s.keys.clear()
+      }
+      else if(action.type==='film')ui.onExperience('film:'+action.station)
       else if(action.type==='alleyShop')ui.onExperience('alley-'+action.shopId)
       else if(action.type==='candyFactory')ui.onExperience('candy-factory-'+action.station)
       else if(action.type==='cafeExhibition')ui.onExperience({type:'cafe-sign',exhibition:true,goodsZone:action.goodsZone})
@@ -580,7 +591,8 @@ function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermal
       if(goal.between&&present(byId[goal.between],world,journal().found))visitStop(goal.between)
       if(goal.exhibit)onExperience('arts:'+goal.exhibit)
     }else{const step=Math.min(d,3.6*Math.min(dt,realm?.13:.05)),before={x:s.x,z:s.z,level:s.level};Object.assign(s,movePlayer(s,(goal.x-s.x)/d*step,(goal.z-s.z)/d*step,world));if(Math.hypot(s.x-before.x,s.z-before.z)<step*.5){if(!((s.level< -5&&thermalDoorBlocks(thermalDoors,before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step))||(cafeDoor.open&&cafeDoor.amount<1&&cafeEntranceBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,cafeDoor))||(gardenDoor.open&&gardenDoor.amount<1&&studyGardenDoorBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,gardenDoor)))){autoWalk.current=null;setWalkFeedback('blocked')}}else{moving.current=true;s.bodyYaw=facingForMovement(s.bodyYaw,s.x-before.x,s.z-before.z,dt)}}}
-    if(!realm&&!s.ride&&!blocked){const transfer=alleyPortalTransition(portalBefore,s);if(transfer){Object.assign(s,transfer);autoWalk.current=null;s.lastCafePoint=null;s.cameraSnap=true;setWalkFeedback('idle')}}
+    if(!realm&&!s.ride&&!blocked){const transfer=alleyPortalTransition(portalBefore,s,mode);if(transfer){Object.assign(s,transfer);if(transfer.yaw!==undefined){s.pitch=approachPitch(s.x,s.z,mode);cameraYaw.current=s.yaw;s.manualOrbit=false}
+     autoWalk.current=null;s.lastCafePoint=null;s.cameraSnap=true;setWalkFeedback('idle')}}
     if(s.lastCafePoint&&enteringCafe(s.lastCafePoint,s))window.dispatchEvent(new Event('cafe-door-bell'))
     s.lastCafePoint={x:s.x,z:s.z,level:s.level}
     const route=autoWalk.current
@@ -591,13 +603,13 @@ function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermal
     if(destination.current){
       const goal=route?.planning?route.goal:route?.length?route[route.length-1]:null
       destination.current.visible=Boolean(goal)
-      if(goal){destination.current.position.set(goal.x,(goal.level+bookBarFloorLift(goal.x,goal.z,goal.level))*WORLD_HEIGHT_SCALE+.035,goal.z);destination.current.material.color.set(route.planning?'#dcccad':'#a9e8c7')}
+      if(goal){destination.current.position.set(goal.x,(goal.level+bookBarFloorLift(goal.x,goal.z,goal.level)+alleyFloorLift(goal.x,goal.z))*WORLD_HEIGHT_SCALE+.035,goal.z);destination.current.material.color.set(route.planning?'#dcccad':'#a9e8c7')}
     }
     const action=hintScheduler.next(dt,active&&!blocked,()=>interactionAt(s,status.current))
     const hint=active&&!blocked?(action?.label||''):''
     const hintKey=hint+'|'+(action?.type||'')
     if(hintKey!==lastHint.current){lastHint.current=hintKey;onInteraction?.(hint,action?.type||null)}
-    const underground=s.level< -5&&!isSeaSide(s.x,s.z)
+    const underground=s.level< -5&&s.x<600&&!isSeaSide(s.x,s.z)
     if(inSpa.current&&!underground)leaveSpa()
     inSpa.current=underground
     if(spaVisitSnapshot().mirror&&Math.hypot(s.x-15.9,s.z+1.69)>1.24)updateSpaVisit({mirror:false})
@@ -696,13 +708,21 @@ function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermal
      lastSeatStatus.current=seatText
      onSeatStatus?.(seatText,s.seated?.seat,ready,canWade)
     }
-    const zone=realm?REALMS[realm].name:s.ride&&s.ride.kind!=='hover'?(alleyZone(s.x,s.z)||(s.z>32?'잔디 동산':s.z>12?'저택 정원':'동쪽 잔디 들판')):s.ladder?'서가':floorName(s.x,s.z,s.level)||alleyZone(s.x,s.z)||zoneAt(s.x,s.z,layout.end)
+    const rawZone=realm?REALMS[realm].name:s.ride&&s.ride.kind!=='hover'?(alleyZone(s.x,s.z)||(s.z>32?'잔디 동산':s.z>12?'저택 정원':'동쪽 잔디 들판')):s.ladder?'서가':floorName(s.x,s.z,s.level)||alleyZone(s.x,s.z)||zoneAt(s.x,s.z,layout.end)
+    const filmId=!realm&&!s.ride?visitAt(s.x,s.z):null
+    const zone=rawZone===factoryRoom.name&&!filmId?'작은 골목':rawZone
     checkpoint.current+=dt
     if(!realm&&!s.seated&&!s.ride&&!s.ladder&&!tour.current?.running&&checkpoint.current>.4){
      checkpoint.current=0
      noticeGround(s,zone,world)
      const {x,z,level,yaw,bodyYaw}=s
      if([x,z,level,yaw,bodyYaw].every(Number.isFinite)&&walkHeight(x,z,level,world)!==null)remembered.current=JSON.stringify({x,z,level,yaw,bodyYaw})
+    }
+    if(filmId!==filmVisit.current){
+     filmVisit.current=filmId
+     if(filmId)try{
+      if(collectTicket(filmId))window.dispatchEvent(new CustomEvent('film-ticket',{detail:filmId}))
+     }catch(error){window.dispatchEvent(new CustomEvent('passport-error',{detail:error.message}))}
     }
     if(zone!==currentZone.current){currentZone.current=zone;onZone(zone)}
     if(mode==='overview'){avatar.current.visible=false;s.firstCameraVisible=false;return}
@@ -752,6 +772,7 @@ function ArchiveScene({genres,shore,arrival,dragonFlight=false,onWorldReady,onWo
   const dreamState=React.useSyncExternalStore(subscribeDream,dreamSnapshot,dreamSnapshot)
   const climate=dreamClimate(realm,time,weather,dreamState)
   useEnvironmentAudio(playerPosition,localZone,climate.weather,climate.time)
+  useCandyFactoryAudio(playerPosition,localZone,time,weather)
   useRainCorridorAudio(playerPosition,climate.weather)
 
   const reportZone=zone=>{setLocalZone(zone);onZone(zone)}
@@ -775,11 +796,15 @@ function ArchiveScene({genres,shore,arrival,dragonFlight=false,onWorldReady,onWo
   const [interiorLoaded,setInteriorLoaded]=useState(false)
   useEffect(()=>{if(showInterior)setInteriorLoaded(true)},[showInterior])
   const unlock=()=>{if(!open)setOpen(true)}
+  const venue=filmZone(localZone),away=!!venue
   const event=seasonEvent(season),light=sceneLighting({time,weather,season,outside,greenhouse:inGreenhouse,cozy:inLounge})
+  if(venue?.id==='vesper')Object.assign(light,{sky:'#201c46',fog:'#474579',fogNear:4,fogFar:54,ambientColor:'#8175ee',ambient:.76,bounceColor:'#a0bfff',hemisphere:.67,sun:'#adcfff',sunDirection:[.33,.39,-1],direct:1.38})
+  if(venue?.id==='sirocco')Object.assign(light,{sky:'#eac498',fog:'#efbe81',fogNear:28,fogFar:126,ambientColor:'#ffdcc3',ambient:.28,bounceColor:'#b6cbff',hemisphere:.77,sun:'#ffdfa4',sunDirection:[-.6,.32,-1],direct:3.37})
+  if(venue?.id==='akari')Object.assign(light,{ambientColor:'#ffcb99',ambient:.39,bounceColor:'#fdd8a1',hemisphere:.68,direct:.28})
   return <Canvas frameloop={blocked&&!shore&&!dragonFlight&&!performing&&!(arrival?.animate&&!arrival.finished)?'demand':'always'} camera={{fov:69,near:.065,far:190,position:[0,2,25]}} shadows dpr={arrival?.animate&&!arrival.finished ? .7 : 1} gl={{powerPreference:'high-performance'}}>
     {realm?<Suspense fallback={null}><DreamStage saddle={saddle} key={realm} dragonFlight={dragonFlight} realm={realm} time={time} weather={weather} season={resolvedSeason(season)} player={playerPosition}/></Suspense>:<>
     {dragonFlight?.pilot?.home&&<Suspense fallback={null}><EstateFlight saddle={saddle} ride={dragonFlight}/></Suspense>}
-    <color attach="background" args={[light.sky]}/><DriftingClouds time={time} weather={weather}/>
+    <color attach="background" args={[light.sky]}/>{!away&&<DriftingClouds time={time} weather={weather}/>}
     {!map&&<fog attach="fog" args={[light.fog,light.fogNear,light.fogFar]}/>}
     <ambientLight color={light.ambientColor} intensity={light.ambient}/>
     <hemisphereLight args={[light.bounceColor,'#665b48',light.hemisphere]}/>
@@ -787,10 +812,11 @@ function ArchiveScene({genres,shore,arrival,dragonFlight=false,onWorldReady,onWo
     <SeasonContext.Provider value={resolvedSeason(season)}><group scale={[1,WORLD_HEIGHT_SCALE,1]}>
     {!map&&!inForestSpa&&<Suspense fallback={null}><BetweenWorld zone={localZone} player={playerPosition} pocket={pocket} season={resolvedSeason(season)} time={time} weather={weather} gateReady={gateReady} books={books} end={layout.end}/></Suspense>}
     {/* The walk-out spa uses its own hillside panorama below the estate terrain. */}
-    <group visible={!inForestSpa&&!pocket}><TransportStation time={time}/><VillageAlley time={time} weather={weather} onOpen={onExperience} activeZone={localZone}/><BookCafe door={cafeDoor} playerPosition={playerPosition} config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><RainCorridor weather={weather}/><HerbTeaCorner/><SeasonalOutdoors weather={weather} time={time}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow gardenDoor={gardenDoor} playerPosition={playerPosition} studyOpen={gateReady} end={layout.end} weather={weather}/></group>
+    <group visible={!inForestSpa&&!pocket}><VillageAlley player={playerPosition} time={time} weather={weather} onOpen={onExperience} activeZone={localZone}/></group>
+    <group visible={!inForestSpa&&!pocket&&!away}><TransportStation time={time}/><BookCafe door={cafeDoor} playerPosition={playerPosition} config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><RainCorridor weather={weather}/><HerbTeaCorner/><SeasonalOutdoors weather={weather} time={time}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow gardenDoor={gardenDoor} playerPosition={playerPosition} studyOpen={gateReady} end={layout.end} weather={weather}/></group>
     {inForestSpa&&<WetTrail trail={trail}/>}
     <Basement player={playerPosition} thermalDoors={thermalDoors} time={time} weather={weather} occupied={inForestSpa} visible={outside||map||['중앙 홀','서가','동쪽 잔디 들판','지붕 있는 회랑','지하 계단',...SPA_ZONES].includes(localZone)}/>
-    <group visible={!inForestSpa&&!pocket}>
+    <group visible={!inForestSpa&&!pocket&&!away}>
     {!map&&<><WorldAdditions entranceDoor={entranceDoor} playerPosition={playerPosition} weather={weather} time={decorTime} entranceOpen={entranceOpen} onEntranceToggle={setEntranceOpen} season={season}/><Suspense fallback={null}><FacadeModel visible={outside} time={time} weather={weather}/></Suspense></>}
     {(showInterior||interiorLoaded)&&<group visible={showInterior}>
     <SeaVeranda playerPosition={playerPosition} door={verandaDoor} time={time} weather={weather} onExperience={onExperience}/><GroundFloor event={event} sceneTime={time} heldBook={heldBook} map={map} layout={layout} weather={weather} time={decorTime} open={open} onKey={unlock} onReady={()=>setGateReady(true)} onGenre={onGenre} onPick={onPick} onNote={onOpenNotes} tower={tower}/>
@@ -805,7 +831,7 @@ function ArchiveScene({genres,shore,arrival,dragonFlight=false,onWorldReady,onWo
       {nearAttic&&<Suspense fallback={null}><AtticDiscoveries season={resolvedSeason(season)} time={time} weather={weather} player={playerPosition}/></Suspense>}
       {(nearAttic||atticLoaded)&&<group visible={nearAttic} position={[-11.45,0,0]} scale={[ATTIC_EXPANSION,1,1]}><group position={[11.45,0,0]}><Suspense fallback={null}><AtticGLB onExperience={onExperience} time={time} weather={weather} event={event}/></Suspense></group></group>}<PaperSpirits playerPosition={playerPosition}/>
     </>}
-    </group>}</group></group></SeasonContext.Provider><Weather weather={weather}/></>}
+    </group>}</group></group></SeasonContext.Provider>{!away&&<Weather weather={weather}/>}</>}
     <WalkControl saddle={saddle} flying={!!dragonFlight} shore={shore} showCoast={!realm&&SEA_ZONES.includes(localZone)} trail={trail} season={resolvedSeason(season)} thermalDoors={thermalDoors} arrival={arrival} time={time} weather={weather} gardenDoor={gardenDoor} cafeDoor={cafeDoor} entranceDoor={entranceDoor} playerPosition={playerPosition} verandaDoor={verandaDoor} blanket={blanket} onBlanket={onBlanket} glassDoor={glassDoor} studyDoor={studyDoor} onMusic={onMusic} ladders={ladders} onExperience={onExperience} onCloseSecret={()=>{setOpen(false);setGateReady(false);studyDoor.open=false}} mode={mode} blocked={blocked} joy={joy} books={books} onZone={reportZone} teleport={teleport} character={character} heldBook={heldBook} layout={layout} entranceOpen={entranceOpen} gateReady={gateReady} gateOpening={open&&!gateReady} onKey={unlock} onInteraction={onInteraction} onToggleEntrance={setEntranceOpen} onOpenNotes={onOpenNotes} onGenre={onGenre} onTravel={onDoor} onRead={onRead} canPlace={canPlace} onPlaceNearby={onPlaceNearby} onSeatStatus={onSeatStatus}/>
     <WorldEntryReady onReady={onWorldReady} onError={onWorldError}/><SceneBudget/>
     {profiling&&<FrameProfiler/>}

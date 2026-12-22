@@ -35,7 +35,7 @@ test('storybook directory preserves accessible destinations on all floors',async
    assert.doesNotMatch(html,/용의 계곡 이동/)
   }
   if(floor===4){
-   assert.match(html,/과자 공장 비밀의 방 단서/)
+   assert.match(html,/과자 공장 비밀 창고 단서/)
    for(const name of ['북카페','La Jolie Boutique','Maison de Terre','Bonbon &amp; Co.','동네 빵집','THE LEAKY CAULDRON'])assert.ok(html.includes(name),name)
    assert.doesNotMatch(html,/<g data-map-fixture="[^"]+"[^>]*><\/g>/,'every shop fixture has a visible map symbol')
   }

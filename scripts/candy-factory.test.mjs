@@ -8,7 +8,9 @@ import {mountBookcase,THREE} from './bookcase-harness.mjs'
 import {ALLEY_INTERIORS,ALLEY_SHOPS,shopPoint,alleyPortalTransition,nearbyCandyStation} from '../src/villageLayout.js'
 import {FACTORY_STATIONS,FACTORY_SOLIDS,FACTORY_RETURN,SECRET_GATE,secretGateBlocks} from '../src/candyFactoryLayout.js'
 import {candyFactoryAccess,emptyCandyProgress,normalizeCandyProgress,packCandyBox,collectMagicCandy,readCandyProgress,saveCandyProgress} from '../src/candyFactoryState.js'
-import {walkHeight} from '../src/navigation.js'
+import {CHOCOLATE_RIVER,chocolateCenter,candyBridgeLift} from '../src/alleyInteriorLayout.js'
+import {canVisitStore,checkedCandyProgress,designCandy,findSouvenir,factoryStock,mergeCandyProgress} from '../src/candyFactoryState.js'
+import {movePlayer,walkHeight} from '../src/navigation.js'
 import {findClickPath,clearClickSegment} from '../src/clickNavigation.js'
 const room=ALLEY_INTERIORS.find(s=>s.kind==='candy'),outer=ALLEY_SHOPS.find(s=>s.kind==='candy'),world={end:45,entranceOpen:true,gateReady:true}
 const point=(x,z)=>{const [a,b]=shopPoint(room,x,z);return {x:a,z:b,level:0}}
@@ -65,4 +67,61 @@ test('pipe cargo and conveyor animate inside their equipment and stop buffer upd
  try{mounted.advance(1);mounted.advance(2);const pipe=mounted.scene.getObjectByName('candies-travelling-through-pipes'),belt=mounted.scene.getObjectByName('moving-chocolate-conveyor'),before=[...belt.instanceMatrix.array];assert.ok([...pipe.instanceMatrix.array,...before].every(Number.isFinite));mounted.advance(3);assert.notDeepEqual([...belt.instanceMatrix.array],before)
   const version=pipe.instanceMatrix.version;mounted.scene.visible=false;mounted.advance(4);assert.equal(pipe.instanceMatrix.version,version);mounted.scene.visible=true;mounted.advance(5);assert.ok(pipe.instanceMatrix.version>version)
  }finally{await mounted.dispose()}
+})
+
+test('the wall-to-wall river has three continuous crossings and no walkable shortcuts',()=>{
+ const r=CHOCOLATE_RIVER
+ assert.equal(r.right-r.left,room.w)
+ assert.ok(r.width>=2.6*4&&r.level< -2&&r.bottom<r.level)
+ for(const x of r.crossings){
+  const a=point(x,r.bridgeFront+.04),b=point(x,r.bridgeBack-.04)
+  assert.ok(clearClickSegment(a,b,world))
+  assert.ok(clearClickSegment(b,a,world))
+  assert.ok(candyBridgeLift(x,0)>.4)
+ }
+ for(const x of [-25.4,-22,-8,4,12,19,25.4]){
+  const p=point(x,chocolateCenter(x))
+  assert.equal(walkHeight(p.x,p.z,0,world),null)
+ }
+})
+
+test('the spiral can be climbed to the postcard and descended without stepping off the gallery',()=>{
+ const arc=Array.from({length:86},(_,i)=>point(10+2.56*Math.sin(i*1.5*Math.PI/85),22+2.56*Math.cos(i*1.5*Math.PI/85)))
+ const move=(p,q)=>movePlayer(p,q.x-p.x,q.z-p.z,world)
+ const top=arc.reduce(move,arc[0])
+ assert.ok(Math.abs(top.level-4.8)<.01)
+ const card=move(top,point(7.44,25.2))
+ assert.equal(nearbyCandyStation(card)?.id,'lookout')
+ assert.equal(nearbyCandyStation(point(7.44,25.2)),null)
+ assert.ok(move(card,point(3,25.2)).level>4.65)
+ assert.ok(arc.reverse().reduce(move,card).level<.01)
+})
+
+test('a keepsake opens the vault and saved custom sweets and wrapping survive a record merge',()=>{
+ const old={version:1,batches:{},selection:['jelly'],ticket:false,boxes:[],collection:{}}
+ const start=checkedCandyProgress(old)
+ assert.equal(findSouvenir(start,'recipe').finds.recipe,undefined)
+ const unlocked=findSouvenir(start,'bottle')
+ assert.equal(canVisitStore(unlocked),true)
+ assert.equal(unlocked.ticket,false)
+ const c=designCandy(unlocked,{flavour:'꿀',colour:'박하',shape:'하트'},'mint')
+ const style={box:'박하',ribbon:'황금',pattern:'dot'}
+ const gift=packCandyBox({...c,selection:['mint','jelly']},{id:'one',style,random:()=>.5})
+ const both=mergeCandyProgress(start,{...gift,displayId:'one'},findSouvenir(start,'card'))
+ const result=checkedCandyProgress(JSON.parse(JSON.stringify(both)))
+ assert.deepEqual(result.boxes[0].style,style)
+ assert.equal(result.displayId,'one')
+ assert.equal(result.creations[0].shape,'하트')
+ assert.ok(result.finds.card&&result.finds.bottle)
+ assert.equal(factoryStock(result).stock.jelly.packed,1)
+ assert.throws(()=>checkedCandyProgress({...result,creations:[]}))
+ assert.deepEqual(mergeCandyProgress(start,result,result),result)
+})
+test('the third-person camera clears the entrance and the shop bell threshold never loops',()=>{
+ const tran=z=>{const [x,wz]=shopPoint(outer,0,z);return {x,z:wz,level:0}}
+ const start=tran(outer.d/2-1.5),end=tran(outer.d/2-1.7)
+ const third=alleyPortalTransition(start,end,'third'),first=alleyPortalTransition(start,end,'first')
+ assert.ok(Math.hypot(first.x-third.x,first.z-third.z)>4)
+ assert.equal(walkHeight(third.x,third.z,third.level,world),0)
+ assert.equal(alleyPortalTransition(third,third,'third'),null)
 })

@@ -1,44 +1,151 @@
+import React,{useState} from 'react'
 import {SheetHandle} from './mobile/SheetHandle.jsx'
-import React,{useEffect,useRef,useState} from 'react'
 import PanelMover from './PanelMover.jsx'
+import {useDialog} from './filmAlley/FilmPanel.jsx'
+import {FilmMix,TicketBook} from './filmAlley/Tickets.jsx'
 import useCandyProgress from './useCandyProgress.js'
-import {factoryStock,makeCandy,CANDY_MENU,MAGIC_CANDIES,magicCandyAvailable,magicRecordId,packCandyBox,collectMagicCandy} from './candyFactoryState.js'
-import {FACTORY_STATIONS} from './candyFactoryLayout.js'
+import {
+ factoryStock,makeCandy,CANDY_MENU,MAGIC_CANDIES,magicCandyAvailable,magicRecordId,packCandyBox,collectMagicCandy,
+ colours,flavours,moulds,prints,souvenirs,canVisitStore,designCandy,findSouvenir,defaultStyle
+} from './candyFactoryState.js'
+import {FACTORY_STATIONS,balcony} from './candyFactoryLayout.js'
 import './candyFactory.css'
 
-const stages=['상자를 접고 있어요','고른 사탕을 담고 있어요','금색 리본을 묶고 있어요','Bonbon & Co. 인장을 찍고 있어요','상자가 완성됐어요']
-const seasonNames={spring:'봄 · 꽃향기',summer:'여름 · 레몬',autumn:'가을 · 견과',winter:'겨울 · 향신료'}
+const seasons={spring:'봄 · 꽃향기',summer:'여름 · 레몬',autumn:'가을 · 견과',winter:'겨울 · 향신료'}
+const palette=Object.keys(colours)
+const voices={
+ gardener:['솜 · 정원사','초콜릿 안개가 아침마다 젤리 꽃을 깨워요. 다리 쪽으로 다가가면 꽃잎이 기지개를 켜요.','오늘 마지막 물을 주고 있어요. 강 건너 보석 회랑에 물결을 닮은 병이 하나 있답니다.'],
+ workshop:['이브 · 사탕 제조사','색을 더한 시럽을 저은 뒤 틀에 붓고 찬 바람으로 굳혀요. 어떤 사탕을 만들까요?','지금은 교반기를 천천히 돌려요. 한 알씩 만들기에는 더없이 좋죠.'],
+ packing:['마리 · 포장사','상자를 고르면 제가 리본을 묶을게요. 강 건너에서 만든 사탕도 담을 수 있어요.','조용히 리본을 고르고 있었어요. 오늘의 마지막 상자를 함께 접어 볼까요?'],
+ secret:['뒤랑 · 창고지기','이 책은 단종된 사탕의 제조 일지예요. 아침에는 꽃향기, 저녁에는 별빛을 찾아보세요.','여기선 촛불로만 책을 읽어요. 계절이 바뀔 때마다 사계절 초콜릿의 재료도 달라진답니다.']
+}
+const describe=c=>c.name||[c.colour,c.flavour,c.shape].join(' · ')
+const date=at=>new Date(at).toLocaleDateString('ko-KR')
+const cue=detail=>window.dispatchEvent(new CustomEvent('film-cue',{detail}))
+function Choices({label,items,selected,choose}){
+ return <fieldset><legend>{label}</legend><div className="cane-list">{items.map(item=>
+  <button key={item} aria-pressed={selected===item} onClick={()=>choose(item)}>
+   {colours[item]&&<i style={{background:colours[item]}}/>}{prints[item]||item}
+  </button>
+ )}</div></fieldset>
+}
+function Sweet({c}){
+ return <span className="cane-sweet"><i data-cut={c.shape} style={{background:c.color||colours[c.colour]}}/>{describe(c)}</span>
+}
+function Parcel({style=defaultStyle,animate=false}){
+ return <span className={'cane-parcel '+style.pattern+(animate?' tied':'')} style={{'--paper':colours[style.box],'--silk':colours[style.ribbon]}} aria-hidden="true"><b>Ｂ</b></span>
+}
+function Make({update}){
+ const [recipe,set]=useState({colour:'산딸기',shape:'별',flavour:'체리'})
+ return <>
+  <div className="cane-sample"><Sweet c={recipe}/></div>
+  {[['colour','색상',palette],['shape','모양',moulds],['flavour','재료',flavours]].map(([field,label,items])=>
+   <Choices key={field} label={label} items={items} selected={recipe[field]} choose={v=>set({...recipe,[field]:v})}/>
+  )}
+  <button className="accent" onClick={()=>update(p=>designCandy(p,recipe),describe(recipe)+' 사탕을 수집했어요. 오른쪽 다리를 건너 포장실로 가세요.')}>사탕 만들어 보관하기</button>
+ </>
+}
+function Wrap({p,update,menu}){
+ const [style,set]=useState(defaultStyle),[latest,done]=useState(null)
+ return <>
+  <h3>상자에 담기　{p.selection.length} / 6</h3>
+  <div className="cane-list">{menu.map(c=><button key={c.id} disabled={p.selection.length===6} onClick={()=>update(v=>v.selection.length<6?{...v,selection:[...v.selection,c.id]}:v)}><Sweet c={c}/></button>)}</div>
+  <div className="cane-list cane-picks">{p.selection.map((id,i)=><button key={i} onClick={()=>update(v=>({...v,selection:v.selection.filter((_,j)=>i!==j)}))}>{describe(menu.find(c=>c.id===id))} ×</button>)}</div>
+  {[['box','상자',palette],['ribbon','리본',palette],['pattern','포장지',Object.keys(prints)]].map(([field,label,items])=>
+   <Choices key={field} label={label} items={items} selected={style[field]} choose={v=>set({...style,[field]:v})}/>
+  )}
+  <div className="cane-sample"><Parcel key={latest||'new'} style={style} animate={!!latest}/>
+   <button className="accent" disabled={!p.selection.length} onClick={()=>{
+    const id=crypto.randomUUID()
+    const next=update(v=>packCandyBox(v,{id,style}),'선물 상자를 보관했어요.','ribbon')
+    if(next?.boxes.some(b=>b.id===id))done(id)
+   }}>선물 상자 포장하기</button>
+  </div>
+  {latest&&<><p>{p.boxes.find(b=>b.id===latest)?.golden?'황금 티켓을 발견했어요! 보석 회랑 왼쪽 책장이 열렸습니다.':'왼쪽 회전 진열대에 올려 볼까요?'}</p>
+   <button aria-pressed={p.displayId===latest} onClick={()=>update(v=>({...v,displayId:latest}),'포장실 회전 진열대에 올렸어요.')}>완성한 상자 전시하기</button></>}
+ </>
+}
+function Collection({p,menu,update}){
+ const findCount=Object.keys(p.finds).length
+ return <div className="cane-records">
+  {p.ticket&&<p>✦ 황금 티켓 · 비밀 창고 초대장</p>}
+  <h3>공장 기념품　{findCount} / 5</h3>
+  {Object.entries(souvenirs).map(([key,name])=><p key={key}>{p.finds[key]?name+'　'+date(p.finds[key]):'아직 찾지 못한 기념품'}</p>)}
+  <h3>희귀 사탕과 레시피</h3>
+  {!p.finds.recipe&&!Object.keys(p.collection).length&&<p>보석 회랑에서 작은 단서를 찾아보세요.</p>}
+  {p.finds.recipe&&<p>별사탕 제조 일지　·　꿀을 얇게 펴고 라벤더 결정이 맺히면 별 모양으로 잘라 밤새 식힌다.</p>}
+  {Object.entries(p.collection).map(([id,at])=>{const [kind,season]=id.split('-')
+   return <p key={id}><Sweet c={MAGIC_CANDIES.find(c=>c.id===kind)}/> {seasons[season]}　{date(at)}</p>
+  })}
+  <h3>내가 만든 사탕　{p.creations.length}</h3>
+  {p.creations.slice().reverse().map(c=><p key={c.id}><Sweet c={c}/>　{date(c.at)}</p>)}
+  <h3>내 선물 상자　{p.packedCount}</h3>
+  {p.boxes.slice().reverse().map(b=>{
+   const s=b.style||defaultStyle,show=b.id===p.displayId
+   return <article key={b.id}>
+    <Parcel style={s}/><div><b>{s.box} 상자 · {s.ribbon} 리본 · {prints[s.pattern]}</b>
+     <p>{b.candies.map(id=>describe(menu.find(c=>c.id===id))).join(', ')}</p>
+     <small>{date(b.at)} {b.golden&&' · 황금 티켓'}</small></div>
+    <button aria-pressed={show} onClick={()=>update(v=>({...v,displayId:show?null:b.id}),show?'진열대에서 내렸어요.':'포장실에 전시했어요.')}>{show?'내리기':'전시'}</button>
+   </article>
+  })}
+  <TicketBook/>
+ </div>
+}
 export default function CandyFactoryPanel({station='welcome',season,time,onClose}){
- const [progress,change,error]=useCandyProgress(),[step,setStep]=useState(-1),[finished,setFinished]=useState(null),[record,setRecord]=useState(false),[prism,setPrism]=useState(0),panel=useRef(),close=useRef(),timer=useRef(),previous=useRef(),closeAction=useRef(onClose)
- closeAction.current=onClose
- const title=FACTORY_STATIONS.find(s=>s.id===station)?.title||'과자 공장',packing=step>=0&&step<4
- useEffect(()=>{previous.current=document.activeElement;close.current?.focus();const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeAction.current()}if(e.key==='Tab'){const all=[...panel.current.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(el=>el.getClientRects().length),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};window.addEventListener('keydown',key);return()=>{clearInterval(timer.current);window.removeEventListener('keydown',key);previous.current?.isConnected&&previous.current.focus()}},[])
- const {stock,sugar,butter,cocoa}=factoryStock(progress)
- const add=id=>change(p=>p.selection.length<6?{...p,selection:[...p.selection,id]}:p)
- const wrap=()=>{if(packing||!progress.selection.length)return;setFinished(null);setStep(0);let phase=0;const id=crypto.randomUUID();timer.current=setInterval(()=>{phase++;if(phase===4){clearInterval(timer.current);const next=change(p=>packCandyBox(p,{id}));if(next){setFinished(next.boxes.at(-1));setStep(4)}else setStep(-1)}else setStep(phase)},850)}
- return <div className="experience-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={panel} className="experience-dialog candy-factory-panel" role="dialog" aria-modal="true" aria-labelledby="factory-panel-title"><SheetHandle/>
-  <button ref={close} className="experience-close" onClick={onClose} aria-label="과자 공장 창 닫기">닫기 ×</button><PanelMover name="과자 공장 창"/>
-  <p className="eyebrow">BONBON & CO. · THE IMPOSSIBLY LARGE FACTORY</p><h2 id="factory-panel-title">{record?'나의 달콤한 수집 기록':title}</h2>
-  <div className="factory-panel-nav"><button aria-pressed={!record} onClick={()=>setRecord(false)}>이 공간 둘러보기</button><button aria-pressed={record} onClick={()=>setRecord(true)}>수집 기록 {Object.keys(progress.collection).length}</button></div>
-  {record?<><p>작은 상자 {progress.packedCount}개 · {progress.ticket?'황금 티켓을 간직하고 있어요':'아직 발견하지 못한 황금 티켓'}</p>
-   <div className="factory-collection">{MAGIC_CANDIES.map(c=>{const found=c.id==='seasonal'?Object.keys(progress.collection).filter(k=>k.startsWith('seasonal-')):progress.collection[c.id]?[c.id]:[];return <article key={c.id} className={found.length?'collected':''}><span aria-hidden="true" style={{background:c.color}}>✦</span><h3>{c.name}</h3><p>{found.length?(c.id==='seasonal'?found.map(id=>seasonNames[id.slice(9)]).join(' · '):'수집 완료'):c.when+' · 아직 만나지 못했어요'}</p></article>})}</div>
-   {progress.boxes.length>0&&<><h3>포장 기록 · {progress.packedCount}상자{progress.ticket?' · 황금 티켓 보유':''}</h3><ul className="factory-box-history">{[...progress.boxes].reverse().map(b=><li key={b.id}><time>{new Date(b.at).toLocaleString('ko-KR')}</time> · {b.candies.map(id=>CANDY_MENU.find(c=>c.id===id).name).join(' · ')}{b.golden&&<strong> ✦ 황금 티켓</strong>}</li>)}</ul></>}
-  </>:<>
-   {station==='welcome'&&<><p className="factory-intro">작은 골목의 문을 지나면 천장까지 사탕이 흐르는 공장이 펼쳐집니다. 가운데 초콜릿 강을 건너, 뒤쪽 진열실까지 천천히 걸어가 보세요.</p><ol className="factory-tour"><li><b>가운데 · 사탕 정원</b>초콜릿 강과 쿠키 다리, 솜사탕 수풀과 사탕 나무</li><li><b>왼쪽 · 초콜릿 생산실</b>구리 솥에서 몰드와 금박 포장까지</li><li><b>오른쪽 · 사탕 작업실</b>여섯 가지 과자를 골라 작은 상자 준비하기</li><li><b>안쪽 · 원형 진열실</b>천장까지 이어지는 유리병과 보석 사탕</li><li><b>안쪽 오른쪽 · 포장실</b>상자와 리본을 완성하고 황금 티켓 찾아보기</li><li><b>안쪽 왼쪽 · 비밀의 방</b>황금 티켓으로 열리는 마법 과자 수집실</li></ol></>}
-   {['production','workshop','packing'].includes(station)&&<details>
-    <summary>생산 장부 · 재료와 남은 사탕</summary>
-    <p>지금까지 설탕 {sugar}g · 버터 {butter}g · 카카오 {cocoa}g을 썼어요. 포장할 때 모자란 맛은 여섯 개씩 자동으로 만듭니다.</p>
-    {CANDY_MENU.map(({id,name})=><p key={id}>{name} · {stock[id].made}개 생산 · {stock[id].left}개 남음{' '}
-     {station==='production'&&<button onClick={()=>change(p=>makeCandy(p,id))}>6개 만들기</button>}</p>)}
-   </details>}
-   {station==='production'&&<><p className="factory-intro">구리 솥에서는 초콜릿이 천천히 섞입니다. 유리관을 따라 몰드에 들어간 초콜릿은 컨베이어에서 무늬를 얻고, 마지막에 금박을 입습니다.</p><ol className="factory-tour"><li><b>01 · 녹이고 섞기</b>구리 솥의 느린 소용돌이와 가벼운 김</li><li><b>02 · 모양과 무늬</b>초콜릿 바와 봉봉을 찍어내는 황동 프레스</li><li><b>03 · 빛나는 마무리</b>리듬에 맞춰 움직이는 톱니바퀴와 금박</li></ol></>}
-   {['workshop','gallery','packing'].includes(station)&&<><p>{station==='gallery'?'유리병의 작은 이름표마다 다른 향이 담겨 있어요. 마음에 드는 사탕은 오른쪽 작업실에서 골라보세요.':'최대 여섯 개의 사탕을 골라 주세요. 같은 사탕을 여러 번 담아도 좋아요.'}</p><div className="factory-candy-menu">{CANDY_MENU.map(c=><article key={c.id}><span className={'factory-candy-icon '+c.id} aria-hidden="true" style={{'--candy':c.color}}/><div><h3>{c.name}</h3><p>{c.description}</p>{station!=='gallery'&&<button disabled={packing||progress.selection.length>=6} onClick={()=>add(c.id)} aria-label={c.name+' 담기'}>담기 +</button>}</div></article>)}</div></>}
-   {['workshop','packing'].includes(station)&&<div className="factory-selection"><h3>나의 작은 상자 · {progress.selection.length}/6</h3><div>{progress.selection.map((id,i)=>{const c=CANDY_MENU.find(c=>c.id===id);return <button key={i} disabled={packing} onClick={()=>change(p=>({...p,selection:p.selection.filter((_,j)=>i!==j)}))} aria-label={c.name+' '+(i+1)+'번째 빼기'}><i style={{background:c.color}}/>{c.name} ×</button>})}</div>{!progress.selection.length&&<p>위에서 사탕을 하나 골라 보세요.</p>}{station==='workshop'&&progress.selection.length>0&&<p role="status">선택을 기억해 두었어요. 진열실 오른쪽 안쪽의 포장실로 오세요.</p>}</div>}
-   {station==='packing'&&<><div className={'factory-wrap-preview stage-'+Math.max(0,step)+(packing?' wrapping':'')} aria-hidden="true"><div className="gift-base"><div className="gift-candies">{progress.selection.map((id,i)=><i key={i} style={{background:CANDY_MENU.find(c=>c.id===id).color}}/>)}</div><div className="gift-lid"/><div className="gift-ribbon"/><span className="gift-seal">Bonbon<br/>& Co.</span></div></div><p className="factory-wrap-status" role="status">{step<0?'사탕을 담은 뒤 포장 기계를 시작해 보세요.':stages[step]}</p><button className="accent" disabled={packing||!progress.selection.length} onClick={wrap}>{packing?'포장하는 중…':'이 상자 포장하기'}</button>{finished&&<div className="factory-ticket" role="status">{finished.golden?<><strong>✦ 황금 티켓을 발견했어요!</strong><p>진열실 왼쪽의 비밀의 방이 열렸습니다. 초대장은 수집 기록에 보관됩니다.</p></>:<p>금색 인장이 찍힌 상자를 수집 기록에 담았어요. 다음 상자에는 황금 티켓이 숨어 있을지도 몰라요.</p>}</div>}<p className="help-text">포장 도중 창을 닫으면 포장이 취소됩니다. 고른 사탕은 그대로 남아 있어요.</p></>}
-   {station==='gate'&&<div className="factory-ticket"><strong>{progress.ticket?'✦ 황금 티켓의 손님을 환영합니다':'GOLDEN TICKET · 비밀의 초대장'}</strong><p>{progress.ticket?'황동 문이 열렸습니다. 안쪽의 유리 돔을 둘러보고 가운데 안내판에서 마법 과자를 수집해 보세요.':'포장실에서 완성한 사탕 상자에는 드물게 황금 티켓이 들어 있습니다. 티켓을 발견하면 이 문이 열립니다.'}</p></div>}
-   {station==='secret'&&(progress.ticket?<><p className="factory-intro">유리 돔 아래의 과자들은 작은 마법을 품고 있어요. 아침과 저녁, 다른 계절에 다시 찾아오면 새로운 맛을 만날 수 있습니다.</p><div className="factory-collection">{MAGIC_CANDIES.map(c=>{const available=magicCandyAvailable(c.id,time),found=progress.collection[magicRecordId(c.id,season)];return <article key={c.id}><span aria-hidden="true" style={{background:c.id==='prism'?CANDY_MENU[prism%6].color:c.color}}>✦</span><h3>{c.name}</h3><p>{c.id==='seasonal'?seasonNames[season]:c.description}</p><small>{available?'지금 만나볼 수 있어요':c.when+'에 모습을 드러냅니다'}</small>{c.id==='prism'&&<button onClick={()=>setPrism(p=>p+1)}>한입 상상하기 · 색 바꾸기</button>}<button disabled={!available||!!found} onClick={()=>change(p=>collectMagicCandy(p,c.id,{season,time}))}>{found?'수집 완료':'수집 기록에 담기'}</button></article>})}</div></>:<p>황금 티켓으로 비밀의 방을 연 뒤 마법 과자를 만날 수 있어요.</p>)}
-  </>}
-  <div className="factory-audio"><label><input type="checkbox" checked={progress.sound} onChange={e=>change(p=>({...p,sound:e.target.checked}))}/>공장 소리</label><label><input type="checkbox" checked={progress.music} onChange={e=>change(p=>({...p,music:e.target.checked}))}/>오리지널 오르골 음악</label></div>
-  {error&&<p role="alert">{error}</p>}<p className="help-text">선택한 사탕과 상자, 황금 티켓, 수집 기록은 이 브라우저에 저장됩니다.</p><button onClick={onClose}>공장 산책 계속하기</button>
- </section></div>
+ const [p,change,error]=useCandyProgress(),[record,setRecord]=useState(false),[message,say]=useState('')
+ const panel=useDialog(onClose),voice=voices[station],night=time==='night',access=canVisitStore(p)
+ const menu=[...p.creations.slice().reverse(),...CANDY_MENU]
+ const title=[...FACTORY_STATIONS,balcony].find(s=>s.id===station)?.title||'공장 안내'
+ const update=(fn,message='',sound='sweet')=>{
+  const next=change(fn)
+  if(next&&message)cue(sound)
+  say(next?message:'')
+  return next
+ }
+ const claim=id=><button disabled={!!p.finds[id]} onClick={()=>update(v=>findSouvenir(v,id),souvenirs[id]+' 수집 완료')}>{souvenirs[id]} {p.finds[id]?'✓':'간직하기'}</button>
+ const {stock,sugar,butter,cocoa}=factoryStock(p)
+ return <div className="experience-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
+  <section ref={panel} className="experience-dialog film-panel candy-factory-panel" role="dialog" aria-modal="true" aria-labelledby="factory-panel-title">
+   <SheetHandle/><button className="experience-close" onClick={onClose} aria-label="과자 공장 창 닫기">닫기 ×</button><PanelMover name="과자 공장 창"/>
+   <p className="eyebrow">BONBON &amp; CO.　·　{night?'야간 자유 관람':'영업 중'}</p>
+   <h2 id="factory-panel-title">{record?'나의 공장 컬렉션':title}</h2>
+   <button onClick={()=>{setRecord(!record);say('')}}>{record?'이 공간으로 돌아가기':'내 컬렉션 보기'}</button>
+   {record?<Collection {...{p,menu,update}}/>:<>
+    {voice&&<p className="cane-voice"><b>{voice[0]}</b>{voice[night?2:1]}</p>}
+    {station==='welcome'&&<>
+     <p>분수 옆 나선 계단을 올라 엽서를 찾거나 주인에게 말을 걸어 시식해 보세요.</p>
+     <p>왼쪽 다리　·　금박 포장지와 초콜릿 폭포<br/>가운데 다리　·　사탕 정원과 보석 회랑<br/>오른쪽 다리　·　사탕 만들기와 선물 포장</p>
+     <p>{access?'보석 회랑 왼쪽 책장 너머로 들어갈 수 있어요.':'물결이 새겨진 병 하나가 책장의 비밀을 알고 있대요.'}</p>
+     <div className="cane-list">{[['music','음악'],['sound','환경음']].map(([k,label])=><button key={k} aria-pressed={p[k]} onClick={()=>update(v=>({...v,[k]:!v[k]}))}>{label} {p[k]?'켜짐':'꺼짐'}</button>)}</div>
+     <FilmMix place="bonbon"/><TicketBook/>
+    </>}
+    {station==='gardener'&&<p>솜사탕 구름 아래 열매를 찾아보세요. 이쪽 둑에서는 딸기, 다리 너머에서는 오렌지와 배가 자라요.</p>}
+    {station==='lookout'&&<><p>분수와 세 갈래 다리를 그려 넣은 금박 엽서입니다.</p>{claim('card')}</>}
+    {station==='production'&&<>
+     <p>구리 솥에서 식힌 초콜릿을 몰드에 넣고 금박으로 감싸요. 벨트 끝에 포장지가 남아 있어요.</p>{claim('foil')}
+     <h3>공장 재고 · 한 번에 여섯 알</h3>
+     <div className="cane-list">{CANDY_MENU.map(c=><button key={c.id} onClick={()=>update(v=>makeCandy(v,c.id),c.name+' 여섯 알을 만들었어요.')}>{c.name}　{stock[c.id].left}개　＋</button>)}</div>
+     <p>누적 재료　설탕 {sugar}g · 버터 {butter}g · 카카오 {cocoa}g</p>
+    </>}
+    {station==='workshop'&&<Make update={update}/>}
+    {station==='packing'&&<Wrap {...{p,menu,update}}/>}
+    {station==='gallery'&&<>
+     <p>{access?'회랑 왼쪽 벽에서 책장이 열리는 소리가 납니다.':'병 속에 금빛 물결이 일어요. 살짝 기울여 볼까요?'}</p>{claim('bottle')}
+     {CANDY_MENU.map(c=><p key={c.id}><Sweet c={c}/>　{c.description}</p>)}
+    </>}
+    {station==='gate'&&<p>{access?'열린 책장 사이로 걸어 들어가세요.':'황동 책등에 물결과 초대장이 새겨져 있어요. 회랑 입구의 병을 살펴보거나 포장실에서 황금 티켓을 찾아보세요.'}</p>}
+    {station==='secret'&&access&&<>
+     <div className="cane-list">{claim('recipe')}{claim('limited')}</div>
+     {MAGIC_CANDIES.map(c=>{
+      const found=!!p.collection[magicRecordId(c.id,season)],here=magicCandyAvailable(c.id,time)
+      return <article key={c.id}><div><Sweet c={c}/><p>{c.description}</p></div>
+       <button disabled={!here||found} onClick={()=>update(v=>collectMagicCandy(v,c.id,{time,season}),c.name+' 수집 완료')}>{found?'기록함':here?'수집하기':c.when+'에 등장'}</button></article>
+     })}
+    </>}
+   </>}
+   {error?<p role="alert">{error}</p>:<div role="status">{message}</div>}
+   <button onClick={onClose}>공장 산책 계속하기</button>
+  </section>
+ </div>
 }

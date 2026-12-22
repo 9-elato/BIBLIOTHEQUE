@@ -7,6 +7,9 @@ import {floors,floorNames} from './worldMapLayout.js'
 import {LOFT_ZONES,UPPER_ZONES} from './arts/plan.js'
 import {subscribeArts,artsSnapshot} from './arts/collection.js'
 import {ALLEY_SHOPS} from './villageLayout.js'
+import {filmZone} from './filmAlley/places.js'
+import {useFilm} from './filmAlley/useFilm.js'
+import {canVisitStore} from './candyFactoryState.js'
 import useCandyProgress from './useCandyProgress.js'
 import {subscribeDream,dreamSnapshot} from './dream/discoveries.js'
 import {REALMS} from './dream/atlas.js'
@@ -17,7 +20,7 @@ export {floors} from './worldMapLayout.js'
 export function floorForZone(zone){
  if(LOFT_ZONES.includes(zone))return 5
  if([...UPPER_ZONES,'다락 계단','온실 계단'].includes(zone))return 1
- if(['작은 골목','골목 산책길','북카페',...ALLEY_SHOPS.map(s=>s.name)].includes(zone)||zone.startsWith('BOOk'))return 4
+ if(filmZone(zone)||['작은 골목','골목 산책길','북카페',...ALLEY_SHOPS.map(s=>s.name)].includes(zone)||zone.startsWith('BOOk'))return 4
  if([...SPA_ZONES,'지하 계단'].includes(zone))return 3
  if(Object.values(REALMS).some(r=>r.name===zone))return 2
  return ['다락방','별빛 텐트 통로','별빛 테라스','서쪽 지붕 정원'].includes(zone)?2:0
@@ -28,9 +31,9 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
  const arts=React.useSyncExternalStore(subscribeArts,artsSnapshot,artsSnapshot)
  const between=React.useSyncExternalStore(subscribeJournal,journal,journal)
  const dream=React.useSyncExternalStore(subscribeDream,dreamSnapshot,dreamSnapshot)
- const [candy]=useCandyProgress()
+ const [candy]=useCandyProgress(),film=useFilm()
  const [selected,select]=React.useState(null)
- const plan=floors(stackLayout.end,arts,between,dream.visited,candy.ticket)[floor]
+ const plan=floors(stackLayout.end,arts,between,dream.visited,canVisitStore(candy),film.tickets)[floor]
  const clue=plan.rooms.find(r=>r.clue&&r.name===selected)?.clue
  const travel=id=>onTravel(id==='greenhouse'?'conservatory':id)
  return <section className="world-map floating detailed-map" data-movable-panel role="dialog" aria-label="층별 공간 안내도"><SheetHandle initial={.90}/>
