@@ -45,7 +45,7 @@ function Calendar({sessions,open,tower}){
  return <>
   <div className="archive-years" aria-label="연도 선택">{list.map(y=><button key={y} aria-pressed={y===year} onClick={()=>selectYear(y)}>{y?y+'년':'연도 미상'}</button>)}</div>
   {tower?<section className="archive-stack" key={year}>
-   <h3>{year?year+'년 ':''}완독한 책 <small>{summary.tower.length}권</small></h3>
+   <h3>{year?year+'년 ':''}완독한 책 <small>{summary.tower.length}권</small></h3><small>같은 판본의 재독은 한 권으로 쌓입니다.</small>
    {!summary.tower.length&&<p>완독일을 남기면 이곳에 책이 한 권씩 쌓입니다.</p>}
    <div className="stack-columns">{Array.from({length:Math.ceil(summary.tower.length/10)},(_,i)=><div key={i}>
     {summary.tower.slice(i*10,i*10+10).reverse().map(r=><button key={r.book.id} onClick={()=>openRound(open,r)}
@@ -55,6 +55,7 @@ function Calendar({sessions,open,tower}){
      </button>)}</div>)}</div>
   </section>:<section className="archive-ledger" key={year}>
    <h3>{year?year+'년 ':''}독서 장부</h3>
+   <small>같은 책을 두 번 완독하면 장부에는 2회, 책 탑에는 1권으로 표시합니다.</small>
    <p>완독 {summary.completed.length}회　재독 {summary.reread.length}회　중단 {summary.stopped.length}회</p>
    <div className="ledger-picker">
     {year&&<select aria-label="월별 페이지" value={month} onChange={e=>setPage(e.target.value)}>
@@ -67,11 +68,27 @@ function Calendar({sessions,open,tower}){
  </>
 }
 function Recommendations({books,archive,update,editable,open,register}){
+ const [extraError,setExtraError]=useState('')
+ const extra=archive.suggestionPool||[]
+ function addCandidate(e){
+  e.preventDefault()
+  const row=Object.fromEntries([...new FormData(e.currentTarget)].map(([k,v])=>[k,v.trim()]))
+  if(!row.title||!row.author||!unseen([...extra,...books],[row]).length)return setExtraError('제목과 작가를 확인해 주세요. 이미 있는 책은 제외합니다.')
+  const pool=[...extra,{...row,id:crypto.randomUUID()}]
+  if(update(a=>({...a,suggestionPool:pool,recommendations:suggestions(books,a,pool)}))!==false){setExtraError('');e.currentTarget.reset()}
+ }
  const [direction,choose]=useState('similar')
  const saved=archive.recommendations
  const rows=unseen(books,saved?.[direction]||[])
  return <section className="archive-picks">
   <h3>다음에 읽을 책</h3>
+  {editable&&<details><summary>내 추천 후보 · {extra.length}권</summary>
+   <form onSubmit={addCandidate}>
+    {Object.entries({title:'제목',author:'작가',category:'분야',country:'국가',topics:'주제어',intro:'소개'}).map(([k,label])=><label key={k}>{label}<input name={k} required={['title','author'].includes(k)} maxLength="240"/></label>)}
+    <button type="submit">후보 추가 후 다시 추천</button>{extraError&&<p role="alert">{extraError}</p>}
+   </form>
+   {extra.map(row=><p key={row.id}>{row.title} · {row.author} <button onClick={()=>update(a=>{const pool=extra.filter(x=>x.id!==row.id);return {...a,suggestionPool:pool,recommendations:suggestions(books,a,pool)}})}>후보에서 삭제</button></p>)}
+  </details>}
   <p>{saved?'서가와 독서 이력 기준 · '+saved.at.slice(0,10):'이 서가에서 읽어 온 책을 바탕으로 여섯 권까지 고릅니다. 개인 기록은 기기 안에서만 비교합니다.'}</p>
   {saved&&<>
    <nav>{[['similar','취향 기반'],['beyond','취향 확장']].map(([id,title])=><button aria-pressed={id===direction} key={id} onClick={()=>choose(id)}>{title}</button>)}</nav>
@@ -85,7 +102,7 @@ function Recommendations({books,archive,update,editable,open,register}){
    })}
    {!rows.length&&<p>아직 읽지 않은 추천 후보가 없습니다.</p>}
   </>}
-  {editable&&<button className={saved?'':'accent'} disabled={!books.length} onClick={()=>update(a=>({...a,recommendations:suggestions(books,a)}))}>{saved?'현재 서가로 다시 고르기':'추천 받기'}</button>}
+  {editable&&<button className={saved?'':'accent'} disabled={!books.length} onClick={()=>update(a=>({...a,recommendations:suggestions(books,a,extra)}))}>{saved?'현재 서가로 다시 고르기':'추천 받기'}</button>}
  </section>
 }
 

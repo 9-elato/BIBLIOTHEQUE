@@ -1,4 +1,4 @@
-import {EXHIBITION_ROOMS,exhibitionFramePlacement} from './cafeUpperLayout.js'
+import {EXHIBITION_ROOMS,exhibitionFramePlacement,hangingWalls} from './cafeUpperLayout.js'
 import {posterSource} from './cafePoster.js'
 import {validateCatalog} from './cafeCatalog.js'
 export const EXHIBITION_REFERENCE='https://www.eyesmag.com/posts/48498/rala-choi-exhibition'
@@ -40,9 +40,9 @@ export function saveExhibition(config,draft){
   const frames=room.frames.map(frame=>{
    if(!frame.id||ids.has(frame.id)||!frame.title?.trim())throw new Error('작품 이름과 고유 번호를 확인해주세요.')
    ids.add(frame.id);checkImage(frame.image)
-   if(!layout.walls.some(w=>w.id===frame.wall)||!FRAME_STYLES[frame.frame]||!/^#[\da-f]{6}$/i.test(frame.mat))throw new Error('액자의 벽면과 프레임, 매트 색상을 확인해주세요.')
+   if(!hangingWalls(room).some(w=>w.id===frame.wall)||!FRAME_STYLES[frame.frame]||!/^#[\da-f]{6}$/i.test(frame.mat))throw new Error('액자의 벽면과 프레임, 매트 색상을 확인해주세요.')
    for(const key of ['offset','y','width','height'])if(!Number.isFinite(Number(frame[key])))throw new Error('액자 위치와 크기는 숫자로 입력해주세요.')
-   const fit=exhibitionFramePlacement(room.id,frame)
+   const fit=exhibitionFramePlacement(room.id,frame,room)
    return {...frame,offset:Math.max(0,Math.min(1,Number(frame.offset))),y:fit.position[1],width:fit.width,height:fit.height}
   })
   return {...room,frames}

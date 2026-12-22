@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import {Box as B} from './GroundFloor.jsx'
 import {BookCoverMesh} from './BookCover.jsx'
 import {cafeExhibition} from './cafeExhibition.js'
-import {EXHIBITION_ROOMS,EXHIBITION_WALLS,exhibitionFramePlacement,exhibitionSurfaces} from './cafeUpperLayout.js'
+import {installGalleryWalls} from './cafeWallCollision.js'
+import {displayWall,EXHIBITION_ROOMS,EXHIBITION_WALLS,exhibitionFramePlacement,exhibitionSurfaces} from './cafeUpperLayout.js'
 import {posterSource} from './cafePoster.js'
 import {canReachEvent} from './interactionReach.js'
 import CafeGoodsThumbnail from './CafeGoodsThumbnail.jsx'
@@ -26,8 +27,8 @@ function Surface({surface,position,rotation,size}){
  return <mesh position={position} rotation={rotation} receiveShadow><planeGeometry args={size}/><meshStandardMaterial color={surface.color} map={src&&loaded?.src===src?loaded.texture:texture} roughness={surface.material==='stone'?.62:.94} side={THREE.DoubleSide}/></mesh>
 }
 const frameColors={brass:'#ac8951',walnut:'#51382b',black:'#222524',white:'#eee8dd'}
-function ExhibitFrame({roomId,frame,onOpen,Sign}){
- const p=exhibitionFramePlacement(roomId,frame),color=frameColors[frame.frame],border=color ? .07 : 0
+function ExhibitFrame({room,frame,onOpen,Sign}){
+ const p=exhibitionFramePlacement(room.id,frame,room),color=frameColors[frame.frame],border=color ? .07 : 0
  return <group name={'Exhibition frame '+frame.id} position={p.position} rotation={p.rotation} onClick={e=>{e.stopPropagation();if(canReachEvent(e))onOpen({type:'cafe-sign',text:frame.title+(frame.credit?'\n'+frame.credit:''),image:frame.image})}}>
   <B p={[0,0,.035]} s={[p.width,p.height,.065]} c={color||frame.mat}/><B p={[0,0,.073]} s={[p.width-border*2,p.height-border*2,.012]} c={frame.mat}/>
   <BookCoverMesh url={posterSource(frame.image)} position={[0,0,.085]} size={[p.width-.22,p.height-.22]}/>
@@ -38,18 +39,25 @@ function RouteArrow({position,turn=0,flip=false}){return <group name="Exhibition
  <B p={[0,0,0]} s={[.62,.018,.014]} c="#e9d3a4" glow="#d6ac66"/>{[-1,1].map(s=><mesh key={s} position={[.25,s*.07,0]} rotation={[0,0,-s*Math.PI/4]}><boxGeometry args={[.2,.018,.015]}/><meshStandardMaterial color="#efdcb5" emissive="#dbb878" emissiveIntensity={.65}/></mesh>)}
  </group>}
 export default function CafeExhibition({config,Sign,onOpen}){
- const data=cafeExhibition(config)
+ const data=useMemo(()=>cafeExhibition(config),[config])
+ const panels=useMemo(()=>data.rooms.map(displayWall).filter(Boolean),[data])
+ React.useLayoutEffect(()=>installGalleryWalls(panels.map(w=>w.rect)),[panels])
  return <group name="BOOk curated exhibition">
   {EXHIBITION_WALLS.map(([l,r,n,s],i)=><B key={i} p={[(l+r)/2,3.2,(n+s)/2]} s={[r-l,6.4,s-n]} c="#d6c8ac"/>)}
   {/* Door heads retain open, full-height walking passages below 3.8 metres. */}
   {[[-31.5,17.2,Math.PI/2],[-24,24,Math.PI/2],[-18.6,27,0],[-24,37,Math.PI/2],[-31.5,37,Math.PI/2]].map(([x,z,turn],i)=><group key={i} position={[x,5.1,z]} rotation={[0,turn,0]}><B p={[0,0,0]} s={[2.4,2.6,.16]} c="#d2bea1"/><B p={[0,-1.29,0]} s={[2.55,.1,.25]} c="#a28353"/></group>)}
-  {data.rooms.map(room=>{const layout=EXHIBITION_ROOMS.find(r=>r.id===room.id),[l,r,n,s]=layout.bounds;return <group key={room.id} name={'Exhibition room '+room.id}>
+  {data.rooms.map(room=>{const layout=EXHIBITION_ROOMS.find(r=>r.id===room.id),[l,r,n,s]=layout.bounds,w=displayWall(room);return <group key={room.id} name={'Exhibition room '+room.id}>
    <Surface surface={room.floor} position={[(l+r)/2,.02,(n+s)/2]} rotation={[-Math.PI/2,0,0]} size={[r-l,s-n]}/>
    <Surface surface={room.ceiling} position={[(l+r)/2,6.38,(n+s)/2]} rotation={[Math.PI/2,0,0]} size={[r-l,s-n]}/>
    {exhibitionSurfaces(layout).map((w,i)=><React.Fragment key={i}><Surface surface={room.wall} position={[w.x,3.2,w.z]} rotation={[0,w.turn,0]} size={[w.span,6.35]}/><group position={[w.x,.16,w.z]} rotation={[0,w.turn,0]}><B p={[0,0,.025]} s={[w.span,.22,.06]} c="#8d7756"/></group></React.Fragment>)}
    <pointLight position={[(l+r)/2,4.8,(n+s)/2]} color="#ffead1" intensity={12} distance={16} decay={2}/>
    <Sign text={room.name} position={[(l+r)/2,4.9,n+.15]} size={[3.6,.42]} compact dark action={{type:'cafe-sign',exhibition:true}}/>
-   {room.frames.map(frame=><ExhibitFrame key={frame.id} frame={frame} roomId={room.id} Sign={Sign} onOpen={onOpen}/>)}
+   {w&&<group key={w.id} position={[w.center,0,w.z]} rotation={[0,w.turn,0]} name="이동식 전시벽">
+    <B p={[0,3.1,0]} s={[w.span,6.2,.2]} c={room.wall.color}/>
+    <B p={[0,.08,0]} s={[w.span+.04,.16,.25]} c="#74543a"/>
+    <Surface surface={room.wall} position={[0,3.1,.103]} rotation={[0,0,0]} size={[w.span,6.2]}/>
+   </group>}
+   {room.frames.map(frame=><ExhibitFrame key={frame.id} frame={frame} room={room} Sign={Sign} onOpen={onOpen}/>)}
    <B p={[(l+r)/2,6.14,(n+s)/2]} s={[.09,.08,s-n-2]} c="#352e29"/>
    {[-2.5,2.5].map(d=><group key={d} position={[(l+r)/2,5.98,(n+s)/2+d]}><B p={[0,0,0]} s={[.28,.25,.32]} c="#a28a63"/><B p={[0,-.13,0]} s={[.2,.018,.24]} c="#ffebc5" glow="#d4a363"/></group>)}
   </group>})}

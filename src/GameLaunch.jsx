@@ -6,7 +6,7 @@ import {readArchive} from './libraryArchive.js'
 import React,{lazy,Suspense,useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react'
 import {CHARACTER_PROFILES,characterProfile} from './avatarCharacters.js'
 import {transportFor,VEHICLES} from './transportLayout.js'
-import {recordStorage} from './recordStorage.js'
+import {recordStorage,recordAccount} from './recordStorage.js'
 import {BOOT_TASKS,bootProgress,storedJourney,chooseJourney} from './journeyState.js'
 import {updateInterface,interfaceSnapshot,subscribeInterface,reducedMotion} from './interfacePreferences.js'
 import InterfaceSettings from './InterfaceSettings.jsx'
@@ -22,6 +22,19 @@ class LaunchBoundary extends React.Component{
  render(){return this.state.error?null:this.props.children}
 }
 
+import {shelfWithEdits} from './personalShelf.js'
+import {recentBook} from './recentBook.js'
+function RecentBook({initialBooks}){
+ let title
+ try{
+  const id=recentBook()
+  if(id){
+   const rows=recordAccount()?shelfWithEdits(initialBooks||[]):initialBooks?.length?initialBooks:JSON.parse(localStorage.getItem('virtual-library-v1')||'[]')
+   title=rows.find(b=>String(b.id)===id)?.title
+  }
+ }catch{}
+ return <small>{recordAccount()?'개인 서가 동기화':'이 브라우저에 저장'}{title?' · 최근 '+title.slice(0,26):''}</small>
+}
 export default function GameLaunch({session,startup,quick=false}){
  const [reading,setReading]=useState(quick),[scene,setScene]=useState(null)
  const [stage,setStage]=useState('boot'),[engine,setEngine]=useState(null),[tasks,setTasks]=useState([]),[error,setError]=useState(''),[saved,setSaved]=useState(null),[recordsReady,setRecordsReady]=useState(false),[character,setCharacter]=useState('ghost'),[preview,setPreview]=useState(''),[rotation,setRotation]=useState(0),[worldVisible,setWorldVisible]=useState(false),[slow,setSlow]=useState(false)
@@ -114,7 +127,7 @@ export default function GameLaunch({session,startup,quick=false}){
    {['characters','settings'].includes(stage)&&<header className="launch-header"><span lang="fr">MA PETITE BIBLIOTHÈQUE</span></header>}
    <div className="launch-focus" ref={heading} tabIndex={-1} aria-label={{boot:'저택을 준비합니다',title:'메인 타이틀',characters:'캐릭터 전시장',settings:'설정',entering:'저택에 입장합니다'}[stage]}/>
    {['title','boot','entering'].includes(stage)&&<Brand/>}
-   {stage==='title'&&<section data-saved={Boolean(saved)} className="launch-menu" aria-label="메인 메뉴">
+   {stage==='title'&&<section data-saved={Boolean(saved)} className="launch-menu" aria-label="메인 메뉴"><RecentBook initialBooks={initialBooks}/>
     <button onClick={()=>{setRotation(0);setStage('characters')}}><span>NOUVEAU VOYAGE</span><small>{saved?'다른 캐릭터와 새 여정':'당신의 캐릭터를 만나기'}</small></button>
     <button disabled={!saved} onClick={()=>enter(saved)}><span>REPRENDRE</span><small>{saved?characterProfile(saved).name+'와 이어가기':'아직 시작한 여정이 없습니다'}</small></button>
     {saved&&<button onClick={()=>enter(saved,true)}>중앙 홀에서 시작</button>}

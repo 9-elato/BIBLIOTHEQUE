@@ -1,5 +1,6 @@
 import React,{useState} from 'react'
 import {linkAccount,call,cleanKey,download,randomKey,remember,remembered,pinProof,startManor,validKey} from './manorAccess.js'
+import {recentBook} from './recentBook.js'
 import {report} from './AccountSync.jsx'
 import {reducedMotion} from './interfacePreferences.js'
 import {SheetHandle,compactScreen} from './mobile/SheetHandle.jsx'
@@ -46,6 +47,14 @@ export function Brand(){
 }
 
 // The first action follows the reading or exploration layout, including tab order.
+function HomeStatus({local}){
+ let recent
+ if(local&&!hasBrowserLock())try{
+  const id=recentBook()
+  recent=JSON.parse(localStorage.getItem('virtual-library-v1')||'[]').find(b=>String(b.id)===id)
+ }catch{}
+ return <small style={{fontSize:'12px',lineHeight:1.5,textAlign:'center',maxWidth:'100%',overflowWrap:'anywhere'}}>{local?'이 브라우저에 저장':'개인 서가 동기화 · 둘러보기는 이 기기만'}{recent?' · 최근 '+recent.title.slice(0,24):''}</small>
+}
 function EntryActions({enter}){
  const compact=React.useMemo(()=>matchMedia(compactScreen),[])
  const [readingFirst,setReadingFirst]=useState(compact.matches)
@@ -156,7 +165,7 @@ export default function ManorDoor({db,enter}){
  {busy?<section className="manor-card" role="status"><p>{busy}</p></section>:created?<section className="manor-card"><SheetHandle/><RecoveryCard value={created.key} done={()=>finish(created.auth)}/>{error&&<p role="alert">{error}</p>}</section>:!op?<section className="invitation">
  <Brand/>
  <div className="invitation-actions">
-  <EntryActions enter={entry}/>
+  <EntryActions enter={entry}/><HomeStatus local={local}/>
   {local&&!hasBrowserLock()&&<div className="invitation-links"><button className="door-link" onClick={()=>switchTo('localSetup')}>4자리 비밀번호 설정</button></div>}
   {db&&<div className="invitation-links">
    {ready&&!devices.length&&<button className="door-link" aria-label="4자리 비밀번호 설정" onClick={()=>switchTo('link')}>4자리 설정</button>}

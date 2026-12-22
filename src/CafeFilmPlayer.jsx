@@ -21,7 +21,7 @@ export default function CafeFilmPlayer({config,fixed=false,autoStart=false,idleW
     playerVars:{playsinline:1,rel:0,origin:window.location.origin},events:{
      onReady:e=>{if(live&&!failed){clearTimeout(timer);timer=setTimeout(fail,20000);setState('ready');e.target.playVideo()}},
      onError:fail,onAutoplayBlocked:()=>{if(live&&!failed){clearTimeout(timer);setState('ready')}},
-     onStateChange:e=>{if(live&&!failed&&[0,1,2].includes(e.data)){clearTimeout(timer);if(idleWhenPaused&&e.data!==1)setState(e.data===2?'paused':'ended');if(e.data===1){setState('playing');window.dispatchEvent(new CustomEvent('library-cafe-film-active',{detail:owner.current}))}}}
+     onStateChange:e=>{if(live&&!failed&&[0,1,2].includes(e.data)){clearTimeout(timer);if(e.data===0)window.dispatchEvent(new Event('library-film-ended'));if(idleWhenPaused&&e.data!==1)setState(e.data===2?'paused':'ended');if(e.data===1){setState('playing');window.dispatchEvent(new CustomEvent('library-cafe-film-active',{detail:owner.current}))}}}
     }})
   }).catch(fail)
   return()=>{live=false;clearTimeout(timer);window.removeEventListener('library-cafe-film-active',pauseOther);player?.destroy();host.current?.replaceChildren()}

@@ -32,16 +32,30 @@ function Specimen({spot,d,season,time}){
  </>
 }
 function Picture({d,i,inspect}){
- const work=hanging(i,d),frame=d.frames[i],selected=d.saved[work.id]
+ const [draft,stage]=useState(null),[upload,setUpload]=useState(null)
  const [title,setTitle]=useState(''),[artist,setArtist]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false)
+ const discard=()=>{stage(null);setUpload(null)}
+ const frames=draft?{...d.frames,[i]:{...d.frames[i],...draft}}:d.frames
+ const custom=upload?{...d.custom,[i]:{...upload,title:title||upload.title,artist}}:d.custom
+ const preview={...d,frames,custom}
+ const work=hanging(i,preview),frame=frames[i],selected=d.saved[work.id]
+ const affected=Object.values(d.frames).filter(f=>f.custom===i).length
  const {zoom,setZoom,fit,touchProps}=useZoomSurface(work.id)
- useEffect(()=>{if(inspect&&work.kind==='dream'&&!d.unlocked)saveArts({unlocked:true})},[inspect,work.kind,d.unlocked])
- const change=patch=>editFrame(i,patch)
+ useEffect(()=>{if(inspect&&!draft&&work.kind==='dream'&&!d.unlocked)saveArts({unlocked:true})},[inspect,draft,work.kind,d.unlocked])
+ const change=patch=>stage(v=>({...v,...patch}))
  const collect=()=>{
   const saved={...d.saved}
   if(selected)delete saved[work.id]
   else saved[work.id]={title:work.title,artist:work.artist,date:localDateKey()}
   saveArts({saved})
+ }
+ const saveLayout=()=>{
+  if(!upload){if(editFrame(i,draft))discard();return}
+  const latest=artsSnapshot()
+  const saved={...latest.saved}
+  if(latest.custom[i]&&!confirm('교체하면 기존 작품을 사용한 액자 '+affected+'곳이 바뀌고 소장 기록 '+Number(Boolean(saved['custom-'+i]))+'건이 빠집니다. 계속할까요?'))return
+  delete saved['custom-'+i]
+  if(saveArts({custom:{...latest.custom,[i]:custom[i]},frames:{...latest.frames,[i]:{...latest.frames[i],...draft}},saved}))discard()
  }
  async function hangFile(e){
   const file=e.target.files?.[0];e.target.value='';if(!file)return
@@ -49,10 +63,8 @@ function Picture({d,i,inspect}){
   try{
    const src=await importPoster(file,{maxEdge:720,quality:.77})
    if(src.length>=600000)throw Error('파일을 더 작게 저장한 후 다시 선택해 주세요.')
-   const latest=artsSnapshot()
-   const saved={...latest.saved}
-   delete saved['custom-'+i]
-   saveArts({custom:{...latest.custom,[i]:{title:title||file.name,artist,src}},frames:{...latest.frames,[i]:{...latest.frames[i],custom:i}},saved})
+   setUpload({id:'custom-'+i,src,title:file.name})
+   change({custom:i})
   }catch(err){setError(err.message)}finally{setBusy(false)}
  }
  return <>
@@ -60,9 +72,12 @@ function Picture({d,i,inspect}){
   <h3>{work.title}</h3><small>{work.artist} · {work.src?'개인 전시':'현대 · 저택의 창작 연작'}</small>
   <p>{work.text}</p>
   {work.kind==='dream'&&inspect&&<p className="arts-note">유리문에 새겨진 초승달이 밝아졌습니다. 온실 가장 안쪽을 살펴보세요.</p>}
-  <button onClick={collect} aria-pressed={!!selected}>{selected?'컬렉션에서 빼기':'내 미술 컬렉션에 담기'}</button>
+  <button disabled={!!draft} onClick={collect} aria-pressed={!!selected}>{selected?'컬렉션에서 빼기':'내 미술 컬렉션에 담기'}</button>
   <details><summary>작품과 액자 배치</summary>
-   <label>전시할 작품<select value={Number.isInteger(frame.custom)?'custom'+frame.custom:frame.work||''} onChange={e=>{
+   <div className="wall-preview">{Object.entries(frames).map(([n,f])=><img key={n} alt={hanging(+n,preview).title} style={{borderColor:['#b59556','#613c24','#546071'][f.style],transform:'translate('+((f.offset-1)*9)+'%,'+((1-f.height)*18)+'%)',outline:+n===i?'1px solid white':''}} src={printSource(hanging(+n,preview))}/>)}</div>
+   <p>전체 액자 미리보기 · 선택한 작품의 위치와 테두리를 확인하세요.</p>
+   {draft&&<><button disabled={busy} onClick={saveLayout}>배치 저장</button><button disabled={busy} onClick={discard}>취소</button></>}
+   <label>전시할 작품<select disabled={!!upload} value={Number.isInteger(frame.custom)?'custom'+frame.custom:frame.work||''} onChange={e=>{
     const v=e.target.value
     change(v.startsWith('custom')?{custom:Number(v.slice(6))}:{work:v||null,custom:null})
    }}>
@@ -73,12 +88,17 @@ function Picture({d,i,inspect}){
    <Options values={['황동','호두나무','청회색']} value={frame.style} onChange={style=>change({style})}/>
    <Options values={['위치 왼쪽','가운데','오른쪽']} value={frame.offset} onChange={offset=>change({offset})}/>
    <Options values={['낮게','기본 높이','높게']} value={frame.height} onChange={height=>change({height})}/>
+   <label>좌우 미세 조정<input type="range" min="0" max="2" step="0.05" value={frame.offset} onChange={e=>change({offset:+e.target.value})}/></label>
+   <label>높이 미세 조정<input type="range" min="0" max="2" step="0.05" value={frame.height} onChange={e=>change({height:+e.target.value})}/></label>
    <h3>내 작품 걸기</h3><label>작품명<input value={title} onChange={e=>setTitle(e.target.value)}/></label>
    <label>작가<input value={artist} onChange={e=>setArtist(e.target.value)}/></label>
    {d.custom[i]&&<p>이미지를 교체하거나 삭제하면 이전 작품은 컬렉션에서도 빠집니다.</p>}
    <label>이 액자에 등록할 이미지<input type="file" accept="image/jpeg,image/png,image/webp" onChange={hangFile} disabled={busy}/></label>
+   {upload&&<p>새 작품을 미리 보고 있습니다. 위에서 배치 저장을 눌러 주세요.</p>}
    {busy&&<p>그림을 준비하고 있습니다.</p>}{error&&<p role="alert">{error}</p>}
    {d.custom[i]&&<button onClick={()=>{
+    if(!confirm('액자 '+affected+'곳의 전시가 바뀌고 소장 기록 '+Number(Boolean(d.saved['custom-'+i]))+'건이 빠집니다. 삭제할까요?'))return
+    discard()
     const custom={...d.custom},frames={...d.frames},saved={...d.saved};delete custom[i];delete saved['custom-'+i]
     for(const [n,f] of Object.entries(frames))if(f.custom===i)frames[n]={...f,custom:null}
     saveArts({custom,frames,saved})

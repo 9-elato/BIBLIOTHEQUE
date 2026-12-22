@@ -81,12 +81,26 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
     v.goal.set(s.x,9.65,s.z+Math.sign(s.z)*1.05)
     v.look.set(s.x*.25,1.2,.5)
    }
-   if(!special&&!manual&&third&&s.seated?.seat.id.startsWith('lounge-')&&prefs.autoLifestyle){
+   if(!special&&!manual&&lifestyle&&s.seated.seat.id.startsWith('lounge-')){
     const mix=p.amount
-    v.goal.lerp(v.point.set(s.x+(s.x+13.8)*.16,2.35,s.z+1.42),mix)
-    v.look.lerp(v.point.set(-13.8,1.35,-5.9),mix)
+    const [,sofa,place]=s.seated.seat.id.split('-').map(Number)
+    const edge=sofa===0&&(place===0||place===5),nearFire=s.z< -2
+    const side=edge?(place===0?.42:-.42):(s.x+13.8)*(nearFire?.18:.13)
+    v.goal.lerp(v.point.set(s.x+side,nearFire?2.27:edge?2.54:2.35,s.z+(nearFire?1.35:edge?1.61:1.42)),mix)
+    v.look.lerp(v.point.set(-13.8,1.35,nearFire?-6.65:-5.9),mix)
    }
-   if(!special&&!manual&&third&&s.seated?.seat.id.startsWith('conservatory-')&&prefs.autoLifestyle){
+   if(!special&&!manual&&s.seated?.phase==='seated'&&(lifestyle||walkingFirst&&prefs.autoLifestyle)){
+    const id=s.seated.seat.id
+    if(id.startsWith('cafe-private-')){
+     const elevation=[.84,1.25,.98][Number(id.at(-1))]
+     v.goal.set(s.x+(third?1.05:-.22),7.2*WORLD_HEIGHT_SCALE+(third?2.14:1.63),s.z+(third?.68:0))
+     v.look.set(s.x-9,7.2*WORLD_HEIGHT_SCALE+elevation,s.z)
+    }else if(s.seated.seat.recliner){
+     v.goal.set(s.x,visualY*WORLD_HEIGHT_SCALE+1.77,s.z-.24)
+     v.look.set(cafeX(-23),3.16,cafeZ(cinemaZ(39.2+17)))
+    }
+   }
+   if(!special&&!manual&&lifestyle&&s.seated.seat.id.startsWith('conservatory-')){
     const t=s.seated.seat.turn
     v.goal.set(s.x+.28,9.02,s.z+.24)
     v.look.set(s.x+5*Math.sin(t),8.31,s.z+5*Math.cos(t))
@@ -134,3 +148,4 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
   },
  }
 }
+import {cafeX,cafeZ,cinemaZ} from './cafeExpansion.js'

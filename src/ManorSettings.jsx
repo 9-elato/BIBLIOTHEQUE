@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import {BackupContents} from './BackupPanel.jsx'
 import RecordReview from './RecordReview.jsx'
 import BrowserRecordImport from './BrowserRecordImport.jsx'
 import {PinFields,RecoveryCard,RecoveryInput} from './ManorDoor.jsx'
@@ -62,7 +63,7 @@ export default function ManorSettings({manor,db}){
  <RecordReview sync={manor.sync}/>
  <fieldset disabled={busy||!!next}><button onClick={()=>run(()=>manor.sync())}>지금 동기화</button>
  <BrowserRecordImport sync={manor.sync} manor={manor} db={db}/>
- <button onClick={()=>run(()=>manor.backup())}>암호화 백업 저장</button>
+ <details><summary>암호화 백업 저장</summary><BackupContents/><p>개인 기록, 편지 본문과 수집 기록을 포함합니다. 다른 계정, 공용 원본과 기기의 전자책 파일은 제외합니다.</p><button onClick={()=>run(()=>manor.backup())}>암호화 백업 저장</button></details>
  <button onClick={()=>run(()=>manor.logout())}>로그아웃</button>
  <p>접속 번호 변경, 기록 복원, 기기 해제에는 복구 키가 필요합니다.</p>
  <RecoveryInput value={key} setValue={setKey}/>

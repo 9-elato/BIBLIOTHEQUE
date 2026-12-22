@@ -3,7 +3,15 @@ import {validPlacement,placementKey} from './placements.js'
 export const ARCHIVE_KEY='mll-library-archive-v1'
 export const ARCHIVE_SECTIONS=[['overview','작품 개요·줄거리'],['period','시대적 배경'],['setting','공간적 배경'],['events','주요 사건'],['themes','주제·상징'],['author','작가 정보'],['cast','등장인물과 관계'],['narration','서술 방식'],['motifs','상징과 반복 소재'],['questions','철학적 질문'],['interpretation','문학적 해석']]
 export const emptyArchive=()=>({books:{},collections:{},decorations:{}})
-export function readArchive(storage){const value=JSON.parse(storage.getItem(ARCHIVE_KEY)||'null');if(value===null)return emptyArchive();if(!value||typeof value!=='object'||Array.isArray(value)||!value.books||!value.collections)throw Error('문학 기록을 읽지 못했습니다. 기존 원본은 유지됩니다.');return {...emptyArchive(),...value}}
+export function readArchive(storage){
+ const value=JSON.parse(storage.getItem(ARCHIVE_KEY)||'null')
+ if(value===null)return emptyArchive()
+ const dictionary=row=>row&&typeof row==='object'&&!Array.isArray(row)
+ if(!dictionary(value)||!dictionary(value.books)||(value.collections!==undefined&&!dictionary(value.collections))){
+  throw Error('문학 기록을 읽지 못했습니다. 기존 원본은 유지됩니다.')
+ }
+ return {...emptyArchive(),...value}
+}
 export function sortLibrary(books,sort,placements={}){return [...books].sort((a,b)=>{if(sort==='manual'){const x=placements[a.id],y=placements[b.id];return String(x?.genre||x?.tableId||'').localeCompare(String(y?.genre||y?.tableId||''))||(x?.slot||0)-(y?.slot||0)}if(sort==='year')return Number(a.publicationYear||a.year||0)-Number(b.publicationYear||b.year||0);if(sort==='status')return String(a.status).localeCompare(String(b.status),'ko');return String(a[sort]||'').localeCompare(String(b[sort]||''),'ko')||a.title.localeCompare(b.title,'ko')})}
 // Move a selection atomically. Occupied destinations shift to the next free
 // slot; no book is duplicated, silently displaced or lost.
@@ -20,7 +28,7 @@ export function moveLibraryBooks(placements,ids,target){
  }
  return next
 }
-export function applyLibrarySort(books,placements,sort){const next={...placements};for(const genre of GENRES){const selected=books.filter(b=>placements[b.id]?.kind==='shelf'&&placements[b.id].genre===genre.id),slots=selected.map(b=>placements[b.id].slot).sort((a,b)=>a-b);sortLibrary(selected,sort).forEach((b,i)=>next[b.id]={kind:'shelf',genre:genre.id,slot:slots[i]})}return next}
+export function applyLibrarySort(books,placements,sort,genres=GENRES){const next={...placements};for(const genre of genres){const selected=books.filter(b=>placements[b.id]?.kind==='shelf'&&placements[b.id].genre===genre.id),slots=selected.map(b=>placements[b.id].slot).sort((a,b)=>a-b);sortLibrary(selected,sort).forEach((b,i)=>next[b.id]={kind:'shelf',genre:genre.id,slot:slots[i]})}return next}
 export function discussionPrompt(book){return `『${book.title}』(${book.author||'저자 미입력'})에 관해 한국어로 독서 토론을 함께해 주세요. 현재 독서 상태는 ${book.status||'미입력'}입니다. 먼저 어디까지 읽었는지와 스포일러 허용 범위를 물어보고, 제 답을 기다린 다음 한 번에 질문 하나씩 대화해 주세요. 작품의 사실과 해석을 구분하고, 확인되지 않은 인용이나 줄거리는 만들어 내지 마세요.`}
 export function discussionLink(book){return 'https://chatgpt.com/?q='+encodeURIComponent(discussionPrompt(book))}
 export function readingStateEntry(entry={},book,previousStatus,today=new Date().toLocaleDateString('sv-SE')){

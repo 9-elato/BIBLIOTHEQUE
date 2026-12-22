@@ -1,4 +1,6 @@
 import React,{useState,useEffect} from 'react'
+import {localDateKey} from '../activityRecords.js'
+import {artsSnapshot} from '../arts/collection.js'
 import {exhibits,flowering} from './catalog.js'
 import {GARDENS,GARDEN_SPOTS,plantsUp,gateInBloom} from './plan.js'
 import {recordExhibit,PLANTS,saveArts} from '../arts/collection.js'
@@ -28,9 +30,22 @@ export function FieldGuide({d,zone,open,jump,go,seated,time,season}){
  </>
 }
 
-function Note({id,d}){
+function Note({id,d,climate}){
+ const today=localDateKey()
+ useEffect(()=>{
+  const {observations}=artsSnapshot()
+  if(observations[id]?.[today])return
+  const row={date:today,at:new Date().toISOString(),climate,note:''}
+  saveArts({observations:{...observations,[id]:{...observations[id],[today]:row}}})
+ },[id,today,climate])
+ const rows=Object.entries(d.observations[id]||{}).filter(([key,r])=>key!==today&&typeof r?.at==='string').map(([,r])=>r).sort((a,b)=>b.at.localeCompare(a.at))
  const [note,set]=useState(d.fieldNotes[id]||''),[stored,done]=useState(false)
- return <form className="herbarium-note" onSubmit={e=>{e.preventDefault();done(saveArts({fieldNotes:{...d.fieldNotes,[id]:note.trim()}}))}}>
+ return <form className="herbarium-note" onSubmit={e=>{e.preventDefault();const {fieldNotes,observations}=artsSnapshot()
+ const row={at:new Date().toISOString(),date:localDateKey(),note:note.trim(),climate}
+ done(saveArts({fieldNotes:{...fieldNotes,[id]:row.note},observations:{...observations,[id]:{...observations[id],[crypto.randomUUID()]:row}}}))}}>
+  <p>오늘 · {climate}</p>
+  {rows[0]&&<p>지난 관찰 · {rows[0].date} · {rows[0].climate}<br/>{rows[0].note}</p>}
+  {rows.length>1&&<details><summary>이전 관찰 {rows.length-1}건</summary>{rows.slice(1).map(r=><p key={r.at}>{r.date} · {r.climate}<br/>{r.note}</p>)}</details>}
   <label>나의 관찰 메모<textarea placeholder="오늘 눈에 띈 모습을 적어 두세요." rows={3} maxLength={1200} value={note} onChange={e=>{done(false);set(e.target.value)}}/></label>
   <button type="submit" disabled={stored}>{stored?'저장됨':'메모 저장'}</button>
  </form>
@@ -45,7 +60,7 @@ export function FieldBook({id,d,open,time,season,weather,close,books,read,zone})
   {item.key==='chorus'&&<button onClick={()=>saveArts({musicBox:!d.musicBox||d.muted,muted:false})}>{d.musicBox&&!d.muted?'오르골 끄기':'오르골 켜기'}</button>}
   {item.key==='teaGlass'&&zone==='온실 살롱'&&<><button className="primary" onClick={()=>{holdDrink(drinkRecipe({kind:'drink',name:'베르가모트 홍차'}));close()}}>홍차 한 잔 따르기</button>
    <div className="arts-options">{books.slice(0,6).map(b=><button key={b.id} onClick={()=>read(b.id)}>{b.title} 읽기</button>)}</div></>}
-  {d.fieldBook[id]&&<><p className="arts-note">처음 발견한 날 · {d.fieldBook[id]}</p><Note key={id} {...{id,d}}/></>}
+  {d.fieldBook[id]&&<><p className="arts-note">처음 발견한 날 · {d.fieldBook[id]}</p><Note key={id} {...{id,d}} climate={[season,time,weather].map(k=>({spring:'봄',summer:'여름',autumn:'가을',winter:'겨울',morning:'아침',noon:'정오',day:'낮',afternoon:'오후',evening:'저녁',night:'밤',sunny:'맑음',cloudy:'흐림',rain:'비',snow:'눈',fog:'안개'}[k]||k)).join(' · ')+(item.kind==='식물'?(flowering(item.key,{time,season,weather,near:true,music:d.musicBox&&!d.muted})?' · 펼침':' · 휴식'):'')}/></>}
   <div className="arts-options"><button onClick={()=>open('field')}>내 관찰 기록</button></div>
  </>
  const pages=Object.entries(d.fieldBook).map(([id,date])=>({...exhibits[id],date}))

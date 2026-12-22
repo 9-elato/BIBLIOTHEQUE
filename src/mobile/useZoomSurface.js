@@ -11,6 +11,19 @@ export default function useZoomSurface(item,{max=3,lens=false}={}){
   root.current?.scrollTo?.({left:0,top:0})
  }
  useLayoutEffect(()=>{fit()},[item])
+ useLayoutEffect(()=>{
+  const el=root.current
+  if(!el||lens||typeof ResizeObserver==='undefined')return
+  let center
+  const remember=()=>{center=[(el.scrollLeft+el.clientWidth/2)/Math.max(1,el.scrollWidth),(el.scrollTop+el.clientHeight/2)/Math.max(1,el.scrollHeight)]}
+  remember()
+  const resize=new ResizeObserver(()=>{
+   if(zoom>1&&center)el.scrollTo(center[0]*el.scrollWidth-el.clientWidth/2,center[1]*el.scrollHeight-el.clientHeight/2)
+  })
+  resize.observe(el)
+  el.addEventListener('scroll',remember)
+  return()=>{el.removeEventListener('scroll',remember);resize.disconnect()}
+ },[item,zoom,lens])
  function snapshot(){
   const el=root.current,r=el.getBoundingClientRect(),sheet=el.closest('[data-sheet]')
   view.current={zoom,x:r.left,y:r.top,left:el.scrollLeft,top:el.scrollTop,sheet,sheetTop:sheet?.scrollTop}

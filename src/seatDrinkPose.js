@@ -1,6 +1,6 @@
 import {cocktailDesign} from './bookBarMenu.js'
 import {Matrix4,Quaternion,Vector3} from 'three'
-export function drinkGripPoint(drink){return cocktailDesign(drink)?.grip||[.14,.14,0]}
+export function drinkGripPoint(drink){return cocktailDesign(drink)?.grip||(drink?.vessel==='glass'?[.115,drink.zeroProof?.16:.185,0]:drink?.vessel==='cup'?[.143,.106,0]:[.14,.14,0])}
 // Contact points match CafeDrinkModel. Glasses with straws remain upright;
 // open cups tilt gently around the lip rather than entering the face.
 export function drinkSipContact(drink){
@@ -10,7 +10,7 @@ export function drinkSipContact(drink){
  if(drink.vessel==='glass'&&drink.straw!==false){
   return {point:[.055+Math.sin(.13)*.38*.35,.38*.85+Math.cos(.13)*.38*.35,0],tilt:0}
  }
- return {point:[0,drink.vessel==='glass'?.38:.23,-(drink.vessel==='glass'?.095:.12)],tilt:.22}
+ return {point:[0,drink.vessel==='glass'?.38:drink.vessel==='cup'?.182:.23,-(drink.vessel==='glass'?.095:.12)],tilt:.22}
 }
 export const createSeatDrinkPose=()=>({inverse:new Matrix4(),rotation:new Quaternion(),world:new Quaternion(),tilt:new Quaternion(),delta:new Vector3(),target:new Vector3()})
 // Contact is the near rim; garnishes stay on the opposite rim for either hand.

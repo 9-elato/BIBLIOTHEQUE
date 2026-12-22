@@ -2,7 +2,7 @@ import {SheetHandle} from './mobile/SheetHandle.jsx'
 import React,{useEffect,useRef,useState} from 'react'
 import PanelMover from './PanelMover.jsx'
 import useCandyProgress from './useCandyProgress.js'
-import {CANDY_MENU,MAGIC_CANDIES,magicCandyAvailable,magicRecordId,packCandyBox,collectMagicCandy} from './candyFactoryState.js'
+import {factoryStock,makeCandy,CANDY_MENU,MAGIC_CANDIES,magicCandyAvailable,magicRecordId,packCandyBox,collectMagicCandy} from './candyFactoryState.js'
 import {FACTORY_STATIONS} from './candyFactoryLayout.js'
 import './candyFactory.css'
 
@@ -13,6 +13,7 @@ export default function CandyFactoryPanel({station='welcome',season,time,onClose
  closeAction.current=onClose
  const title=FACTORY_STATIONS.find(s=>s.id===station)?.title||'과자 공장',packing=step>=0&&step<4
  useEffect(()=>{previous.current=document.activeElement;close.current?.focus();const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeAction.current()}if(e.key==='Tab'){const all=[...panel.current.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(el=>el.getClientRects().length),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};window.addEventListener('keydown',key);return()=>{clearInterval(timer.current);window.removeEventListener('keydown',key);previous.current?.isConnected&&previous.current.focus()}},[])
+ const {stock,sugar,butter,cocoa}=factoryStock(progress)
  const add=id=>change(p=>p.selection.length<6?{...p,selection:[...p.selection,id]}:p)
  const wrap=()=>{if(packing||!progress.selection.length)return;setFinished(null);setStep(0);let phase=0;const id=crypto.randomUUID();timer.current=setInterval(()=>{phase++;if(phase===4){clearInterval(timer.current);const next=change(p=>packCandyBox(p,{id}));if(next){setFinished(next.boxes.at(-1));setStep(4)}else setStep(-1)}else setStep(phase)},850)}
  return <div className="experience-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={panel} className="experience-dialog candy-factory-panel" role="dialog" aria-modal="true" aria-labelledby="factory-panel-title"><SheetHandle/>
@@ -21,9 +22,15 @@ export default function CandyFactoryPanel({station='welcome',season,time,onClose
   <div className="factory-panel-nav"><button aria-pressed={!record} onClick={()=>setRecord(false)}>이 공간 둘러보기</button><button aria-pressed={record} onClick={()=>setRecord(true)}>수집 기록 {Object.keys(progress.collection).length}</button></div>
   {record?<><p>작은 상자 {progress.packedCount}개 · {progress.ticket?'황금 티켓을 간직하고 있어요':'아직 발견하지 못한 황금 티켓'}</p>
    <div className="factory-collection">{MAGIC_CANDIES.map(c=>{const found=c.id==='seasonal'?Object.keys(progress.collection).filter(k=>k.startsWith('seasonal-')):progress.collection[c.id]?[c.id]:[];return <article key={c.id} className={found.length?'collected':''}><span aria-hidden="true" style={{background:c.color}}>✦</span><h3>{c.name}</h3><p>{found.length?(c.id==='seasonal'?found.map(id=>seasonNames[id.slice(9)]).join(' · '):'수집 완료'):c.when+' · 아직 만나지 못했어요'}</p></article>})}</div>
-   {progress.boxes.length>0&&<><h3>최근 만든 상자</h3><ul className="factory-box-history">{[...progress.boxes].reverse().slice(0,5).map(b=><li key={b.id}>{b.candies.map(id=>CANDY_MENU.find(c=>c.id===id).name).join(' · ')}{b.golden&&<strong> ✦ 황금 티켓</strong>}</li>)}</ul></>}
+   {progress.boxes.length>0&&<><h3>포장 기록 · {progress.packedCount}상자{progress.ticket?' · 황금 티켓 보유':''}</h3><ul className="factory-box-history">{[...progress.boxes].reverse().map(b=><li key={b.id}><time>{new Date(b.at).toLocaleString('ko-KR')}</time> · {b.candies.map(id=>CANDY_MENU.find(c=>c.id===id).name).join(' · ')}{b.golden&&<strong> ✦ 황금 티켓</strong>}</li>)}</ul></>}
   </>:<>
    {station==='welcome'&&<><p className="factory-intro">작은 골목의 문을 지나면 천장까지 사탕이 흐르는 공장이 펼쳐집니다. 가운데 초콜릿 강을 건너, 뒤쪽 진열실까지 천천히 걸어가 보세요.</p><ol className="factory-tour"><li><b>가운데 · 사탕 정원</b>초콜릿 강과 쿠키 다리, 솜사탕 수풀과 사탕 나무</li><li><b>왼쪽 · 초콜릿 생산실</b>구리 솥에서 몰드와 금박 포장까지</li><li><b>오른쪽 · 사탕 작업실</b>여섯 가지 과자를 골라 작은 상자 준비하기</li><li><b>안쪽 · 원형 진열실</b>천장까지 이어지는 유리병과 보석 사탕</li><li><b>안쪽 오른쪽 · 포장실</b>상자와 리본을 완성하고 황금 티켓 찾아보기</li><li><b>안쪽 왼쪽 · 비밀의 방</b>황금 티켓으로 열리는 마법 과자 수집실</li></ol></>}
+   {['production','workshop','packing'].includes(station)&&<details>
+    <summary>생산 장부 · 재료와 남은 사탕</summary>
+    <p>지금까지 설탕 {sugar}g · 버터 {butter}g · 카카오 {cocoa}g을 썼어요. 포장할 때 모자란 맛은 여섯 개씩 자동으로 만듭니다.</p>
+    {CANDY_MENU.map(({id,name})=><p key={id}>{name} · {stock[id].made}개 생산 · {stock[id].left}개 남음{' '}
+     {station==='production'&&<button onClick={()=>change(p=>makeCandy(p,id))}>6개 만들기</button>}</p>)}
+   </details>}
    {station==='production'&&<><p className="factory-intro">구리 솥에서는 초콜릿이 천천히 섞입니다. 유리관을 따라 몰드에 들어간 초콜릿은 컨베이어에서 무늬를 얻고, 마지막에 금박을 입습니다.</p><ol className="factory-tour"><li><b>01 · 녹이고 섞기</b>구리 솥의 느린 소용돌이와 가벼운 김</li><li><b>02 · 모양과 무늬</b>초콜릿 바와 봉봉을 찍어내는 황동 프레스</li><li><b>03 · 빛나는 마무리</b>리듬에 맞춰 움직이는 톱니바퀴와 금박</li></ol></>}
    {['workshop','gallery','packing'].includes(station)&&<><p>{station==='gallery'?'유리병의 작은 이름표마다 다른 향이 담겨 있어요. 마음에 드는 사탕은 오른쪽 작업실에서 골라보세요.':'최대 여섯 개의 사탕을 골라 주세요. 같은 사탕을 여러 번 담아도 좋아요.'}</p><div className="factory-candy-menu">{CANDY_MENU.map(c=><article key={c.id}><span className={'factory-candy-icon '+c.id} aria-hidden="true" style={{'--candy':c.color}}/><div><h3>{c.name}</h3><p>{c.description}</p>{station!=='gallery'&&<button disabled={packing||progress.selection.length>=6} onClick={()=>add(c.id)} aria-label={c.name+' 담기'}>담기 +</button>}</div></article>)}</div></>}
    {['workshop','packing'].includes(station)&&<div className="factory-selection"><h3>나의 작은 상자 · {progress.selection.length}/6</h3><div>{progress.selection.map((id,i)=>{const c=CANDY_MENU.find(c=>c.id===id);return <button key={i} disabled={packing} onClick={()=>change(p=>({...p,selection:p.selection.filter((_,j)=>i!==j)}))} aria-label={c.name+' '+(i+1)+'번째 빼기'}><i style={{background:c.color}}/>{c.name} ×</button>})}</div>{!progress.selection.length&&<p>위에서 사탕을 하나 골라 보세요.</p>}{station==='workshop'&&progress.selection.length>0&&<p role="status">선택을 기억해 두었어요. 진열실 오른쪽 안쪽의 포장실로 오세요.</p>}</div>}

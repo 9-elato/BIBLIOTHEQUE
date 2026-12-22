@@ -46,6 +46,12 @@ export function TransportControls({hidden=false}){
  if(hidden||!s.available&&!s.riding)return null
  const hover=s.kind==='hover',busy=['approaching','boarding','dismounting','rising','descending'].includes(s.phase),hold=(key,value)=>({onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);window.dispatchEvent(new CustomEvent('library-transport-input',{detail:{[key]:value}}))},onPointerUp:()=>window.dispatchEvent(new CustomEvent('library-transport-input',{detail:{[key]:0}})),onPointerCancel:()=>window.dispatchEvent(new CustomEvent('library-transport-input',{detail:{[key]:0}})),onLostPointerCapture:()=>window.dispatchEvent(new CustomEvent('library-transport-input',{detail:{[key]:0}}))})
  return <aside className="transport-controls" data-kind={s.kind} aria-label="이동수단 조작">
+ {!s.riding&&s.station&&<details className="transport-options"><summary>{VEHICLES[s.kind].label} · 승하차 안내</summary>
+  <svg viewBox="0 0 216 44" width="216" role="img" aria-label="정거장에서 출발해 빈 평지에 정차"><g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+   <path d="M6 38V16L25 5L44 16V38M3 38H49M14 38V19H36V38M58 25H85L77 18M85 25L77 32M138 25H165L157 18M165 25L157 32M176 38H211M195 38V5L211 11L195 17"/>
+   {hover?<path d="M98 32V18a13 13 0 0 1 26 0V32L117 28L111 33L105 28ZM95 39H127"/>:<><circle cx="99" cy="32" r="6"/><circle cx="124" cy="32" r="6"/><path d={s.kind==='skateboard'?'M90 21Q93 26 100 26H123Q130 26 133 21':'M99 32L105 17L115 32H99M104 17H121L124 32M121 17L118 11H113M101 16H108'}/></>}
+  </g></svg><p>{hover?'장애물이 없는 평평한 바닥 위에서 내려오세요.':'정원이나 길의 넓은 평지에 멈춘 뒤 옆에 내릴 자리를 비워 두세요.'}</p>
+ </details>}
  <button className="transport-toggle" disabled={busy&&s.phase!=='approaching'} onClick={()=>window.dispatchEvent(new Event('library-transport-toggle'))} aria-label={s.riding?'이동수단 멈추고 하차':VEHICLES[s.kind].label+' 탑승'}>{!hover&&<kbd>E</kbd>}{s.riding?(s.phase==='approaching'?'접근 취소':hover?'지상으로 내려오기':busy?'탑승·하차 중':'멈추고 하차'):hover?'공중 부유 시작':'이동수단 탑승'}</button>
  {s.riding&&<details className="transport-options"><summary>주행 조작 · {s.speed} km/h</summary>
  <small>{hover?'방향 버튼 이동 · 상승·하강 선택':'방향 버튼 이동 · PC W/S 전진·제동, A/D 조향'}</small>

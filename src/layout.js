@@ -52,8 +52,21 @@ export const SOFAS = [
 export const DESKS = [[9.6,-3],[12,-3]]
 export const SHELF_CAPACITY = 24
 
-export function makeStacks(books,placements={},decorations={}) {
-  const groups = Object.fromEntries(GENRES.map(genre => [genre.id, []]))
+export function shelfGenres(plan=[],placements={}){
+ const presets=new Map(GENRES.map(g=>[g.id,g]))
+ const rows=new Map()
+ for(const row of [...(Array.isArray(plan)?plan:[]),...GENRES,...Object.values(placements).map(p=>({id:p?.genre}))]){
+  if(!row||rows.has(row.id))continue
+  const model=presets.get(row.id)
+  if(!model&&!isPersonalShelf(row.id))continue
+  const name=typeof row.name==='string'?row.name.trim().slice(0,18):''
+  rows.set(row.id,{...(model||GENRES[rows.size%GENRES.length]),id:row.id,name:name||model?.name||'개인 서가',categories:model?.categories||[]})
+ }
+ return [...rows.values()]
+}
+export const isPersonalShelf=id=>typeof id==='string'&&/^custom-[a-z0-9-]{1,48}$/.test(id)
+export function makeStacks(books,placements={},decorations={},genres=shelfGenres([],placements)) {
+  const groups = Object.fromEntries(genres.map(genre => [genre.id, []]))
   for (const book of books) {
     const placement=placements[book.id]
     if(placement?.kind==='table')continue
@@ -62,7 +75,7 @@ export function makeStacks(books,placements={},decorations={}) {
     else groups[genre].push(book)
   }
   let x = 15.1
-  const sections = GENRES.map(genre => {
+  const sections = genres.map(genre => {
     const collection = groups[genre.id]
     const bays = Math.max(1, Math.ceil(collection.length / (SHELF_CAPACITY * 2)))
     const start = x

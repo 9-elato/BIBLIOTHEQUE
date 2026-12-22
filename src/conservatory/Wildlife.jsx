@@ -40,7 +40,14 @@ function Dinosaur({kind,player,twin=0}){
  useFrame(({clock},dt)=>{
   const t=clock.elapsedTime,p=player.current,o=body.current,pos=o.position
   const near=Math.hypot(p.x-pos.x,p.z-pos.z)<5.4
-  const step=runner?Math.max(0,sin(t*.73+twin*.35)+.45)*(near?.16:.58):0
+  const mood=(t+(twin?13:0))%(runner?23:31)
+  const resting=mood>17&&!near,feeding=mood<7&&!near
+  const step=runner&&!resting?Math.max(0,sin(t*.73+twin*.35)+.45)*(near?.16:feeding?.23:.58):0
+  if(!runner){
+   pos.x=MathUtils.damp(pos.x,(large?34.87:30.39)+(near?.29:feeding?-.28:0),.8,dt)
+   pos.z=MathUtils.damp(pos.z,(large?-45.85:-34.95)+(resting?.38:0),.6,dt)
+   pos.y=MathUtils.damp(pos.y,y-(resting?.12:0),1,dt)
+  }
   const a=travel.current+=dt*step
   if(runner){
    pos.x=30.75+2.65*sin(a)
@@ -48,13 +55,13 @@ function Dinosaur({kind,player,twin=0}){
    o.rotation.y=Math.atan2(.74*sin(a),2.65*cos(a))
    pos.y=y+Math.abs(sin(a*11))*.047*step
   }
-  const drink=Math.max(0,cos(.91*t))**1.65
+  const drink=(resting?0:near?.26:feeding?1:.55)*Math.max(0,cos(.91*t))**1.65
   const angle=dipper?.49-1.2*drink:large?1.16+.29*sin(.63*t):.67+.17*sin(2.8*t)+.29*(near?1:0)
-  neck.current.rotation.z=angle
+  neck.current.rotation.z=MathUtils.damp(neck.current.rotation.z,resting?.21:runner&&feeding?-.1:angle,6,dt)
   head.current.rotation.z=-angle+.069*sin(2.8*t)-(dipper?.33*drink:0)
   const yaw=Math.atan2(pos.z-p.z,p.x-pos.x)-o.rotation.y
   head.current.rotation.y=MathUtils.damp(head.current.rotation.y,near?MathUtils.clamp(Math.atan2(sin(yaw),cos(yaw)),-1.17,1.17):.25*sin(t+twin),4,dt)
-  const bite=large?Math.max(0,-sin(.63*t))**5:dipper?drink:0
+  const bite=resting?0:large?Math.max(0,-sin(.63*t))**5:dipper?drink:0
   jaw.current.rotation.z=-.012-bite*(.085+.083*sin(8*t))
   tail.current.rotation.y=sin(t*(runner?3.1:.81)+twin)*.21
   legs.current.children.forEach((leg,i)=>leg.rotation.z=(i%2?1:-1)*sin(a*11)*step*.83)

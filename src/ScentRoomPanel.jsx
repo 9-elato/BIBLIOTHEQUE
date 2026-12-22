@@ -56,6 +56,7 @@ export default function ScentRoomPanel({kind}){
     {normalizeCoverUrl(profile.source)&&<p><a href={normalizeCoverUrl(profile.source)} target="_blank" rel="noreferrer">상품 정보 출처</a></p>}
     <button type="button" disabled={!!storageError} onClick={begin}>이미지·설명 수정</button></>}
   </article>
-  <p role="status">{message}</p><p className="help-text">사진은 누르면 크게 볼 수 있습니다. 개인 기록은 현재 브라우저에 저장되며, 계정 로그인 시 기존 기록 동기화를 사용합니다.</p>
+  <p role="status">{message}</p>
+  {!draft&&!isPerfume&&Object.keys(records[item.id]?.days||{}).sort().reverse().map(day=><button key={day} onClick={()=>window.dispatchEvent(new CustomEvent('library-open-day',{detail:day}))}>{day} 독서 기록 보기</button>)}<p className="help-text">사진은 누르면 크게 볼 수 있습니다. 개인 기록은 현재 브라우저에 저장되며, 계정 로그인 시 기존 기록 동기화를 사용합니다.</p>
  </section>
 }

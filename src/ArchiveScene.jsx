@@ -120,6 +120,7 @@ import {SEATS,startSitting,startStanding,advanceSeating} from './seating'
 const MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
 const ConservatoryWing=lazy(()=>import('./conservatory/Wing.jsx'))
 const ShoreRetreat=lazy(()=>import('./ShoreRetreat.jsx'))
+const EstateFlight=lazy(()=>import('./dream/DragonFlight.jsx'))
 const DreamStage=lazy(()=>import('./dream/DreamStage.jsx'))
 import ArtsWing from './arts/ArtsWing.jsx'
 const AtticDiscoveries=lazy(()=>import('./dream/AtticDiscoveries.jsx'))
@@ -717,7 +718,7 @@ function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermal
     cameraDriver.update({dt,zone,visualY,front,side})
   },-3)
   return <>
-  {showCoast&&<Suspense fallback={null}><ShoreRetreat action={shore} avatar={avatar} player={state} pose={pose} moving={moving}/></Suspense>}
+  {showCoast&&<Suspense fallback={null}><ShoreRetreat character={character} action={shore} avatar={avatar} player={state} pose={pose} moving={moving}/></Suspense>}
   <mesh ref={destination} visible={false} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><ringGeometry args={[.26,.35,40]}/><meshBasicMaterial color="#f4dfad" transparent opacity={.85} depthWrite={false}/></mesh><group ref={avatar} userData={{player:true}} visible={mode==='third'}>
     <CinemaKit player={state} pose={pose} character={character}/>
     <Costume player={state} pose={pose}/>
@@ -734,7 +735,7 @@ function Overhead({end}) {
   const zoom=Math.min(size.width/(end+23),size.height/41)
   return <OrthographicCamera ref={ref} makeDefault position={[(end-19)/2,65,-6]} zoom={zoom} near={.1} far={180}/>
 }
-function ArchiveScene({shore,arrival,dragonFlight=false,onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[],tower,placements={},decorations={},canPlace=false,onPlaceNearby,onPick,onGenre,mode='third',weather,time,blocked,joy,onZone,teleport,onDoor,character,heldBook,season,onOpenNotes,onInteraction,onRead,onSeatStatus}) {
+function ArchiveScene({genres,shore,arrival,dragonFlight=false,onWorldReady,onWorldError,cafeConfig,blanket,onBlanket,onMusic,onExperience,books=[],tower,placements={},decorations={},canPlace=false,onPlaceNearby,onPick,onGenre,mode='third',weather,time,blocked,joy,onZone,teleport,onDoor,character,heldBook,season,onOpenNotes,onInteraction,onRead,onSeatStatus}) {
   const realm=teleport?.realm
   const playerPosition=useRef({x:0,z:23,level:0})
   const entranceDoor=useMemo(()=>({open:false,amount:0}),[])
@@ -764,7 +765,7 @@ function ArchiveScene({shore,arrival,dragonFlight=false,onWorldReady,onWorldErro
   const [open,setOpen]=useState(false)
   const [gateReady,setGateReady]=useState(false)
   const [entranceOpen,setEntranceOpen]=useState(false)
-  const layout=useMemo(()=>makeStacks(books,placements,decorations),[books,placements,decorations])
+  const layout=useMemo(()=>makeStacks(books,placements,decorations,genres),[books,placements,decorations,genres])
   const ladders=useMemo(()=>makeLadders(layout),[layout])
   const decorTime=['evening','night'].includes(time)?'evening':'afternoon'
   const map=mode==='overview'
@@ -777,6 +778,7 @@ function ArchiveScene({shore,arrival,dragonFlight=false,onWorldReady,onWorldErro
   const event=seasonEvent(season),light=sceneLighting({time,weather,season,outside,greenhouse:inGreenhouse,cozy:inLounge})
   return <Canvas frameloop={blocked&&!shore&&!dragonFlight&&!performing&&!(arrival?.animate&&!arrival.finished)?'demand':'always'} camera={{fov:69,near:.065,far:190,position:[0,2,25]}} shadows dpr={arrival?.animate&&!arrival.finished ? .7 : 1} gl={{powerPreference:'high-performance'}}>
     {realm?<Suspense fallback={null}><DreamStage saddle={saddle} key={realm} dragonFlight={dragonFlight} realm={realm} time={time} weather={weather} season={resolvedSeason(season)} player={playerPosition}/></Suspense>:<>
+    {dragonFlight?.pilot?.home&&<Suspense fallback={null}><EstateFlight saddle={saddle} ride={dragonFlight}/></Suspense>}
     <color attach="background" args={[light.sky]}/><DriftingClouds time={time} weather={weather}/>
     {!map&&<fog attach="fog" args={[light.fog,light.fogNear,light.fogFar]}/>}
     <ambientLight color={light.ambientColor} intensity={light.ambient}/>

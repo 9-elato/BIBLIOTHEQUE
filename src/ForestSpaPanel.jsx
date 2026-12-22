@@ -31,7 +31,7 @@ export default function ForestSpaPanel({station='settings',character='ghost',sea
  <WaterChoices station={station} act={act}/>
  {station==='hourglass'&&<SpaTimer/>}
  {station==='glass'&&<MistPane/>}
- {['settings','refreshment'].includes(station)&&<p>{SPA_ROOMS.map(room=>room.name+' '+room.temperature+'°C').join(' · ')}</p>}
+ {['settings','refreshment'].includes(station)&&<p>설정 온도 · {SPA_ROOMS.map(room=>room.name+' '+room.temperature+'°C').join(' · ')}</p>}
  {station==='settings'&&<details><summary>데크 너머 노천탕 다섯 곳</summary><p>데크 남쪽 난간 사이로 나가세요. 지도를 확대하면 원하는 탕으로 바로 갈 수 있습니다.</p>{GARDEN_BATHS.map(b=><p key={b.id}><b>{b.name}</b> · {b.note}</p>)}</details>}
  {['books','deck','table'].includes(station)&&<div className="spa-books"><h3>문학과 여행 서가</h3>{books.length?books.slice(0,24).map(b=><button key={b.id} onClick={()=>onRead?.(b.id)}>{b.title}<small>{b.author}</small></button>):<p>도서관에 책을 등록하면 이곳에서도 읽을 수 있습니다.</p>}</div>}
  {station==='art'&&<><SpaLandscapeArt season={art}/><div className="choice-row">{[['spring','봄'],['summer','여름'],['autumn','가을'],['winter','겨울']].map(([id,label])=><button key={id} aria-pressed={art===id} onClick={()=>setArt(id)}>{label}</button>)}</div></>}

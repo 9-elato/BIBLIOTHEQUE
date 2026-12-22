@@ -39,11 +39,26 @@ export function located(p){
  return p.verified&&p.type!=='상징'&&String(p.lat??'').trim()!==''&&String(p.lon??'').trim()!==''&&Math.abs(+p.lat)<=90&&Math.abs(+p.lon)<=180
 }
 export function seriesData(entries){
- let data={characters:[],relations:[]}
- for(const e of entries){
-  const names=new Map((e.characters||[]).map(c=>[c.id,c.name]))
-  data=mergeExtras(data,{characters:e.characters?.map(c=>({...c,position:null})),relations:(e.relations||[]).map(r=>({...r,from:names.get(r.from),to:names.get(r.to)}))})
-  data.relations.push(...data.pending);data.pending=[]
+ const characters=[],relations=[]
+ for(const entry of entries){
+  const ids=new Map()
+  for(const person of entry.characters||[]){
+   const identity=characters.find(c=>c.id===person.id)
+   // Honor explicit decisions even when both volumes use the same name.
+   const matches=person.distinctVolume?[]:characters.filter(c=>!c.distinctVolume&&
+    [c.name,...split(c.alias)].some(n=>norm(n)===norm(person.name)))
+   const peer=identity||(matches.length===1?matches[0]:null)
+   const id=peer?.id||person.id
+   ids.set(person.id,id)
+   if(!peer)characters.push({...person,id,position:null})
+  }
+  for(const link of entry.relations||[]){
+   const from=ids.get(link.from),to=ids.get(link.to)
+   if(!from||!to||from===to)continue
+   if(!relations.some(r=>r.from===from&&r.to===to&&r.kind===link.kind&&norm(r.label)===norm(link.label))){
+    relations.push({...link,from,to})
+   }
+  }
  }
- return data
+ return {characters,relations}
 }

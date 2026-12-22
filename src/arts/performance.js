@@ -16,7 +16,7 @@ export const seconds=(live,now=performance.now())=>Math.max(0,(now-live.start)*.
 export function tapBeat(session,now){
  const beat=seconds(session,now)/session.beat,n=Math.round(beat)
  if(n<1||n>16||n===session.tapped||Math.abs(n-beat)>.3)return session
- return {...session,score:session.score+1,tapped:n,feedback:'좋아요'}
+ return {...session,hits:[...session.hits||[],n],score:session.score+1,tapped:n,feedback:'좋아요'}
 }
 export function playAction(lane,now=performance.now()){
  if(!live||live.finished)return
@@ -32,7 +32,11 @@ export function finishIfDue(now=performance.now()){
  if(kind==='climb'?step!==COURSES[course].route.length||now-live.last<680:seconds(live,now)<duration+.24)return
  const detail=Math.round(seconds(live,now))+'초'+(kind==='climb'?' · '+COURSES[course].name+' 완등':kind==='barre'?' · '+score+'/16박':'')
  update({...live,finished:true,feedback:detail})
- appendRecord('sessions',EXERCISES[kind],detail)
+ const routines={dance:['전진','옆걸음','모으기','후진','옆걸음','모으기'],barre:['플리에','다리 들기','도약','회전'],weights:['무릎 굽히기','들어 올리기'],pilates:['무릎 접기','다리 뻗기'],stretch:['왼쪽으로','오른쪽으로'],yoga:['호흡','상체 기울이기','중심으로','팔 펴기']}
+ const routine=routines[kind]||[]
+ const steps=kind==='climb'?COURSES[course].route.map(n=>['왼쪽','가운데','오른쪽'][n]+' 홀드'):
+  Array.from({length:kind==='dance'?24:16},(_,i)=>routine[(kind==='barre'?Math.floor(i/4):i)%routine.length]+(kind==='barre'?(live.hits?.includes(i+1)?' · 성공':' · 놓침'):''))
+ appendRecord('sessions',EXERCISES[kind],detail,{},steps)
 }
 // A song can also be started at the gramophone or wardrobe. Cross the
 // distance during the first and last measure without moving the navigation anchor.

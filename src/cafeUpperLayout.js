@@ -34,9 +34,23 @@ export function exhibitionSurfaces(room){
 }
 export const EXHIBITION_ROUTE=[[-33.2,16.9],[-29.7,17.2],[-27.5,21],[-26,24],[-22,24],[-20,20],[-18.6,23.5],[-18.6,29],[-18.6,33.5],[-20,37],[-27.5,37],[-28.5,33],[-29.8,37],[-33.4,37],[-36,34],[-36,17],[-33.2,16.9]]
 export const EXHIBITION_GOODS_RECT=[-29.3,-25.7,39.1,40.1]
-export function exhibitionFramePlacement(roomId,frame){
+// A rail inside each salon leaves the entrances and the marked route clear.
+export function displayWall(room){
+ if(!Number.isFinite(room?.rail))return null
+ const layout=EXHIBITION_ROOMS.find(r=>r.id===room.id)
+ if(!layout)return null
+ const [l,r,n]=layout.bounds,reverse=room.id==='salon-4'
+ const x=reverse?r-1.55:l+1.55,z=n+5.25+Math.min(1,Math.max(0,room.rail))*2.1
+ return {...face('rail','이동식 전시벽',x+(reverse?-.115:.115),z,2.65,reverse?-Math.PI/2:Math.PI/2),
+  center:x,rect:[x-.1,x+.1,z-1.325,z+1.325]}
+}
+export function hangingWalls(room){
+ const base=EXHIBITION_ROOMS.find(r=>r.id===room.id).walls,extra=displayWall(room)
+ return extra?[...base,extra]:base
+}
+export function exhibitionFramePlacement(roomId,frame,settings){
  const room=EXHIBITION_ROOMS.find(r=>r.id===roomId)||EXHIBITION_ROOMS[0]
- const wall=room.walls.find(w=>w.id===frame.wall)||room.walls[0]
+ const wall=hangingWalls(settings||room).find(w=>w.id===frame.wall)||room.walls[0]
  const width=Math.max(.4,Math.min(Number(frame.width)||1.6,wall.span-.4,4)),height=Math.max(.4,Math.min(Number(frame.height)||2,4))
  const offset=(Math.max(0,Math.min(1,Number(frame.offset)||0))-.5)*(wall.span-width-.3)
  return {position:[wall.x+Math.cos(wall.turn)*offset,Math.max(height/2+.55,Math.min(Number(frame.y)||2.8,5.8-height/2)),wall.z-Math.sin(wall.turn)*offset],rotation:[0,wall.turn,0],width,height}

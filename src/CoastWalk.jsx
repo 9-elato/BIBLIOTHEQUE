@@ -112,6 +112,9 @@ export default function CoastWalk({time}){
    <Rope a={[l,0,n]} b={[l,0,STEPS.north]}/><Rope a={[l,0,STEPS.south]} b={[l,0,s]}/>
    <Rope a={[r,0,n]} b={[r,0,s]}/>
    <Landing/><DuneGrass/><ReadingBench/>
+   {lit&&JETTY.slice(0,2).map((x,i)=>[0,4,8,12,16,19].map(step=><mesh key={i+'-'+step} position={[x+(i?-.16:.16),BEACH.y+.091,JETTY[2]+.42+step]}>
+    <boxGeometry args={[.07,.027,.46]}/><meshBasicMaterial color="#efc888" toneMapped={false}/>
+   </mesh>))}
    {JETTY.slice(0,2).map(x=><Rope key={x} a={[x,BEACH.y,JETTY[2]]} b={[x,BEACH.y,JETTY[3]]}/>)}
    {[l,r].flatMap(x=>[s,n].map(z=><Lantern key={x+'-'+z} p={[x,0,z]} lit={lit}/>))}
    <Lantern p={[-41.59,BEACH.y,-47.9]} lit={lit}/><Lantern p={[-30.36,BEACH.y,STEPS.south]} lit={lit}/>

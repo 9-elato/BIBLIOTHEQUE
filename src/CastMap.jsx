@@ -117,7 +117,7 @@ export default function CastMap({data,update,editable,series=[],scope,page,expan
  }
  return <details ref={map} className="literary-section cast-map"><summary>등장인물·관계도 · {available.length}명</summary>
  {series.length>0&&<button type="button" onClick={()=>{setAll(!all);showGroup(null)}}>{combined?'이 권만 보기':'시리즈 전체 보기'}</button>}
- {combined&&<p>같은 이름을 묶은 통합 보기입니다. 각 권에서 수정할 수 있습니다.</p>}
+ {combined&&<p>따로 구분한 동명이인은 각각 표시합니다. 각 권에서 수정할 수 있습니다.</p>}
  {can&&<div className="cast-add"><input aria-label="새 등장인물 이름" placeholder="인물 이름" value={name} onChange={e=>setName(e.target.value)}/><button disabled={!name.trim()||data.characters.some(c=>norm(c.name)===norm(name))} onClick={()=>{const id=crypto.randomUUID();update({characters:[...data.characters,{id,name:name.trim(),group:group?.label||'',notes:'',origin:'직접 기록'}]});setPerson(id);setName('');reset()}}>인물 추가</button></div>}
  {!!available.length&&<>
  {can&&<CastGroupEditor people={available} groups={named} selected={picked?.id} onCommit={groupSelection}/>}

@@ -1,3 +1,4 @@
+import {thermalSnapshot,subscribeTemperatures} from './thermalDoors.js'
 import React,{useRef,useSyncExternalStore,useContext} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
@@ -81,12 +82,22 @@ export default function ForestSpaInterior({time,weather}){
  </group>
 }
 function ThermalDoor({room,doors}){
- const left=useRef(),right=useRef()
- useFrame(()=>{
+ const left=useRef(),right=useRef(),plume=useRef(),previous=useRef(0),pulse=useRef(0)
+ useFrame((_,dt)=>{
+  if(plume.current){
+   const amount=doors?.steam||0
+   if(amount>.18&&previous.current<=.18)pulse.current=1
+   previous.current=amount
+   pulse.current=Math.max(0,pulse.current-dt/2.4)
+   plume.current.visible=pulse.current>0
+   plume.current.position.set(.14+(1-pulse.current)*1.8,.18+(1-pulse.current)*.69,0)
+   plume.current.scale.setScalar(.4+.7*(1-pulse.current))
+  }
   const dz=panelOffset(doors?.[room.id]||0)
   left.current.position.z=-dz;right.current.position.z=dz
  })
  return <group name={room.name+' 미닫이문'} position={[room.bounds[1]-.12,0,room.door]}>
+  {room.id==='steam'&&<group ref={plume} visible={false}><SpaSteam width={1.45} depth={1.78} pulse={pulse}/></group>}
   {[-1,1].map(side=><group key={side} ref={side<0?left:right} position={[0,0,side*.53]}>
    <B p={[0,1.4,0]} s={[.105,2.8,1.055]} c="#78523b"/>
    <B p={[0,1.76,0]} s={[.122,1.8,.89]} c={room.id==='steam'?'#9caeab':'#d6b98e'}/>
@@ -98,6 +109,7 @@ function ThermalDoor({room,doors}){
  </group>
 }
 export function ThermalRetreat({time,thermalDoors}){
+ const degrees=useSyncExternalStore(subscribeTemperatures,thermalSnapshot)
  const state=useSyncExternalStore(subscribeSpa,spaSnapshot),visit=useSyncExternalStore(subscribeSpaVisit,spaVisitSnapshot)
  return <group name="Thermal Retreat" position={[0,H,0]}>
  <SaunaDetails/>
@@ -110,9 +122,9 @@ export function ThermalRetreat({time,thermalDoors}){
  <MiniatureSurface p={[l+.08,2,(n+s)/2]} s={[.06,3.96,s-n-.16]} c={room.color} kind={room.material}/>
  {[n+.08,s-.08].map(z=><MiniatureSurface key={z} p={[(l+r)/2,2,z]} s={[r-l-.16,3.96,.06]} c={room.color} kind={room.material}/>)}
  <MiniatureSurface p={[(l+r)/2,3.97,(n+s)/2]} s={[r-l-.14,.06,s-n-.14]} c={room.id==='dry'?'#735139':room.color} kind={room.material}/>
- <B p={[r,3.4,room.door]} s={[.18,1.2,2.1]} c={room.color}/><SpaPlaque text={room.name+'  ·  '+room.temperature+'°C'} position={[r+.15,3.09,room.door]} rotation={[0,Math.PI/2,0]} width={2.06}/>
+ <B p={[r,3.4,room.door]} s={[.18,1.2,2.1]} c={room.color}/><SpaPlaque text={room.name+'  ·  '+(degrees[room.id]??room.temperature)+'°C'} position={[r+.15,3.09,room.door]} rotation={[0,Math.PI/2,0]} width={2.06}/>
  <B p={[r+.08,1.61,room.door-1.46]} s={[.09,.36,.72]} c="#60442d"/>
- <SpaPlaque text={room.temperature+'°C'} position={[r+.134,1.61,room.door-1.46]} rotation={[0,Math.PI/2,0]} width={.69}/>
+ <SpaPlaque text={(degrees[room.id]??room.temperature)+'°C'} position={[r+.134,1.61,room.door-1.46]} rotation={[0,Math.PI/2,0]} width={.69}/>
  <B p={[l+.15,3.78,(n+s)/2]} s={[.04,.035,s-n-.2]} c="#edd29b" glow="#cfa96b"/>
  <pointLight position={[(l+r)/2,3.2,(n+s)/2]} intensity={room.id==='clay'?4*state.lights.thermal:7*state.lights.thermal} color={room.id==='dry'?'#efc28a':'#ffe4bf'} distance={5}/>
  </group>})}

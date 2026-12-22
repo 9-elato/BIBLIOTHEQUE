@@ -98,7 +98,13 @@ export default function SpaBathGarden({time,weather}){
     <icosahedronGeometry args={[1,1]}/><meshStandardMaterial color={snow?'#cadcd8':i%3?'#4f6f56':profile.leaf}/>
    </mesh>)}
   </StaticBatch>
-  {GARDEN_BATHS.map(b=><group key={b.id} name={b.name}>
+  {GARDEN_BATHS.map((b,i)=><group key={b.id} name={b.name}>
+   <group name={b.name+' 출구 수건장'} position={[b.x-1.34,H,b.z-b.rz-.69]} rotation={[0,(i-2)*.17,0]}>
+    {[.14,.78,1.32].map(y=><mesh key={y} position={[0,y,0]}><boxGeometry args={[.86,.055,.38]}/><meshStandardMaterial color="#644838"/></mesh>)}
+    {[-.38,.38].map(x=><mesh key={x} position={[x,.69,0]}><boxGeometry args={[.06,1.23,.35]}/><meshStandardMaterial color="#856244"/></mesh>)}
+    {[-.2,0,.2].map(x=><mesh key={x} position={[x,.93,0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.095,.095,.33,12]}/><meshStandardMaterial color={x?b.light:'#fff5df'}/></mesh>)}
+    <mesh position={[0,1.49,0]}><octahedronGeometry args={[.16]}/><meshStandardMaterial color={b.light} emissive={b.light} emissiveIntensity={night?.52:.15}/></mesh>
+   </group>
    <ForestSpaWater pool={b} time={time}/>
    <group position={[b.x,H,b.z]}>
     <BathPlantings id={b.id}/>

@@ -1,4 +1,4 @@
-import {GENRES,genreOf} from './layout.js'
+import {GENRES,genreOf,isPersonalShelf} from './layout.js'
 
 export const TABLES=[
   {id:'central',name:'중앙 독서 테이블',x:0,z:1.75,y:1.134,level:0,slots:6,width:2.8,depth:1.4},
@@ -8,7 +8,7 @@ export const TABLES=[
 export const placementKey=p=>p?.kind==='table'?`table:${p.tableId}:${p.slot}`:`shelf:${p?.genre}:${p?.slot}`
 export function validPlacement(p){
   if(!p||!Number.isInteger(p.slot)||p.slot<0)return false
-  if(p.kind==='shelf')return GENRES.some(g=>g.id===p.genre)&&p.slot<2400
+  if(p.kind==='shelf')return (GENRES.some(g=>g.id===p.genre)||isPersonalShelf(p.genre))&&p.slot<2400
   return p.kind==='table'&&TABLES.some(t=>t.id===p.tableId&&p.slot<t.slots)
 }
 export function normalizePlacements(books,saved={}){
@@ -41,10 +41,10 @@ export function firstEmptySlot(placements,target,count,bookId){
   }
   return null
 }
-export function placementLabel(p){
+export function placementLabel(p,genres=GENRES){
   if(!p)return '책장 자동 배치'
   if(p.kind==='table')return `${TABLES.find(t=>t.id===p.tableId)?.name} · ${p.slot+1}번 자리`
-  return `${GENRES.find(g=>g.id===p.genre)?.name} · ${Math.floor(p.slot/24)+1}번 책장 · ${Math.floor(p.slot%24/6)+1}단 ${p.slot%6+1}칸`
+  return `${genres.find(g=>g.id===p.genre)?.name} · ${Math.floor(p.slot/24)+1}번 책장 · ${Math.floor(p.slot%24/6)+1}단 ${p.slot%6+1}칸`
 }
 export function tableBookPosition(table,slot,stackHeight=table.stackColumns?0:.035){
   if(table.stackColumns)return [table.x+(slot%table.stackColumns-.5)*table.width,table.y+stackHeight,table.z]

@@ -1,11 +1,27 @@
 import React,{useEffect,useState,useSyncExternalStore} from 'react'
 import {subscribeDream,dreamSnapshot,loadDream,FLIGHT_REALMS,flightLanding,crossing,chartReturn,saveDream,brightNight,collect,passage} from './discoveries.js'
 import {drinkRecipe,drinkSnapshot,holdDrink} from '../cafeDrink.js'
+import Steering from '../Steering.jsx'
+import {landingSpot} from './flightPath.js'
 import {REALMS} from './atlas.js'
 import './dream.css'
 
 export const useDream=()=>useSyncExternalStore(subscribeDream,dreamSnapshot)
 export function useDreamPassage({teleport,experience,setTeleport,setExperience,setMode,stopJoy}){
+ const [pilot,control]=useState(null)
+ useEffect(()=>{if(experience!=='dream:flight')control(null)},[experience])
+ const start=home=>{
+  stopJoy();setMode('third');setExperience('dream:flight')
+  if(home)setTeleport(t=>({room:'estate',seq:t.seq+1}))
+  control({keys:{},x:0,z:home?23:3,y:home?25:14,yaw:Math.PI,home})
+ }
+ const touchDown=()=>{
+  const spot=landingSpot(teleport.realm,pilot)
+  if(!spot)return false
+  setTeleport(t=>({...t,spot,seq:t.seq+1}))
+  setExperience(null)
+  return true
+ }
  const [pending,travel]=useState(null)
  useEffect(()=>{
   const refresh=()=>loadDream()
@@ -52,22 +68,24 @@ export function useDreamPassage({teleport,experience,setTeleport,setExperience,s
   if(dest&&!pending)travel({id:'flight',dest,started:performance.now()})
  }
  const flight=pending?.id==='flight'?pending:null
- return {enter,revisit,flyTo,flight,cancel:()=>travel(null),transition:pending&&!flight&&<div role="status" className="dream-crossing">✧　{REALMS[pending.dest.realm]?.name||'다락으로 돌아가는 길'}</div>}
+ return {enter,revisit,flyTo,flight,pilot,start,touchDown,cancel:()=>travel(null),transition:pending&&!flight&&<div role="status" className="dream-crossing">✧　{REALMS[pending.dest.realm]?.name||'다락으로 돌아가는 길'}</div>}
 }
 export function FlightControls({realm,dream,land}){
- const {flight,flyTo,cancel}=dream
+ const {flight,flyTo,cancel,pilot,start,touchDown}=dream
+ const [hint,tell]=useState('')
  useEffect(()=>{
   const back=e=>{if(e.key==='Escape'){cancel();land()}}
   window.addEventListener('keydown',back)
   return()=>window.removeEventListener('keydown',back)
  },[cancel,land])
  return <div className="dream-flight">
-  {flight?<span role="status">{REALMS[flight.dest.realm].name} {flight.arriving?'착륙 중':'비행 중'}</span>:
+  {pilot?<><Steering keys={pilot.keys} air/><small>{hint||(realm?REALMS[realm].name:'저택 정원 · 들판 · 조개 해변')}</small><button onClick={()=>{if(!touchDown())tell(realm?'섬의 빈 바닥 위로 이동하세요.':'정원과 들판, 해안의 빈 땅 위로 이동하세요.')}}>아래에 착륙</button></>:!flight&&<><button onClick={()=>start(false)}>섬 자유 비행</button><button onClick={()=>start(true)}>저택 상공</button></>}
+  {pilot?null:flight?<span role="status">{REALMS[flight.dest.realm].name} {flight.arriving?'착륙 중':'비행 중'}</span>:
   <select aria-label="비행 목적지" value="" onChange={e=>flyTo(e.target.value)}>
    <option disabled value="">다른 섬으로 비행</option>
    {FLIGHT_REALMS.filter(id=>id!==realm).map(id=><option key={id} value={id}>{REALMS[id].name}</option>)}
   </select>}
-  <button onClick={()=>{cancel();land()}}>{flight&&!flight.arriving?'비행 취소':'여기 내리기'}</button>
+  <button onClick={()=>{cancel();land()}}>{pilot?.home?'정원으로':pilot?'출발점으로':flight&&!flight.arriving?'비행 취소':'여기 내리기'}</button>
  </div>
 }
 export function DreamBed({status,time,weather,onTime,onWeather,setMode}){

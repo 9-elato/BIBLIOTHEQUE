@@ -5,7 +5,7 @@ import {Bookmark} from 'lucide-react'
 import {STATUSES} from './data.js'
 import {STAR_RATINGS} from './bookMetadata.js'
 import {editFields,positionInBook,readingChanges,readingFields} from './recordWorkflow.js'
-import {beginAgain,changeReading,currentSession,statusLabel} from './readingArchive.js'
+import {roundNotice,beginAgain,changeReading,currentSession,statusLabel} from './readingArchive.js'
 import useEditorDraft from './useEditorDraft.js'
 
 const labels={entries:'날짜별 기록',progress:'읽은 쪽',status:'독서 상태',rating:'별점',started:'독서 시작일',completed:'완독일',notes:'감상',quote:'인용문',question:'읽으며 떠오른 질문',after:'책을 덮은 뒤의 생각',free:'자유 기록'}
@@ -76,6 +76,7 @@ export default function ReadingRecord({book,entry,editable,onSave,expanded,focus
  function changeStatus(status){
   if(beginAgain(values.status,status)){
    if(invalid||conflicts.length)return setError('현재 기록을 먼저 확인해 주세요.')
+   if(!window.confirm(roundNotice(values,entry)))return
    if(changed&&!save())return
    // Persist the boundary itself, even if the reader immediately marks the
    // new round complete before the debounce expires.

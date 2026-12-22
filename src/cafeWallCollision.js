@@ -14,6 +14,13 @@ export const CAFE_WALL_VOLUMES=[
  ...EXHIBITION_WALLS.map(rect=>wall(rect,7.2,13.6)),
  ...PRIVATE_WALL_RECTS.map(rect=>wall(rect,7.2,13.6)),
 ]
+let installed=[]
+export function installGalleryWalls(rects){
+ const volumes=rects.map(rect=>wall(rect,7.2,13.6))
+ installed=volumes
+ return ()=>{if(installed===volumes)installed=[]}
+}
 export function cafeWallBlocks(x,z,level){
- return CAFE_WALL_VOLUMES.some(({rect:r,bottom,top})=>level>=bottom-.12&&level<top&&x>r[0]-CAFE_WALL_CLEARANCE&&x<r[1]+CAFE_WALL_CLEARANCE&&z>r[2]-CAFE_WALL_CLEARANCE&&z<r[3]+CAFE_WALL_CLEARANCE)
+ const blocks=({rect:r,bottom,top})=>level>=bottom-.12&&level<top&&x>r[0]-CAFE_WALL_CLEARANCE&&x<r[1]+CAFE_WALL_CLEARANCE&&z>r[2]-CAFE_WALL_CLEARANCE&&z<r[3]+CAFE_WALL_CLEARANCE
+ return CAFE_WALL_VOLUMES.some(blocks)||installed.some(blocks)
 }

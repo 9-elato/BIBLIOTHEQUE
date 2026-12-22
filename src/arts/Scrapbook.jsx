@@ -4,8 +4,18 @@ import {PLANTS,artworkById,artsSnapshot,subscribeArts,saveArts} from './collecti
 import {printSource} from './artwork.js'
 import './arts.css'
 
+function Replay({steps}){
+ const [index,set]=useState(-1)
+ React.useEffect(()=>{
+  if(index<0)return
+  const timer=setTimeout(()=>set(index+1===steps.length?-1:index+1),850)
+  return()=>clearTimeout(timer)
+ },[index,steps.length])
+ return <><button onClick={()=>set(index<0?0:-1)}>{index<0?'연습 순서 재생':'정지'}</button>
+ {index>=0&&<p role="status"><progress value={index+1} max={steps.length}/> {index+1} / {steps.length} · {steps[index]}</p>}</>
+}
 export function Records({items}){
- return items.length?<ol className="arts-log">{items.map(r=><li key={r.id}><time>{r.date}</time><strong>{r.title}</strong><span>{r.detail}</span></li>)}</ol>:<p>아직 남긴 기록이 없습니다.</p>
+ return items.length?<ol className="arts-log">{items.map(r=><li key={r.id}><time>{r.date}</time><strong>{r.title}</strong><span>{r.detail}</span>{!!r.steps?.length&&<Replay steps={r.steps}/>} </li>)}</ol>:<p>아직 남긴 기록이 없습니다.</p>
 }
 function Collection({d}){
  if(!Object.keys(d.saved).length)return <p>전시된 그림을 감상하고 마음에 드는 작품을 담아 보세요.</p>

@@ -134,3 +134,9 @@ export function yearSummary(sessions,year){
  const tower=[...new Map([...completed].sort(byDate).reverse().map(r=>[r.book.id,r])).values()]
  return {completed,stopped,reread,tower}
 }
+export function roundNotice(values,entry={}){
+ const fields={...entry.journal,...values}
+ const count=Object.keys(noteFields).filter(k=>fields[k]?.trim()).length+(fields.entries||[]).filter(n=>n.text?.trim()).length
+ const active=currentSession(values,entry)
+ return '이전 회차를 보관할까요?\n'+(values.started||active?.start||'시작일 미상')+' ~ '+(values.completed||active?.end||'진행 중')+' · 글 '+count+'건\n이력에서 다시 볼 수 있습니다. 새 회차의 진도와 메모, 별점이 비워집니다.'
+}

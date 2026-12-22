@@ -26,7 +26,7 @@ function canonical(entry,others){
  const existing=others.flatMap(e=>e.characters||[]),used=new Set(),ids=new Map()
  const characters=(entry.characters||[]).map(c=>{
   const options=new Set(existing.filter(p=>names(p).some(n=>names(c).includes(n))).map(p=>p.id))
-  const match=options.size===1?[...options][0]:null
+  const match=!c.distinctVolume&&options.size===1?[...options][0]:null
   const id=match&&!used.has(match)?match:c.id
   ids.set(c.id,id);used.add(id)
   return {...c,id}
@@ -107,4 +107,15 @@ export function groupView(archive,library,id,through=Infinity){
  const summaries=Object.values(group.summaries||{}).filter(row=>row.sources.every(s=>done.some(m=>m.id===s.id&&m.no===s.no)))
  const analysis=compile(done,archive.books)
  return {...group,members,done,summaries,analysis}
+}
+export function checkNames(entry,otherEntries,ask){
+ const existing=otherEntries.flatMap(row=>row.characters||[])
+ const characters=(entry.characters||[]).map(person=>{
+  if(person.distinctVolume||existing.some(c=>c.id===person.id))return person
+  const matches=existing.filter(c=>names(c).some(n=>names(person).includes(n)))
+  if(new Set(matches.map(c=>c.id)).size!==1)return person
+  const peer=matches[0]
+  return ask('다른 권의 ‘'+peer.name+'’와 ‘'+person.name+'’는 같은 인물인가요?\n'+(peer.intro||'')+'\n확인하면 연결하고 취소하면 별개 인물로 기억합니다.')?person:{...person,distinctVolume:true}
+ })
+ return {...entry,characters}
 }

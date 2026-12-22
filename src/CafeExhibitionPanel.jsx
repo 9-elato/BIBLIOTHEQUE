@@ -1,6 +1,8 @@
 import React,{useState} from 'react'
 import {cafeExhibition,saveExhibition,exhibitionEndDate,EXHIBITION_MATERIALS,FRAME_STYLES,EXHIBITION_REFERENCE} from './cafeExhibition.js'
-import {EXHIBITION_ROOMS,EXHIBITION_ROUTE,PRIVATE_ROOM_LAYOUT,exhibitionFramePlacement} from './cafeUpperLayout.js'
+import {playerNear} from './interactionReach.js'
+import {cafeX,cafeZ} from './cafeExpansion.js'
+import {displayWall,hangingWalls,EXHIBITION_ROOMS,EXHIBITION_ROUTE,PRIVATE_ROOM_LAYOUT,exhibitionFramePlacement} from './cafeUpperLayout.js'
 import {posterSource} from './cafePoster.js'
 import CafeImageField from './CafeImageField.jsx'
 import CafeGoodsGallery from './CafeGoodsGallery.jsx'
@@ -10,6 +12,7 @@ export function CafeUpperGuide({exhibition}){return <svg className="cafe-exhibit
  <rect x="-48" y="15" width="32" height="25.5" fill="#ede4d1" stroke="#8c7c64" strokeWidth=".15"/>
  {PRIVATE_ROOM_LAYOUT.map(r=><g key={r.id}><rect x={r.bounds[0]} y={r.bounds[2]} width="10" height="8.5" fill="#c8d5bd" stroke="#8c7c64" strokeWidth=".15"/><text x="-43" y={r.z} style={{fontSize:1.1}}>{r.name}</text><path d={`M-48 ${r.z-2.4}v4.8`} stroke="#80b4bd" strokeWidth=".4"/></g>)}
  {EXHIBITION_ROOMS.map((room,i)=><g key={room.id}><rect x={room.bounds[0]} y={room.bounds[2]} width={room.bounds[1]-room.bounds[0]} height={room.bounds[3]-room.bounds[2]} fill={exhibition.rooms[i].wall.color} opacity=".5" stroke="#6e604d" strokeWidth=".15"/><text x={(room.bounds[0]+room.bounds[1])/2} y={(room.bounds[2]+room.bounds[3])/2} style={{fontSize:1.1}}>{i+1} 전시실</text></g>)}
+ {exhibition.rooms.map(displayWall).map((w,i)=>w&&<rect key={i} x={w.center-.13} y={w.rect[2]} width=".26" height={w.span} fill="#493728"/>)}
  <rect x="-34.25" y="17.8" width="2.75" height="13" fill="#a49580"/>{Array.from({length:12},(_,i)=><path key={i} d={`M-34.25 ${18+i}h2.75`} stroke="#e9ddc5" strokeWidth=".15"/>)}
  <polyline points={EXHIBITION_ROUTE.slice(0,14).map(p=>p.join(',')).join(' ')} fill="none" stroke="#f0dba2" strokeWidth=".4"/><text x="-27.5" y="39" style={{fontSize:1}}>굿즈존 · 출구</text><text x="-32.8" y="16.7" style={{fontSize:1}}>계단 ↑</text><text x="-43" y="13.5" style={{fontSize:1.2}}>숲 · 들판 · 바다 전망</text>
  </svg>}
@@ -29,14 +32,23 @@ export default function CafeExhibitionPanel({config,owner,onSave,initialGoods=fa
  <p><a href={EXHIBITION_REFERENCE} target="_blank" rel="noreferrer">참고 전시 · eyesmag의 2017년 랄라 살롱 소개</a></p><p role="status">{message}</p></section>
  return <section className="cafe-content-editor" aria-label="기획 전시 편집"><h2>기획 전시 편집</h2><p>변경 사항은 저장한 뒤 공간에 반영됩니다. 액자는 선택한 벽의 범위 안에 놓여 출입구를 가리지 않습니다.</p><fieldset disabled={busy}><legend>전시 안내</legend><label>전시명<input value={draft.title} onChange={e=>update('title',e.target.value)}/></label><label>작가<input value={draft.artist} onChange={e=>update('artist',e.target.value)}/></label><label>전시 소개<textarea rows={3} value={draft.intro} onChange={e=>update('intro',e.target.value)}/></label><div className="cafe-number-grid"><label>전시 시작일<input type="date" value={draft.startDate} onChange={e=>update('startDate',e.target.value)}/></label><label>전시 기간<select value={draft.durationMonths} onChange={e=>update('durationMonths',Number(e.target.value))}>{[6,7,8,9,10,11,12].map(n=><option key={n} value={n}>{n}개월</option>)}</select></label></div><p>종료일: {exhibitionEndDate(draft.startDate,draft.durationMonths)}</p><CafeImageField label="전시 포스터" value={draft.poster} onChange={v=>update('poster',v)} onBusy={setBusy} onError={setMessage}/></fieldset>
  <fieldset disabled={busy}><legend>방별 공간 설정</legend><div className="choice-row" role="group" aria-label="전시실 선택">{data.rooms.map((r,i)=><button key={r.id} aria-pressed={i===roomIndex} onClick={()=>{setRoomIndex(i);setFrameIndex(0)}}>{i+1} 전시실</button>)}</div><label>방 이름<input value={room.name} onChange={e=>changeRoom('name',e.target.value)}/></label>
+ <label><input type="checkbox" checked={!!displayWall(room)} onChange={e=>{
+  if(!e.target.checked&&room.frames.some(f=>f.wall==='rail')){setMessage('이동식 전시벽의 작품을 다른 벽으로 옮겨 주세요.');return}
+  setMessage('');changeRoom('rail',e.target.checked?.5:null)
+ }}/> 이동식 전시벽</label>
+ {displayWall(room)&&<label>벽 위치<input type="range" min="0" max="1" step=".05" value={room.rail} onChange={e=>changeRoom('rail',+e.target.value)}/></label>}
+ <CafeUpperGuide exhibition={data}/>
  {['ceiling','wall','floor'].map((key,i)=><SurfaceEditor key={room.id+key} label={['천장','벽지','바닥'][i]} value={room[key]} onChange={v=>changeRoom(key,v)} setBusy={setBusy} setError={setMessage}/>)}
  <h3>액자와 작품</h3><label>편집할 작품<select value={frame?.id||''} onChange={e=>setFrameIndex(room.frames.findIndex(f=>f.id===e.target.value))}>{!room.frames.length&&<option value="">등록된 작품 없음</option>}{room.frames.map(f=><option key={f.id} value={f.id}>{f.title}</option>)}</select></label>
  {frame&&<><label>작품 이름<input value={frame.title} onChange={e=>changeFrame('title',e.target.value)}/></label><label>작가·출처<input value={frame.credit||''} onChange={e=>changeFrame('credit',e.target.value)}/></label><CafeImageField key={frame.id} label="작품 이미지" value={frame.image} onChange={v=>changeFrame('image',v)} onBusy={setBusy} onError={setMessage}/>
- <div className="cafe-number-grid"><label>설치 벽<select value={frame.wall} onChange={e=>changeFrame('wall',e.target.value)}>{layout.walls.map(w=><option key={w.id} value={w.id}>{w.label}</option>)}</select></label><label>프레임<select value={frame.frame} onChange={e=>changeFrame('frame',e.target.value)}>{Object.entries(FRAME_STYLES).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label><label>매트 색상<input type="color" value={frame.mat} onChange={e=>changeFrame('mat',e.target.value)}/></label>
+ <div className="cafe-number-grid"><label>설치 벽<select value={frame.wall} onChange={e=>changeFrame('wall',e.target.value)}>{hangingWalls(room).map(w=><option key={w.id} value={w.id}>{w.label}</option>)}</select></label><label>프레임<select value={frame.frame} onChange={e=>changeFrame('frame',e.target.value)}>{Object.entries(FRAME_STYLES).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label><label>매트 색상<input type="color" value={frame.mat} onChange={e=>changeFrame('mat',e.target.value)}/></label>
  { [['offset','벽 좌우 위치',0,1,.05],['y','중심 높이 (m)',.8,5,.1],['width','가로 크기 (m)',.4,4,.1],['height','세로 크기 (m)',.4,4,.1]].map(([key,label,min,max,step])=><label key={key}>{label}<input type="number" min={min} max={max} step={step} value={frame[key]} onChange={e=>changeFrame(key,e.target.value)}/></label>)}</div>
- <p>실제 적용 크기: {exhibitionFramePlacement(room.id,frame).width.toFixed(1)} × {exhibitionFramePlacement(room.id,frame).height.toFixed(1)}m</p>
+ <p>실제 적용 크기: {exhibitionFramePlacement(room.id,frame,room).width.toFixed(1)} × {exhibitionFramePlacement(room.id,frame,room).height.toFixed(1)}m</p>
  <div className="cafe-frame-preview" style={{background:room.wall.color}}>{posterSource(frame.image)&&<img style={{border:frame.frame==='none'?'none':`7px solid ${{brass:'#ac8951',walnut:'#503a2c',black:'#252525',white:'#eee'}[frame.frame]}`,padding:8,background:frame.mat}} src={posterSource(frame.image)} alt="액자 미리보기"/>}</div>
  <button onClick={()=>{changeRoom('frames',room.frames.filter((_,i)=>i!==frameIndex));setFrameIndex(Math.max(0,frameIndex-1))}}>이 액자 제거</button></>}
  <button onClick={()=>{changeRoom('frames',[...room.frames,{id:crypto.randomUUID(),title:'새 작품',credit:'',image:'',wall:layout.walls[0].id,offset:.5,y:2.8,width:1.6,height:2,frame:'brass',mat:'#f3ead9'}]);setFrameIndex(room.frames.length)}}>＋ 액자 추가</button>
- </fieldset><div className="cafe-editor-actions"><button disabled={busy} onClick={async()=>{setBusy(true);setMessage('');try{if(await onSave(saveExhibition(config,draft))===false){setMessage('저장하지 못했습니다. 편집 내용은 유지됩니다.');return}setDraft(null);setMessage('전시 공간과 소식 파일철을 함께 저장했습니다.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}}>전시 저장</button><button disabled={busy} onClick={()=>{setDraft(null);setMessage('')}}>취소</button></div><p role="alert">{message}</p></section>
+ </fieldset><div className="cafe-editor-actions"><button disabled={busy} onClick={async()=>{setBusy(true);setMessage('');try{
+ const overVisitor=draft.rooms.map(displayWall).some(w=>w&&[-1,0,1].some(offset=>playerNear(cafeX(w.center),cafeZ(w.z+offset),7.2,.8)))
+ if(overVisitor)throw Error('현재 위치에 전시벽이 놓입니다. 벽 위치를 옮긴 후 다시 저장해 주세요.')
+ if(await onSave(saveExhibition(config,draft))===false){setMessage('저장하지 못했습니다. 편집 내용은 유지됩니다.');return}setDraft(null);setMessage('전시 공간과 소식 파일철을 함께 저장했습니다.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}}>전시 저장</button><button disabled={busy} onClick={()=>{setDraft(null);setMessage('')}}>취소</button></div><p role="alert">{message}</p></section>
 }

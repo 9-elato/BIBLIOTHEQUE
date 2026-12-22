@@ -27,14 +27,14 @@ export function unseen(books,rows){
   return true
  })
 }
-export function suggestions(books,archive){
+export function suggestions(books,archive,extra=[]){
  const source=books.map(b=>{
   const entry=archive.books[b.id]||{}
   const read=b.status==='완독'||entry.history?.some(h=>h.status==='완독')
   const words=[b.topics,b.keywords,b.genre,b.title,entry.journal?.question,entry.sections?.themes?.personal].join(' ')
   return {b,words,weight:read?3+(Number(b.rating)||0)/3:b.status==='읽는 중'?2:0}
  })
- const scored=unseen(books,catalog).map(candidate=>{
+ const scored=unseen(books,[...extra,...catalog]).map(candidate=>{
   const newAuthor=!books.some(b=>normalize(b.author)===normalize(candidate.author))
   const newCountry=!books.some(b=>b.country===candidate.country)
   const newGenre=!books.some(b=>b.category===candidate.category)

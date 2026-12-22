@@ -3,10 +3,11 @@ import {recordReviewer} from './recordReview.js'
 import {reloadCameraSettings} from './cameraPreferences.js'
 import {reloadInterface} from './interfacePreferences.js'
 import BrowserRecordImport from './BrowserRecordImport.jsx'
-import {RefreshCw,Download} from 'lucide-react'
+import BackupPanel from './BackupPanel.jsx'
+import {RefreshCw} from 'lucide-react'
 import './recordActions.css'
 import React,{useEffect,useState} from 'react'
-import {guestSnapshot,RECORD_KEYS,applySnapshot,recordAccount,recordSnapshot,setRecordAccount} from './recordStorage'
+import {RECORD_KEYS,applySnapshot,recordAccount,recordSnapshot,setRecordAccount} from './recordStorage'
 import {mergeRecords} from './recordMerge'
 const sameRecords=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k])
 export const flushAccountRecords=()=>runSync()
@@ -24,13 +25,6 @@ export function SyncStatus(){
   window.addEventListener('library-sync-status',fn)
   return()=>window.removeEventListener('library-sync-status',fn)
  },[])
- const backup=()=>{
-  const account=recordAccount()
-  const payload={account,records:account?recordSnapshot():guestSnapshot(),...(!account?{legacyBooks:localStorage.getItem('virtual-library-v1')}:{})}
-  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}))
-  a.href=url;a.download='library-records-backup.json';a.click()
-  setTimeout(()=>URL.revokeObjectURL(url),1000)
- }
  return <section className="sync-card">
   <h3>기기 간 기록 동기화</h3>
   <p role="status">{text}</p>
@@ -41,7 +35,7 @@ export function SyncStatus(){
     <button type="button" className="record-action record-action-primary" onClick={flushAccountRecords}><RefreshCw aria-hidden="true"/>지금 동기화</button>
     <BrowserRecordImport sync={flushAccountRecords}/>
    </>}
-   <button type="button" className="record-action" onClick={backup}><Download aria-hidden="true"/>전체 기록 백업 (편지 본문 포함)</button>
+   <BackupPanel sync={flushAccountRecords}/>
   </div>
  </section>
 }

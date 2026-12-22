@@ -1,4 +1,6 @@
 import {reloadCameraSettings} from './cameraPreferences.js'
+import {describeBackup,readBackup} from './recordBackup.js'
+import {RECORD_KEYS} from './recordStorage.js'
 import {openVault,recordSnapshot,applySnapshot} from './recordStorage.js'
 import {mergeRecords} from './recordMerge.js'
 import {recordReviewer} from './recordReview.js'
@@ -167,13 +169,16 @@ export async function startManor(db,auth,report,lock){
    const value=await unseal(vaultKey,raw).catch(()=>unseal(recovery,raw))
    if(value.id!==id)throw Error('다른 도서관의 백업입니다.')
    checkRecords(value.records)
+   const known=Object.fromEntries(Object.entries(value.records).filter(([key])=>RECORD_KEYS.includes(key)))
+   if(Object.keys(known).length)readBackup(JSON.stringify({records:known,account:id}),id)
    if(!await sync())throw Error('동기화가 필요합니다.')
    const initialRev=rev
-   if(!confirm('현재 상태를 백업한 뒤 이 파일의 기록으로 복원할까요?'))return
+   const restored={...base,...value.records}
+   if(!confirm('현재 기록 · '+describeBackup({records:base})+'\n복원할 파일 · '+describeBackup(value)+'\n현재 상태를 백업한 뒤 파일에 있는 기록 묶음을 교체할까요? 파일에 없는 묶음은 그대로 둡니다.'))return
    await backup(id,base,vaultKey)
    const restore=async()=>{
     if(!alive||dirty||initialRev!==rev)throw Error('현재 기록이 바뀌었습니다. 다시 확인 후 복원해 주세요.')
-    await api('restore',{recovery,revision:rev,payload:value.records})
+    await api('restore',{recovery,revision:rev,payload:restored})
     stop();localStorage.removeItem(pending);location.reload()
    }
    queue=queue.then(restore);await queue

@@ -17,13 +17,16 @@ import SessionHistory from './SessionHistory.jsx'
 import useEditorDraft from './useEditorDraft.js'
 const safeLink=value=>{try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:''}catch{return ''}}
 export default function BookLiteraryArchive({book,entry={},onSave,editable,privateSession=false,onDraftChange,aiAccess,library=[],archive={},view='all',expanded,focus}){
- const completed=book.status==='완독'
+ const [reveal,setReveal]=useState(false)
+ const previous=entry.history?.findLast(h=>h.status==='완독')
+ const completed=book.status==='완독'||Boolean(reveal&&previous)
  if(!completed&&view==='analysis')return <div className="analysis-rest">
-  <h3>완독 후 열리는 문학 연구실</h3>
+  {previous?<><h3>이전 완독 기록</h3><p>{previous.end}에 마친 회차의 분석에는 결말이 포함될 수 있습니다.</p><button onClick={()=>setReveal(true)}>이전 분석 열기</button></>:<><h3>완독 후 열리는 문학 연구실</h3>
   <p>{book.title} · {statusLabel(book.status)}{entry.journal?.progress?' · '+entry.journal.progress+'쪽':''}</p>
-  <p>결말과 인물 관계는 완독한 뒤에 볼 수 있습니다. 지금은 ‘내 기록’에 질문이나 인상 깊은 문장을 남겨 두세요.</p>
+  <p>결말과 인물 관계는 완독한 뒤에 볼 수 있습니다. 지금은 ‘내 기록’에 질문이나 인상 깊은 문장을 남겨 두세요.</p></>}
  </div>
- return <ArchiveEditor {...{book,entry,onSave,editable,privateSession,onDraftChange,aiAccess,library,archive,view,expanded,focus,completed}}/>
+ return <>{reveal&&<button onClick={()=>setReveal(false)}>분석 다시 가리기</button>}
+ <ArchiveEditor {...{book,entry,onSave,editable:editable&&!reveal,privateSession,onDraftChange,aiAccess,library,archive,view,expanded,focus,completed}}/></>
 }
 function ArchiveEditor({book,entry,onSave,editable,privateSession,onDraftChange,aiAccess,library,archive,view,expanded,focus,completed}){
  const historyOnly=view==='history'
@@ -67,7 +70,7 @@ function ArchiveEditor({book,entry,onSave,editable,privateSession,onDraftChange,
  const placeChange=(p,k,v)=>update({places:data.places.map(x=>x.id===p.id?{...x,[k]:v,verified:k==='verified'?v:false}:x)})
  return <section className="literary-archive"><div className="record-content">
  {!historyOnly&&completed&&<NotebookSpread labels={['작품 읽기','인물과 장소']}>
- <div><div className="literary-meta"><label>스포일러 범위<select value={scope} onChange={e=>setScope(e.target.value)}>{Object.entries(levels).filter(([k])=>!volume||book.status==='완독'||k==='none'||k==='reading'&&book.status==='읽는 중').map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>{scope==='reading'&&<label>읽은 쪽수<input type="number" min="1" value={page} onChange={e=>setPage(e.target.value)}/></label>}</div>
+ <div><div className="literary-meta"><label>스포일러 범위<select value={scope} onChange={e=>setScope(e.target.value)}>{Object.entries(levels).filter(([k])=>!volume||completed||k==='none'||k==='reading'&&book.status==='읽는 중').map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>{scope==='reading'&&<label>읽은 쪽수<input type="number" min="1" value={page} onChange={e=>setPage(e.target.value)}/></label>}</div>
  {editable&&<AnalysisAccess book={book} entry={entry} service={aiAccess} dirty={draft.pending}/>}
  {editable&&<BookAnalysisAssistant key={scope+page} spoilers={scope} page={page} book={{...book,volumeContext}} entry={data} access={aiAccess} message={message} review={before&&<div className="lit-tabs"><button onClick={()=>change(before)}>방금 가져온 내용 취소</button><button className="accent" disabled={busy} onClick={save}>검토한 기록 저장</button></div>} disabled={busy} onApply={(result,selected)=>{change(v=>applyAnalysisDraft(v,result,selected));setBefore(data)}}/>}
  {group&&<GroupAnalysis group={group} volume={volume}/>}

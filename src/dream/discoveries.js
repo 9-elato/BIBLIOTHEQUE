@@ -27,6 +27,9 @@ const defaults=()=>({found:[],visited:[],display:[],note:'',climate:{},roofLight
 const unique=(a,valid)=>Array.isArray(a)?[...new Set(a.filter(k=>typeof k==='string'&&valid(k)))]:[]
 export function normalizeDream(raw){
  const s=defaults()
+ if(['천창','수정구슬','별자리판','망원경'].includes(raw?.firstPath))s.firstPath=raw.firstPath
+ if(raw?.starReminder)s.starReminder=true
+ if(raw?.observations)s.observations=Object.fromEntries(PLANETS.filter(id=>typeof raw.observations[id]==='string').map(id=>[id,raw.observations[id]]))
  s.found=unique(raw?.found,k=>Object.hasOwn(TREASURES,k))
  s.display=unique(raw?.display,k=>s.found.includes(k)).slice(0,6)
  s.visited=unique(raw?.visited,k=>Object.hasOwn(REALMS,k))
@@ -49,12 +52,13 @@ export function loadDream(storage=recordStorage){
 }
 export function saveDream(patch,storage=recordStorage){
  const next=normalizeDream({...state,...patch})
+ if(!next.firstPath&&patch.orb)next.firstPath='수정구슬'
  try{storage.setItem(DREAM_KEY,JSON.stringify(next))}catch{publish({...next,unsaved:true});return false}
  publish(next);return true
 }
-export function collect(id){
+export function collect(id,via){
  if(!Object.hasOwn(TREASURES,id)||state.found.includes(id))return
- saveDream({found:[...state.found,id],display:[...state.display,id]})
+ saveDream({firstPath:state.firstPath||(id==='star'?'천창':id==='castle'?via||'망원경':null),found:[...state.found,id],display:[...state.display,id]})
 }
 export function dreamClimate(id,time,weather,s=state){
  if(!id||id==='dome')return {time,weather}

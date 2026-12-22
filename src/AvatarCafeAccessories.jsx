@@ -153,7 +153,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book,
     else if(drying)hand.target.copy(dryTowel.current.position).add(rig.delta.set(HAND_SIGN[side]*.24,0,.015))
     else if(carriedBook){
      const fold=(carriedBook.userData.fold||.12)-.12
-     hand.target.set(-HAND_SIGN[side]*.32*Math.cos(fold),-.05,.03-.32*Math.sin(fold)).applyMatrix4(carriedBook.matrixWorld).applyMatrix4(rig.inverse)
+     hand.target.set(-HAND_SIGN[side]*.32*Math.cos(fold),-.05,.03+Math.max(0,(carriedBook.userData.pageDepth||0)-.03)*.5-.32*Math.sin(fold)).applyMatrix4(carriedBook.matrixWorld).applyMatrix4(rig.inverse)
     }
     else if(climbing)hand.target.set(HAND_SIGN[side]*.28,1.18+.10*Math.sin(Date.now()*.003+(side==='left'?0:Math.PI)),.55)
     else if(active)hand.target.copy(teaCup.current.visible?teaCup.current.position:pen.current.position).add(rig.delta.set(teaCup.current.visible?.14:0,teaCup.current.visible?.14:0,0))

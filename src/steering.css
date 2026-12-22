@@ -1,0 +1,6 @@
+.steering{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;touch-action:none;user-select:none}
+.steering button{min-width:44px;min-height:44px;touch-action:none;user-select:none}
+.steering button:active{background:#366158;color:white}
+.dream-flight:has(.steering),.shore-controls>div:has(.steering){flex-wrap:wrap;max-width:96vw;align-items:center;justify-content:center}
+.dream-flight .steering button{padding:4px;font-size:13px}
+.dream-flight .steering{flex-basis:100%}

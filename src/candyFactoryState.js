@@ -17,17 +17,32 @@ export const MAGIC_CANDIES=[
 ]
 export const magicCandyAvailable=(id,time)=>id==='starlight'?time==='evening':id==='blossom'?time==='morning':['prism','seasonal'].includes(id)
 export const magicRecordId=(id,season)=>id==='seasonal'?'seasonal-'+season:id
-export const emptyCandyProgress=()=>({version:1,selection:[],boxes:[],packedCount:0,ticket:false,collection:{},sound:true,music:true})
+export const emptyCandyProgress=()=>({version:1,batches:{},selection:[],boxes:[],packedCount:0,ticket:false,collection:{},sound:true,music:true})
 export function normalizeCandyProgress(value){
  const base=emptyCandyProgress();if(!value||typeof value!=='object')return base
  const valid=id=>CANDY_MENU.some(c=>c.id===id)
  const selection=Array.isArray(value.selection)?value.selection.filter(valid).slice(0,6):[]
- const boxes=Array.isArray(value.boxes)?value.boxes.filter(b=>b&&typeof b.id==='string'&&typeof b.at==='string'&&Array.isArray(b.candies)&&b.candies.length>0&&b.candies.length<=6&&b.candies.every(valid)).slice(-20):[]
+ const boxes=Array.isArray(value.boxes)?value.boxes.filter(b=>b&&typeof b.id==='string'&&typeof b.at==='string'&&Array.isArray(b.candies)&&b.candies.length>0&&b.candies.length<=6&&b.candies.every(valid)):[]
  const keys=['prism','starlight','blossom',...['spring','summer','autumn','winter'].map(s=>'seasonal-'+s)]
  const collection=Object.fromEntries(Object.entries(value.collection||{}).filter(([id,v])=>keys.includes(id)&&typeof v==='string'&&Number.isFinite(Date.parse(v))))
- return {...base,selection,boxes,collection,packedCount:Math.max(boxes.length,Number.isSafeInteger(value.packedCount)&&value.packedCount>=0?value.packedCount:0),ticket:value.ticket===true,sound:value.sound!==false,music:value.music!==false}
+ const batches=Object.fromEntries(Object.entries(value.batches||{}).filter(([,id])=>valid(id)))
+ return {...base,batches,selection,boxes,collection,packedCount:Math.max(boxes.length,Number.isSafeInteger(value.packedCount)&&value.packedCount>=0?value.packedCount:0),ticket:value.ticket===true||boxes.some(b=>b.golden===true),sound:value.sound!==false,music:value.music!==false}
 }
-export function readCandyProgress(storage=recordStorage){try{return normalizeCandyProgress(JSON.parse(storage.getItem(CANDY_PROGRESS_KEY)||'null'))}catch{return emptyCandyProgress()}}
+export function checkedCandyProgress(value){
+ const next=normalizeCandyProgress(value)
+ if(value?.version!==1||!Array.isArray(value.boxes)||!Array.isArray(value.selection)||typeof value.ticket!=='boolean'||
+   next.boxes.length!==value.boxes.length||new Set(next.boxes.map(b=>b.id)).size!==next.boxes.length||
+   next.selection.length!==value.selection.length||Object.keys(next.collection).length!==Object.keys(value.collection||{}).length||
+   Object.keys(next.batches).length!==Object.keys(value.batches||{}).length)throw Error('사탕 기록의 형식을 확인하세요. 원본은 유지됩니다.')
+ return next
+}
+export function readCandyProgress(storage=recordStorage,strict=false){
+ try{
+  const raw=storage.getItem(CANDY_PROGRESS_KEY)
+  if(raw===null)return emptyCandyProgress()
+  return strict?checkedCandyProgress(JSON.parse(raw)):normalizeCandyProgress(JSON.parse(raw))
+ }catch(error){if(strict)throw error;return emptyCandyProgress()}
+}
 export function saveCandyProgress(value,storage=recordStorage){const next=normalizeCandyProgress(value);storage.setItem(CANDY_PROGRESS_KEY,JSON.stringify(next));candyFactoryAccess.secret=next.ticket;globalThis.window?.dispatchEvent(new Event('candy-factory-updated'));return next}
 export function packCandyBox(progress,{id,now=new Date(),random=Math.random}={}){
  const p=normalizeCandyProgress(progress)
@@ -35,10 +50,56 @@ export function packCandyBox(progress,{id,now=new Date(),random=Math.random}={})
  // A free invitation is rare, with a finite discovery path for every visitor.
  const golden=random()<1/12||(!p.ticket&&p.packedCount>=7)
  const box={id,at:now.toISOString(),candies:[...p.selection],golden}
- return {...p,boxes:[...p.boxes,box].slice(-20),packedCount:p.packedCount+1,ticket:p.ticket||golden}
+ return {...p,boxes:[...p.boxes,box],packedCount:p.packedCount+1,ticket:p.ticket||golden}
 }
 export function collectMagicCandy(progress,id,{season,time,now=new Date()}){
  const p=normalizeCandyProgress(progress),key=magicRecordId(id,season)
  if(!p.ticket||!magicCandyAvailable(id,time)||p.collection[key])return p
  return {...p,collection:{...p.collection,[key]:now.toISOString()}}
+}
+// Box ids are stable across sync retries. Old clients retained only their last 20.
+export function mergeCandyProgress(base,local,remote){
+ const b=normalizeCandyProgress(base),l=normalizeCandyProgress(local),r=normalizeCandyProgress(remote)
+ const joined=new Map()
+ for(const box of [...r.boxes,...l.boxes]){
+  const prev=joined.get(box.id)
+  joined.set(box.id,prev?.golden?prev:box)
+ }
+ const boxes=[...joined.values()].sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id))
+ const collection={...r.collection}
+ for(const [id,date] of Object.entries(l.collection)){
+  if(!collection[id]||Date.parse(date)<Date.parse(collection[id]))collection[id]=date
+ }
+ const missing=Math.max(...[b,l,r].map(p=>p.packedCount-p.boxes.length))
+ const choose=k=>JSON.stringify(l[k])===JSON.stringify(b[k])?r[k]:l[k]
+ return {...l,batches:{...r.batches,...l.batches},boxes,collection,ticket:l.ticket||r.ticket||b.ticket,
+  packedCount:Math.max(l.packedCount,r.packedCount,boxes.length+missing),
+  selection:choose('selection'),music:choose('music'),sound:choose('sound')}
+}
+// Rebuild the ledger from durable batch and box ids. Packing never spends a
+// second time on a sync retry. Extra demand starts a fresh six-piece batch.
+export function factoryStock(progress){
+ const stock=Object.fromEntries(CANDY_MENU.map(c=>[c.id,{made:0,packed:0}]))
+ for(const id of Object.values(progress.batches||{}))if(stock[id])stock[id].made+=6
+ for(const box of progress.boxes)for(const id of box.candies)stock[id].packed++
+ let sugar=0,butter=0,cocoa=0
+ for(const [id,s] of Object.entries(stock)){
+  s.made=Math.max(s.made,6*Math.ceil(s.packed/6))
+  s.left=s.made-s.packed
+  sugar+=s.made*({bonbon:2,jelly:3,marshmallow:4}[id]||5)
+  if(id==='bonbon')cocoa+=s.made*4
+  if(id==='toffee'||id==='caramel')butter+=s.made*2
+ }
+ return {stock,sugar,butter,cocoa}
+}
+export function makeCandy(progress,id,batchId=crypto.randomUUID()){
+ const p=normalizeCandyProgress(progress)
+ if(!CANDY_MENU.some(c=>c.id===id)||!batchId||Object.hasOwn(p.batches,batchId))return p
+ const batches={...p.batches}
+ // Record only deliberate extra production. Automatic batches are derived.
+ const count=Object.values(batches).filter(kind=>kind===id).length
+ const needed=factoryStock(p).stock[id].made/6
+ for(let i=count;i<needed;i++)batches['auto-'+id+'-'+i]=id
+ batches[batchId]=id
+ return {...p,batches}
 }

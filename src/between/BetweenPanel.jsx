@@ -10,7 +10,7 @@ import {PLANTS,artsSnapshot,subscribeArts} from '../arts/collection.js'
 import {perfumes} from '../scentCollection.js'
 import {SEA_ZONES,SHORE_STOPS} from '../seaWalk.js'
 import {BOTANY,byId,WORLDS,TRAINS,twinSea,present,originOf,STAND_X,STAND_Z} from './plan.js'
-import {categories,dated,previousDay,finds,teas,china,observe,cross,journal,subscribeJournal,writeJournal,shelfEcho} from './journal.js'
+import {tokens,categories,dated,previousDay,finds,teas,china,observe,cross,journal,subscribeJournal,writeJournal,shelfEcho} from './journal.js'
 import './between.css'
 
 const useJournal=()=>useSyncExternalStore(subscribeJournal,journal,journal)
@@ -86,7 +86,7 @@ export function JournalPages({books,read,jump,initial='finds',letter=false,sourc
    })}
   </>:page==='teas'?<>
    {!d.cups.length&&<p>향과 차의 방에서 고른 꽃과 차를 여기에 모읍니다.</p>}
-   {d.cups.map(c=><article key={c.id}><small>{c.date}</small><h4>{teas[c.tea][0]} · {flowers[c.flower][0]}</h4><p>{c.scent}　/　{china[c.pot][0]} 포트와 {china[c.cup][0]} 잔</p></article>)}
+   {d.cups.map(c=><article key={c.id}><small>{c.date}</small><h4>{teas[c.tea][0]} · {flowers[c.flower][0]}</h4><button onClick={()=>window.dispatchEvent(new CustomEvent('library-open-day',{detail:c.date}))}>이날의 독서 기록</button><p>{c.scent}　/　{china[c.pot][0]} 포트와 {china[c.cup][0]} 잔</p></article>)}
   </>:<>
    {!entries.length&&<p>{page==='flowers'?'산책 중에 만난 꽃을 관찰해 보세요.':'저택에서 눈여겨본 풍경이 날짜와 함께 이곳에 남아요.'}</p>}
    {entries.map(k=>{
@@ -94,6 +94,7 @@ export function JournalPages({books,read,jump,initial='finds',letter=false,sourc
     return <article key={k}>
      <small>{d.found[k]}</small><h4>{BOTANY[k]&&<Flower2 size={18} color={BOTANY[k][3]}/>}{finds[k][0]}</h4>
      <p>{finds[k][1]}</p>
+     {d.returns[k]&&<p>다시 만난 날 {d.returns[k].date} · {tokens[k]} {byBook(books,d.returns[k].book)?.title}</p>}
      {BOTANY[k]&&arts.plants[BOTANY[k][2]]&&<small>온실에서 만난 꽃 · {PLANTS[BOTANY[k][2]].name}</small>}
      <div className="bw-actions">{to&&jump&&<button onClick={()=>jump(to)}>다시 가기 <ArrowUpRight size={15}/></button>}
      <button onClick={()=>edit({...blank(),link:k})}>기록 남기기</button></div>

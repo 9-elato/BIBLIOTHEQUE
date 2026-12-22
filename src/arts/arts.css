@@ -41,3 +41,4 @@
 .arts-panel .herbarium-note button{justify-self:end}
 .arts-calendar sup{font-size:7px}.arts-month button{font-size:20px}
 @media(max-width:510px){.arts-panel{padding:0 13px 13px}.arts-options button{padding:8px}.arts-live{bottom:max(8px,env(safe-area-inset-bottom));padding:8px 11px}.arts-panel header{padding:11px 0}.arts-panel input,.arts-panel select{font-size:16px}}
+.wall-preview{display:flex;align-items:center;gap:6px;padding:20px 8px;background:#cec1a8;border-bottom:5px solid #70533b;overflow:auto}.wall-preview img{min-width:28px;max-width:16%;height:65px;object-fit:cover;border:3px solid}

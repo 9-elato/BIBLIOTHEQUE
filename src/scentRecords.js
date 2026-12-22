@@ -1,3 +1,4 @@
+import {localDateKey} from './activityRecords.js'
 import {perfumes,teas} from './scentCollection.js'
 import {SCENT_DEFAULTS} from './scentProfiles.js'
 import {posterSource} from './cafePoster.js'
@@ -18,7 +19,9 @@ export function parseScentRecords(raw){
  return Object.fromEntries(Object.entries(data).filter(([id])=>known.has(id)).map(([id,row])=>{
   if([...SCENT_TEXT_FIELDS,'image'].some(k=>k in row&&typeof row[k]!=='string')||('tags' in row&&(!Array.isArray(row.tags)||row.tags.some(t=>typeof t!=='string'))))throw Error('향·차 기록 형식이 올바르지 않습니다. 원본을 보존했습니다.')
   const clean=cleanScentProfile(row)
-  return [id,Object.fromEntries(Object.keys(clean).filter(k=>k in row).map(k=>[k,clean[k]]))]
+  const fields=Object.fromEntries(Object.keys(clean).filter(k=>k in row).map(k=>[k,clean[k]]))
+  if(object(row.days))fields.days=row.days
+  return [id,fields]
  }))
 }
 export const readScentRecords=()=>parseScentRecords(recordStorage.getItem(SCENT_RECORD_KEY))
@@ -40,7 +43,9 @@ export function saveScentProfile(id,draft,base){
   if(JSON.stringify(latest[key])!==JSON.stringify(before[key])&&JSON.stringify(latest[key])!==JSON.stringify(next[key]))throw Error('다른 기기에서 같은 항목이 바뀌었습니다. 입력 내용을 복사한 뒤 취소하고 다시 열어주세요.')
   patch[key]=next[key]
  }
- const saved={...latest,...patch},payload=JSON.stringify({...records,[id]:saved})
+ const saved={...latest,...patch}
+ saved.days={...records[id]?.days,[localDateKey()]:{notes:saved.notes}}
+ const payload=JSON.stringify({...records,[id]:saved})
  if(payload.length>2000000)throw Error('향·차 기록의 이미지 용량이 큽니다. 일부 사진을 이미지 링크로 바꿔주세요.')
  try{recordStorage.setItem(SCENT_RECORD_KEY,payload)}catch{throw Error('저장 공간이 부족하거나 사용할 수 없습니다. 입력 내용을 유지했습니다. 이미지 크기를 줄인 뒤 다시 저장해주세요.')}
  return saved

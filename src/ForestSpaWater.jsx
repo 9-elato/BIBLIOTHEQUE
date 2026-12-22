@@ -6,11 +6,11 @@ import {waterPosition} from './forestSpaMotion.js'
 import {ambientUpdateDue} from './ambientUpdates.js'
 
 // Camera-facing wisps rise, widen, and dissipate. One draw per pool.
-export function SpaSteam({position=[0,0,0],width=2,depth=2,amount=1}){
+export function SpaSteam({position=[0,0,0],width=2,depth=2,amount=1,pulse}){
  const settings=useSyncExternalStore(subscribeSpa,spaSnapshot)
  const uniforms=useMemo(()=>({t:{value:0},span:{value:new THREE.Vector2(width,depth)},gain:{value:0}}),[width,depth])
  uniforms.gain.value=settings.steam*amount
- useFrame(({clock})=>{uniforms.t.value=clock.elapsedTime})
+ useFrame(({clock})=>{uniforms.t.value=clock.elapsedTime;if(pulse)uniforms.gain.value=settings.steam*amount*pulse.current})
  if(!settings.steam)return null
  return <instancedMesh name="Spa gentle steam" renderOrder={5} args={[null,null,settings.lightEffects?7:31]} position={position} frustumCulled={false} raycast={()=>null} userData={{noCameraCollision:true}}>
   <planeGeometry/>

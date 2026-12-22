@@ -48,6 +48,7 @@ function BookMotion({book,pose,drink,model,character,returning,onReturned}){
   left.current.position.set(-.18*Math.cos(fold),0,-.18*Math.sin(fold))
   right.current.position.set(.18*Math.cos(fold),0,-.18*Math.sin(fold))
   root.current.userData.fold=fold
+  root.current.userData.pageDepth=pageDepth
   left.current.rotation.y=-fold;right.current.rotation.y=fold
   const phase=(t%9-7.5)/1.5
   leaf.current.visible=open===1&&sit>.8&&!book.isKey&&phase>0

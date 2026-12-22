@@ -7,6 +7,24 @@ export default function ResponsiveInterface(){const prefs=useSyncExternalStore(s
  return null
 }
 export function useVisualViewport(){
+ useEffect(()=>{
+  const orientation=window.matchMedia('(orientation: landscape)')
+  let frame=0
+  const rotate=()=>{
+   const field=document.activeElement
+   if(!field?.matches('textarea,input[type="text"],input:not([type])'))return
+   const {selectionStart:start,selectionEnd:end,selectionDirection:direction,value,scrollTop,scrollLeft}=field
+   cancelAnimationFrame(frame)
+   frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{
+    if(!field.isConnected||value!==field.value||document.activeElement!==field)return
+    if(start!==null)field.setSelectionRange(start,end,direction)
+    field.scrollTop=scrollTop;field.scrollLeft=scrollLeft
+    field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
+   })})
+  }
+  orientation.addEventListener?.('change',rotate)
+  return ()=>{cancelAnimationFrame(frame);orientation.removeEventListener?.('change',rotate)}
+ },[])
  useEffect(()=>{let frame=0;const root=document.documentElement
   const update=()=>{frame=0;const v=viewportMetrics(window.innerWidth,window.innerHeight,window.visualViewport);root.style.setProperty('--visual-height',v.height+'px');root.style.setProperty('--visual-left',v.left+'px');root.style.setProperty('--visual-top',v.top+'px');root.style.setProperty('--visual-width',v.width+'px');root.dataset.viewport=v.tier;root.dataset.keyboard=v.keyboard?'open':'closed';const el=document.activeElement;if(v.keyboard&&el?.matches('input,textarea,[contenteditable="true"]')){const r=el.getBoundingClientRect();if(r.bottom>v.top+v.height-72||r.top<v.top+52)el.scrollIntoView({block:'center',behavior:'instant'})}}
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)}

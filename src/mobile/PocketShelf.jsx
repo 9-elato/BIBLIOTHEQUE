@@ -3,16 +3,13 @@ import {statusLabel} from '../readingArchive.js'
 import {Plus,Search,Settings} from 'lucide-react'
 import {activityBooks,positionInBook} from '../recordWorkflow.js'
 import {CoverImage} from '../CoverImage.jsx'
-import {recordAccount} from '../recordStorage.js'
+import {recentBook} from '../recentBook.js'
+export {rememberBook} from '../recentBook.js'
 import {ReadingPreferences} from '../InterfaceSettings.jsx'
 
-const lastKey=()=>'mll-open-book:'+recordAccount()
-export function rememberBook(id){
- try{sessionStorage.setItem(lastKey(),String(id))}catch{}
-}
+import LocalReader from '../LocalReader.jsx'
 export function currentBook(books,archive){
- let last
- try{last=sessionStorage.getItem(lastKey())}catch{}
+ const last=recentBook()
  return books.find(b=>String(b.id)===last)||activityBooks(books,archive)[0]
 }
 
@@ -53,7 +50,7 @@ export function PocketShelf({books,archive,open,add,page,editable,explore}){
     <strong>{current.title}</strong><small>{current.author}</small>
    </div>
    <div className="pocket-primary">
-    <button type="button" onClick={()=>open(current.id,false)}>펼쳐 읽기</button>
+    <button type="button" onClick={()=>open(current.id,false)}>내가 쓴 기록 읽기</button>
     <button type="button" disabled={!editable} onClick={()=>open(current.id,true)}>기록 쓰기</button>
    </div>
   </article>}
@@ -84,6 +81,6 @@ export function PocketReading({book,entry,write}){
   {j?.entries?.filter(n=>n.text).map(n=><section key={n.id}><small>{n.day}</small><p>{n.text}</p></section>)}
   {!book.quote&&!book.notes&&!j?.question&&!j?.after&&!j?.free&&!j?.entries?.some(n=>n.text)&&<p>인용문과 감상을 남기면 이곳에서 이어 읽을 수 있어요.</p>}
   <button type="button" className="accent" onClick={write}>기록 쓰기</button>
-  <ReadingPreferences/>
+  <LocalReader key={book.id}/><ReadingPreferences/>
  </article>
 }

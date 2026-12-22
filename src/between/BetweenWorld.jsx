@@ -23,6 +23,6 @@ export function noticeGround(s,zone,world){
 export default function BetweenWorld(props){
  const d=useSyncExternalStore(subscribeJournal,journal,journal)
  const visible=id=>present(byId[id],props,d.found)
- if(props.pocket)return <Thresholds key={props.pocket} {...props}/>
+ if(props.pocket)return <Thresholds souvenir={d.returns[props.pocket]} key={props.pocket} {...props}/>
  return <><Rooms {...props} d={d} visible={visible}/><Grounds {...props} d={d} visible={visible}/></>
 }

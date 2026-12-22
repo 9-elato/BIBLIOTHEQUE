@@ -1,4 +1,6 @@
 import {SheetHandle,compactScreen} from './mobile/SheetHandle.jsx'
+import LocalReader from './LocalReader.jsx'
+import {checkNames} from './workGroups.js'
 import {shelfWithEdits,writeShelfEdit} from './personalShelf.js'
 import {RecordSaveStatus} from './AccountSync.jsx'
 import ManorSettings from './ManorSettings.jsx'
@@ -16,6 +18,7 @@ import {artsZone} from './arts/plan.js'
 import {ATTIC_ZONES} from './dream/atlas.js'
 import DreamPanel from './dream/DreamPanel.jsx'
 import ShoreControls,{startShore} from './ShoreControls.jsx'
+import {dreamSnapshot} from './dream/discoveries.js'
 import {DreamBed,DreamSeat,FlightControls,useDreamPassage} from './dream/DreamControls.jsx'
 import BookDetailTabs from './BookDetailTabs.jsx'
 import {bookSpinePixels} from './bookAppearance.js'
@@ -70,6 +73,13 @@ import MovieJournal from './MovieJournal.jsx'
 import {readPrivateBookNotes,publicBook,withPrivateBookNotes,savePrivateBookNotes} from './privateBookNotes'
 import ShortcutGuide from './ShortcutGuide'
 import {shortcutAction} from './shortcuts'
+import {useSyncExternalStore as useTemperatureStore} from 'react'
+import {thermalSnapshot,subscribeTemperatures} from './thermalDoors.js'
+function RoomTemperature({room}){
+ const degrees=useTemperatureStore(subscribeTemperatures,thermalSnapshot)
+ return <> · {degrees[room.id]??room.temperature}°C</>
+}
+import {FirstReading,ReactionPreference} from './ReadingReaction.jsx'
 import CinemaActions from './CinemaActions.jsx'
 import {missingRequestedBooks,requestedCuration,BOOK_IMPORT_KEY} from './requestedBooks'
 import LegacyBookImport from './LegacyBookImport'
@@ -103,7 +113,7 @@ import {CoverImage} from './CoverImage.jsx'
 import {normalizeCoverUrl} from './coverUrl'
 import {firstEmptySlot,TABLES} from './placements'
 import {DEMO_BOOKS,CATEGORIES,STATUSES} from './data'
-import {GENRES,genreOf,makeStacks} from './layout'
+import {genreOf,shelfGenres,makeStacks} from './layout'
 import './style.css'
 import './miniatureUi.css'
 import './responsiveInterface.css'
@@ -146,6 +156,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  useEffect(()=>{if(!booksReady||!canEditShelf)return;setCafeConfig(old=>{const next=requestedCuration(old,books);if(next!==old){try{recordStorage.setItem('mll-book-cafe',JSON.stringify(next))}catch{return old}}return next})},[books,booksReady,canEditShelf])
  const initialWrites=useRef(new Set());
  const placementState=useBookPlacements(books,{scope:import.meta.env.VITE_SUPABASE_URL||'local',ready:booksReady,owner:canEditShelf});
+ const genres=useMemo(()=>shelfGenres(archive.data.shelfPlan,placementState.placements),[archive.data.shelfPlan,placementState.placements])
  const [maximized,setMaximized]=useState(false)
  const [placementNotice,setPlacementNotice]=useState('');
  const place=(id,target)=>{
@@ -197,7 +208,8 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
   // The registration form already wrote these fields to the original book store.
   delete entry.journal.notes;delete entry.journal.quote;delete entry.journal.rating
   registered=entry
-  return saveVolume(a,book.id,entry,link)
+  const peers=link?Object.entries(a.books).filter(([id,e])=>id!==book.id&&e.volume?.id===link.id).map(([,e])=>e):[]
+  return saveVolume(a,book.id,link?checkNames(entry,peers,message=>window.confirm(message)):entry,link)
  }))return false;analysis.complete(previous,book,registered);setSelected(book.id);setAdding(false);setEditing(false);document.querySelector('.drawer')?.scrollTo(0,0);setPlacementNotice(isNew?'서가에 새 책을 꽂았습니다.':'수정한 기록을 저장했습니다.');return true}
  async function deleteBook(id){if(!canEditShelf)return false;if(personal)writeShelfEdit(sourceBooks.current,id,null);else if(publisher){const {error}=await db.from('books').delete().eq('id',id);if(error){alert(error.message);return false}}const remaining=books.filter(x=>x.id!==id);if(!db&&!personal){try{recordStorage.setItem(KEY,JSON.stringify(remaining))}catch{alert('삭제 결과를 저장하지 못했습니다. 다시 시도해 주세요.');return false}}archive.update(a=>saveVolume(a,id,null,null));setBooks(remaining);if(heldBook===id)setHeldBook(null);setSelected(null);setEditing(false);return true}
  const close=()=>{setSelected(null);setAdding(false);setEditing(false);setPanel('')};async function copyText(t){try{await navigator.clipboard.writeText(t);setCopyDone(true);setTimeout(()=>setCopyDone(false),1800)}catch{window.prompt('아래 내용을 복사해 주세요',t)}}
@@ -225,6 +237,11 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
   if(specialCameraMode(mode))setMode('restore')
  }
  const openGenre=id=>{page('books');setShelfGenre(id);setCategory('전체');setSearch('')}
+ useEffect(()=>{
+  const day=e=>{setExperience(null);page('activities','day:'+e.detail)}
+  window.addEventListener('library-open-day',day)
+  return()=>window.removeEventListener('library-open-day',day)
+ },[])
  const menu=[['activities','개인 기록'],['passport','공간 여행 수첩'],['movies','영화 기록'],['music','음악 플레이'],['inventory','소지품']]
  const performInteract=()=>{if(interactAction==='seat'){/* seat state is controlled in 3D scene */}window.dispatchEvent(new CustomEvent('library-interact'))};
  const chooseSeason=value=>{rememberHomeSeason(value);setSeason(value)}
@@ -268,7 +285,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  {settled&&isSpaSeat(chair)&&!seatStatus.includes('탕 안에서 이동 중')&&!onExplore&&!isOverlay&&!mapOpen&&!experience&&!recordMenuOpen&&!cameraMenuOpen&&<SpaRestView key={seatStatus}/>}
  <RecordPlayer selection={recordSelection} onSelect={selectRecord} onTracks={setRecordTracks} onStop={()=>setRecordSelection(null)} onOpenShelf={()=>page('music')}/>
  {onExplore?<main className="direct-reading" inert={isOverlay||undefined}>{quickShelf}{archive.error&&<p role="alert">{archive.error}</p>}</main>:<>
- <div className="world"><SceneBoundary onError={onWorldError}><ArchiveScene shore={experience==='shore'?shore:null} arrival={arrival} dragonFlight={experience==='dream:flight'&&(dream.flight||true)} onWorldReady={onWorldReady} onWorldError={onWorldError} cafeConfig={cafeConfig} blanket={blanket} onBlanket={toggleBlanket} onMusic={index=>{page('music');if(Number.isInteger(index))selectRecord(index)}} onExperience={kind=>{stopJoy();if(kind?.startsWith?.('shore:')){setShore(startShore(kind.slice(6)));setMode('third');setExperience('shore');return}if(kind?.type==='cafe-sign'||['cafe','cafe-mail','cafe-menu','cafe-books','cafe-posters'].includes(kind)){setCafeNotice(kind?.type==='cafe-sign'?kind:null);setPanel(kind?.type==='cafe-sign'?'cafe-sign':kind);setSelected(null);setAdding(false);setEditing(false)}else setExperience(kind)}} books={books} decorations={archive.data.decorations} placements={placementState.placements} canPlace={canEditShelf&&booksReady} onPlaceNearby={placeNearby} heldBook={heldBook} onPick={id=>{window.dispatchEvent(new Event('library-hand-action'));stampPassport('book:pick');setSelected(id);setPanel('')}} mode={mode} weather={weather} time={time} blocked={isOverlay||mapOpen||recordMenuOpen||launchBlocked||cameraMenuOpen||(Boolean(experience)&&!['tea','meditation'].includes(experience))} joy={joy} onZone={setZone} onSeatStatus={changeSeat} teleport={teleport} onDoor={jump} onRead={readHeldBook} character={character} season={season} onOpenNotes={section=>page('activities',section)} tower={tower} onGenre={openGenre} onInteraction={(label,action)=>{setInteractHint(label||'');setInteractAction(action||null)}}/></SceneBoundary></div><div className="warm-vignette"/><PerformancePanel onTravel={jump}/><FurnitureTour/><PassportNotice/><BookHoverInfo/>
+ <div className="world"><SceneBoundary onError={onWorldError}><ArchiveScene genres={genres} shore={experience==='shore'?shore:null} arrival={arrival} dragonFlight={experience==='dream:flight'&&(dream.flight||(dream.pilot?{pilot:dream.pilot}:true))} onWorldReady={onWorldReady} onWorldError={onWorldError} cafeConfig={cafeConfig} blanket={blanket} onBlanket={toggleBlanket} onMusic={index=>{page('music');if(Number.isInteger(index))selectRecord(index)}} onExperience={kind=>{stopJoy();if(kind?.startsWith?.('shore:')){setShore(startShore(kind.slice(6)));setMode('third');setExperience('shore');return}if(kind?.type==='cafe-sign'||['cafe','cafe-mail','cafe-menu','cafe-books','cafe-posters'].includes(kind)){setCafeNotice(kind?.type==='cafe-sign'?kind:null);setPanel(kind?.type==='cafe-sign'?'cafe-sign':kind);setSelected(null);setAdding(false);setEditing(false)}else setExperience(kind)}} books={books} decorations={archive.data.decorations} placements={placementState.placements} canPlace={canEditShelf&&booksReady} onPlaceNearby={placeNearby} heldBook={heldBook} onPick={id=>{window.dispatchEvent(new Event('library-hand-action'));stampPassport('book:pick');setSelected(id);setPanel('')}} mode={mode} weather={weather} time={time} blocked={isOverlay||mapOpen||recordMenuOpen||launchBlocked||cameraMenuOpen||(Boolean(experience)&&!['tea','meditation'].includes(experience))} joy={joy} onZone={setZone} onSeatStatus={changeSeat} teleport={teleport} onDoor={jump} onRead={readHeldBook} character={character} season={season} onOpenNotes={section=>page('activities',section)} tower={tower} onGenre={openGenre} onInteraction={(label,action)=>{setInteractHint(label||'');setInteractAction(action||null)}}/></SceneBoundary></div><div className="warm-vignette"/><PerformancePanel onTravel={jump}/><FurnitureTour/><PassportNotice/><BookHoverInfo/>
  <header className="site-header" aria-label="저택 환경 설정과 지도">
    <div className="top-tools">
     <button type="button" className="gear-button shelf-shortcut" onClick={()=>page(matchMedia(compactScreen).matches?'pocket':'books')}>서가</button>
@@ -295,16 +312,16 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
   </div>}
   {!experience&&!isOverlay&&!mapOpen&&!dreaming&&<JournalTrigger zone={zone} onClick={()=>{stopJoy();setExperience('between:guide')}}/>}{artsZone(zone)&&!experience&&!isOverlay&&!mapOpen&&<button className="factory-guide-trigger arts-trigger" onClick={()=>{stopJoy();setExperience('arts:guide')}}>{inGarden(zone)?'온실 도감':'취향 수첩'}</button>}{dreaming&&experience!=='dream:flight'&&<button className="factory-guide-trigger dream-open" onClick={()=>{stopJoy();setExperience('dream:guide')}}>별길 수첩</button>}{SPA_ZONES.includes(zone)&&<button className="factory-guide-trigger" onClick={()=>{stopJoy();setExperience('forest-spa-settings')}}>숲 온천 설정</button>}{zone==='Bonbon & Co.'&&<button className="factory-guide-trigger" onClick={()=>{stopJoy();setExperience('candy-factory-welcome')}}>과자 공장 안내</button>}</div>
  {showRooms&&<div className="room-nav"><nav className="room-signs" aria-label="방 바로 이동">{AREAS.map(([id,name])=><button key={id} onClick={()=>jump(id)}>{name}</button>)}</nav></div>}
- {mapOpen&&<WorldMap season={season} weather={weather} floor={mapFloor} onFloor={setMapFloor} zone={zone} onTravel={jump} onClose={togglePlan} stackLayout={makeStacks(books,placementState.placements)}/>}
+ {mapOpen&&<WorldMap season={season} weather={weather} floor={mapFloor} onFloor={setMapFloor} zone={zone} onTravel={jump} onClose={togglePlan} stackLayout={makeStacks(books,placementState.placements,{},genres)}/>}
 
  <MovementControls disabled={isOverlay||mapOpen||recordMenuOpen||cameraMenuOpen||Boolean(experience&&!['tea','meditation'].includes(experience))||specialCameraMode(mode)||Boolean(seatStatus&&!canWade)} onChange={setJoy}/>
  <CameraControls mode={mode} onMode={next=>{stopJoy();setMode(next)}} hidden={isOverlay||mapOpen||recordMenuOpen||Boolean(experience&&!['tea','meditation'].includes(experience))} seated={!!seatStatus} onMenuChange={setCameraMenuOpen} onBook={id=>{stopJoy();setSelected(id);setPanel('')}}/>
- <div className="room-badge">{zone}{thermalRoom&&' · '+thermalRoom.temperature+'°C'}</div><div className="context-actions"><TransportControls hidden={isOverlay||mapOpen||recordMenuOpen||Boolean(experience)||mode==='overview'}/>{interactHint&&!(isSpaSeat(chair)&&interactAction==='stand')&&<div className="interaction-hint"><button onClick={performInteract} aria-label="현재 위치에서 상호작용"><kbd>E</kbd>{interactHint}</button></div>}</div>
- {heldBook&&<div className="holding-hud" data-movable-panel><PanelMover name="들고 있는 책 창" compact foldable={false}/>{'📖 '+(books.find(b=>b.id===heldBook)?.title||'책')} {heldBook&&<button onClick={()=>readHeldBook(heldBook)}>읽기</button>}<button onClick={()=>{setHeldBook(null)}}>책 돌려놓기</button></div>}
+ <div className="room-badge">{zone}{thermalRoom&&<RoomTemperature room={thermalRoom}/>}</div><div className="context-actions"><TransportControls hidden={isOverlay||mapOpen||recordMenuOpen||Boolean(experience)||mode==='overview'}/>{interactHint&&!(isSpaSeat(chair)&&interactAction==='stand')&&<div className="interaction-hint"><button onClick={performInteract} aria-label="현재 위치에서 상호작용"><kbd>E</kbd>{interactHint}</button></div>}</div>
+ {heldBook&&<div className="holding-hud" data-movable-panel><PanelMover name="들고 있는 책 창" compact foldable={false}/><FirstReading key={character+'/'+heldBook} id={heldBook} character={character}/>{'📖 '+(books.find(b=>b.id===heldBook)?.title||'책')} {heldBook&&<button onClick={()=>readHeldBook(heldBook)}>읽기</button>}<button onClick={()=>{setHeldBook(null)}}>책 돌려놓기</button></div>}
  {!current&&(placementState.error||placementNotice)&&<div className="placement-notice" role="status" data-movable-panel><PanelMover name="배치 안내 창" compact foldable={false}/>{placementState.error||placementNotice}{!placementState.error&&<button aria-label="배치 알림 닫기" onClick={()=>setPlacementNotice('')}>×</button>}</div>}
  <NavigationControls hidden={isOverlay||mapOpen||recordMenuOpen||Boolean(experience)}/>
  <CinemaControls/>
- {seatStatus&&<div className="seat-status" data-spa={isSpaSeat(chair)||undefined} data-bathing={chair?.bathing||undefined} role="status"><PanelMover name="좌석 동작 창" compact={isSpaSeat(chair)}/>{seatStatus}{!isOverlay&&!experience&&<>{seatStatus.includes('살롱')&&!seatStatus.includes('온실')&&<button onClick={()=>{if(!drinkSnapshot())holdDrink(DRINKS[1]);window.dispatchEvent(new Event('dream-sip'))}}>차 한 모금</button>}{dreaming&&<DreamSeat status={seatStatus} open={setExperience}/>}<SpaRestControls status={seatStatus} seat={chair} character={character}/><PrivateRestControls/>{(seatStatus.includes('북바 곡선 소파')||/온실 살롱|북카페 (창가 1인 소파|벽난로 좌식|프라이빗 소파)/.test(seatStatus))&&<BookBarRestControls status={seatStatus} salon={seatStatus.includes('온실 살롱')} cafe={!seatStatus.includes('북바 곡선 소파')}/>}<RainRestControls status={seatStatus}/></>}<button onClick={performInteract} disabled={isOverlay||Boolean(experience)}><kbd>E</kbd> {chair?.bathing?'물에서 나오기':'일어나기'}</button>{seatStatus.includes('바다 마루')&&!/앉는 중|일어나는 중/.test(seatStatus)&&<>{['tea','meditation'].map(kind=><button key={kind} onClick={()=>window.dispatchEvent(new CustomEvent('veranda-start',{detail:kind}))}>{kind==='tea'?'차 마시기':'명상하기'}</button>)}</>}{seatStatus.includes('극장 리클라이너')&&<CinemaActions status={seatStatus}/>}{/잔디 동산|테라스 소파/.test(seatStatus)&&!/앉는 중|일어나는 중/.test(seatStatus)&&<button onClick={()=>window.dispatchEvent(new Event("library-meadow-sky"))}>하늘 / 캐릭터 보기 · H</button>}{seatStatus.includes('다락 데이베드')&&!/앉는 중|일어나는 중/.test(seatStatus)&&<DreamBed status={seatStatus} time={time} weather={weather} onTime={setTime} onWeather={setWeather} setMode={setMode}/>}{seatStatus.includes('다락 데이베드')&&!/앉는 중|일어나는 중/.test(seatStatus)&&<button onClick={()=>{setMode('first');window.dispatchEvent(new CustomEvent('library-seat-pose',{detail:'cinema'}));window.dispatchEvent(new Event('library-cinema-open'))}}>누워 영화 보기</button>}{!chair?.bathing&&!seatStatus.includes('극장 리클라이너')&&!seatStatus.includes('북바 곡선 소파')&&heldBook&&<button onClick={()=>readHeldBook(heldBook)}><kbd>Q</kbd> 책 크게 보기</button>}{!chair?.bathing&&!seatStatus.includes('극장 리클라이너')&&!seatStatus.includes('북바 곡선 소파')&&!heldBook&&<button onClick={()=>page('books')}>{isSpaSeat(chair)?'책 고르기':'앉아서 읽을 책 고르기'}</button>}</div>}
+ {seatStatus&&<div className="seat-status" data-spa={isSpaSeat(chair)||undefined} data-bathing={chair?.bathing||undefined} role="status"><PanelMover name="좌석 동작 창" compact={isSpaSeat(chair)}/>{seatStatus}{!isOverlay&&!experience&&<>{seatStatus.includes('살롱')&&!seatStatus.includes('온실')&&<button onClick={()=>{if(!drinkSnapshot())holdDrink(DRINKS[1]);window.dispatchEvent(new Event('dream-sip'))}}>차 한 모금</button>}{dreaming&&<DreamSeat status={seatStatus} open={setExperience}/>}<SpaRestControls status={seatStatus} seat={chair} character={character}/><PrivateRestControls/>{(seatStatus.includes('북바 곡선 소파')||/온실 살롱|북카페 (창가 1인 소파|벽난로 좌식|프라이빗 소파)/.test(seatStatus))&&<BookBarRestControls status={seatStatus} salon={seatStatus.includes('온실 살롱')} cafe={!seatStatus.includes('북바 곡선 소파')}/>}<RainRestControls status={seatStatus}/></>}<button onClick={performInteract} disabled={isOverlay||Boolean(experience)}><kbd>E</kbd> {chair?.bathing?'물에서 나오기':'일어나기'}</button>{seatStatus.includes('바다 마루')&&!/앉는 중|일어나는 중/.test(seatStatus)&&<>{['tea','meditation'].map(kind=><button key={kind} onClick={()=>window.dispatchEvent(new CustomEvent('veranda-start',{detail:kind}))}>{kind==='tea'?'차 마시기':'명상하기'}</button>)}</>}{seatStatus.includes('극장 리클라이너')&&<CinemaActions seat={chair} status={seatStatus}/>}{/잔디 동산|테라스 소파/.test(seatStatus)&&!/앉는 중|일어나는 중/.test(seatStatus)&&<button onClick={()=>window.dispatchEvent(new Event("library-meadow-sky"))}>하늘 / 캐릭터 보기 · H</button>}{seatStatus.includes('다락 데이베드')&&!/앉는 중|일어나는 중/.test(seatStatus)&&<DreamBed status={seatStatus} time={time} weather={weather} onTime={setTime} onWeather={setWeather} setMode={setMode}/>}{seatStatus.includes('다락 데이베드')&&!/앉는 중|일어나는 중/.test(seatStatus)&&<button onClick={()=>{setMode('first');window.dispatchEvent(new CustomEvent('library-seat-pose',{detail:'cinema'}));window.dispatchEvent(new Event('library-cinema-open'))}}>누워 영화 보기</button>}{!chair?.bathing&&!seatStatus.includes('극장 리클라이너')&&!seatStatus.includes('북바 곡선 소파')&&heldBook&&<button onClick={()=>readHeldBook(heldBook)}><kbd>Q</kbd> 책 크게 보기</button>}{!chair?.bathing&&!seatStatus.includes('극장 리클라이너')&&!seatStatus.includes('북바 곡선 소파')&&!heldBook&&<button onClick={()=>page('books')}>{isSpaSeat(chair)?'책 고르기':'앉아서 읽을 책 고르기'}</button>}</div>}
  {!isThermalSeat(chair?.id)&&!chair?.recliner&&!chair?.bathing&&(blanket||chair)&&<MovableHud className="blanket-action" name="담요 안내 창"><button onClick={toggleBlanket}><kbd>B</kbd> {blanket?"담요 내려놓기":"담요 덮기"}</button></MovableHud>}
  </>}
  {experience==='shore'?<ShoreControls state={shore} change={setShore} leave={()=>setExperience(null)}/>:experience?.startsWith?.('between:')?<BetweenPanel playerNear={playerNear} key={experience} id={experience.slice(8)} zone={zone} time={time} weather={weather} books={books} read={id=>{setHeldBook(id);setExperience(null);readHeldBook(id)}} jump={jump} open={setExperience} close={()=>setExperience(null)} records={()=>{setExperience(null);page('activities')}}/>:experience==='bookbar'||experience?.startsWith?.('arts:')?<ArtsPanel weather={weather} id={experience==='bookbar'?'pair':experience.slice(5)} zone={zone} season={season} time={time} books={books} heldBook={heldBook} read={id=>{setHeldBook(id);setExperience(null);readHeldBook(id)}} close={()=>setExperience(null)} jump={jump} open={id=>setExperience('arts:'+id)} seated={!!seatStatus} third={()=>setMode('third')}/>:experience==='dream:flight'?<FlightControls realm={realm} dream={dream} land={()=>setExperience(null)}/>:experience?.startsWith?.('dream:')?<DreamPanel key={experience} id={experience.slice(6)} fly={()=>{setMode('third');setExperience('dream:flight')}} teleport={teleport} zone={zone} season={season} seated={!!seatStatus} enter={dream.enter} close={()=>setExperience(null)} read={()=>{setExperience(null);page('books')}}/>:experience?.startsWith?.('forest-spa-')?<ForestSpaPanel character={character} station={experience.slice(11)} season={season} weather={weather} time={time} onSeason={chooseSeason} onWeather={setWeather} onTime={setTime} books={books} onRead={id=>{setHeldBook(id);setExperience(null);readHeldBook(id)}} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('candy-factory-')?<CandyFactoryPanel station={experience.slice(14)} season={season} time={time} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('alley-')?<AlleyShopPanel id={experience.slice(6)} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('quiet-spring')?<SpringRestPanel kind={experience} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('quiet-')?<QuietActivityPanel kind={experience} weather={weather} onClose={()=>setExperience(null)}/>:experience&&<Experiences book={books.find(b=>b.id===heldBook)} kind={experience} onClose={()=>setExperience(null)}/>}
@@ -321,10 +338,11 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  <button aria-label="기록 닫기" className="drawer-close" onClick={close}><X size={20}/></button>
  </div>
  {pocket&&!onExplore&&<div hidden={Boolean(current)||adding}>{quickShelf}</div>}
- {panel==='books'&&<div hidden={Boolean(current)||adding}><LibraryShelf books={books} placements={placementState.placements} archive={archive.data} onArchive={archive.update} onPlacements={placementState.replace} onSelect={openFromShelf} onAdd={()=>registerBook('읽고 싶음')} owner={canEditShelf} initialGenre={shelfGenre}/></div>}{archive.error&&isOverlay&&<p role="alert">{archive.error}</p>}
+ {panel==='books'&&<div hidden={Boolean(current)||adding}><LibraryShelf genres={genres} books={books} placements={placementState.placements} archive={archive.data} onArchive={archive.update} onPlacements={placementState.replace} onSelect={openFromShelf} onAdd={()=>registerBook('읽고 싶음')} owner={canEditShelf} initialGenre={shelfGenre}/></div>}{archive.error&&isOverlay&&<p role="alert">{archive.error}</p>}
  {current&&!editing&&<><div className="reader-summary"><h2>{current.title}</h2><span>{[current.author,current.category].filter(Boolean).join(' · ')}</span>{(placementState.error||placementNotice)&&<small role="status">{placementState.error||placementNotice}</small>}<RecordSaveStatus/></div><BookDetailTabs key={current.id} bookId={current.id} reading={pocket} initialTab={pocket?(writing?'record':'read'):panel==='activities'?origin?.tab||'record':undefined}>{(tab,writeNote)=><>
  {tab==='read'&&<PocketReading book={current} entry={archive.data.books[current.id]} write={writeNote}/>}
  <div className="record-info" hidden={tab!=='info'}>
+ {tab==='info'&&<LocalReader key={current.id}/>}
   <NotebookSpread labels={['책과 표지','작품 정보']}>
    <div>
     <div className="book-preview-pair"><div className="detail-book" style={{background:current.color}}>{current.cover?<CoverImage url={current.cover} title={current.title}/>:<>✦<h3>{current.title}</h3><p>{current.author}</p></>}</div><div className="book-preview-spine" style={{'--book-color':current.color||'#536354','--book-width':`${bookSpinePixels(current.pages)}px`}}>{spineSource(current.spine)?<img src={spineSource(current.spine)} alt={current.title+' 책등'}/>:current.title}</div></div>
@@ -340,7 +358,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
      ['분류',current.category]
     ].filter(([,value])=>value).map(([label,value])=><div key={label}><b>{label}</b><span>{value}</span></div>)}</div>
     {placementState.error&&<p className="help-text">{placementState.error}</p>}
-    {canEditShelf&&<BookPlacementEditor key={current.id} book={current} placements={placementState.placements} onPlace={place}/>}
+    {canEditShelf&&<BookPlacementEditor genres={genres} key={current.id} book={current} placements={placementState.placements} onPlace={place}/>}
     <p className="help-text">독서 시간 {Math.floor((readingTimes[current.id]||0)/60)}분 {Math.floor((readingTimes[current.id]||0)%60)}초</p>
     <BookAladinLink book={current} editable={canEditShelf}/>
    </div>
@@ -361,12 +379,17 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
     }else if(row.status==='완독')updated.meta.completed=row.end||''
    }
   }
-  return saveVolume(a,current.id,updated,existing.volume)
+  const peers=Object.entries(a.books).filter(([id,e])=>id!==current.id&&e.volume?.id===existing.volume?.id).map(([,e])=>e)
+  return saveVolume(a,current.id,existing.volume?checkNames(updated,peers,message=>window.confirm(message)):updated,existing.volume)
  })}/>}
  </>}</BookDetailTabs></>}
  {(adding||editing)&&<>{publisher&&<p className="eyebrow">공개 서재 관리 · 책 정보가 공개됩니다</p>}<BookEditor suggestion={adding?suggestedBook:null} onShelf={onExplore&&pocket&&!editing?undefined:returnShelf} fromActivity={panel==='activities'} archive={archive.data} library={books} initialStatus={registrationStatus} key={adding?'new-'+registrationStatus:current?.id} book={editing?current:null} onSave={saveBook} onDelete={deleteBook} onCancel={()=>{setEditing(false);setAdding(false);if(!current&&panel!=='activities')returnShelf()}}/></>}
  {['cafe','cafe-mail','cafe-menu','cafe-books','cafe-posters','cafe-sign'].includes(panel)&&<CafePanel character={character} onClose={()=>setPanel('')} key={panel} notice={cafeNotice} initialSection={{'cafe-mail':'mail','cafe-menu':'menu','cafe-books':'books','cafe-posters':'posters'}[panel]||'invitation'} config={cafeConfig} books={books} owner={!db||catalogOwner||!!pin} onSave={saveCafe}/>}
- {panel==='inventory'&&<><h2>소지품</h2><p>들고 있는 책 · {books.find(b=>b.id===heldBook)?.title||'없음'}</p><p>담요 · {blanket?'사용 중':'보관 중'}</p><button onClick={()=>page('passport')}>공간 여행 수첩</button><button onClick={()=>page('books')}>서가 열기</button></>}
+ {panel==='inventory'&&<><h2>소지품</h2><ReactionPreference/>
+ {dreamSnapshot().found.includes('feather')&&!chair&&<details><summary>수호자 아르엔 부르기</summary>
+  <p>저택 상공을 직접 날아 정원과 들판, 해안의 빈 땅에 내릴 수 있습니다. 비행을 취소하면 정원으로 돌아옵니다.</p>
+  <button onClick={()=>{close();dream.start(true)}}>저택 상공으로</button>
+ </details>}<p>들고 있는 책 · {books.find(b=>b.id===heldBook)?.title||'없음'}</p><p>담요 · {blanket?'사용 중':'보관 중'}</p><button onClick={()=>page('passport')}>공간 여행 수첩</button><button onClick={()=>page('books')}>서가 열기</button></>}
  {panel==='passport'&&<PlacePassport/>}
  {panel==='settings'&&<><SettingsTabs initialSection={new URLSearchParams(window.location.search).has('share')?'share':undefined} sections={[
  {id:'space',label:'공간 연출',content:<><h3>그래픽 품질</h3><select aria-label="그래픽 품질" defaultValue={qualityChoice()} onChange={e=>setQualityChoice(e.target.value)}><option value="auto">기기 자동 감지</option><option value="desktop">PC · 정밀</option><option value="mobile">모바일 · 가벼움</option></select><h3>시간대</h3><div className="choice-row">{TIME_CHOICES.map(([v,n])=><button key={v} className={time===v?'chosen':''} onClick={()=>setTime(v)}>{n}</button>)}</div>

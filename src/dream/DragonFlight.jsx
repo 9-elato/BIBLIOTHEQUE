@@ -1,6 +1,7 @@
 import React,{useLayoutEffect,useRef} from 'react'
 import {useFrame,useThree} from '@react-three/fiber'
 import {MathUtils} from 'three'
+import {pilotFlight} from './flightPath.js'
 import {SKY_LEVEL} from './atlas.js'
 import {Dragon} from './Guardians.jsx'
 
@@ -14,7 +15,7 @@ export default function DragonFlight({ride,saddle}){
   if(saddle)saddle.current=mount.current.getObjectByName('Guardian')
   return()=>{if(saddle)saddle.current=null;camera.fov=fov;camera.updateProjectionMatrix()}
  },[active,camera,saddle])
- useFrame(({clock})=>{
+ useFrame(({clock},dt)=>{
   const t=clock.elapsedTime,approach=ride?.arriving
   const u=ride?.started==null?0:MathUtils.smoothstep(performance.now()-ride.started,0,approach?2600:2400)
   const cloud=approach?1-u:u
@@ -27,6 +28,20 @@ export default function DragonFlight({ride,saddle}){
   if(!ride)return
   const fov=camera.aspect<1?86:80
   if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
+  const p=ride.pilot
+  if(p){
+   pilotFlight(p,dt,p.home)
+   const h=p.y+(p.home?0:SKY_LEVEL)
+   pivot.current.position.set(p.x,p.y+.2*Math.sin(2*t),p.z)
+   pivot.current.rotation.y=p.yaw
+   mount.current.position.x=0
+   mount.current.rotation.set(0,0,(Number(!!p.keys.ArrowRight)-Number(!!p.keys.ArrowLeft))*.14)
+   const back=camera.aspect<1?15:10
+   camera.position.set(p.x-back*Math.sin(p.yaw),h+back*.77,p.z-back*Math.cos(p.yaw))
+   camera.lookAt(p.x+4*Math.sin(p.yaw),h-2,p.z+4*Math.cos(p.yaw))
+   return
+  }
+  pivot.current.position.x=pivot.current.position.z=0
   const distance=Math.min(25,Math.max(13.6,11.6/camera.aspect)),turn=approach?u*1.17:0
   const c=Math.cos(a),s=Math.sin(a),forward=a+turn
   const x=-r*c,z=r*s

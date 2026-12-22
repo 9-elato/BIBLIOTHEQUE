@@ -48,6 +48,7 @@ export const finds={
  ...BOTANY,
  ...Object.fromEntries(Object.entries(WORLDS).map(([id,p])=>[id,[p.name,p.article]]))
 }
+export const tokens={passage:'회랑의 꽃잎',unread:'첫 장의 꽃',forgotten:'기억의 책',yesterday:'어제의 꽃',afternoon:'햇볕의 책',letters:'접어 둔 편지'}
 const clean=(v,n=120)=>typeof v==='string'?v.slice(0,n):''
 const pick=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0
 const list=rows=>Array.isArray(rows)?rows.filter(v=>typeof v?.id==='string'&&typeof v.date==='string'):[]
@@ -59,7 +60,8 @@ export function normalizeJournal(raw){
  )))
  const notes=list(d.notes).map(n=>({id:n.id,date:n.date,kind:pick(n.kind,categories.length),text:clean(n.text,12000),book:clean(n.book),link:clean(n.link)}))
  const cups=list(d.cups).map(c=>({id:c.id,date:c.date,tea:pick(c.tea,teas.length),flower:pick(c.flower,4),cup:pick(c.cup,3),pot:pick(c.pot,3),scent:clean(c.scent)}))
- return {found,back,notes,cups,flower:pick(d.flower,4),cup:pick(d.cup,3),pot:pick(d.pot,3),tea:pick(d.tea,teas.length),vase:pick(d.vase,3),stand:pick(d.stand,3)}
+ const returns=Object.fromEntries(Object.entries(d.returns||{}).filter(([k,v])=>Object.hasOwn(tokens,k)&&found[k]&&typeof v?.date==='string').map(([k,v])=>[k,{date:clean(v.date,10),book:clean(v.book)}]))
+ return {found,back,notes,cups,returns,flower:pick(d.flower,4),cup:pick(d.cup,3),pot:pick(d.pot,3),tea:pick(d.tea,teas.length),vase:pick(d.vase,3),stand:pick(d.stand,3)}
 }
 let state=normalizeJournal()
 const listeners=new Set()
@@ -94,5 +96,7 @@ export function cross(id,world,jump,train){
  const from=station?'shelter':hall?'passage':p.back
  const found={...state.found,[to]:state.found[to]||localDateKey()}
  if(p.to)found[id]=found[id]||localDateKey()
- if(writeJournal({found,back:{...state.back,[to]:from}}))jump(to)
+ const returns={...state.returns}
+ if(state.found[to]&&tokens[to]&&!returns[to])returns[to]={date:localDateKey(),book:state.notes.find(n=>n.link===to&&n.book)?.book||''}
+ if(writeJournal({found,returns,back:{...state.back,[to]:from}}))jump(to)
 }

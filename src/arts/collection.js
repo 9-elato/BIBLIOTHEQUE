@@ -61,6 +61,7 @@ const choice=(v,choices,def)=>Object.hasOwn(choices,v)?v:def
 const index=(v,max,fallback=0)=>Number.isInteger(v)&&v>=0&&v<max?v:fallback
 const text=(v,n=100)=>typeof v==='string'?v.slice(0,n):''
 const dict=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{}
+const framePosition=x=>Number.isFinite(x)&&x>=0&&x<=2?x:1
 export function normalizeArts(raw){
  const d=dict(raw),order={},frames={},custom={}
  for(const [k,items] of Object.entries(POTS)){
@@ -71,14 +72,14 @@ export function normalizeArts(raw){
   const item=d.custom?.[i]
   if(typeof item?.src==='string'&&/^data:image\/(jpeg|webp|png);base64,/.test(item.src)&&item.src.length<600000)custom[i]={src:item.src,title:text(item.title)||'나의 그림',artist:text(item.artist)||'개인 소장',id:'custom-'+i}
   const f=dict(d.frames?.[i])
-  frames[i]={work:choice(f.work,WORKS,null),custom:index(f.custom,SLOTS.length,null),style:index(f.style,3),height:index(f.height,3,1),offset:index(f.offset,3,1)}
+  frames[i]={work:choice(f.work,WORKS,null),custom:index(f.custom,SLOTS.length,null),style:index(f.style,3),height:framePosition(f.height),offset:framePosition(f.offset)}
  }
  for(const frame of Object.values(frames))if(!custom[frame.custom])frame.custom=null
  const plants=Object.fromEntries(Object.entries(dict(d.plants)).filter(([key,date])=>Object.hasOwn(PLANTS,key)&&typeof date==='string'))
- const records=rows=>Array.isArray(rows)?rows.filter(v=>typeof v?.id==='string'&&typeof v.date==='string').map(v=>({id:v.id,date:v.date,title:text(v.title,220),detail:text(v.detail,220)})):[]
+ const records=rows=>Array.isArray(rows)?rows.filter(v=>typeof v?.id==='string'&&typeof v.date==='string').map(v=>({id:v.id,date:v.date,title:text(v.title,220),detail:text(v.detail,220),...(Array.isArray(v.steps)?{steps:v.steps.slice(0,64).map(s=>text(s,80))}:{})})):[]
  const fieldBook=Object.fromEntries(Object.entries(dict(d.fieldBook)).filter(([id,date])=>Object.hasOwn(exhibits,id)&&typeof date==='string'))
  const fieldNotes=Object.fromEntries(Object.keys(fieldBook).map(id=>[id,text(d.fieldNotes?.[id],1200)]))
- return {fieldBook,fieldNotes,vault:d.vault===true,medusaVisits:Math.max(0,Math.floor(Number(d.medusaVisits)||0)),musicBox:d.musicBox===true,order,frames,custom,plants,saved:dict(d.saved),pairings:records(d.pairings),sessions:records(d.sessions),salon:records(d.salon),
+ return {observations:dict(d.observations),fieldBook,fieldNotes,vault:d.vault===true,medusaVisits:Math.max(0,Math.floor(Number(d.medusaVisits)||0)),musicBox:d.musicBox===true,order,frames,custom,plants,saved:dict(d.saved),pairings:records(d.pairings),sessions:records(d.sessions),salon:records(d.salon),
   choice:d.choice&&typeof d.choice.title==='string'?{title:text(d.choice.title,220),book:text(d.choice.book),drink:index(d.choice.drink,4)}:null,
   music:choice(d.music,PIECES,'waltz'),outfit:choice(d.outfit,CLOTHES,'none'),jewel:choice(d.jewel,JEWELS,'none'),
   table:index(d.table,3),vase:index(d.vase,3),clock:index(d.clock,3),muted:d.muted===true,
@@ -97,8 +98,8 @@ export function saveArts(patch,storage=recordStorage){
  try{storage.setItem(KEY,JSON.stringify(next))}catch{publish({...state,error:'저장하지 못했습니다. 사진 크기나 남은 저장 공간을 확인해 주세요.'});return false}
  publish(next);return true
 }
-export function appendRecord(key,title,detail,patch={}){
- const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random(),date:localDateKey(),title,detail}
+export function appendRecord(key,title,detail,patch={},steps){
+ const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random(),date:localDateKey(),title,detail,...(steps?{steps}:{})}
  return saveArts({...patch,[key]:[item,...state[key]]})
 }
 export function discover(type){

@@ -1,6 +1,7 @@
 import React,{useState} from 'react'
 import {cafeMenu,cafeGoods,catalogItems,saveCatalog} from './cafeCatalog.js'
 import {GOODS_CATEGORIES} from './cafeGoods.js'
+import {posterSource} from './cafePoster.js'
 import CafeImageField from './CafeImageField.jsx'
 import MenuItemArt from './MenuItemArt.jsx'
 import GoodsArt from './CafeGoodsArt.jsx'
@@ -19,5 +20,10 @@ export default function CafeCatalogEditor({config,kind,onSave,onClose}){
  <div className="choice-row"><button type="button" disabled={index===0} onClick={()=>move(-1)}>앞으로</button><button type="button" disabled={index===items.length-1} onClick={()=>move(1)}>뒤로</button><button type="button" onClick={()=>{setItems(list=>list.filter((_,i)=>i!==index));setIndex(Math.max(0,index-1))}}>이 항목 제거</button></div>
  </div>:<p>등록된 {label}가 없습니다. 새 항목을 추가해보세요.</p>}</div>
  <button type="button" onClick={()=>{setItems(list=>[...list,{id:crypto.randomUUID(),name:'새 '+label,image:'',description:'',price:'',kind:'drink',category:'책갈피·문구'}]);setIndex(items.length)}}>＋ {label} 추가</button>
+ <details open><summary>진열 미리보기 · {kind==='goods'?'앞 8개가 두 단에 놓입니다':'메뉴판'}</summary>
+ <div className="cafe-display-preview">{items.slice(0,kind==='goods'?8:items.length).map((row,n)=><figure key={row.id} data-current={n===index}>
+  {row.image&&posterSource(row.image)?<img src={posterSource(row.image)} alt=""/>:kind==='menu'?<MenuItemArt item={row} temperature="hot"/>:<GoodsArt name={row.artName||row.name}/>}
+  <figcaption title={row.name}>{row.name}</figcaption>
+ </figure>)}</div>{selected?.name.length>14&&<p>긴 이름은 작은 명패에서 축소됩니다. 전체 이름은 안내 목록에 표시됩니다.</p>}</details>
  <div className="cafe-editor-actions"><button type="button" onClick={async()=>{setBusy(true);setError('');try{if(await onSave(saveCatalog(config,kind,items))===false){setError('저장하지 못했습니다. 편집 내용은 유지됩니다.');return}onClose()}catch(error){setError(error.message)}finally{setBusy(false)}}}>{label} 저장</button><button type="button" onClick={onClose}>취소</button></div></fieldset><p role="alert">{error}</p></section>
 }

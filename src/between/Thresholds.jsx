@@ -5,7 +5,7 @@ import SeaWater from '../SeaWater.jsx'
 import {B,Orb,Rod,Hoop,Link,Wall,Window,Floor,Arch,Chandelier,Settle,seq,ivory,gold,wood,sage,iron,rose} from '../arts/Decor.jsx'
 import {Blossom,Clock,Folio,Picture,Plaque,Portal,Touch,Tree,Lantern} from './Details.jsx'
 import {BETWEEN_SEATS,WORLDS} from './plan.js'
-import {shelfEcho} from './journal.js'
+import {shelfEcho,tokens} from './journal.js'
 
 function Corridor({time}){
  return <>
@@ -170,7 +170,7 @@ function Cabinet({id,z}){
   </group>)}
  </Touch>
 }
-export default function Thresholds({pocket:id,time,books}){
+export default function Thresholds({pocket:id,time,books,souvenir}){
  const {x,z,w,d}=WORLDS[id],outside=id==='yesterday'||id==='afternoon'
  const seat=BETWEEN_SEATS.find(s=>s[0]==='reading-'+id)
  const h=id==='forgotten'?10:id==='unread'?8.79:6.57
@@ -185,6 +185,12 @@ export default function Thresholds({pocket:id,time,books}){
      <Wall x={0} z={a*d/2} w={w} turn={a>0?Math.PI:0} h={h} c="#dfcfae"/>
     </group>)}
    </StaticBatch>}
+   {souvenir&&<group position={[1.55,0,d/2-.84]} rotation={[0,Math.PI,0]}>
+    <B p={[0,.48,0]} s={[.55,.96,.48]} c={wood}/>
+    <B p={[0,.98,0]} s={[.73,.08,.62]} c={gold}/>
+    {['forgotten','afternoon','letters'].includes(id)?<Folio p={[0,1.06,0]} scale={.66}/>:<Blossom p={[0,1.19,0]} c={id==='yesterday'?rose:ivory} size={1.3}/>}
+    <Plaque p={[0,.79,.25]} w={.54} h={.15} text={tokens[id]}/>
+   </group>}
    <Portal id={'leave-'+id} p={[0,0,d/2-.31]} w={1.74} h={3.09} light turn={Math.PI}/>
    <Plaque p={[0,2.02,d/2-.464]} turn={Math.PI} w={1.14} h={.24} text="돌아가는 길"/>
    <pointLight position={[0,4.64,-d*.29]} intensity={outside?11:24} distance={16} color={id==='afternoon'?'#ffac6d':'#ffe1b0'}/>

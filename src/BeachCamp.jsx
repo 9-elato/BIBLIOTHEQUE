@@ -33,22 +33,28 @@ function Lamp({p,lit}){
 }
 // An arched quilt over the traveller's legs. The striped hem stays on the
 // mattress while the head end rolls up towards the chest.
-function Quilt({rest,vanBed}){
+function Quilt({rest,vanBed,character}){
  const roll=useRef(),displacement=useRef(0)
  const cloth=useMemo(()=>{
   const g=new PlaneGeometry(1,1,36,24),v=g.attributes.position
   const dyes=[new Color(vanBed?'#8f493a':'#49665b'),new Color('#f5dba9')]
   const colors=[]
+  const wide=['labrador','jindo','fox','saha'].includes(character)
+  const ghost=character==='ghost'||character==='noa'
+  const long=['labrador','jindo','rabbit','oat'].includes(character)
   for(let i=0;i<v.count;i++){
    const u=v.getX(i)*2,t=v.getY(i)+.5
-   const height=.88*(1-MathUtils.smoothstep(Math.abs(u),.19,1))*MathUtils.smoothstep(t,.02,.23)*(.86+.14*Math.sin(t*1.85))
-   v.setXYZ(i,1.04*u,.136+height+.017*Math.sin(u*18+t*2)+.013*Math.cos(t*20),1.74*t)
+   const strap=character==='saha'?.17*Math.exp(-((t-.76)**2)/.022):0
+   const crest=(ghost?1.04:wide?.90:.86)+.028*Math.sin(t*7)+strap
+   const shoulder=1-(ghost?.04:.12)*MathUtils.smoothstep(t,.82,1)
+   const height=crest*(1-MathUtils.smoothstep(Math.abs(u),.23,1))*MathUtils.smoothstep(t,.04,.32)*shoulder
+   v.setXYZ(i,(wide?1.15:1.06)*u,.136+height+.017*Math.sin(u*18+t*2)+.013*Math.cos(t*20),(ghost?1.76:long?1.89:1.82)*t-.065+.06*u*u)
    colors.push(...dyes[[1,3,20,22].includes(i/37|0)?1:0].toArray())
   }
   g.setAttribute('color',new Float32BufferAttribute(colors,3))
   g.computeVertexNormals()
   return g
- },[vanBed])
+ },[vanBed,character])
  useEffect(()=>()=>cloth.dispose(),[cloth])
  useFrame((_,dt)=>{
   const r=displacement.current=MathUtils.damp(displacement.current,rest?1:0,5,dt)
@@ -60,7 +66,7 @@ function Quilt({rest,vanBed}){
   <meshStandardMaterial side={DoubleSide} vertexColors roughness={.97}/>
  </mesh>
 }
-function Tent({rest}){
+function Tent({rest,character}){
  return <Touch id="camp" scale={CAMP_SCALE} position={[tent.tx,BEACH.y,tent.tz]} name="해변의 텐트">
   <StaticBatch>
    <mesh position={[0,0,1.5]}>
@@ -83,10 +89,10 @@ function Tent({rest}){
    <Lamp p={[1.35,.236,-1.8]} lit/>
    <Bedding height={.223} z={-.12} color="#7f9583"/>
   </StaticBatch>
-  <Quilt rest={rest}/>
+  <Quilt character={character} rest={rest}/>
  </Touch>
 }
-function Camper({lit,rest}){
+function Camper({lit,rest,character}){
  return <Touch id="camper" scale={CAMP_SCALE} position={[van.tx,BEACH.y,van.tz]} name="바닷가 캠핑카">
   <StaticBatch revision={lit}>
    <Cushion p={[0,.59,0]} s={[2.51,.54,4.24]} c={pine} radius={.16}/>
@@ -114,7 +120,7 @@ function Camper({lit,rest}){
    <B p={[0,.369,-2.18]} s={[2.35,.121,.214]} c={iron}/>
    <Bedding height={.998} z={-.886} color="#bd7254"/>
   </StaticBatch>
-  <Quilt vanBed rest={rest}/>
+  <Quilt character={character} vanBed rest={rest}/>
   {lit&&<pointLight position={[0,1.81,-.97]} intensity={9.6} color="#ffc683" distance={7.8}/>}
  </Touch>
 }
@@ -137,6 +143,6 @@ function Fire({lit}){
   </group><pointLight position={[0,.78,0]} color="#ff983e" distance={6.5} intensity={6.2}/></>}
  </group>
 }
-export default function BeachCamp({action}){
- return <><Tent rest={action?.kind==='camp'&&action.rest}/><Camper rest={action?.kind==='camper'&&action.rest} lit={action?.kind!=='camper'||action.light}/><Fire lit={action?.kind!=='camp'||action.light}/></>
+export default function BeachCamp({action,vehicle,character}){
+ return <><Tent character={character} rest={action?.kind==='camp'&&action.rest}/><group ref={vehicle} position={[van.tx,0,van.tz]}><group position={[-van.tx,0,-van.tz]}><Camper character={character} rest={action?.kind==='camper'&&action.rest} lit={action?.kind!=='camper'||action.light}/></group></group><Fire lit={action?.kind!=='camp'||action.light}/></>
 }
