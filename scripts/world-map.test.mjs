@@ -36,12 +36,13 @@ test('storybook directory preserves accessible destinations on all floors',async
   }
   if(floor===4){
    assert.match(html,/과자 공장 비밀 창고 단서/)
-   for(const name of ['북카페','La Jolie Boutique','Maison de Terre','Bonbon &amp; Co.','동네 빵집','THE LEAKY CAULDRON'])assert.ok(html.includes(name),name)
+   assert.doesNotMatch(html,/La Jolie Boutique|Maison de Terre|동네 빵집|gift-shop|pottery|bakery/)
+   for(const name of ['북카페','Bonbon &amp; Co.','THE LEAKY CAULDRON'])assert.ok(html.includes(name),name)
    assert.doesNotMatch(html,/<g data-map-fixture="[^"]+"[^>]*><\/g>/,'every shop fixture has a visible map symbol')
   }
  }
  assert.equal(floorForZone('별빛 테라스'),2)
  assert.equal(floorForZone('숲 온천'),3)
- assert.equal(floorForZone('Maison de Terre'),4)
+ assert.equal(floorForZone('Bonbon & Co.'),4)
  assert.equal(floorForZone('BOOk 2층 프라이빗 라운지'),4)
 })

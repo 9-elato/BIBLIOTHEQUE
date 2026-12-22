@@ -13,7 +13,7 @@ test('station to tavern entrance is exactly three times the former distance; rai
  const inn=ALLEY_SHOPS.find(s=>s.kind==='pub'),distance=Math.hypot(inn.x-STATION.x,inn.z-inn.d/2-STATION.z)
  assert.ok(Math.abs(distance/ALLEY_ORIGINAL_DISTANCE-3)<1e-10)
  assert.ok(ALLEY_APPROACH[1]-ALLEY_APPROACH[0]>=5)
- for(const s of ALLEY_INTERIORS){assert.ok(s.height>({pub:3.8,gifts:5,pottery:5.4,candy:18,bakery:5.2})[s.kind]);const shell=interiorShell(s),ceiling=shell.find(p=>p.role==='ceiling');assert.ok(Math.abs(ceiling.p[1]-ceiling.s[1]/2-s.height)<1e-9);for(const wall of shell.filter(p=>p.role==='wall'))assert.ok(wall.p[1]+wall.s[1]/2<=s.height+.001)}
+ for(const s of ALLEY_INTERIORS){assert.ok(s.height>({pub:3.8,candy:18})[s.kind]);const shell=interiorShell(s),ceiling=shell.find(p=>p.role==='ceiling');assert.ok(Math.abs(ceiling.p[1]-ceiling.s[1]/2-s.height)<1e-9);for(const wall of shell.filter(p=>p.role==='wall'))assert.ok(wall.p[1]+wall.s[1]/2<=s.height+.001)}
 })
 test('all three vehicles can leave their bay, travel the long connector and brake before the inn',()=>{
  for(const character of ['fox','rabbit','labrador']){

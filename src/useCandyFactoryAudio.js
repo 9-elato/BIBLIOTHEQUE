@@ -121,7 +121,10 @@ export default function useCandyFactoryAudio(position,zone,time,weather){
    if(!last||!context||context.state!=='running')return
    const {tone,rustle}=bus(last).fx
    if(e.detail==='chime'){for(const k of [1,2.01,2.98])tone(247*k,4/k,.09/k)}
-   else if(e.detail.startsWith('vane')){tone(53,2,.13);rustle(134,1.6,.18)}
+   else if(e.detail.startsWith('vane')){
+    for(let i=0;i<9;i++)tone(64,.48,.14,'sine',i*1.12)
+    tone(37,5,.23,'triangle',2.1);rustle(134,4.9,.18)
+   }
    else if(e.detail==='ribbon')rustle(1700,.89,.11)
    else{tone(756,.44,.055);tone(1134,.65,.03,'sine',.12)}
   }

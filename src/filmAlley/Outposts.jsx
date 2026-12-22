@@ -1,7 +1,7 @@
-import React,{useMemo,useRef} from 'react'
+import React,{useMemo,useRef,useEffect} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
-import {Box,Tube,Ball,Lit,Sign,Strut,Glass,Ring,Mist,StaticBatch,sides,pi,repeat,brass,hotspot} from './Kit.jsx'
+import {Box,Tube,Ball,Staff,Lantern,Lit,Sign,Strut,Glass,Ring,Mist,StaticBatch,sides,pi,repeat,brass,hotspot} from './Kit.jsx'
 import {watchTrees,stones,sand,beacons,crags,sandFloor} from './terrain.js'
 import {useFilm} from './useFilm.js'
 
@@ -65,12 +65,28 @@ function Marker({i}){
   {repeat(3,k=><Box key={k} p={[0,.91-k*.13,.212]} s={[.7-k*.1,.04,.05]} c="#433e54"/>)}
  </group>
 }
+function Lamplighter({open,lit}){
+ const walk=useRef()
+ useFrame(({clock})=>{
+  const t=clock.elapsedTime*.65
+  walk.current.position.x=-1.89+Math.sin(t)*.91
+  walk.current.position.z=14.4+.47*Math.cos(t)
+  walk.current.rotation.y=.42+Math.cos(t)*.56
+ })
+ const color=lit?'#ffcd73':'#83deff'
+ return <group name="vesper-lamplighter" ref={walk} position={[-1.89,0,14.4]} onClick={hotspot(open,'vesper:keeper')}>
+  <Staff role="keeper" p={[0,0,0]} open uniform="#433763" tool={<group rotation={[1.43,0,0]}>
+   <Ring r={.115} t={.019}/><Lantern p={[0,-.38,0]} scale={.51} c={color}/>
+  </group>}/>
+  <pointLight position={[.42,1.13,.79]} intensity={6} distance={5} color={color}/>
+ </group>
+}
 export function Cemetery({open}){
  const m=useFilm().memories
  const bell=useRef()
  useFrame(({clock})=>{if(bell.current)bell.current.rotation.z=Math.sin(clock.elapsedTime*(m.chime?2.6:.89))*(m.chime?.32:.03)})
  return <group name="moon-cemetery">
-  <Sky night/>
+  <Sky night/><Lamplighter open={open} lit={m.chime}/>
   <StaticBatch>
    <Box p={[0,-.19,0]} s={[65,.36,76]} c="#30364b" finish="plaster"/>
    {repeat(31,i=><Box key={i} p={[Math.sin(i*.46)*1.43,0,23-i*1.34]} s={[2.77,.037,1.23]} c={i%3?'#444860':'#4f5170'} rot={[0,.18*Math.cos(i*.51),0]} finish="plaster"/>)}
@@ -128,29 +144,95 @@ function Sand(){
  React.useEffect(()=>()=>geometry.dispose(),[geometry])
  return <mesh name="wind-shaped-dunes" geometry={geometry} receiveShadow castShadow><meshStandardMaterial vertexColors roughness={.99}/></mesh>
 }
-function Beacon({x,z,i,open,lit,all}){
- const flag=useRef(),wave=useRef()
- useFrame(({clock})=>{
-  const t=clock.elapsedTime
-  flag.current.rotation.y=.23*Math.sin(t*3+i)
-  const v=t*.42%1
-  wave.current.scale.setScalar(1+v*(all?10:3))
-  wave.current.material.opacity=lit?.85*(1-v):0
+function Thumper({x,z,i,open,lit,signal}){
+ const piston=useRef(),wave=useRef()
+ useFrame(()=>{
+  const active=signal.current.index===i,beat=active?(signal.current.age%1.12)/1.12:0
+  piston.current.position.y=active?.74*Math.min(1,beat*1.5,(1-beat)*6):0
+  wave.current.visible=active
+  wave.current.scale.setScalar(.58+beat*4.8)
+  wave.current.material.opacity=.88*(1-beat)
  })
- return <group position={[x,sandFloor(x,z),z]} onClick={hotspot(open,'sirocco:vane'+i)}>
-  <Tube p={[0,2.95,0]} h={9} r={.128} top={.058} c="#413026" metal={.51}/>
-  <Tube p={[0,.36,0]} h={1.84} r={.67} top={.39} c="#655042" metal={.55}/>
-  <Lit p={[0,1.34,0]} s={[.34,.21,.34]} c={lit?'#89e1de':'#ffd48d'} power={1.6}/>
-  <group ref={flag} position={[0,6.91,0]}>
-   {repeat(9,j=><Box key={j} s={[.44,1.34-j*.088,.04]} p={[.18+j*.39,-.52+.096*Math.sin(j),.16*Math.cos(j)]} c={j===2?'#e7bc70':lit?'#21746f':'#ac361b'} finish="fabric"/>)}
+ const dx=(sandFloor(x+.5,z)-sandFloor(x-.5,z)),dz=sandFloor(x,z+.5)-sandFloor(x,z-.5)
+ return <group name={'thumper-'+i} position={[x,sandFloor(x,z),z]} onClick={hotspot(open,'sirocco:vane'+i)}>
+  <StaticBatch>
+   <Tube p={[0,.18,0]} h={1.49} r={.055} top={.32} c="#312832" metal={.56}/>
+   <Tube p={[0,1.37,0]} h={2.13} r={.105} c="#a7967d" metal={.69}/>
+   {repeat(6,j=><group key={j} rotation={[0,j*pi/3,0]}>
+    <Strut a={[0,.73,.16]} b={[0,-.36,.72]} r={.066} c="#342924"/>
+    <Box p={[0,2.21,.167]} s={[.135,.59,.14]} c="#362821"/>
+   </group>)}
+   {[.38,.47,1.87,2.51].map(h=><Tube key={h} p={[0,h,0]} r={.32} h={.091} c="#211c19" metal={.51}/>)}
+   <Lit p={[0,2.59,0]} s={[.14,.126,.14]} c={lit?'#66ffdc':'#ffd48d'} power={2.5}/>
+  </StaticBatch>
+  <group ref={piston}>
+   <Tube p={[0,.76,0]} h={.49} r={.37} top={.255} c="#413330" metal={.58}/>
+   {repeat(4,j=><Tube key={j} p={[0,.61+j*.092,0]} r={.38-j*.021} h={.035} c={brass}/>)}
   </group>
-  <mesh ref={wave} position={[0,.89,0]} rotation={[-pi/2,0,0]} userData={{noCameraCollision:true}}>
-   <ringGeometry args={[.981,1,80]}/><meshBasicMaterial color="#fff0c2" transparent depthWrite={false} side={THREE.DoubleSide}/>
-  </mesh>
+  <group position={[0,.079,0]} rotation={[-Math.atan(dz),0,Math.atan(dx)]}>
+   <mesh ref={wave} rotation={[-pi/2,0,0]} userData={{noCameraCollision:true}}>
+    <ringGeometry args={[.952,1,72]}/><meshBasicMaterial color="#ffda95" transparent depthWrite={false} side={THREE.DoubleSide}/>
+   </mesh>
+  </group>
+ </group>
+}
+
+function Sandworm({signal,all}){
+ const root=useRef(),neck=useRef(),jaws=useRef(),dust=useRef()
+ useEffect(()=>{
+  const summon=e=>{
+   const index=beacons.findIndex((_,i)=>e.detail==='vane'+i)
+   if(index>=0)signal.current={index,age:0}
+  }
+  window.addEventListener('film-cue',summon)
+  return()=>window.removeEventListener('film-cue',summon)
+ },[signal])
+ useFrame(({camera},dt)=>{
+  const run=signal.current
+  if(run.index<0)return
+  if(run.age===0){
+   // Surface in the player's line of sight even when approaching from the far side of a dune.
+   const [x,z]=beacons[run.index],dir=camera.getWorldDirection(new THREE.Vector3())
+   const yaw=Math.atan2(dir.x,dir.z),xx=x+Math.sin(yaw)*15,zz=z+Math.cos(yaw)*15
+   root.current.position.set(xx,sandFloor(xx,zz),zz)
+   root.current.rotation.y=yaw+pi
+   root.current.visible=true
+  }
+  const t=run.age+=Math.min(.14,dt),rise=THREE.MathUtils.smoothstep(t,1.64,4.38)*(1-THREE.MathUtils.smoothstep(t,7.4,10.5))
+  const size=all?1.23:1
+  neck.current.scale.setScalar(size)
+  neck.current.position.y=(-5.7+rise*(12.1+.48*Math.sin(3*t)))*size
+  neck.current.rotation.z=.18*Math.sin(t*1.66)
+  neck.current.rotation.x=-.23*Math.sin(t*.66+.44)
+  jaws.current.rotation.x=.31-.23*rise+.15*Math.sin(t*2)
+  dust.current.scale.setScalar(.1+Math.sin(t*pi/11)*1.4)
+  if(t>10.98){run.index=-1;root.current.visible=false}
+ },-1)
+ return <group ref={root} visible={false} name="dune-burrower" userData={{noCameraCollision:true}}>
+  <group ref={neck}>
+   <StaticBatch>
+    {repeat(15,i=><group key={i} position={[0,-i*1.21-.84,-2.3*Math.sin(i*.21)]} rotation={[.33*Math.cos(i*.21),0,0]}>
+     <Tube h={1.72} r={3.36-.047*i} top={3.11-.046*i} c={i%2?'#91563a':'#804629'}/>
+     <Ring r={3.23-.046*i} t={.207} rot={[pi/2,0,0]} c="#be8050"/>
+    </group>)}
+   </StaticBatch>
+   <group ref={jaws} position={[0,.59,.87]}>
+    <StaticBatch>
+     <Ball s={[3.47,3.39,2.06]} c="#582b1e"/>
+     <Ball p={[0,0,1.34]} s={[3.13,3.14,.91]} c="#231213"/>
+     {repeat(4,i=><Ring key={i} p={[0,0,1.59+.18*i]} r={3.21-.53*i} t={.26-i*.041} c={['#a56c47','#683224','#502115','#421c18'][i]}/>)}
+     {repeat(72,i=><group key={i} rotation={[0,0,2*pi*i/72]}>
+      <Strut a={[0,3.06,1.89]} b={[.16,1.78+.51*Math.sin(i*7.12),2.86]} c="#e1b177" r={.157} tip={.014}/>
+      <Strut a={[0,1.99,2.1]} b={[-.07,1.03+.18*Math.sin(i*3),2.37]} c="#bc8458" r={.084} tip={.012}/>
+     </group>)}
+    </StaticBatch>
+   </group>
+  </group>
+  <group ref={dust}><Mist p={[0,-1,0]} width={11} depth={8} count={34} rise={5} speed={.61} size={6.33} color="#ffd398" opacity={.56}/></group>
  </group>
 }
 export function Dunes({open}){
- const m=useFilm().memories
+ const m=useFilm().memories,signal=useRef({index:-1,age:0})
  return <group name="sirocco-dunes">
   <Sky/><Sand/>
   <StaticBatch>
@@ -161,7 +243,8 @@ export function Dunes({open}){
     </mesh>)}
    </group>)}
   </StaticBatch>
-  {beacons.map(([x,z],i)=><Beacon key={i} x={x} z={z} i={i} open={open} lit={m['vane'+i]} all={m.vane0&&m.vane1&&m.vane2}/>)}
+  <Sandworm signal={signal} all={m.vane0&&m.vane1&&m.vane2}/>
+  {beacons.map(([x,z],i)=><Thumper signal={signal} key={i} x={x} z={z} i={i} open={open} lit={m['vane'+i]}/>)}
   <Mist p={[0,1,0]} width={92} depth={113} count={34} size={10} wind={24} opacity={.18} color="#ffdb9e" speed={.13} rise={2.5}/>
  </group>
 }

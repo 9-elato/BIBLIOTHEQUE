@@ -64,9 +64,9 @@ export function Entry({z,width,ink,frame=brass}){
 export function Glass({p,s,c='#e6faff',opacity=.16}){
  return <mesh position={p} userData={{noCameraCollision:true}}><boxGeometry args={s}/><meshStandardMaterial color={c} transparent opacity={opacity} depthWrite={false} roughness={.18}/></mesh>
 }
-export function Staff({role,p,open,onClick,turn=0,uniform,tool,focus}){
+export function Staff({role,p,open,onClick,turn=0,uniform,tool,focus,confectioner=false}){
  const root=useRef(),head=useRef(),arm=useRef(),left=useRef()
- const chef=role==='chef',stir=role==='stir',guest=role==='guest',host=role==='host'
+ const chef=role==='chef',stir=role==='stir',guest=role==='guest',wonka=role==='wonka',host=role==='host'||wonka
  const coat=uniform||(chef?'#ffefd9':stir?'#7a4060':guest?'#a7774c':'#253851'),hat=chef||stir
  useFrame(({clock})=>{
   const t=clock.elapsedTime*(open?1:.34)
@@ -78,6 +78,7 @@ export function Staff({role,p,open,onClick,turn=0,uniform,tool,focus}){
   arm.current.rotation.z=stir&&open?Math.sin(3*t)*.48:chef&&open?.29*Math.sin(1.5*t):-.24
   left.current.rotation.x=host&&open?-1.44+.33*Math.sin(t*2):-.82+.18*Math.cos(t)
   if(stir&&open)arm.current.rotation.x=-1.18+.3*Math.cos(3*t)
+  if(wonka){arm.current.rotation.x=-.46;arm.current.rotation.z=.34}
   if(role==='gardener')arm.current.rotation.x=-1.67+.44*Math.cos(t*1.3)
   if(role==='wrapper'){
    arm.current.rotation.x=left.current.rotation.x=-1.34+.18*Math.cos(t*3.6)
@@ -100,11 +101,18 @@ export function Staff({role,p,open,onClick,turn=0,uniform,tool,focus}){
    }
   }
  })
- return <group name={'alley-actor-'+role} ref={root} position={p} onClick={onClick} userData={{noBatch:true}}>
+ return <group name={'alley-actor-'+role} ref={root} position={p} scale={confectioner?.709:1} onClick={onClick} userData={{noBatch:true}}>
   <StaticBatch>
    <Tube p={[0,.77,0]} r={.45} top={.3} h={1.05} c={coat}/>
    <Tube p={[0,.78,0]} r={.405} h={.17} c={hat?'#a8454d':'#b98b5d'}/>
    {sides.map(a=><group key={a}><Ball p={[a*.18,.16,.035]} s={[.15,.16,.24]} c="#342329"/><Box p={[a*.088,1.18,.31]} s={[.12,.38,.04]} c={host?'#e9c7a2':'#fff4e3'} rot={[0,0,-a*.54]}/></group>)}
+   {wonka&&<>
+    <Tube p={[0,1.25,0]} r={.38} h={.24} c="#241523"/>
+    <Box p={[0,.87,.392]} s={[.25,.89,.062]} c="#261923"/>
+    <Ring p={[0,1.17,.43]} r={.072} t={.022} c={brass}/>
+    {repeat(4,i=><Ball key={i} p={[0,.61+.115*i,.43]} s={[.028,.028,.028]} c={brass}/>)}
+   </>}
+   {confectioner&&<><Tube p={[0,.77,0]} r={.413} h={.16} c="#ffc660"/><Ball p={[0,.77,.402]} s={[.11,.112,.06]} c={coat}/></>}
    {stir&&<Box p={[0,.71,.395]} s={[.5,.76,.045]} c="#ecc68a"/>}
   </StaticBatch>
   <group ref={head} position={[0,1.63,0]}>
@@ -112,10 +120,22 @@ export function Staff({role,p,open,onClick,turn=0,uniform,tool,focus}){
    {guest?<Ball p={[0,-.09,.35]} s={[.29,.2,.21]} c="#ebbe80"/>:<><Ball p={[0,.14,-.075]} s={[.49,.41,.46]} c={chef?'#9a4f35':'#332028'}/><Ball p={[.18,.28,.33]} s={[.29,.14,.12]} c={chef?'#9a4f35':'#332028'}/></>}
    {sides.map(a=><group key={a}><Ball p={[a*.45,guest?.23:0,0]} s={[.1,.13,.11]} c={guest?'#815135':'#d79373'}/><Ball p={[a*.178,.01,.419]} s={[.038,.055,.029]} c="#241821"/></group>)}
    <Ball p={[0,-.098,guest?.545:.429]} s={[.064,.044,.042]} c={guest?'#342429':'#cc825c'}/>
-   {hat?<><Tube p={[0,.42,0]} r={.42} h={.28} c="#fff3e5"/>{repeat(6,i=><Ball key={i} p={[Math.sin(i*pi/3)*.28,.61,Math.cos(i*pi/3)*.28]} s={[.24,chef?.31:.16,.24]} c="#fff4dd"/>)}</>:guest?<Box p={[0,.45,0]} s={[.53,.12,.35]} c="#ebe6da"/>:<><Ball p={[0,.5,-.19]} s={[.22,.22,.22]} c="#392832"/><Strut a={[-.42,.35,-.21]} b={[.36,.57,-.21]} r={.03} c={brass}/></>}
+   {wonka?<group>
+    {sides.map(a=><Ball key={a} p={[a*.41,-.072,-.02]} s={[.146,.438,.366]} c="#24191c"/>)}
+    <Tube p={[0,.35,0]} h={.057} r={.672} c="#171316"/>
+    <Tube p={[0,.75,0]} r={.437} top={.492} h={.78} c="#19141a"/>
+    <Tube p={[0,.48,0]} r={.457} top={.464} h={.156} c="#7d2639"/>
+   </group>:confectioner?<group>
+    <Tube p={[0,.39,0]} r={.52} top={.39} h={.21} c={coat}/>
+    <Ball p={[0,.49,0]} s={[.41,.17,.41]} c={coat}/>
+    <Tube p={[0,.32,0]} r={.53} h={.058} c="#ffe4ae"/>
+    <Ball p={[0,.692,0]} s={[.115,.115,.115]} c="#f5af38"/>
+    {sides.map(a=><Ball key={a} p={[a*.148,.746,0]} s={[.116,.125,.1]} c="#b0d232"/>)}
+   </group>:hat?<><Tube p={[0,.42,0]} r={.42} h={.28} c="#fff3e5"/>{repeat(6,i=><Ball key={i} p={[Math.sin(i*pi/3)*.28,.61,Math.cos(i*pi/3)*.28]} s={[.24,chef?.31:.16,.24]} c="#fff4dd"/>)}</>:guest?<Box p={[0,.45,0]} s={[.53,.12,.35]} c="#ebe6da"/>:<><Ball p={[0,.5,-.19]} s={[.22,.22,.22]} c="#392832"/><Strut a={[-.42,.35,-.21]} b={[.36,.57,-.21]} r={.03} c={brass}/></>}
   </group>
   {sides.map(a=><group ref={a===1?arm:left} key={a} position={[a*.34,1.24,0]}>
-   <Tube p={[0,-.25,0]} r={.155} h={.54} c={coat}/><Ball p={[0,-.59,0]} s={[.135,.15,.14]} c={guest?'#b7804d':'#d69a70'}/>
+   <Tube p={[0,-.25,0]} r={.155} h={.54} c={coat}/><Ball p={[0,-.59,0]} s={[.135,.15,.14]} c={wonka?'#381b3f':guest?'#b7804d':'#d69a70'}/>
+   {a===1&&wonka&&<><Strut a={[0,-.59,0]} b={[-.23,-1.29,.29]} r={.032} c="#31202b"/><Ball p={[0,-.51,0]} s={[.09,.1,.09]} c={brass}/></>}
    {a===1&&tool&&<group position={[0,-.64,0]}>{tool}</group>}
    {a===1&&stir&&<Strut a={[0,-.66,-.24]} b={[0,-.57,.48]} r={.034} c="#976037"/>}
    {a===1&&chef&&<Tube p={[0,-.66,0]} r={.13} top={.03} h={.48} rot={[1.35,0,0]} c="#f6d7b4"/>}

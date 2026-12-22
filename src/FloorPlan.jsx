@@ -56,7 +56,7 @@ function labelSize(room,floor){
  if(room.id==='terrace')return 1.06
  if(room.id==='jetty')return 2.1
  if(room.id==='station')return 2.08
- if(floor===4)return room.id==='gift-shop'?.65:room.id==='pottery'?.72:room.id==='candy-shop'?.84:room.id==='leaky-cauldron'?1.05:.95
+ if(floor===4)return room.id==='candy-shop'?.84:room.id==='leaky-cauldron'?1.05:.95
  if(floor===0)return room.name==='향과 차의 방'?1.8:['북쪽 복도','현관'].includes(room.name)?2.15:2.7
  if(floor===1)return ['mezzanine','grandStair','paintings'].includes(room.id)?.85:1.25
  if(floor===5)return room.id==='belvedere'?.92:1.3

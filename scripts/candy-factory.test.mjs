@@ -8,8 +8,9 @@ import {mountBookcase,THREE} from './bookcase-harness.mjs'
 import {ALLEY_INTERIORS,ALLEY_SHOPS,shopPoint,alleyPortalTransition,nearbyCandyStation} from '../src/villageLayout.js'
 import {FACTORY_STATIONS,FACTORY_SOLIDS,FACTORY_RETURN,SECRET_GATE,secretGateBlocks} from '../src/candyFactoryLayout.js'
 import {candyFactoryAccess,emptyCandyProgress,normalizeCandyProgress,packCandyBox,collectMagicCandy,readCandyProgress,saveCandyProgress} from '../src/candyFactoryState.js'
-import {CHOCOLATE_RIVER,chocolateCenter,candyBridgeLift} from '../src/alleyInteriorLayout.js'
+import {CHOCOLATE_RIVER,chocolateCenter,candyBridgeLift,bridgeArch} from '../src/alleyInteriorLayout.js'
 import {canVisitStore,checkedCandyProgress,designCandy,findSouvenir,factoryStock,mergeCandyProgress} from '../src/candyFactoryState.js'
+import {cruisePoint,cruisePose,cruiseSpeed,VOYAGE_LENGTH} from '../src/chocolateVoyage.js'
 import {movePlayer,walkHeight} from '../src/navigation.js'
 import {findClickPath,clearClickSegment} from '../src/clickNavigation.js'
 const room=ALLEY_INTERIORS.find(s=>s.kind==='candy'),outer=ALLEY_SHOPS.find(s=>s.kind==='candy'),world={end:45,entranceOpen:true,gateReady:true}
@@ -33,6 +34,42 @@ test('all factory stations have walkable routes; the ticket door blocks both dir
  // Front/back walls meet the exterior wall; no route skirts the locked gate.
  for(const z of [-16,-32])for(const x of [-25.7,-24,-18,-12]){const p=point(x,z);assert.equal(walkHeight(p.x,p.z,0,world),null)}
  candyFactoryAccess.secret=false
+})
+test('the chocolate launch completes a closed route under all three bridges in both directions',()=>{
+ const dock=FACTORY_STATIONS.find(p=>p.id==='cruise')
+ const first=cruisePoint(0),last=cruisePoint(VOYAGE_LENGTH)
+ assert.ok(Math.hypot(first.x-last.x,first.z-last.z)<1e-8)
+ assert.ok(Math.abs(first.x-dock.x)<1e-8)
+ const {level,width,crossings,bridgeHalfWidth}=CHOCOLATE_RIVER
+ const passed=new Set()
+ for(let distance=0;distance<VOYAGE_LENGTH;distance+=.035){
+  const {x,z,heading}=cruisePose(distance),sin=Math.sin(heading),cos=Math.cos(heading)
+  const next=cruisePoint(distance+.035)
+  assert.ok(cruiseSpeed(distance)>0&&cruiseSpeed(distance)<=3.17)
+  if(x< -17.5||x>20.5)assert.ok(cruiseSpeed(distance)<1.5)
+  assert.ok(Math.hypot(next.x-x,next.z-z)<.042,'continuous loop, including both turns')
+  for(const cx of crossings){
+   if(Math.abs(x-cx)<.025)passed.add(cx+':'+Math.sign(sin))
+  }
+  // Check the bow, stern, strakes and both paddle wheels in the rotating boat frame.
+  for(const side of [-1,1])for(let i=-10;i<=10;i++){
+   const u=i/10,along=u*2.28,beam=side*(i>0&&i<6?1.22:1-.96*Math.abs(u)**2.2)
+   const px=x+beam*cos+along*sin,pz=z-beam*sin+along*cos
+   assert.ok(px> -20.45&&px<23.44,'clear of plunge pool and waterwheel')
+   assert.ok(Math.abs(pz-chocolateCenter(px))<width/2-1.95,'clear of banks')
+   if(Math.abs(px-dock.x)<2.55)assert.ok(pz<3.64,'clear of the landing')
+   if(crossings.some(cx=>Math.abs(px-cx)<bridgeHalfWidth+.25)){
+    assert.ok(bridgeArch(pz)-.236-level>2.94,'clearance for the boat, rider and chase camera')
+   }
+  }
+ }
+ assert.equal(passed.size,6)
+ for(const cx of crossings){
+  assert.ok(candyBridgeLift(cx,0)>2)
+  for(let z=-6.9;z<=6.9;z+=.08){
+   assert.ok(Math.abs(candyBridgeLift(cx,z)-candyBridgeLift(cx,z+.08))<.065,'smooth deck height')
+  }
+ }
 })
 test('the packing-room return doorway connects to the existing shop without a transfer loop',()=>{
  const a=point(FACTORY_RETURN.x-.05,FACTORY_RETURN.z),b=point(FACTORY_RETURN.x+.05,FACTORY_RETURN.z),arrival=alleyPortalTransition(a,b)

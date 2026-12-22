@@ -2,11 +2,11 @@ import {alleyZ} from '../alleyPlacement.js'
 
 // Room centres are independent of the street. Existing street and factory IDs stay stable.
 export const films=[
- {id:'bonbon',name:'Bonbon & Co.',film:'찰리와 초콜릿 공장',ink:'#f5cf83',paper:'#4d2823',mark:'candy',shop:'candy-shop',hours:['morning','noon','evening'],hint:'동네 빵집 앞 사탕 간판 아래 작은 문으로 들어가세요.'},
+ {id:'bonbon',name:'Bonbon & Co.',film:'찰리와 초콜릿 공장',ink:'#f5cf83',paper:'#4d2823',mark:'candy',shop:'candy-shop',hours:['morning','noon','evening'],hint:'북카페 맞은편 사탕 간판 아래 작은 문으로 들어가세요.'},
  {id:'akari',name:'아카리 온천',film:'센과 치히로의 행방불명',ink:'#942f21',paper:'#ffe5bc',mark:'lantern',hours:['noon','evening','night'],hint:'붉은 등롱 아래 천을 지나 왼편 계단을 찾아보세요.',cx:620,w:20,d:26,gate:[-13,126],turn:Math.PI/2},
- {id:'mendls',name:'Mendl’s',film:'그랜드 부다페스트 호텔',ink:'#943c5b',paper:'#fce0e1',mark:'cake',hours:['morning','noon'],hint:'온천 맞은편 줄무늬 차양 아래로 들어가세요.',cx:790,w:16,d:19,gate:[-3,126],turn:-Math.PI/2},
+ {id:'mendls',name:'Mendl’s',film:'그랜드 부다페스트 호텔',ink:'#943c5b',paper:'#fce0e1',mark:'cake',hours:['morning','noon'],hint:'온천 맞은편 분홍색 호텔의 중앙 현관으로 들어가세요.',cx:790,w:22,d:26,gate:[-3,126],turn:-Math.PI/2},
  {id:'vesper',name:'달그늘 묘원',film:'유령신부',ink:'#dcdaf9',paper:'#2e294a',mark:'moon',secret:true,hint:'거리 끝에서 푸른 불씨가 떠 있는 철문을 지나세요.',cx:1000,w:42,d:54,gate:[-17,150],turn:Math.PI},
- {id:'sirocco',name:'바람의 분지',film:'듄',ink:'#6b301a',paper:'#f7cd90',mark:'sun',secret:true,hint:'거리 끝에서 바람에 흔들리는 황토색 천을 따라가세요.',cx:1250,w:106,d:126,gate:[1,150],turn:Math.PI}
+ {id:'sirocco',name:'바람의 분지',film:'듄',ink:'#6b301a',paper:'#f7cd90',mark:'sun',secret:true,hint:'거리 끝에서 모래빛 문을 지나 덤퍼의 진동을 따라가세요.',cx:1250,w:106,d:126,gate:[1,150],turn:Math.PI}
 ]
 export const byFilm=Object.fromEntries(films.map(f=>[f.id,f]))
 export const filmZone=zone=>films.find(f=>f.name===zone)

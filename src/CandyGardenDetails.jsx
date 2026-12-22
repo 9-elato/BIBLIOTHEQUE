@@ -29,12 +29,13 @@ export function CandyTree({item:{x,z,fruit}}){
 export function SugarBed({bed:{x,z,rx,rz},focus,seed}){
  const sway=useMotion((g,t)=>{
   const near=Math.hypot(x-focus.current.x,z-focus.current.z)<4.25
-  g.rotation.y=.039*Math.sin(t*1.3+x)
+  g.position.y=.42;g.rotation.y=.039*Math.sin(t*1.3+x)
   g.scale.y=1+Math.sin(t*1.43+z)*.044+(near?.16:0)
  })
  return <group position={[x,0,z]}>
   <StaticBatch>
-   <Ball p={[0,-.18,0]} s={[rx,.37,rz]} c={seed===1?'#79b991':'#93c589'}/>
+   <Ball p={[0,-.18,0]} s={[rx,.67,rz]} c="#6e9b31"/>
+   {repeat(5,i=><Ball key={i} p={[Math.sin(i*4)*rx*.46,.09,Math.cos(i*4)*rz*.44]} s={[rx*.51,.54+.29*Math.cos(i*5),rz*.48]} c={i%2?'#77a328':'#669129'}/>)}
    {repeat(18,i=><group key={i} rotation={[0,i*pi/9,0]}>
     <Tube p={[0,.17,Math.min(rx,rz)]} r={.26+i%3*.064} h={.4+i%4*.12} rot={[.26,.2,.21]} c={i%3?'#fff2d7':'#ffc1cb'}/>
    </group>)}

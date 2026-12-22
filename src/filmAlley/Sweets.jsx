@@ -29,56 +29,118 @@ export function Cake({p,flavour=0,scale=1}){
   <Ball p={[0,flavour===1?.72:.99,0]} s={[.086,.095,.086]} c="#ad3444"/>
  </group>
 }
+const walnut='#50262a',peach='#efafa2',carpet='#951f37'
+function Balcony({p,width,turn=0}){
+ return <group position={p} rotation={[0,turn,0]}>
+  <Box p={[0,-.27,-1.11]} s={[width,.55,2.24]} c={ivory}/>
+  <Box p={[0,-.12,.041]} s={[width,.08,.14]} c={brass}/>
+  <Box p={[0,-.51,.033]} s={[width,.078,.11]} c={walnut}/>
+  {[.085,1.01,1.19].map(y=><Box key={y} p={[0,y,0]} s={[width,.084,.117]} c={walnut}/>)}
+  {repeat(Math.floor(width/.24),i=><Tube key={i} p={[.12-width/2+i*.24,.6,0]} r={i%6?.036:.073} h={1.22} c={walnut}/>)}
+ </group>
+}
+function Chandelier({z,y,on}){
+ return <group position={[0,y,z]} name="hotel-chandelier">
+  <Tube p={[0,(16-y)/2,0]} r={.072} h={16-y} c={walnut}/>
+  {repeat(5,i=><Ball key={i} p={[0,i*.39,0]} s={[.14,.24,.14]} c={brass}/>)}
+  {[1.68,1.08,.54].map((r,j)=><group key={r} position={[0,-.63*j,0]}>
+   <Ring r={r} t={.074} c={walnut} rot={[pi/2,0,0]}/>
+   <Ring p={[0,.12,0]} r={r} t={.03} c={brass} rot={[pi/2,0,0]}/>
+   {repeat(18-j*5,i=><group key={i} rotation={[0,2*pi*i/(18-j*5),0]}>
+    <Strut a={[0,j*.63+1.41,0]} b={[0,0,r]} r={.027} c={brass}/>
+    <Tube p={[0,-.085,r]} r={.092} h={.22} c={walnut}/>
+    <Lit p={[0,-.273,r]} s={[.118,.146,.118]} c="#ffdfad" power={on?1.65:.4}/>
+   </group>)}
+  </group>)}
+ </group>
+}
+function Atrium({on}){
+ return <group name="grand-budapest-atrium">
+  <Entry width={22} z={13} ink={plum}/>
+  <Box p={[0,11.93,13]} s={[22,8.16,.24]} c={peach}/>
+  <Box p={[0,16.1,0]} s={[22,.26,26]} c={ivory} finish="plaster"/>
+  <Box p={[0,-.117,0]} s={[22,.22,26]} c="#e4b297" finish="plaster"/>
+  <Box p={[0,8,-13]} s={[22,16,.2]} c={peach} finish="plaster"/>
+  <Box p={[0,.008,1.32]} s={[13.31,.031,22.98]} c={carpet} finish="fabric"/>
+  {sides.map(a=><group key={a}>
+   {[6.15,6.44,2.66].map(x=><Box key={x} p={[a*x,.027,1.32]} s={[.069,.009,22.92]} c="#e2a15e"/>)}
+   {repeat(9,i=><Box key={i} p={[a*2.26,.029,11.6-i*2.42]} s={[.285,.011,.285]} rot={[0,pi/4,0]} c={brass}/>)}
+   <Box p={[a*11,8,0]} s={[.24,16,26]} c={peach} finish="plaster"/>
+   {repeat(5,i=><group key={i} position={[a*10.71,0,10-i*5]} rotation={[0,-a*pi/2,0]}>
+    <Box p={[0,2.39,0]} s={[4.87,4.79,.235]} c="#aa6852" finish="plaster"/>
+    <Box p={[0,2.26,.14]} s={[3.88,4.36,.12]} c={walnut}/>
+    {repeat(3,j=><Box key={j} p={[(j-1)*1.22,2.41,.22]} s={[1.13,3.55,.095]} c="#c58c78" glow={on?'#ffd29d':'#5b3438'}/>)}
+    {[7.32,12.12].map(y=><group key={y}>
+     <Box p={[0,y,0]} s={[2.24,3.61,.242]} c={ivory}/>
+     <Box p={[0,y,.116]} s={[1.98,3.37,.135]} c={walnut}/>
+     <Box p={[0,y+.43,.196]} s={[1.6,2.23,.048]} c="#e39589"/>
+    </group>)}
+   </group>)}
+   {[5.16,9.96].map(y=><Balcony key={y} p={[a*8.68,y,0]} width={26} turn={-a*pi/2}/>)}
+   {[-8,0,8].map(z=><group key={z} position={[a*7.59,0,z]}>
+    <Box p={[0,8,0]} s={[1.03,16,1.05]} c={ivory} finish="plaster"/>
+    <Box p={[0,2.35,0]} s={[1.22,4.7,1.21]} c="#b47453" finish="plaster"/>
+    {[.22,4.68,9.6,15.56].map(y=><group key={y}>
+     <Box p={[0,y,0]} s={[1.38,.245,1.37]} c={walnut}/>
+     <Box p={[0,y+.176,0]} s={[1.44,.09,1.41]} c={brass}/>
+    </group>)}
+    <Lit p={[-a*.642,3.44,0]} s={[.216,.37,.24]} c="#ffdf9d" power={on?1:.26}/>
+    <Box p={[0,14.27,0]} s={[1,7.4,.94]} c={ivory} rot={[0,0,-a*.85]}/>
+   </group>)}
+   <group position={[a*6.07,0,-8.73]}>
+    <Tube r={.54} top={.79} h={1.32} p={[0,.66,0]} c={walnut}/>
+    <Tube r={.86} h={.16} p={[0,1.34,0]} c={brass}/>
+    {repeat(13,i=><group key={i} rotation={[0,i*2.39,0]}>
+     <Strut a={[0,1.18,0]} b={[0,2.88+i%3*.45,1.19]} r={.048} c="#375443"/>
+     <mesh position={[0,2.67+i%3*.51,.89]} scale={[.302,1.32,.128]} rotation={[.87,0,0]}>
+      <sphereGeometry args={[1,10,9]}/><meshStandardMaterial color={i%2?'#284433':'#3b674c'}/>
+     </mesh>
+    </group>)}
+   </group>
+  </group>)}
+  {[5.16,9.96].map(y=><Balcony key={y} p={[0,y,-10.74]} width={17.54}/>)}
+  {repeat(3,i=><group key={i} position={[(i-1)*4.83,0,-12.69]}>
+   {[0,5.16,9.96].map(y=><group key={y} position={[0,y,0]}>
+    <Box p={[0,1.866,0]} s={[3.15,3.75,.25]} c={walnut}/>
+    <Ball p={[0,3.71,0]} s={[1.57,.79,.14]} c={walnut}/>
+    <Ball p={[0,3.72,.04]} s={[1.32,.59,.144]} c={ivory}/>
+    {sides.map(a=><group key={a}>
+     <Box p={[a*.726,1.74,.16]} s={[1.38,3.48,.09]} c="#ad6068"/>
+     <Box p={[a*.726,2.17,.214]} s={[1.06,1.89,.066]} c="#bd9490" glow={on?'#ffc38d':undefined}/>
+     <Tube p={[a*.16,1.16,.31]} r={.048} h={.57} c={brass}/>
+    </group>)}
+   </group>)}
+  </group>)}
+  <Chandelier z={-4.58} y={8.52} on={on}/><Chandelier z={4.21} y={9.24} on={on}/>
+  <group position={[0,0,-4.65]}>
+   {[3.41,3.59,3.95].map(r=><Ring key={r} p={[0,.045,0]} r={r} t={.035} rot={[pi/2,0,0]} c={brass}/>)}
+   {repeat(28,i=><group key={i} rotation={[0,pi*i/14,0]}>
+    <Box p={[0,.59,2.26]} s={[.513,1.16,.16]} c={walnut}/>
+    <Box p={[0,.6,2.36]} s={[.44,.816,.064]} c="#9c4940"/>
+    <Box p={[0,1.2,2.26]} s={[.593,.126,.595]} c={ivory}/>
+   </group>)}
+   <Ring p={[0,1.074,0]} r={2.384} t={.046} rot={[pi/2,0,0]} c={brass}/>
+  </group>
+ </group>
+}
 export function Boutique({time,open}){
  const m=useFilm().memories,on=openAt('mendls',time),glaze=Math.max(0,actions.pastry.indexOf(m.pastry))
  const station=id=>hotspot(open,'mendls:'+id)
  return <group name="mendls-salon">
   <StaticBatch revision={String(on)}>
-   <Entry width={16} z={9.5} ink={plum}/>
-   <Box p={[0,7.7,0]} s={[16,.26,19]} c={ivory} finish="plaster"/>
-   <Box p={[0,-.117,0]} s={[16,.22,19]} c="#f5dec7" finish="plaster"/>
-   {repeat(120,i=><Box key={i} p={[(i%8-3.5)*2+(Math.floor(i/8)%2?-.44:.44),0,(Math.floor(i/8)-7)*1.24]} s={[.28,.015,.28]} c="#ab7568" rot={[0,pi/4,0]}/>)}
-   <Box p={[0,4,-9.5]} s={[16,8,.2]} c={blush} finish="plaster"/>
-   {sides.map(a=><group key={a}>
-    <Box p={[a*8,4,0]} s={[.2,8,19]} c={blush} finish="plaster"/>
-    {[.3,1.28,5.62,6.97].map(y=><group key={y}>
-     <Box p={[a*7.78,y,0]} s={[.36,.22,19]} c={ivory}/>
-     <Box p={[a*7.58,y+.13,0]} s={[.035,.054,19]} c={brass}/>
-     <Box p={[a*4,y,-9.2]} s={[8,.27,.27]} c={ivory}/>
-    </group>)}
-    {repeat(4,i=><group key={i} position={[a*7.76,0,i*4.3-6.45]} rotation={[0,-a*pi/2,0]}>
-     <Box p={[0,3.48,.02]} s={[3.1,3.56,.21]} c={ivory}/>
-     <Box p={[0,3.48,.16]} s={[2.96,3.4,.08]} c="#d88d9e"/>
-     <Box p={[0,3.48,.22]} s={[2.75,3.2,.09]} c={ivory} glow={on?'#e8c59d':undefined}/>
-     <Ring p={[0,3.5,.3]} r={1.07} t={.055} c={brass}/>
-     <Ball p={[0,3.5,.29]} s={[1.04,1.04,.045]} c="#e7c0bf"/>
-     <Box p={[1.94,3.42,.13]} s={[.23,6.86,.36]} c={ivory}/>
-    </group>)}
-    <group position={[a*5.45,.2,-8.94]}>
-     <Box p={[0,2.55,0]} s={[4.35,5.1,.54]} c={plum}/>
-     {repeat(4,i=><group key={i} position={[0,.25+i*1.17,0]}>
-      <Box s={[4.45,.115,1.3]} c={ivory}/>
-      {repeat(4,j=><Parcel key={j} p={[(j-1.5)*1,.066,.62]} ribbon={ribbons[(i+j)%3]} scale={.86}/>)}
-     </group>)}
-    </group>
-   </group>)}
-   <Ring p={[0,3.74,-9.29]} r={1.98} t={.084} c={brass}/>
-   <Ball p={[0,3.74,-9.32]} s={[1.91,1.91,.045]} c={ivory}/>
-   <Box p={[0,.57,-4.64]} s={[6.36,1.14,2.05]} c={blush}/>
-   {repeat(5,i=><Box key={i} p={[(i-2)*1.22,.59,-3.58]} s={[1.08,.73,.06]} c={ivory}/>)}
-   <Box p={[0,1.18,-4.64]} s={[6.51,.092,2.13]} c="#fff2e6"/>
-   {[-4,2].map(z=><group key={z} position={[0,5.2,z]}>
-    <Tube p={[0,1.2,0]} r={.049} h={2.43} c={brass}/>
-    <Ring r={1.28} c={brass} t={.072} rot={[pi/2,0,0]}/>
-    {repeat(10,i=><group key={i} rotation={[0,.2*pi*i,0]}>
-     <Strut a={[0,.7,0]} b={[1.28,0,0]} r={.03} c={brass}/>
-     <Lit p={[1.28,-.21,0]} s={[.16,.23,.16]} c="#ffe5ae" power={on?1:.08}/>
+   <Atrium on={on}/>
+   {sides.map(a=><group key={a} position={[a*8.84,.2,-12.2]}>
+    <Box p={[0,2.21,-.26]} s={[3.57,4.46,.49]} c={plum}/>
+    {repeat(4,i=><group key={i} position={[0,.16+i*1.09,0]}>
+     <Box s={[3.6,.115,1.23]} c={ivory}/>
+     {repeat(3,j=><Parcel key={j} p={[(j-1)*1,.066,.24]} ribbon={ribbons[(i+j)%3]} scale={.83}/>)}
     </group>)}
    </group>)}
   </StaticBatch>
-  <Sign text="Mendl’s" sub="P Â T I S S E R I E" ink={plum} plain position={[0,3.73,-9.15]} width={4.7} height={1.52} handwritten/>
-  <Staff role="chef" open={on} p={[-.9,.2,-5.8]} onClick={station('tasting')}/>
-  <group onClick={station('tasting')}><Cake p={[.66,1.26,-4.45]} flavour={glaze}/></group>
+  <Sign text="Mendl’s" sub="P Â T I S S E R I E" ink={ivory} color={plum} position={[0,.63,-2.18]} width={1.65} height={.64} handwritten/>
+  <Sign text="GRAND BUDAPEST HOTEL" ink={plum} color={ivory} position={[0,4.91,-10.59]} width={6.13} height={.64}/>
+  <Staff role="chef" open={on} p={[-.6,.01,-3.36]} onClick={station('tasting')}/>
+  <group onClick={station('tasting')}><Cake p={[.66,1.26,-2.49]} flavour={glaze}/></group>
   {sides.map(a=><group key={a} position={[a*4.65,0,2]} onClick={station(a===1?'wrap':'tasting')}>
    <StaticBatch>
     <Box p={[0,.53,0]} s={[2.57,1.06,5.72]} c={plum}/>
@@ -94,6 +156,7 @@ export function Boutique({time,open}){
    <Sign text={a===1?'리본 포장':'오늘의 디저트'} position={[0,.61,2.94]} width={1.93} height={.49} color={plum}/>
    {a===1?<Parcel p={[0,1.18,2]} ribbon={ribbons[actions.ribbon.indexOf(m.ribbon)]} scale={m.ribbon?1.52:.9}/>:<Cake p={[0,1.22,2]} flavour={glaze} scale={1.35}/>}
   </group>)}
+  <pointLight position={[0,10.85,-1.6]} color="#ffceac" intensity={on?121:44} distance={22}/>
   <pointLight position={[0,4.64,1.6]} color="#fff4df" intensity={on?74:21} distance={19}/>
   <pointLight position={[0,4.5,-5]} color="#ffe6cf" intensity={on?50:13} distance={14}/>
  </group>

@@ -122,6 +122,7 @@ import {SEATS,startSitting,startStanding,advanceSeating} from './seating'
 
 const MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
 const ConservatoryWing=lazy(()=>import('./conservatory/Wing.jsx'))
+const ChocolateVoyage=lazy(()=>import('./ChocolateVoyage.jsx'))
 const ShoreRetreat=lazy(()=>import('./ShoreRetreat.jsx'))
 const EstateFlight=lazy(()=>import('./dream/DragonFlight.jsx'))
 const DreamStage=lazy(()=>import('./dream/DreamStage.jsx'))
@@ -132,7 +133,7 @@ function approachPitch(x,z,mode){
  if(mode==='third'&&visitAt(x,z)==='bonbon')return Math.abs(x-factoryRoom.x)<13?-.14:-.405
  return streetPitch(x,z,mode)
 }
-function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermalDoors,time,weather,gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,glassDoor,studyDoor,onMusic,ladders,onExperience,onCloseSecret,mode,blocked,joy,books,onZone,teleport,character,heldBook,layout,entranceOpen,gateReady,gateOpening,onKey,onInteraction,onToggleEntrance,onOpenNotes,onGenre,onTravel,onRead,canPlace,onPlaceNearby,onSeatStatus}) {
+function WalkControl({shore,flying,saddle,showCoast,showFactory,trail,arrival,season,thermalDoors,time,weather,gardenDoor,cafeDoor,entranceDoor,playerPosition,verandaDoor,blanket,onBlanket,glassDoor,studyDoor,onMusic,ladders,onExperience,onCloseSecret,mode,blocked,joy,books,onZone,teleport,character,heldBook,layout,entranceOpen,gateReady,gateOpening,onKey,onInteraction,onToggleEntrance,onOpenNotes,onGenre,onTravel,onRead,canPlace,onPlaceNearby,onSeatStatus}) {
   const realm=teleport?.realm
   const {gl,scene,camera,invalidate,size}=useThree()
   const clearArea=useRef(null)
@@ -273,7 +274,7 @@ function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermal
       }
       else if(action.type==='film')ui.onExperience('film:'+action.station)
       else if(action.type==='alleyShop')ui.onExperience('alley-'+action.shopId)
-      else if(action.type==='candyFactory')ui.onExperience('candy-factory-'+action.station)
+      else if(action.type==='candyFactory')ui.onExperience(action.station==='cruise'?'shore:chocolate':'candy-factory-'+action.station)
       else if(action.type==='cafeExhibition')ui.onExperience({type:'cafe-sign',exhibition:true,goodsZone:action.goodsZone})
       else if(action.type==='cafePrivate')ui.onExperience({type:'cafe-sign',privateBooking:true,roomId:action.roomId})
       else if(action.type==='cafePantry')ui.onExperience('private-pantry')
@@ -738,6 +739,7 @@ function WalkControl({shore,flying,saddle,showCoast,trail,arrival,season,thermal
     cameraDriver.update({dt,zone,visualY,front,side})
   },-3)
   return <>
+  {showFactory&&<Suspense fallback={null}><ChocolateVoyage action={shore?.kind==='chocolate'?shore:null} avatar={avatar} pose={pose} moving={moving} playerPosition={playerPosition} onOpen={onExperience}/></Suspense>}
   {showCoast&&<Suspense fallback={null}><ShoreRetreat character={character} action={shore} avatar={avatar} player={state} pose={pose} moving={moving}/></Suspense>}
   <mesh ref={destination} visible={false} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><ringGeometry args={[.26,.35,40]}/><meshBasicMaterial color="#f4dfad" transparent opacity={.85} depthWrite={false}/></mesh><group ref={avatar} userData={{player:true}} visible={mode==='third'}>
     <CinemaKit player={state} pose={pose} character={character}/>
@@ -832,7 +834,7 @@ function ArchiveScene({genres,shore,arrival,dragonFlight=false,onWorldReady,onWo
       {(nearAttic||atticLoaded)&&<group visible={nearAttic} position={[-11.45,0,0]} scale={[ATTIC_EXPANSION,1,1]}><group position={[11.45,0,0]}><Suspense fallback={null}><AtticGLB onExperience={onExperience} time={time} weather={weather} event={event}/></Suspense></group></group>}<PaperSpirits playerPosition={playerPosition}/>
     </>}
     </group>}</group></group></SeasonContext.Provider>{!away&&<Weather weather={weather}/>}</>}
-    <WalkControl saddle={saddle} flying={!!dragonFlight} shore={shore} showCoast={!realm&&SEA_ZONES.includes(localZone)} trail={trail} season={resolvedSeason(season)} thermalDoors={thermalDoors} arrival={arrival} time={time} weather={weather} gardenDoor={gardenDoor} cafeDoor={cafeDoor} entranceDoor={entranceDoor} playerPosition={playerPosition} verandaDoor={verandaDoor} blanket={blanket} onBlanket={onBlanket} glassDoor={glassDoor} studyDoor={studyDoor} onMusic={onMusic} ladders={ladders} onExperience={onExperience} onCloseSecret={()=>{setOpen(false);setGateReady(false);studyDoor.open=false}} mode={mode} blocked={blocked} joy={joy} books={books} onZone={reportZone} teleport={teleport} character={character} heldBook={heldBook} layout={layout} entranceOpen={entranceOpen} gateReady={gateReady} gateOpening={open&&!gateReady} onKey={unlock} onInteraction={onInteraction} onToggleEntrance={setEntranceOpen} onOpenNotes={onOpenNotes} onGenre={onGenre} onTravel={onDoor} onRead={onRead} canPlace={canPlace} onPlaceNearby={onPlaceNearby} onSeatStatus={onSeatStatus}/>
+    <WalkControl saddle={saddle} flying={!!dragonFlight} shore={shore} showFactory={localZone===factoryRoom.name} showCoast={!realm&&SEA_ZONES.includes(localZone)} trail={trail} season={resolvedSeason(season)} thermalDoors={thermalDoors} arrival={arrival} time={time} weather={weather} gardenDoor={gardenDoor} cafeDoor={cafeDoor} entranceDoor={entranceDoor} playerPosition={playerPosition} verandaDoor={verandaDoor} blanket={blanket} onBlanket={onBlanket} glassDoor={glassDoor} studyDoor={studyDoor} onMusic={onMusic} ladders={ladders} onExperience={onExperience} onCloseSecret={()=>{setOpen(false);setGateReady(false);studyDoor.open=false}} mode={mode} blocked={blocked} joy={joy} books={books} onZone={reportZone} teleport={teleport} character={character} heldBook={heldBook} layout={layout} entranceOpen={entranceOpen} gateReady={gateReady} gateOpening={open&&!gateReady} onKey={unlock} onInteraction={onInteraction} onToggleEntrance={setEntranceOpen} onOpenNotes={onOpenNotes} onGenre={onGenre} onTravel={onDoor} onRead={onRead} canPlace={canPlace} onPlaceNearby={onPlaceNearby} onSeatStatus={onSeatStatus}/>
     <WorldEntryReady onReady={onWorldReady} onError={onWorldError}/><SceneBudget/>
     {profiling&&<FrameProfiler/>}
     {map&&<Overhead end={layout.end}/>}

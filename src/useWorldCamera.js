@@ -1,3 +1,4 @@
+import {byFilm,atGate,roomZ} from './filmAlley/places.js'
 import {SKY_LEVEL} from './dream/atlas.js'
 import {createCameraBoom,thirdPersonElevation} from './cameraBoom.js'
 import {transportCamera} from './transportPose.js'
@@ -129,6 +130,19 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
      }
      v.goal.copy(v.best)
     }
+   }
+   // Lift the sightline only on the default approach, preserving free orbit,
+   // custom zoom and the boom's wall clearance on the narrow street.
+   if(current==='third'&&!s.manualOrbit&&!s.seated&&!s.ride&&s.pitch<-.28&&s.pitch>-.46){
+    const hotel=byFilm.mendls
+    let lift=0
+    if(zone==='작은 골목'&&sin>.67){
+     const {depth,side}=atGate(s.x,s.z,hotel)
+     if(depth>0&&depth<10)lift=.39*THREE.MathUtils.smoothstep(sin,.67,.99)*(1-THREE.MathUtils.smoothstep(Math.abs(side),1,6))
+    }else if(zone===hotel.name&&s.z>roomZ+4){
+     lift=.115*THREE.MathUtils.smoothstep(cos,.5,1)*THREE.MathUtils.smoothstep(s.z-roomZ,4,10)
+    }
+    v.look.y+=lift*v.goal.distanceTo(v.eye)
    }
    const snap=!d.initialized||s.cameraSnap||camera.position.distanceToSquared(v.goal)>1600,blend=reduced?1:1-Math.exp(-9*prefs.transitionSpeed*delta)
    if(snap)camera.position.copy(v.goal);else camera.position.lerp(v.goal,blend)

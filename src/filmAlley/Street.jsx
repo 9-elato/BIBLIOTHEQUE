@@ -43,32 +43,91 @@ function OnsenFront({on,snow}){
   <Sign text="아카리 온천" sub="灯　·　湯 屋" color="#542124" ink="#ffdc88" width={4.21} height={1.22} position={[0,4.12,1.74]}/>
  </>
 }
+const stucco='#ee9da9',limestone='#ffe2cc',slate='#394058'
+function HotelWindow({p,on}){
+ return <group position={p}>
+  <Box p={[0,0,0]} s={[.625,.96,.094]} c={limestone}/>
+  <Box p={[0,-.036,.064]} s={[.454,.812,.08]} c="#633e47" glow={on?'#ffbc7a':undefined}/>
+  <Box p={[0,-.039,.118]} s={[.041,.82,.044]} c={limestone}/>
+  <Box p={[0,.162,.118]} s={[.474,.046,.04]} c={limestone}/>
+  <Box p={[0,-.518,.047]} s={[.732,.104,.21]} c={limestone}/>
+  <Ball p={[0,.46,0]} s={[.328,.155,.072]} c={limestone}/>
+  <Box p={[0,.54,.07]} s={[.117,.147,.095]} c="#ddaf94"/>
+ </group>
+}
 function PatisserieFront({on,snow}){
- return <>
-  <Box p={[0,3.87,-4.36]} s={[13.9,7.7,8]} c="#eda9af" finish="plaster"/>
+ const rose=on?'#a85858':'#472838',cap=snow?'#fff7f3':slate
+ return <group name="grand-budapest-hotel">
+  {/* The confectioner's arcade opens on the existing street portal.
+      The upper wings stand back from the cornice for a view from the lane. */}
+  <Box p={[0,1.96,-4.9]} s={[18.4,3.92,8.98]} c="#e78a99" glow={rose} finish="plaster"/>
+  <Box p={[0,3.95,-2.8]} s={[18.73,.27,6.23]} c={limestone}/>
+  <Box p={[0,4.14,-3.15]} s={[18.42,.135,6.39]} c={cap}/>
+  <group position={[0,0,-5.18]}>
+   {[-1,0,1].map(wing=>{
+    const n=wing?5:7,w=n*1.09,x=wing*6.54,z=wing?0:.42,h=wing?10.41:11.96
+    return <group key={wing} position={[x,0,z]}>
+     <Box p={[0,(h+4)/2,-2.31]} s={[w,h-4,4.62]} c={wing?'#eb98ad':'#f4b2ba'} glow={rose} finish="plaster"/>
+     {repeat(wing?4:5,row=><group key={row} position={[0,5.03+row*1.53,.031]}>
+      {repeat(n,k=><HotelWindow key={k} p={[(k-(n-1)/2)*1.071,0,0]} on={on&&(k+row*3)%4===0}/>)}
+      <Box p={[0,-.73,0]} s={[w+.075,.12,.236]} c={limestone}/>
+     </group>)}
+     <Box p={[0,h-.12,.01]} s={[w+.21,.32,.42]} c={limestone}/>
+     <Box p={[0,h+.41,-.29]} s={[w+.19,.139,1.44]} rot={[.99,0,0]} c={cap}/>
+     <Box p={[0,h+.44,-2.41]} s={[w,.93,3.8]} c={cap}/>
+     {repeat(wing?3:4,i=><group key={i} position={[(i-(wing?1:1.5))*1.65,h+.37,-.039]}>
+      <Box s={[.47,.65,.45]} c={limestone}/><Box p={[0,.01,.254]} s={[.283,.446,.085]} c={slate}/>
+      <Ball p={[0,.32,0]} s={[.33,.228,.32]} c={cap}/>
+     </group>)}
+    </group>
+   })}
+   {sides.map(a=><group key={a}>
+    {[3.71,8.96].map(x=><group key={x} position={[a*x,4,.51]}>
+     {repeat(x<4?19:15,i=><Box key={i} s={[i%2?.38:.53,.37,.25]} p={[0,.22+.402*i,0]} c={limestone}/>)}
+    </group>)}
+    <group position={[a*8.09,0,.38]}>
+     <Tube p={[0,7.91,0]} r={.878} h={7.86} c={stucco}/>
+     {repeat(5,i=><group key={i} position={[0,4.36+i*1.57,0]}>
+      <Tube r={.941} h={.157} c={limestone}/>
+      {[-.9,0,.9].map(angle=><group key={angle} rotation={[0,angle,0]}>
+       <HotelWindow p={[0,.74,.863]} on={on&&i%2===1}/>
+      </group>)}
+     </group>)}
+     <Tube p={[0,12.098,0]} r={1.023} top={.687} h={.712} c={cap}/>
+     <Ball p={[0,12.43,0]} s={[.697,.91,.697]} c={cap}/>
+     <Tube p={[0,13.4,0]} r={.134} top={.027} h={.97} c={brass}/>
+     <Ball p={[0,13.87,0]} s={[.095,.104,.095]} c={brass}/>
+    </group>
+   </group>)}
+   <Box p={[0,12.39,.33]} s={[2.33,1.31,.64]} c={stucco}/>
+   {sides.map(a=><Box key={a} p={[a*.63,13,.61]} s={[1.62,.156,.49]} rot={[0,0,-a*.47]} c={limestone}/>)}
+   <Sign text="GRAND BUDAPEST" sub="H Ô T E L" width={5.12} height={1.08} color="#a55565" ink="#ffe8b2" position={[0,12.46,.89]}/>
+  </group>
   {sides.map(a=><group key={a}>
-   <Box p={[a*4.31,2,-.15]} s={[5.14,4,.5]} c="#ebb0ac"/>
-   <Box p={[a*4.29,2,.13]} s={[4.44,2.75,.09]} c="#ebcac1" glow={on?'#ffcf87':undefined}/>
-   <Box p={[a*4.29,.83,.48]} s={[4.55,.24,1.07]} c="#fcf1d6"/>
-   {repeat(4,i=>a===1?<Cake key={i} p={[a*(2.86+i*.92),1.01,.61]} scale={.93} flavour={i%3}/>:<Parcel key={i} p={[a*(2.86+i*.92),1,.61]} scale={.89}/>)}
-   <Glass p={[a*4.34,2,1]} s={[4.48,2.35,.026]}/>
-   {[1.8,6.83].map(x=><group key={x}>
-    <Tube p={[a*x,3.7,.35]} r={.23} h={7.4} c="#fcf0d3"/>
-    {[.3,3.51,6.76].map(y=><Tube key={y} p={[a*x,y,.35]} r={.31} h={.2} c={brass}/>)}
+   <Box p={[a*5.37,2,-.25]} s={[7.56,4,.42]} c={stucco} glow={rose}/>
+   {repeat(3,i=><group key={i} position={[a*(2.91+i*2.42),0,0]}>
+    <Box p={[0,1.87,.012]} s={[2.04,2.34,.19]} c="#713740" glow={on?'#e9a961':undefined}/>
+    <Ball p={[0,3.01,.056]} s={[1.025,.58,.073]} c={limestone}/>
+    <Ball p={[0,3,.085]} s={[.88,.43,.073]} c="#94505b"/>
+    {repeat(5,k=><Strut key={k} a={[0,2.99,.172]} b={[.867*Math.cos(k*pi/4),3+.43*Math.sin(k*pi/4),.172]} r={.026} c={brass}/>)}
+    <Box p={[0,2.964,.432]} s={[2.08,.116,.835]} c={limestone}/>
+    <Box p={[0,.743,.357]} s={[2.16,.078,.846]} c={brass}/>
+    <Box p={[0,.84,.345]} s={[2.09,.182,.776]} c={limestone}/>
+    {sides.map(b=>a===1?<Cake key={b} p={[b*.467,.96,.461]} scale={.838} flavour={i}/>:<Parcel key={b} p={[b*.467,.96,.452]} scale={.77}/>)}
+    <Glass p={[0,1.93,.764]} s={[2.05,2.04,.035]}/>
+    <Box p={[0,2.07,.77]} s={[.055,1.96,.062]} c={brass}/>
+    <Tube p={[a*1.21,1.9,.17]} r={.138} h={3.8} c={limestone}/>
+    {[.32,3.51].map(h=><Tube key={h} p={[a*1.21,h,.17]} r={.21} h={.19} c={brass}/>)}
    </group>)}
-   {[3,5.67].map(x=><group key={x} position={[a*x,5.5,0]}>
-    <Box s={[1.64,1.87,.21]} c="#fff1d5"/>
-    <Box p={[0,0,.12]} s={[1.39,1.6,.12]} c="#564252" glow={on?'#ffac68':undefined}/>
-    <Box p={[0,0,.21]} s={[.065,1.66,.05]} c={brass}/>
-   </group>)}
+   <Box p={[5.47*a,3.82,.33]} s={[7.47,.094,.39]} c={brass}/>
+   {repeat(23,i=><Box key={i} p={[a*(1.93+i*.321),3.675,.233]} s={[.148,.188,.32]} c={limestone}/>)}
+   <Box p={[1.66*a,1.96,.195]} s={[.32,3.93,.53]} c={limestone}/>
+   <Lantern p={[1.63*a,2.53,.55]} scale={.53} c="#ffc57d" on={on}/>
   </group>)}
-  {repeat(24,i=><group key={i} position={[(i-11.5)*.58,3.74,.67]}>
-   <Box s={[.583,.11,1.72]} rot={[.3,0,0]} c={i%2?'#ffead4':'#cf6278'} finish="fabric"/>
-   <Ball p={[0,-.29,.8]} s={[.291,.22,.071]} c={i%2?'#ffead4':'#cf6278'}/>
-  </group>)}
-  <Box p={[0,7.4,.02]} s={[14.87,.39,1.52]} c={snow?'#f5faff':'#ffe9c8'}/>
-  <Sign text="Mendl’s" sub="P Â T I S S E R I E" color="#893f57" width={4.65} height={1.41} handwritten position={[0,5.32,.71]}/>
- </>
+  <Box p={[0,3.22,.52]} s={[3.83,.165,1.66]} c={slate}/>
+  <Box p={[0,3.16,1.37]} s={[3.96,.134,.115]} c={brass}/>
+  <Sign text="Mendl’s" sub="P Â T I S S E R I E" color="#81354b" width={3.58} height={1.055} handwritten position={[0,3.815,1.09]}/>
+ </group>
 }
 function Gate({f,time,snow}){
  const on=openAt(f.id,time),sandy=f.id==='sirocco'

@@ -62,6 +62,7 @@ test('both secret paths lead to clues until visited and the candy shop facade aw
  const inner=ALLEY_INTERIORS.find(s=>s.kind==='candy')
  assert.equal(visitAt(...shopPoint(inner,0,28)),'bonbon')
  assert.equal(action(point(shopPoint(inner,-1.3,26))).station,'bonbon:temper')
+ assert.equal(action(point(shopPoint(inner,-4.51,28))).station,'bonbon:temper')
 })
 test('bath steps lower the visitor into the water and the separate gallery has continuous stairs',()=>{
  const entryPoint=entry(byFilm.akari)
@@ -78,7 +79,9 @@ test('bath steps lower the visitor into the water and the separate gallery has c
  assert.equal(walkHeight(620,roomZ-5.89,galleryY,world),null)
  assert.equal(action(local('akari',3.9,7)).station,'akari:herbs')
 })
-test('displays, lanterns, belfry and dune sensors have reachable interaction points',()=>{
+test('patisserie counters, lamplighter, belfry and thumpers have reachable interaction points',()=>{
+ assert.ok(siteObjects.vesper.some(([id])=>id==='keeper'))
+ assert.equal(siteObjects.sirocco.filter(([,title])=>title.includes('덤퍼')).length,3)
  for(const id of ['vesper','mendls','sirocco']){
   let start=entry(byFilm[id])
   for(const [key,,x,z] of siteObjects[id]){

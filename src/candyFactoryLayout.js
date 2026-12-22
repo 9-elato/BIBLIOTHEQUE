@@ -1,6 +1,8 @@
 export const FACTORY_SIZE=[52,68,23]
 export const FACTORY_PALETTE={cream:'#f4e5c9',pink:'#e8b9ca',mint:'#a9cfc0',butter:'#ead08c',cocoa:'#633e31',copper:'#b6774f',brass:'#c6a15b',ink:'#493745'}
+export const CHOCOLATE_DOCK={id:'cruise',x:7.7,z:7.62,title:'초콜릿 강 유람선 타기',detail:'폭포와 물레 사이를 한 바퀴'}
 export const FACTORY_STATIONS=[
+ CHOCOLATE_DOCK,
  {id:'welcome',x:3.8,z:28,title:'과자 공장 안내',detail:'나선 계단 · 강변 · 보석 회랑'},
  {id:'production',x:-13.5,z:9.2,title:'카카오 수로',detail:'솥 · 교반기 · 당의 드럼'},
  {id:'workshop',x:14.28,z:9.42,title:'사탕 제조실',detail:'배합 · 성형 · 냉각'},

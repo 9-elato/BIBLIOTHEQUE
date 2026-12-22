@@ -25,7 +25,7 @@ function Strake({side,start,end,color}){
  useEffect(()=>()=>geometry.dispose(),[geometry])
  return <mesh geometry={geometry}><meshStandardMaterial color={color} side={DoubleSide}/></mesh>
 }
-function Hull(){
+export function Hull(){
  return <StaticBatch>
   {[-1,1].map(s=><group key={s}>
    {[teal,'#2b6461',ivory,teal,trim].map((c,i)=>{

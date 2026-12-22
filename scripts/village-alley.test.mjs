@@ -37,6 +37,8 @@ test('garden path, through-pub arch and shop doors form a continuous two-way wal
 test('shops do not overlap the cafe, and their floors stay clear of meadow grass',()=>{
  const rects=[{id:'cafe',rect:CAFE_BOUNDS},...ALLEY_SHOPS.map(s=>({id:s.id,rect:shopBounds(s)}))]
  for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i].rect,b=rects[j].rect;assert.ok(Math.min(a[1],b[1])<=Math.max(a[0],b[0])||Math.min(a[3],b[3])<=Math.max(a[2],b[2]),rects[i].id+'/'+rects[j].id)}
+ assert.deepEqual(ALLEY_SHOPS.map(s=>s.id),['leaky-cauldron','candy-shop'])
+ for(const id of ['gift-shop','pottery','bakery'])assert.ok(!(id in ALLEY_ROOM_SPOTS))
  for(const s of ALLEY_SHOPS){assert.ok(onAlleyGround(s.x,s.z));assert.ok(meadowHeight(s.x,s.z)<=0);assert.equal(walkHeight(...[s.x+s.w/2,s.z,0,world]),null,'solid walls block movement')}
  assert.ok(meadowHeight(30,80)>1,'the remaining meadow keeps its hills')
  const plan=floors()[4];assert.equal(floors()[0].rooms.some(r=>r.id==='cafe'),false)
@@ -67,11 +69,11 @@ test('golden ticket has real side notches without obscuring its central letterin
  const hits=(x,y)=>new THREE.Raycaster(new THREE.Vector3(x,y,1),new THREE.Vector3(0,0,-1)).intersectObject(mesh).length>0
  try{assert.ok(hits(0,0));assert.ok(hits(2.82,.3));assert.ok(hits(-2.82,.3));assert.equal(hits(2.82,0),false);assert.equal(hits(-2.82,0),false)}finally{geometry.dispose();material.dispose()}
 })
-test('all five shop shells render finite geometry and survive season-weather changes',async()=>{
+test('remaining shop shells render finite geometry and survive season-weather changes',async()=>{
  const mounted=await mountBookcase(Scene,{season:'summer',weather:'rain',time:'noon',onOpen(){}},{browser:true})
  try{for(const season of ['spring','summer','autumn','winter']){await mounted.render({season,weather:'sunny',time:'evening',onOpen(){}});for(const s of ALLEY_SHOPS){
   const shop=mounted.scene.getObjectByName('alley-shop-'+s.id);assert.ok(shop);assert.ok(shop.getObjectByName('shop-seasonal-display-'+s.kind+'-'+season),s.id+' updates its seasonal display');const box=new THREE.Box3().setFromObject(shop);assert.ok([...box.min,...box.max].every(Number.isFinite));assert.ok(box.min.x>=ALLEY_BOUNDS[0]&&box.max.x<=ALLEY_BOUNDS[1])
-  const sign=shop.getObjectByName('alley-sign-'+(s.kind==='bakery'?'BOULANGERIE':s.name)),origin=shop.localToWorld(new THREE.Vector3(0,1.2,s.d/2+4)),target=sign.getWorldPosition(new THREE.Vector3()),meshes=[]
+  const sign=shop.getObjectByName('alley-sign-'+s.name),origin=shop.localToWorld(new THREE.Vector3(0,1.2,s.d/2+4)),target=sign.getWorldPosition(new THREE.Vector3()),meshes=[]
   shop.traverseVisible(n=>{if(n.isMesh)meshes.push(n)})
   const hits=new THREE.Raycaster(origin,target.sub(origin).normalize()).intersectObjects(meshes,false)
   assert.ok(hits[0]?.object===sign,s.id+' sign stays visible from the street; first hit: '+hits[0]?.object?.name)

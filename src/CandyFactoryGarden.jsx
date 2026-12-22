@@ -1,7 +1,7 @@
 import React,{useMemo} from 'react'
 import * as THREE from 'three'
 import {Box,Tube,Ball,StaticBatch,Strut,Lit,Mist,repeat,sides,pi} from './filmAlley/Kit.jsx'
-import {CHOCOLATE_RIVER as river,chocolateCenter,candyBridgeLift} from './alleyInteriorLayout.js'
+import {CHOCOLATE_RIVER as river,chocolateCenter,candyBridgeLift,bridgeArch} from './alleyInteriorLayout.js'
 import {Pipe,Wheel,gold,cream,mint,ink,useMotion} from './CandyFactoryPrimitives.jsx'
 
 const {left,right,width,level,bottom,bridgeBack,bridgeFront,bridgeHalfWidth,crossings}=river
@@ -14,25 +14,70 @@ function ribbon(point,segments=1){
  g.computeVertexNormals()
  return g
 }
+const mossHeight=(x,a)=>.43+.29*Math.sin(x*2+a)+.21*Math.cos(x*1.57)
+const openBank=(x,a)=>crossings.some(cx=>Math.abs(x-cx)<1.91)||a===1&&Math.abs(x-7.7)<1.75
+
+// A single coloured mesh for the blades and trailing strands on both banks.
+function LicoriceGrass(){
+ const geometry=useMemo(()=>{
+  const pos=[],colors=[]
+  const vertex=(x,y,z,green)=>{
+   pos.push(x,y,z)
+   colors.push(.058+.254*green,.112+.394*green,.011+.026*green)
+  }
+  for(const side of sides)for(let bank=0;bank<71;bank++){
+   const cx=left+.36+bank*.73,z=bankZ(cx,side)
+   if(openBank(cx,side))continue
+   const h=mossHeight(cx,side)+.24
+   for(let j=0;j<61;j++){
+    const u=j*2.398+bank,v=Math.sin(u),w=Math.cos(u)
+    const hang=j%4===0,r=hang?.97:.82*Math.sqrt((j+1)/61)
+    const x=cx+v*.52*r,depth=side*(.31+(hang?-.91:w*.93*r))
+    const top=h*Math.sqrt(Math.max(0,1-(v*.52*r/.89)**2-((depth*side-.31)/.93)**2))-.073
+    const bend=.057*Math.cos(41*u),len=(.6+.35*Math.sin(16*u))*(hang?-1.67:.39)
+    const half=hang?.019:.028
+    vertex(x-half,top,z+depth,.18)
+    vertex(x+half,top,z+depth,.18)
+    vertex(x+bend,top+len,z+depth+(hang?-.12*side:.076*w),.67+.32*Math.sin(23*u))
+   }
+  }
+  const g=new THREE.BufferGeometry()
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
+  g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
+  g.computeVertexNormals()
+  return g
+ },[])
+ return <mesh geometry={geometry} userData={{noCameraCollision:true}}>
+  <meshStandardMaterial vertexColors side={THREE.DoubleSide} roughness={.84}/>
+ </mesh>
+}
 function Banks(){
  const pieces=useMemo(()=>sides.map(a=>({
-  path:ribbon((x,v)=>[x,.002,THREE.MathUtils.lerp(bankZ(x,a),a*6.05,v)]),
-  cliff:ribbon((x,v)=>[x,bottom*v,bankZ(x,a)]),
-  trim:[.09,-.32,-1.64].map(y=>repeat(56,i=>{const x=left+i*(right-left)/55;return [x,y,bankZ(x,a)]}))
+  path:ribbon((x,v)=>[x,.021,THREE.MathUtils.lerp(bankZ(x,a),a*(8.2+.48*Math.cos(x*1.2)),v)]),
+  cliff:ribbon((x,v)=>[x,bottom*v,bankZ(x,a)-a*.19*Math.sin(7*v+2*x)*Math.sin(pi*v)],13)
  })),[])
- return <group name="carved-cocoa-banks">
+ return <group name="mossy-ganache-banks">
+  <LicoriceGrass/>
   <Box p={[0,bottom-.12,0]} s={[52,.24,12.5]} c={ink}/>
-  {pieces.map(({path,cliff,trim},i)=><group key={i}>
-   <mesh geometry={path}><meshStandardMaterial color="#d2915c" side={THREE.DoubleSide}/></mesh>
-   <mesh geometry={cliff}><meshStandardMaterial color="#8f4d34" side={THREE.DoubleSide}/></mesh>
-   {trim.map((points,k)=><Pipe key={k} points={points} r={k===1?.16:.098} c={k===0?gold:'#b86936'}/>)}
-   {repeat(44,j=>{
-    const x=left+.6+1.18*j,z=bankZ(x,sides[i])
-    if(crossings.some(cx=>Math.abs(x-cx)<2.13))return null
-    return <group key={j}>
-     <Box p={[x,-1.31,z]} s={[.55,2.53,.38]} c="#7a4030"/>
-     <Tube p={[x,.22,z]} r={.214} h={.43} c={j%2?cream:'#f8b577'}/>
-     {j%4===0&&<Lit p={[x,.52,z]} s={[.15,.18,.15]} c="#ffc164"/>}
+  {pieces.map(({path,cliff},i)=><group key={i}>
+   <mesh geometry={path}><meshStandardMaterial color="#71952d" side={THREE.DoubleSide}/></mesh>
+   <mesh geometry={cliff}><meshStandardMaterial color="#713921" side={THREE.DoubleSide}/></mesh>
+   {repeat(71,j=>{
+    const x=left+.36+.73*j,a=sides[i],z=bankZ(x,a)
+    if(openBank(x,a))return null
+    const h=mossHeight(x,a)
+    return <group key={j} position={[x,0,z]}>
+     <Ball p={[0,-.88,.19*a]} s={[.77,1.16,.51]} c={j%3?'#824322':'#633323'}/>
+     <Ball p={[0,-.035,a*.31]} s={[.89,h+.24,.93]} c={['#699324','#7ca32d','#538521','#85b533'][j%4]}/>
+     {j%7===1&&<group position={[.09,h+.27,-.18*a]}>
+      {repeat(7,k=><Ball key={k} p={[.235*Math.cos(k*2*pi/7),0,.235*Math.sin(k*2*pi/7)]} s={[.25,.391,.25]} c={j%2?'#c64513':'#efa422'}/>)}
+      <Tube p={[0,.37,0]} r={.088} top={.05} h={.27} rot={[.2,.1,.16]} c="#425024"/>
+     </group>}
+     {j%3===0&&j%7!==1&&<group position={[0,h+.16,0]}>
+      <Tube p={[0,.32,0]} r={.094} top={.061} h={.69} c="#ffe7a3"/>
+      <Ball p={[0,.74,0]} s={[.46,.33,.45]} c={j%2?'#d52f20':'#ff8831'}/>
+      {repeat(6,k=><Lit key={k} p={[.318*Math.sin(k),.94,.318*Math.cos(k)]} s={[.06,.052,.063]} c={cream} power={.28}/>)}
+     </group>}
     </group>
    })}
   </group>)}
@@ -132,13 +177,13 @@ function BiscuitBridge({x}){
  return <group name={x?'sugar-viaduct':'wafer-bridge'} position={[x,0,0]}>
   {repeat(44,i=>{
    const u=(i+.5)/44
-   return <Box key={i} p={[0,deck(u)-.093,bridgeBack+length*u]} s={[2*bridgeHalfWidth,.19,length/44+.01]} c={i%3?'#c47b40':'#e5a456'}/>
+   return <Box key={i} p={[0,deck(u)-.093,bridgeBack+length*u]} s={[2*bridgeHalfWidth,.19,Math.hypot(length/44,deck((i+1)/44)-deck(i/44))+.017]} rot={[-Math.atan2(deck((i+1)/44)-deck(i/44),length/44),0,0]} c={i%3?'#c47b40':'#e5a456'}/>
   })}
   <group name="round-cookie-bridge-details">
    {sides.map(a=><group key={a} position={[a*bridgeHalfWidth,0,0]}>
     {[-.2,1.03].map(y=><Pipe key={y} points={repeat(36,i=>[0,y+deck(i/35),bridgeBack+length*i/35])} r={y<0?.132:.085} c={y<0?ink:gold}/>)}
     {repeat(11,i=>{
-     const z=(i-5)*.908,y=-2.84+3.04*Math.cos(pi*z/9.86),height=candyBridgeLift(x,z)-.18-y
+     const z=(i-5)*.908,y=bridgeArch(z),height=candyBridgeLift(x,z)-.18-y
      return <Tube key={i} p={[0,y+height/2,z]} r={.059} h={height} c={gold}/>
     })}
     {repeat(13,i=><group key={i} position={[0,deck(i/12),bridgeBack+length*i/12]}>
@@ -146,7 +191,12 @@ function BiscuitBridge({x}){
      {i%2===0&&<><Tube p={[0,.5,0]} h={.132} r={.36} rot={[0,0,pi/2]} c="#e49846"/>
       {repeat(5,j=><Ball key={j} p={[-a*.067,.5+.213*Math.cos(j*1.27),.22*Math.sin(j*1.27)]} s={[.046,.06,.059]} c="#673327"/>)}</>}
     </group>)}
-    <Pipe points={repeat(25,i=>[0,-2.85+3.04*Math.sin(pi*i/24),i*.411-4.93])} r={.236} c="#b96c3b"/>
+    <Pipe points={repeat(39,i=>[0,deck(i/38)-.106,bridgeBack+length*i/38])} r={.223} c="#638726"/>
+    {repeat(23,i=>{
+     const h=deck(i/22)
+     return <Ball key={i} p={[a*.09,h-.057,bridgeBack+length*i/22]} s={[.261,.15+.122*Math.sin(i)**2,.48]} c={i%3?'#7ba328':'#578c29'}/>
+    })}
+    <Pipe points={repeat(41,i=>[0,bridgeArch((i-20)*.256),(i-20)*.256])} r={.236} c="#b96c3b"/>
    </group>)}
   </group>
  </group>
@@ -158,8 +208,8 @@ export default function CandyFactoryGarden({focus}){
  return <group>
   <Ganache focus={focus}/><Falls/><MillRace/>
   <group ref={islands} name="floating-marshmallow-jelly-islands">
-   {[-18,-12,-8,-4,4.1,6.3,9,12.1,18.38,20,22].map((x,i)=><group key={x} userData={{anchor:x}} position={[x,level,chocolateCenter(x)+3.13*Math.cos(i*7.9)]}>
-    <Tube r={.81} h={.4} c={cream}/><Ball p={[0,.22,0]} s={[.57,.57,.57]} c={i%2?mint:'#f09398'}/>
+   {[-11.4,-8,-4.6,3.85,11.2,17.9].map((x,i)=><group key={x} userData={{anchor:x}} position={[x,level,chocolateCenter(x)+4.12*(i%2?1:-1)]}>
+    <Tube r={.68} h={.4} c={cream}/><Ball p={[0,.22,0]} s={[.57,.57,.57]} c={i%2?mint:'#f09398'}/>
     <Ball p={[-.28,.49,.416]} s={[.1,.095,.047]} c={cream}/>
    </group>)}
   </group>

@@ -115,7 +115,7 @@ export default function CandyFactoryPanel({station='welcome',season,time,onClose
     {voice&&<p className="cane-voice"><b>{voice[0]}</b>{voice[night?2:1]}</p>}
     {station==='welcome'&&<>
      <p>분수 옆 나선 계단을 올라 엽서를 찾거나 주인에게 말을 걸어 시식해 보세요.</p>
-     <p>왼쪽 다리　·　금박 포장지와 초콜릿 폭포<br/>가운데 다리　·　사탕 정원과 보석 회랑<br/>오른쪽 다리　·　사탕 만들기와 선물 포장</p>
+     <p>왼쪽 다리　·　금박 포장지와 초콜릿 폭포<br/>가운데 다리　·　사탕 정원과 보석 회랑<br/>정원사 옆 선착장　·　초콜릿 강 유람선<br/>오른쪽 다리　·　사탕 만들기와 선물 포장</p>
      <p>{access?'보석 회랑 왼쪽 책장 너머로 들어갈 수 있어요.':'물결이 새겨진 병 하나가 책장의 비밀을 알고 있대요.'}</p>
      <div className="cane-list">{[['music','음악'],['sound','환경음']].map(([k,label])=><button key={k} aria-pressed={p[k]} onClick={()=>update(v=>({...v,[k]:!v[k]}))}>{label} {p[k]?'켜짐':'꺼짐'}</button>)}</div>
      <FilmMix place="bonbon"/><TicketBook/>
