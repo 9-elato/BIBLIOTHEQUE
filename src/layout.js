@@ -1,3 +1,4 @@
+import {storyEntries} from './dream/routes.js'
 import {GARDEN_SPOTS} from './conservatory/plan.js'
 import {SEA_SPOTS,isSeaSide,seaZone,seasideHeight} from './seaWalk.js'
 import {BETWEEN_SPOTS,groundZone,worldAt,atShelter,inLane} from './between/plan.js'
@@ -37,7 +38,7 @@ export const ROOM_SPOTS = {
   raincorridor:[24.1,-15.9,0,0],
   eastmeadow:[21,-19,0,Math.PI/2],
   roofrest:[-9.42,-6.85,7.8,-.29],tent:[atticX(-15.6),8,10.6,Math.PI],springcourt:[11.9,9.8,-5.2,Math.PI/2],terrace:[atticX(-14.3),11.72,10.6,Math.PI],basement:[14,-2.9,-5.2,-2.75],bathroom:[19.35,-3.45,-5.2,Math.PI/2],basementstairs:[3,-4.8,0,-Math.PI/2],
-  ...GARDEN_SPOTS,...SEA_SPOTS, greenhouse:[0,-6,7.2,0], vestibule:[0,9.3,0,0], 'garden-west':[-5.6,17.75,0,Math.PI], 'garden-east':[5.6,23.75,0,Math.PI],
+  ...storyEntries,...GARDEN_SPOTS,...SEA_SPOTS, greenhouse:[0,-6,7.2,0], vestibule:[0,9.3,0,0], 'garden-west':[-5.6,17.75,0,Math.PI], 'garden-east':[5.6,23.75,0,Math.PI],
   cafe:[cafeX(-17.5),cafeZ(22.25),0,-Math.PI/2], meadow:[0,48,meadowHeight(0,48),Math.PI], estate:[0,23,0,0], main:[0,5.5,0,0], lounge:[-8.8,0,0,-Math.PI/2],
   stacks:[8.4,0,0,Math.PI/2], corridor:[0,-9,0,0], bookcaseDoor:[0,-12.65,0,0], secret:[0,-20,0,0],
   mezzanine:[-6.35,-5.7,7.2,Math.PI], reading:[8.2,0,7.2,Math.PI/2], attic:[-15.6,4.4,10.6,0], atticbed:[atticX(-15.6),-.4,10.6,0], stairs:[-6.35,6.1,0,0]

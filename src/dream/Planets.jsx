@@ -2,29 +2,14 @@ import {Color,Float32BufferAttribute,SphereGeometry,MathUtils} from 'three'
 import React,{useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import StaticBatch from '../StaticBatch.jsx'
+import VoyageNature from '../VoyageNature.jsx'
+import {marsRocks} from './routes.js'
 import {Rock} from './Islands.jsx'
 import {Ball,Box,Post,Ring,Rod,Sparkles} from './Workshop.jsx'
 
 const series=(n,draw)=>Array.from({length:n},(_,i)=>draw(i))
-function Rover(){
- return <group position={[-8.6,0,-3.5]} rotation={[0,1.08,0]}>
-  <Box p={[0,.86,0]} s={[2.04,.78,3.23]} c="#e0c7a1"/>
-  <Box p={[0,1.54,.51]} s={[1.88,1.16,1.94]} c="#e4dacc"/>
-  <Box p={[0,1.67,.55]} s={[1.92,.55,1.97]} c="#293649"/>
-  <Box p={[0,2.13,.5]} s={[2,.12,2.04]} c="#b97041"/>
-  <Post p={[-.74,2.71,.23]} r={.032} h={1.15} c="#6a5854"/>
-  <Ball p={[-.74,3.32,.23]} r={.085} m="lit" c="#ffc464"/>
-  {[-1,1].map(side=><group key={side}>
-   <Ball p={[side*.67,1,1.59]} r={.14} m="lit" c="#fff1bf"/>
-   {[-1.12,0,1.12].map(z=><group key={z} position={[side*1.06,.47,z]} rotation={[0,0,1.57]}>
-    <Post h={.48} r={.47} c="#403537"/><Post h={.51} r={.23} c="#c3976b"/>
-   </group>)}
-  </group>)}
- </group>
-}
 function Mars(){
  return <>
- <Rover/>
  <Ball p={[-14,13,-33]} r={2.4} c="#ffebbd" m="lit"/>
  <group position={[-3,0,-12]} rotation={[0,.38,0]}>
   <Post p={[0,1.28,0]} h={2.56} r={3.4} c="#dad4c3"/>
@@ -47,16 +32,14 @@ function Mars(){
  <group position={[4.7,0,-9.4]} rotation={[0,-.37,0]}>
   <Box p={[0,.26,0]} s={[4.42,.52,2.25]} c="#754437"/>
   {series(6,i=><Ring key={i} p={[i*.88-2.2,.54,0]} r={1.14} w={.044} rot={[0,Math.PI/2,0]} c="#efe0b9" arc={Math.PI}/>)}
-  {series(18,i=><group key={i} position={[(i%6)*.7-1.77,.65,Math.floor(i/6)*.6-.6]}>
-   <Ball r={.29} s={[1,.74,.91]} c="#788542"/><Ball p={[.12,.13,0]} r={.22} c="#a1b965"/>
-  </group>)}
+  <VoyageNature model="PotatoBloom" plants={series(18,i=>[(i%6)*.7-1.77,.52,Math.floor(i/6)*.6-.6,i*1.71,1.14])}/>
  </group>
  </>
 }
 
 // Paint land, ice and cloud bands on the sphere itself. Sampling in
 // model space keeps the colour continuous across the longitude seam.
-function Earth(){
+export function Earth(){
  const globe=useMemo(()=>{
   const sphere=new SphereGeometry(4,96,64)
   const positions=sphere.attributes.normal,colors=[]
@@ -79,6 +62,8 @@ function Earth(){
 
 function Artemis(){
  return <>
+ <Post p={[0,1.26,-8.56]} h={2.5} r={1.38} c="#63677c" rot={[1.57,0,0]}/>
+ {series(5,i=><Ring key={i} p={[0,1.26,-7.55-.49*i]} r={1.4} w={.066} c="#ddebdc" rot={[0,0,0]}/>)}
  {series(5,i=><group key={i} rotation={[0,(i-2)*.66,0]}>
   <group position={[0,0,-13]} scale={i===2?1.24:.89}>
    <Post p={[0,.5,0]} r={3.47} h={1} c="#686374"/>
@@ -132,13 +117,14 @@ export default function Planets({realm}){
  const ground=mars?'#b96542':moon?'#acaab2':'#493948',ridge=mars?'#913f28':moon?'#7b7985':'#342c3f'
  return <>
  <StaticBatch revision={realm}>
-  <Post p={[0,-.5,0]} r={47} h={1} n={64} c={ground} m="stone"/>
+  <Post p={[0,-.5,0]} r={mars?68:47} h={1} n={64} c={ground} m="stone"/>
   {series(38,i=><group key={i} rotation={[0,i*2.4,0]}>
-   <Rock p={[0,-1,24+i%6*3]} rot={[i*.33,i,.23]} s={[9,3+i%7*.78,6]} c={i%2?ridge:ground}/>
-   <Rock p={[0,-.21,7.95+i%3*.51]} s={[.3+i%5*.11,.28+i%5*.18,.51]} c={i%2?ridge:ground}/>
+   <Rock p={[0,-1,mars?54+i%5:24+i%6*3]} rot={[i*.33,i,.23]} s={[9,3+i%7*.78,6]} c={i%2?ridge:ground}/>
+   {!mars&&(!moon||Math.cos(i*2.4)>-.95)&&<Rock p={[0,-.21,7.95+i%3*.51]} s={[.3+i%5*.11,.28+i%5*.18,.51]} c={i%2?ridge:ground}/>}
    {series(5,j=><Rock key={j} p={[Math.sin(i*j)*2.3,-.036,1.4+(j*3+i*7)%11]} rot={[i,j,i+j]} s={[.05+j*.041,.064,.12]} c={i%2?ridge:ground}/>)}
    <Rock p={[0,-.058,2+i%6]} s={[.12,.09,.14]} c={ridge}/>
   </group>)}
+  {mars&&marsRocks.map(([x,z,a],i)=><Rock key={i} p={[x,0,z]} rot={[i,.3*i,0]} s={[a,a*(.5+i%4*.3),a]} c={i%2?ridge:ground}/>)}
   {mars&&<Mars/>}{moon&&<Artemis/>}
  </StaticBatch>
  {moon&&<Earth/>}

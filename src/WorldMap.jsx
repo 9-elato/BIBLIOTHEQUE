@@ -3,6 +3,7 @@ import {SPA_ZONES} from './forestSpaLayout.js'
 import React from 'react'
 import FloorPlan,{MiniGameSymbol} from './FloorPlan.jsx'
 import {journal,subscribeJournal} from './between/journal.js'
+import {extensions} from './dream/routes.js'
 import DreamChart from './dream/DreamChart.jsx'
 import {floors,floorNames,DREAM_MAP} from './worldMapLayout.js'
 import {LOFT_ZONES,UPPER_ZONES} from './arts/plan.js'
@@ -33,6 +34,7 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
  const between=React.useSyncExternalStore(subscribeJournal,journal,journal)
  const dream=React.useSyncExternalStore(subscribeDream,dreamSnapshot,dreamSnapshot)
  const [candy]=useCandyProgress(),film=useFilm()
+ const [extra,setExtra]=React.useState(()=>extensions.some(id=>REALMS[id].name===zone))
  const [selected,select]=React.useState(null)
  const plan=floors(stackLayout.end,arts,between,dream.visited,canVisitStore(candy),film.tickets)[floor]
  const clue=plan.rooms.find(r=>r.clue&&r.name===selected)?.clue
@@ -47,6 +49,7 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
     <output aria-live="polite">{Math.round(zoom*100)}%</output>
     <button type="button" onClick={()=>setZoom(z=>Math.min(3,z+.5))} disabled={zoom>=3} aria-label="지도 확대">＋</button>
     <button type="button" onClick={fit}>전체 보기</button>
+    {floor===DREAM_MAP&&<button type="button" onClick={()=>{select(null);setExtra(!extra);fit()}}>{extra?'별지도':'행성 내부·책 속'}</button>}
    </div>
    {clue&&<div className="map-clue">
     <div role="status"><strong>{selected}</strong> {clue.hint}</div>
@@ -54,7 +57,7 @@ export default function WorldMap({floor,onFloor,zone,onTravel,onClose,stackLayou
     <button type="button" aria-label="단서 닫기" onClick={()=>select(null)}>×</button>
    </div>}
    <div {...touchProps} className="map-canvas" tabIndex={0} aria-label="지도. 두 손가락으로 확대하고 밀어 이동할 수 있습니다">
-    {floor===DREAM_MAP?<DreamChart plan={plan} zone={zone} zoom={zoom} onClue={select} onTravel={travel}/>:
+    {floor===DREAM_MAP?<DreamChart extra={extra} plan={plan} zone={zone} zoom={zoom} onClue={select} onTravel={travel}/>:
      <FloorPlan onClue={select} season={season} weather={weather} plan={plan} floor={floor} zone={zone} onTravel={travel} stackLayout={stackLayout} zoom={zoom}/>}
    </div>
    <p className="map-scale-note">{floor===2?'다락방에서 이어지는 세계는 별지도에서 볼 수 있어요.':floor===DREAM_MAP?'◇를 누르면 발견 단서가 보입니다. 방문한 곳은 바로 이동할 수 있어요.':'공간을 누르면 이동합니다. ◇를 누르면 입구 단서가 보입니다.'}</p>

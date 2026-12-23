@@ -58,9 +58,9 @@ export default function Observation({state,id,orb=false}){
  {!orb&&<><div className="dream-tags">{Object.entries(skies).filter(([k])=>k!=='castle'||castle).map(([k,[name]])=><button key={k} aria-pressed={k===target} onClick={()=>{aim(k);focus(1)}}>{name}</button>)}</div>
  <label>초점 · {zoom.toFixed(1)}배<input type="range" min="1" max="2.5" step=".1" value={zoom} onChange={e=>focus(Number(e.target.value))}/></label>
  <button onClick={()=>focus(zoom>=2?1:2)}>{zoom>=2?'원래 배율':'두 배로 확대'}</button></>}
- <p>{inFocus?'바람에 날리는 깃발 아래 성문이 보인다. 문 위의 별이 지붕 정원 서쪽 끝에서 같은 리듬으로 빛난다.':skies[target][1]}</p>
+ <p>{inFocus?'바람에 날리는 깃발 아래 성문이 보인다. 성 아래의 빛이 지붕 정원 서쪽의 검은 고리와 같은 리듬으로 맥동한다.':skies[target][1]}</p>
  {inFocus&&!orb&&!known&&<button className="dream-gold" onClick={()=>collect('castle')}>공중성 관측 기록 남기기</button>}
- {inFocus&&(orb||known)&&<strong>담쟁이 아치 문의 별이 깨어났습니다.</strong>}
+ {inFocus&&(orb||known)&&<strong>담쟁이 사이의 블랙홀이 깨어났습니다.</strong>}
  {target==='dragon'&&!state.found.includes('chart')&&<button onClick={()=>collect('chart')}>별자리 그려 두기</button>}
  {id==='roofScope'&&!castle&&<p>서쪽의 흐릿한 빛을 찾으려면 맑은 밤 다락 침대에서 천창을 올려다보세요.</p>}
  </>

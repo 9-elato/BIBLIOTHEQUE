@@ -1,3 +1,5 @@
+import {Rover,Skiff} from './Expedition.jsx'
+import StoryItem from './StoryItem.jsx'
 import DragonFlight from './DragonFlight.jsx'
 import React,{lazy,useSyncExternalStore} from 'react'
 import {REALMS,SKY_LEVEL} from './atlas.js'
@@ -9,6 +11,8 @@ import {Fountain,Tree,GardenBench} from './Garden.jsx'
 import {Wizard,Dragon} from './Guardians.jsx'
 
 const loaders={
+ interior:()=>import('./Interiors.jsx'),snowwood:()=>import('./SnowWood.jsx'),
+ cuba:()=>import('./Caribbean.jsx'),paris:()=>import('./Paris.jsx'),
  tower:()=>import('./Tower.jsx'),island:()=>import('./Islands.jsx'),
  bridge:()=>import('./Islands.jsx').then(m=>({default:m.SkyBridge})),
  clouds:()=>import('./CloudGarden.jsx'),valley:()=>import('./Valley.jsx'),
@@ -72,6 +76,11 @@ function ObjectModel({item,state,player,season,weather,realm}){
  const {id,kind}=item
  if(id==='sample'&&item.token!=='opal')return <Instrument token={item.token} active={!!state.observations?.[realm]}/>
  switch(kind){
+ case 'rover':return <group rotation={[0,Math.PI/2,0]}><Rover/></group>
+ case 'boat':return <group position={[0,-.26,0]}><Skiff/></group>
+ case 'hatch':case 'listener':case 'wardrobe':case 'lantern':case 'net':case 'log':
+ case 'radio':case 'directory':case 'sprout':case 'debate':case 'volume':case 'press':case 'poster':case 'bell':
+  return <StoryItem kind={kind} player={player} item={item}/>
  case 'door':case 'portal':return <Threshold item={item} state={state}/>
  case 'stairs':return <Spiral/>
  case 'wizard':return <Wizard/>
@@ -93,7 +102,7 @@ function ObjectModel({item,state,player,season,weather,realm}){
  default:return <Relic kind={kind} found={state.found.includes(item.token||'compass')}/>
  }
 }
-export default function DreamStage({realm,time,weather,season,player,dragonFlight,saddle}){
+export default function DreamStage({vehicle,realm,time,weather,season,player,dragonFlight,saddle}){
  const state=useSyncExternalStore(subscribeDream,dreamSnapshot),map=REALMS[realm]
  const local=dreamClimate(realm,time,weather,state),family=familyFor(realm),Scene=scenes[family]
  const props={realm,season,player,state,...local}
@@ -102,7 +111,7 @@ export default function DreamStage({realm,time,weather,season,player,dragonFligh
  <group position={[0,SKY_LEVEL,0]}>
  <Scene {...props} saddle={saddle} dragonFlight={dragonFlight}/>
  {dragonFlight&&realm!=='valley'&&<DragonFlight saddle={saddle} ride={dragonFlight}/>}
- {map.stops.map(item=><Inspect key={item.id} item={item}><ObjectModel item={item} {...props}/></Inspect>)}
+ {map.stops.filter(item=>item.id!==vehicle).map(item=><Inspect key={item.id} item={item}><ObjectModel item={item} {...props}/></Inspect>)}
  {map.seats?.map(seat=><GardenBench key={seat.id} seat={seat}/>)}
  </group>
  </>

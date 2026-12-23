@@ -16,7 +16,7 @@ export function SpaLandscapeArt({season='spring'}){
  const p=seasonProfile(season),winter=season==='winter'
  return <svg viewBox="0 0 640 360" role="img" aria-label={p.name+' 숲 풍경'}><rect width="640" height="360" fill={winter?'#d8e4ec':'#d4e1d3'}/><path d="M0 190Q100 40 215 170Q310 30 430 150Q550 20 640 160V360H0Z" fill="#9eada9"/><path d="M0 235Q120 140 240 210Q450 80 640 210V360H0Z" fill="#748e7b"/><path d="M0 280Q230 230 640 260V360H0Z" fill={p.grass}/>{[35,125,230,385,490,590].map((x,i)=><g key={x} transform={`translate(${x},${250+i%2*40})`}><path d="M0 25V-135M0-72L-28-104M0-95L28-120" stroke={i%2?'#d5d0bd':'#685a44'} strokeWidth="8"/>{(!winter||i%3===0)&&<path d="M-50-85Q-65-150-18-155Q15-210 48-145Q80-90 22-78Z" fill={i%3===0?'#426452':p.leaf}/>}</g>)}{season==='spring'&&[50,130,410,530].map(x=><g key={x}>{[0,1,2].map(i=><circle key={i} cx={x+i*12} cy={295+Math.sin(x+i)*15} r="5" fill="#edbdd0"/>)}</g>)}<path d="M250 360Q340 310 310 280" fill="none" stroke={winter?'#f8f7ed':'#cdbf9f'} strokeWidth="26"/></svg>
 }
-export default function ForestSpaPanel({station='settings',character='ghost',season,weather,time,onSeason,onWeather,onTime,onClose,books=[],onRead}){
+export default function ForestSpaPanel({station='settings',enter,character='ghost',season,weather,time,onSeason,onWeather,onTime,onClose,books=[],onRead}){
  const settings=useSyncExternalStore(subscribeSpa,spaSnapshot)
  const [message,setMessage]=useState(''),[art,setArt]=useState(season),close=useRef()
  useEffect(()=>{const previous=document.activeElement;close.current?.focus();return()=>previous?.focus()},[])
@@ -27,7 +27,13 @@ export default function ForestSpaPanel({station='settings',character='ghost',sea
  const keys=e=>{if(e.key==='Escape'){e.stopPropagation();onClose()}if(e.key==='Tab'){const items=[...e.currentTarget.querySelectorAll('button,input,select,a[href]')].filter(n=>!n.disabled&&n.getClientRects().length);const i=items.indexOf(document.activeElement);e.preventDefault();items[(i+(e.shiftKey?-1:1)+items.length)%items.length]?.focus()}}
  return <div className="quiet-backdrop"><section className="quiet-dialog spa-dialog" role="dialog" aria-modal="true" aria-label="숲 온천" onKeyDown={keys}><SheetHandle initial={brief ? .47 : .82}/><button ref={close} className="quiet-close" onClick={onClose}>닫기 ×</button><PanelMover name="숲 온천 창"/><p className="eyebrow">THE HIDDEN FOREST SPA</p><h2>{SPA_STATIONS.find(s=>s.id===station)?.name||'프라이빗 숲 온천'}</h2>
  {['tea','refreshment','fridge','table','deck','poolside','snacks'].includes(station)&&<SpaService station={station}/>}
+ {['locker','dressing'].includes(station)&&<div className="spa-books"><h3>두 번째 옷장의 뒷문</h3>
+ <p>외투 자락 사이로 찬 공기와 눈송이가 밀려옵니다.</p>
+ <button onClick={()=>{updateSpaVisit({locker:true});enter('snowWardrobe','snowwood')}}>옷장 너머의 설원으로</button></div>}
  {['dressing','locker','linen','towels','deckLinen'].includes(station)&&<SpaLinen station={station} act={act} character={character}/>}
+ {station==='books'&&<div className="spa-books"><h3>책 속으로 걷기</h3>
+ <button onClick={()=>enter('literaryShelf','cuba')}>노인과 바다<small>헤밍웨이 · 쿠바 어촌</small></button>
+ <button onClick={()=>enter('literaryShelf','paris')}>레 미제라블<small>빅토르 위고 · 파리의 거리</small></button></div>}
  <WaterChoices station={station} act={act}/>
  {station==='hourglass'&&<SpaTimer/>}
  {station==='glass'&&<MistPane/>}

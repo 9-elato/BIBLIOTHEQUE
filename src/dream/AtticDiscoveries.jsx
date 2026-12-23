@@ -116,11 +116,7 @@ function ManorItem({item,state,season,weather}){
  {[.33,.57].map(r=><Ring key={r} p={[0,1.32,.097]} rot={[0,0,0]} r={r} w={.009}/>)}
  <Star p={[0,1.32,.114]} r={.117}/>
  {Array.from({length:9},(_,i)=><Star key={i} p={[.564*Math.cos(i*2.1),1.32+.54*Math.sin(i*2.1),.113]} r={.047}/>)}</group>
- case 'starDoor':return <>
- {[-1,1].map(k=><Post key={k} p={[k*1.33,1.17,0]} r={.071} h={2.34} c={wood}/>)}
- <Ring p={[0,2.34,0]} rot={[0,0,0]} r={1.335} w={.077} arc={Math.PI}/>
- <Star p={[0,3.43,-.08]} r={.261}/>{state.bridge&&<Sparkles p={[0,1.62,0]} span={[2.42,3.2,.32]}/>}
- </>
+ case 'starDoor':return <Threshold item={item} state={state}/>
  }
 }
 export default function AtticDiscoveries({time,weather,season,player}){

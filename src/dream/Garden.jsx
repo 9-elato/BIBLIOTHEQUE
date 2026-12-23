@@ -1,6 +1,7 @@
 import React,{useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {Ball,Box,Ring,Post,Rod,Sparkles,wood,gold,cream} from './Workshop.jsx'
+import VoyageNature from '../VoyageNature.jsx'
 import {seasonProfile,hasSnowCover} from '../seasonPalette.js'
 
 export function FlowerPot({p,scale=1,i=0,season='spring',weather}){
@@ -8,23 +9,20 @@ export function FlowerPot({p,scale=1,i=0,season='spring',weather}){
  return <group position={p} scale={scale}>
  <Post p={[0,.22,0]} r={.28} b={.2} h={.44} c={['#ac6c4c','#87724f','#c6ad8c'][i%3]}/><Ring p={[0,.408,0]} r={.27} w={.034} c="#cf956e"/>
  <Post p={[0,.45,0]} r={.24} h={.024} c={snow?'#f5f3e7':'#524136'}/>
- {[0,1,2,3,4].map(k=>{const t=k*2.4,h=.36+Math.sin(i+3*k)*.136
- return <group key={k} position={[0,.44,0]} rotation={[0,t,0]}>
- <Rod a={[0,0,0]} b={[.22,h,0]} r={.014} c="#53704b"/>
- <Ball p={[.17,h*.4,.05]} r={.1} s={[.63,1.6,.42]} rot={[.2,0,-.94]} c={seasonProfile(season).leaf}/>
- <Ball p={[.23,h,0]} r={i%5===2?.116:.082} s={[1,i%5===1?2.6:1,1]} c={snow?'#edf1ed':color}/>
- </group>})}</group>
+ <VoyageNature model="PlanterHerbs" plants={[[0,.45,0,i,1]]}/>
+ <VoyageNature model="PlanterPetals" plants={[[0,.45,0,i,1]]} tint={snow?'#fffafa':color}/>
+ </group>
 }
 export function Tree({p,scale=1,season='summer',weather,green=false}){
  const snow=hasSnowCover(season,weather),leaf=green?'#4c7566':seasonProfile(season).leaf
  return <group position={p} scale={scale}>
- <Post p={[0,1.24,0]} r={.093} b={.22} h={2.48} c="#61452f"/>
- {[0,1,2,3,4,5].map(i=><group key={i} rotation={[0,i*2.4,0]}>
- <Rod a={[0,1.12,0]} b={[.72,1.87+i*.19,0]} r={.063} c={wood}/>
- <Ball p={[.57,2+i*.19,0]} r={.81} s={[1,1.13,1.08]} c={i%3===0?'#4f785b':leaf}/>
- {snow?<Ball p={[.58,2.58+i*.19,0]} s={[1,.55,1]} r={.695} c="#fffaf1"/>:
- <Ball p={[1.27,1.84+i*.19,0]} r={.113} c={season==='spring'?'#f3bdca':'#e9a344'}/>}
- </group>)}</group>
+ {snow?<VoyageNature model="SnowFir" plants={[[0,0,0,0,[1.02,.74,1.02]]]}/>:
+  <>
+   <VoyageNature model="OrchardBark" plants={[[0,0,0]]}/>
+   <VoyageNature model="OrchardLeaves" plants={[[0,0,0]]} tint={leaf}/>
+   <VoyageNature model="Fruit" plants={[[0,0,0]]} tint={season==='spring'?'#efbdd6':'#ed9e49'}/>
+  </>}
+ </group>
 }
 export function Fountain({run=true,pond=false}){
  const rise=useRef()
@@ -40,8 +38,8 @@ export function Fountain({run=true,pond=false}){
  </group>
 }
 export function GardenBench({seat}){
- const chair=seat.id!=='cloud-bench',w=chair?.7:2.36
- return <group position={[seat.anchor.x,0,seat.anchor.z]} rotation={[0,seat.turn,0]}>
+ const chair=!seat.id.endsWith('-bench'),w=chair?.7:2.36
+ return <group name={'fixture:'+seat.id} position={[seat.anchor.x,0,seat.anchor.z]}  rotation={[0,seat.turn,0]}>
  <Box p={[0,seat.height-.115,0]} s={[w,.135,.68]} c={wood} m="wood"/>
  <Ball p={[0,seat.height-.045,0]} r={1} s={[w*.53,.1,.42]} c="#959d79" m="linen"/>
  <Box p={[0,seat.height+.26,-.31]} s={[w,.6,.112]} c={wood} m="wood"/>

@@ -2,7 +2,13 @@ import React from 'react'
 
 // Each glyph fits a 28-unit medallion. Keep the pictograms visible before
 // discovery so finding a new door never rearranges the chart.
+import {extensions} from './routes.js'
 const glyph={
+ hab:'M-13 8H13M-11 8V0A11 8 0 0 1 11 0V8M-11 0H11M-4 8V3H4V8M7-6V-13H11',
+ city:'M-14 7H14M-8 7V0A8 8 0 0 1 8 0V7M-8 0H8M-13 7V3Q-13-2-8-2M13 7V3Q13-2 8-2M0 7V-8',
+ cuba:'M-13 4H13L9 9H-9ZM0 4V-12L-10 1H0M3-8L10 1H3ZM-12 12Q-8 10-4 12T4 12T12 12',
+ paris:'M-11 10V-4L-7-13L-3-4V10M3 10V-4L7-13L11-4V10M-12 10H12M-3-3H3M-3 6Q0-1 3 6',
+ snowwood:'M-11 11L-5 2H-9L-3-6H-6L0-14L6-6H3L9 2H5L11 11ZM0 11V14',
  attic:'M-12 0 0-10 12 0M-9-2V9H9V-2M-3 9V2H3V9M0-5v3m-1.5-1.5h3',
  dome:'M-11 6h22v4h-22zM-10 6a10 10 0 0 1 20 0M-4 6q0-9 4-10 4 1 4 10M6-7l2-4m-3 1 5 2',
  tower:'M-8-1 0-12 8-1zM-6-1V10H6V-1M-2 10V6a2 2 0 0 1 4 0v4M-1 1h2',
@@ -37,7 +43,7 @@ const bends={
  wide:{'tower-cosmos':'M280 32Q336 32 336 79V157Q336 192 280 192','lens-cosmos':'M56 272Q56 239 89 239H240Q280 239 280 192'}
 }
 
-export default function DreamChart({plan,zone,zoom,onClue,onTravel}){
+export default function DreamChart({extra=false,plan,zone,zoom,onClue,onTravel}){
  const canvas=React.useRef()
  const [wide,setWide]=React.useState(false)
  React.useEffect(()=>{
@@ -45,19 +51,25 @@ export default function DreamChart({plan,zone,zoom,onClue,onTravel}){
   observer.observe(canvas.current.parentElement)
   return ()=>observer.disconnect()
  },[])
- const nodes=Object.fromEntries(plan.rooms.map(room=>{
+ const nodes=Object.fromEntries(plan.rooms.filter(r=>extra?extensions.includes(r.icon)||['luna','rings'].includes(r.icon):!extensions.includes(r.icon)).map(room=>{
+  if(extra)return [room.icon,['luna','rings'].includes(room.icon)?{...room,label:[room.icon==='luna'?91:269,32]}:room]
   const i=compact.indexOf(room.icon)
   return [room.icon,wide&&i>=0?{...room,label:[56+(i%4)*112,32+Math.floor(i/4)*80]}:room]
  }))
  const curves=wide?bends.wide:bends.tall
- return <svg ref={canvas} className="floor-drawing story-map dream-chart" viewBox={wide?'0 0 448 322':'0 0 360 484'} style={{width:zoom*100+'%',height:zoom*100+'%',minHeight:zoom*(wide?235:359)+'px',background:'#fbf6ea'}} aria-label="다락방 별지도">
- <g fill="none" strokeWidth="1.25">{links.map(([a,b])=>
+ return <svg ref={canvas} className="floor-drawing story-map dream-chart" viewBox={extra?'0 0 360 290':wide?'0 0 448 322':'0 0 360 484'} style={{width:zoom*100+'%',height:zoom*100+'%',minHeight:zoom*(wide?235:359)+'px',background:'#fbf6ea'}} aria-label={extra?'행성 내부와 책 속 지도':'다락방 별지도'}>
+ {extra&&<g textAnchor="middle" fontSize="11.5" fill="#755431">
+  <path d="M18 171H342" stroke="#c2aa7e" strokeWidth=".8"/>
+  <text x="121" y="196">지하 · 문학과 여행 서가</text>
+  <text x="298" y="196">탈의실 옷장</text>
+ </g>}
+ <g fill="none" strokeWidth="1.25">{(extra?[['luna','hab'],['rings','city']]:links).map(([a,b])=>
   <path key={a+b} d={curves[a+'-'+b]||'M'+nodes[a].label+'L'+nodes[b].label} stroke={nodes[b].clue?'#b9a884':'#947040'} strokeDasharray={nodes[b].clue?'3 4':undefined}/>
  )}</g>
  {Object.values(nodes).map(({label,name,clue,icon,id})=>{
   const current=name===zone,ink=current?'#fff7df':clue?'#796744':'#354f47'
   const activate=()=>clue?onClue(name):onTravel(id)
-  const lines=name.split(' · ')
+  const lines=icon==='city'?['아르테미스','돔 도시']:name.split(' · ')
   return <g key={icon} transform={'translate('+label+')'} data-sky-icon={icon} style={{cursor:'pointer'}}
    role="button" aria-label={name+(clue?' 단서':' 이동')} aria-current={current?'location':undefined}
    tabIndex={0} onClick={activate} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}}}>

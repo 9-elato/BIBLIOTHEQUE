@@ -2,6 +2,11 @@ import {SEA_ZONES} from './seaWalk.js'
 const clamp=v=>Math.max(0,Math.min(1,v))
 const near=(distance,radius)=>{const t=clamp(1-distance/radius);return t*t*(3-2*t)}
 export function environmentMix({x=0,z=0,level=0},zone,weather='sunny',time='afternoon'){
+ if(zone==='노인과 바다 · 쿠바 어촌'){
+  const shore=near(Math.abs(z),38)
+  return {room:0,wind:weather==='rain'?.044:.019,leaves:.004*shore,surf:.022+.052*shore,water:.024,rocks:.012*shore,birds:time==='night'?0:.29*shore}
+ }
+ if(zone==='옷장 너머의 설원')return {room:0,wind:.017,leaves:.009,surf:0,water:0,rocks:0,birds:.1}
  // The private spa owns its own interior and forest soundscape.
  if(level< -3&&!SEA_ZONES.includes(zone))return {room:0,wind:0,leaves:0,surf:0,water:0,rocks:0,birds:0}
  const outside=[...SEA_ZONES.filter(z=>z!=='바다 마루'),'저택 정원','동쪽 잔디 들판','잔디 동산','숲 온천','별빛 테라스'].includes(zone)

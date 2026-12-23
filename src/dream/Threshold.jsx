@@ -1,7 +1,6 @@
 import React,{useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
-import {MathUtils} from 'three'
-import {Ball,Box,Post,Ring,Star,Sparkles,ink,gold,wood} from './Workshop.jsx'
+import {DoubleSide,MathUtils} from 'three'
 import {lockHint,passage} from './discoveries.js'
 
 export function Inspect({item,children,turn=item.turn||0}){
@@ -10,35 +9,42 @@ export function Inspect({item,children,turn=item.turn||0}){
   {children}
  </group>
 }
+// A single lensed disc keeps the void readable at grazing angles, without a
+// screen copy or an extra render pass for each portal.
 export function Threshold({item,state}){
- const leaf=useRef(),sigil=useRef(),portal=item.kind==='portal',locked=!!lockHint(item.id,state),ivy=item.id==='ivyDoor'
- const color=locked?'#997957':ivy?'#ffdf94':'#d7d0ff'
+ const disc=useRef(),locked=!!lockHint(item.id,state)
+ const uniforms=React.useMemo(()=>({t:{value:0},closed:{value:0},pulse:{value:0}}),[])
  useFrame(({clock},dt)=>{
   const open=passage.opening===item.id
-  if(leaf.current)leaf.current.rotation.y=MathUtils.damp(leaf.current.rotation.y,open?-1.5:0,6,dt)
-  sigil.current.rotation.z=Math.sin(clock.elapsedTime*.68)*.15
-  sigil.current.scale.setScalar((open?1.8:1)+.085*Math.sin(clock.elapsedTime*2.4))
+  uniforms.t.value=clock.elapsedTime*(locked?.22:.8)
+  uniforms.closed.value=+locked
+  uniforms.pulse.value=MathUtils.damp(uniforms.pulse.value,open?1:0,6,dt)
+  disc.current.scale.setScalar(1+uniforms.pulse.value*.32)
  })
- return <group scale={ivy?.87:1}>
- {[-1,1].map(k=><group key={k} position={[k*.886,0,0]}>
- <Post p={[0,1.05,0]} r={.115} h={2.1} c="#877561" m="stone"/>
- {[.13,1.96].map(y=><Post key={y} p={[0,y,0]} r={.17} h={.14} c={gold}/>)}
- {ivy&&Array.from({length:15},(_,i)=><Ball key={i} p={[.113*Math.sin(i*2.3),.14*i,.138]} r={.106} s={[1,1.65,.45]} rot={[0,0,i%2?.52:-.52]} c={i%3?'#406646':'#788957'}/>)}
- </group>)}
- <Ring p={[0,2.05,0]} rot={[0,0,0]} r={.88} w={.129} arc={Math.PI} c="#978270" m="stone"/>
- <Ring p={[0,2.05,.11]} rot={[0,0,0]} r={.89} w={.022} arc={Math.PI}/>
- {Array.from({length:9},(_,i)=><Star key={i} p={[Math.cos(i*.348+.18)*.89,2.05+Math.sin(i*.348+.18)*.89,.14]} r={i===4?.112:.046} c={color}/>)}
- <Box p={[0,1.02,-.12]} s={[1.62,2.04,.045]} c={portal?'#565690':ink} m={portal?'glass':undefined}/>
- <Ball p={[0,2.02,-.12]} s={[1,1,.07]} r={.806} c={ink} m={portal?'glass':undefined}/>
- {!portal&&<group ref={leaf} position={[-.8,0,0]}>
- {Array.from({length:8},(_,i)=>{const h=2.03+Math.sqrt(.62-((i-3.5)*.2)**2)
- return <Box key={i} p={[.1+i*.2,h/2,0]} s={[.193,h,.097]} c={i%2?'#674631':wood} m="wood"/>})}
- {[.35,1.81].map(y=><Box key={y} p={[.8,y,.057]} s={[1.55,.065,.039]} c={gold}/>)}
- <Ring p={[1.37,1.08,.13]} r={.101} w={.025} rot={[0,0,0]}/>
- </group>}
- <group ref={sigil} position={[0,1.42,.146]}>
- <Ring r={.307} rot={[0,0,0]} w={.014} c={color} m="lit"/><Star r={.258} c={color}/>
- </group>
- {!locked&&<><Sparkles p={[0,1.44,.25]} span={[1.5,2.8,.6]} count={22} color={color}/><pointLight position={[0,1.69,.46]} color={color} intensity={2.5} distance={3.6}/></>}
+ return <group position={[0,1.38,.08]}>
+  <mesh ref={disc}>
+   <planeGeometry args={[3.48,3.48]}/>
+   <shaderMaterial uniforms={uniforms} transparent depthWrite={false} side={DoubleSide} toneMapped={false}
+    vertexShader="varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
+    fragmentShader={`varying vec2 v;uniform float t,closed,pulse;
+     void main(){
+      vec2 p=mat2(.985,-.172,.172,.985)*v;
+      float r=length(p),a=atan(p.y,p.x);
+      float warp=pow(max(.0,1.-abs(p.x)*1.48),1.45);
+      float belt=abs(p.y-(p.y>0.? .51:-.48)*warp);
+      float ring=exp(-abs(r-.437)*73.);
+      float mist=exp(-abs(r-.475)*11.);
+      float swirl=.66+.17*sin(8.*a+47.*r-t*2.)+.17*sin(14.*a-83.*r+t*4.);
+      float light=exp(-belt*23.)*smoothstep(.38,.46,r)*(1.-smoothstep(.6,.99,r));
+      float glow=ring+mist*swirl+.56*light+.47*exp(-belt*99.)*smoothstep(.42,.46,r);
+      vec3 c=mix(vec3(.68,.42,.99),vec3(1.,.59,.21),.52+.45*cos(a-t*.6));
+      c=mix(c,vec3(.26,.36,.42),closed);
+      vec3 rgb=vec3(.004,.003,.012)+c*glow*(1.4+pulse)+vec3(.75,.7,.52)*ring;
+      float alpha=max(1.-smoothstep(.421,.47,r),min(1.,glow*2.35))*(1.-smoothstep(.89,1.,r));
+      gl_FragColor=vec4(rgb,alpha);
+      #include <colorspace_fragment>
+     }`}/>
+  </mesh>
+  {!locked&&<pointLight position={[0,0,.64]} color="#ffc793" intensity={2.3} distance={3.6}/>}
  </group>
 }

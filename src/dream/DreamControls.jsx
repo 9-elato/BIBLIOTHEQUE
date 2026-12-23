@@ -68,7 +68,7 @@ export function useDreamPassage({teleport,experience,setTeleport,setExperience,s
   if(dest&&!pending)travel({id:'flight',dest,started:performance.now()})
  }
  const flight=pending?.id==='flight'?pending:null
- return {enter,revisit,flyTo,flight,pilot,start,touchDown,cancel:()=>travel(null),transition:pending&&!flight&&<div role="status" className="dream-crossing">✧　{REALMS[pending.dest.realm]?.name||'다락으로 돌아가는 길'}</div>}
+ return {enter,revisit,flyTo,flight,pilot,start,touchDown,cancel:()=>travel(null),transition:pending&&!flight&&<div role="status" className="dream-crossing">✧　{REALMS[pending.dest.realm]?.name||({snowWardrobe:'탈의실로 돌아가는 길',literaryShelf:'문학과 여행 서가로 돌아가는 길'}[pending.dest.room]||'다락으로 돌아가는 길')}</div>}
 }
 export function FlightControls({realm,dream,land}){
  const {flight,flyTo,cancel,pilot,start,touchDown}=dream

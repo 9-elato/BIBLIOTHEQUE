@@ -14,7 +14,7 @@ const chapters={
  '마법의 식물':'잎의 뒷면에서 가장 작은 기공을 찾는다. 밤사이 모인 빛이 이슬이 되어 떨어지기 전에.',
  '용의 언어':'두 번 짧게, 한 번 길게. 먼 계곡의 용은 안부를 물을 때 별을 이렇게 깜박인다.',
  '별자리 항해':'남색 책을 펼쳐 놓고 눈을 감으면 다음 장이 발아래로 펼쳐진다. 책은 문이기도 하다.',
- '구름 건축':'하늘다리의 돌은 발자국을 기억한다. 한 번 건넌 뒤에는 다락의 별 문에서도 구름 정원으로 갈 수 있다.',
+ '구름 건축':'하늘다리의 돌은 발자국을 기억한다. 한 번 건넌 뒤에는 다락의 블랙홀에서도 구름 정원으로 갈 수 있다.',
  '오래된 주문':'잊어버린 이름은 은박 종이 사이에 끼워 놓는다. 언젠가 그 주인이 책장을 넘길 때까지.'
 }
 const terraceIds=['fieldScope','dial','tea','starDoor'],tentIds=['atlas','starDoor']
@@ -22,7 +22,7 @@ const title={retry:'길을 준비하지 못했습니다',guide:'별길 수첩',n
 const hints={
  tower:'“계단에 오르기 전, 탁자에 펼쳐 둔 일지를 한 장 읽어 보겠니?”',
  lab:'연금술사의 잉크는 붉은 꽃잎과 푸른 이슬을 만나면 보랏빛 새벽으로 변한다.',
- summit:'북쪽에 문이 하나 있다. 문양 사이로 잉크가 스며들어 있다.',
+ summit:'북쪽에 문이 하나 있다. 검은 고리 안으로 잉크가 빨려 들어간다.',
  bridge:'구름 너머에 성의 깃발이 펄럭인다. 다리 중간에서 꽃향기가 난다.',
  castle:'작은 용이 돌계단 쪽을 바라본다. 금속이 햇빛에 반짝인다.',
  rock:'비늘 한 조각을 따라 다리 끝까지 가면 그 주인을 만날 수 있을까?',
@@ -33,9 +33,9 @@ function clue(realm,s,zone){
  if(realm==='castle'&&s.found.includes('key'))return '열쇠가 미세하게 떨린다. 성을 지나 다리 끝에서 물소리가 들린다.'
  if(realm==='valley'&&s.found.includes('feather'))return '수호자 아르엔이 고개를 든다. 등에 올라 계곡을 돌아볼까?'
  if(realm)return hints[realm]||REALMS[realm].description
- if(zone==='별빛 텐트 통로')return '벽에 걸린 지도가 희미하게 떨린다. 반대편 별 문으로 바람이 지나간다.'
+ if(zone==='별빛 텐트 통로')return '벽에 걸린 지도가 희미하게 떨린다. 반대편 검은 소용돌이로 바람이 지나간다.'
  if(zone==='별빛 테라스')return '소파에 앉아 하늘을 올려다보거나 작은 망원경을 옮겨 별을 찾아보자.'
- if(knowsCastle(s))return '서쪽 지붕 정원에서 벤치를 지나 끝까지 걸어가자. 담쟁이 아래 별 문양이 빛난다.'
+ if(knowsCastle(s))return '서쪽 지붕 정원에서 벤치를 지나 끝까지 걸어가자. 담쟁이 아래 검은 고리를 따라 빛이 흐른다.'
  if(s.found.includes('star'))return '서쪽 지붕 정원의 황동 망원경으로 서쪽 하늘을 확대해 보자.'
  return '맑은 밤 다락 데이베드에 누워 천창을 바라보자. 평소에는 보이지 않던 별이 반짝일지도 모른다.'
 }
@@ -57,8 +57,8 @@ function WalkGuide({realm,zone,walk,seated}){
  {!map&&<p className="dream-sub">다락 계단 중간에서 북쪽으로 내려가면 서쪽 지붕 정원입니다. 지도 3층에서도 이동할 수 있습니다.</p>}
  </>
 }
-function Climate({state}){
- return <>{[['fantasy','탑과 판타지 세계'],['cosmic','우주의 서재와 행성']].map(([key,name])=><fieldset key={key}><legend>{name}</legend>
+function Climate({state,realm}){
+ return <>{(['paris','cuba'].includes(realm)?[[realm,REALMS[realm].name]]:[['fantasy','탑과 판타지 세계'],['cosmic','우주의 서재와 행성']]).map(([key,name])=><fieldset key={key}><legend>{name}</legend>
  <div className="dream-grid">
  {[['time','시간',TIME_CHOICES],['weather','날씨',WEATHER_CHOICES]].map(([field,label,options])=><label key={field}>{label}
  <select value={state.climate[key][field]} onChange={e=>saveDream({climate:{...state.climate,[key]:{...state.climate[key],[field]:e.target.value}}})}>
@@ -87,7 +87,7 @@ function Records({s,display=false}){
 function Atlas({s}){
  return <><p>다시 돌아올 길을 잊지 않도록 발자국이 닿은 곳만 잉크로 남겼다.</p>
  <ol><li>상상의 다락방</li>{s.visited.map(k=><li key={k}>{REALMS[k].name}</li>)}</ol>
- <p>{s.bridge?'구름 정원으로 가는 별 문이 열려 있습니다.':'아직 보이지 않는 길이 별빛 속에 잠들어 있습니다.'}</p></>
+ <p>{s.bridge?'구름 정원으로 가는 블랙홀이 열려 있습니다.':'아직 보이지 않는 길이 별빛 속에 잠들어 있습니다.'}</p></>
 }
 function AirGuide({realm}){
  return <p>현재 {REALMS[realm]?.name} · {FLIGHT_REALMS.filter(id=>id!==realm).map(id=>REALMS[id].name).join(' / ')}. 자동 비행은 섬 입구에 착륙합니다. 자유 비행은 빈 땅을 찾거나 출발점으로 돌아올 수 있어요. 저택 상공으로 건너가면 귀환 지점은 정원입니다.</p>
@@ -116,7 +116,7 @@ function Guide({s,...props}){
  {knowsCastle(s)&&!s.found.includes('star')&&<><label><input type="checkbox" checked={!!s.starReminder} onChange={e=>saveDream({starReminder:e.target.checked})}/>놓친 밤 장면 안내</label>{s.starReminder&&<p>다락 침대에서 맑은 밤까지 잠든 뒤 천창을 바라보세요.</p>}</>}
  {Object.entries(s.observations||{}).map(([k,v])=><p key={k}>{REALMS[k].name} · {v}</p>)}
  {s.found.includes('feather')&&FLIGHT_REALMS.includes(props.realm)&&<AirGuide realm={props.realm}/>}
- {!props.seated&&s.found.includes('feather')&&FLIGHT_REALMS.includes(props.realm)&&<button className="dream-gold" onClick={props.fly}>용을 불러 비행하기</button>}<WalkGuide {...props}/></>:tab==='시간과 날씨'?<Climate state={s}/>:tab==='발자취'?<Atlas s={s}/>:<Records s={s}/>}</>
+ {!props.seated&&s.found.includes('feather')&&FLIGHT_REALMS.includes(props.realm)&&<button className="dream-gold" onClick={props.fly}>용을 불러 비행하기</button>}<WalkGuide {...props}/></>:tab==='시간과 날씨'?<Climate state={s} realm={props.realm}/>:tab==='발자취'?<Atlas s={s}/>:<Records s={s}/>}</>
 }
 function Alchemy(){
  const [mix,add]=useState([]),success=mix.includes(0)&&mix.includes(1)
@@ -162,7 +162,8 @@ function LocalStory({p,s,season,read,walk,fly}){
  if(kind==='window')return <p>창에 손끝을 대니 세 개의 궤도 위로 책갈피가 열린다.</p>
  return null
 }
-export default function DreamPanel({id,teleport,zone,season,seated,enter,close,read,fly}){
+import StoryActions,{hasStory} from './StoryActions.jsx'
+export default function DreamPanel({ride,id,teleport,zone,season,seated,enter,close,read,fly}){
  const s=useDream(),{realm,origin}=teleport
  const p=stopById(realm,id),hint=lockHint(id,s),token=id==='chest'&&s.found.includes('key')?'compass':p?.token
  const buttons=destinations(realm,id,origin,s)
@@ -176,11 +177,11 @@ export default function DreamPanel({id,teleport,zone,season,seated,enter,close,r
  <section className="dream-panel" ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dream-title"><SheetHandle/>
  <header><div><small>✧　{REALMS[realm]?.name||zone}</small><h2 id="dream-title">{p?.name||title[id]}</h2></div><button aria-label="별길 창 닫기" onClick={close}>×</button></header>
  {id==='retry'&&<p>현재 위치에 그대로 있습니다. 연결 상태를 확인한 뒤 문이나 계단을 다시 선택해 주세요.</p>}
- {id==='guide'?<Guide {...{realm,s,zone,seated,walk,fly}}/>:id==='note'?<Notes s={s} edit/>:p&&<LocalStory {...{p,s,season,read,walk,fly}}/>}
+ {id==='guide'?<Guide {...{realm,s,zone,seated,walk,fly}}/>:id==='note'?<Notes s={s} edit/>:hasStory(id)?<StoryActions id={id} ride={ride}/>:p&&<LocalStory {...{p,s,season,read,walk,fly}}/>}
  {id==='sample'&&['luna','rings','storm'].includes(realm)&&<OrbitStudy realm={realm} s={s}/>}
  {hint&&<p className="dream-clue">{hint}</p>}
  {token&&(s.found.includes(token)?<p className="dream-clue">✧ {TREASURES[token][0]}<br/>{TREASURES[token][1]}</p>:<button className="dream-gold" onClick={()=>collect(token)}>{id==='keeper'?'수호자의 이름 묻기':id==='chest'?'열쇠로 열기':id==='journal'?'일지에 손을 얹고 읽기':TREASURES[token][0]+' 기록하기'}</button>)}
- {buttons.map(to=><button className="dream-gold" key={to} onClick={()=>enter(id,to)}>{REALMS[to]?.name||{folio:'다락 책장',ivyDoor:'서쪽 지붕 정원',starDoor:'별빛 테라스'}[to]}　→</button>)}
+ {buttons.map(to=><button className="dream-gold" key={to} onClick={()=>enter(id,to)}>{REALMS[to]?.name||{folio:'다락 책장',ivyDoor:'서쪽 지붕 정원',starDoor:'별빛 테라스',literaryShelf:'문학과 여행 서가',snowWardrobe:'탈의실'}[to]}　→</button>)}
  {s.unsaved&&<p role="alert">기록을 저장하지 못했습니다. 현재 방문 중에는 기록이 유지됩니다.</p>}
  </section></div>
 }

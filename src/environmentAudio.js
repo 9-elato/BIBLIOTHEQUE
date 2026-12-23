@@ -49,9 +49,22 @@ export function useEnvironmentAudio(position,zone,weather,time){
     },150)
    },0)
   }
+  const chime=({detail})=>{
+   if(!master||ctx.state!=='running'||!Array.isArray(detail)||!interfaceSnapshot().effectsVolume)return
+   detail.slice(0,6).forEach((hz,i)=>{
+    if(!Number.isFinite(hz)||hz<80||hz>1500)return
+    const note=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+.26*i
+    note.frequency.value=hz
+    gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.093,at+.034)
+    gain.gain.exponentialRampToValueAtTime(.0001,at+1.6)
+    note.connect(gain).connect(master);note.start(at);note.stop(at+1.65)
+    note.onended=()=>{gain.disconnect();note.disconnect()}
+   })
+  }
+  window.addEventListener('library-chime',chime)
   const visibility=()=>activity?.setVolume(document.hidden?0:1)
   document.addEventListener('visibilitychange',visibility)
   window.addEventListener('pointerdown',start);window.addEventListener('keydown',start)
-  return()=>{describe('');disposed=true;document.removeEventListener('visibilitychange',visibility);activity?.dispose();window.removeEventListener('pointerdown',start);window.removeEventListener('keydown',start);clearTimeout(build);clearInterval(timer);sources.forEach(s=>{try{s.stop()}catch{}});activeBirds.forEach(s=>{try{s.stop()}catch{}});ctx?.close().catch(()=>{})}
+  return()=>{window.removeEventListener('library-chime',chime);describe('');disposed=true;document.removeEventListener('visibilitychange',visibility);activity?.dispose();window.removeEventListener('pointerdown',start);window.removeEventListener('keydown',start);clearTimeout(build);clearInterval(timer);sources.forEach(s=>{try{s.stop()}catch{}});activeBirds.forEach(s=>{try{s.stop()}catch{}});ctx?.close().catch(()=>{})}
  },[position])
 }

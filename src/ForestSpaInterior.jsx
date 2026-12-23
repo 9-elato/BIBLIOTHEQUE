@@ -68,8 +68,18 @@ export default function ForestSpaInterior({time,weather}){
  <group onClick={e=>open(e,'locker')}>
  {[0,1,2].map(i=><group key={i} position={[17.3,H,-5.45+i*.78]}><MiniatureSurface p={[.32,1.05,0]} s={[.06,2.1,.72]} c="#57402c"/>
  {[-.34,.34].map(z=><B key={z} p={[0,1.05,z]} s={[.7,2.1,.05]} c="#765637"/>)}
- {[.04,.65,1.62,2.08].map(y=><B key={y} p={[0,y,0]} s={[.7,.05,.69]} c="#826343"/>)}
- {i===1&&<><B p={[0,1.52,0]} s={[.04,.04,.65]} c="#c3a773"/><Soft p={[0,1.13,0]} s={[.31,.65,.45]} c={Object.values(visit.wardrobes).some(w=>w.robe)?'#7c8475':'#eadfca'} r={.12}/></>}<group position={[-.37,0,-.35]} rotation={[0,i===1&&visit.locker?-1.28:0,0]}><MiniatureSurface p={[0,1.05,.35]} s={[.06,2.02,.69]} c="#765637"/>{i===1&&<>{[-.255,.255].map(d=><B key={d} p={[-.04,1.0,.35+d]} s={[.045,1.69,.034]} c="#9c7445"/>)}{[.16,1.86].map(y=><B key={y} p={[-.04,y,.35]} s={[.045,.033,.54]} c="#977046"/>)}</>}<B p={[-.045,1.05,.58]} s={[.035,.23,.035]} c="#b79b60"/><SpaPlaque text={'0'+(i+1)} position={[-.041,1.7,.35]} rotation={[0,-Math.PI/2,0]} width={.3} station="locker"/></group></group>)}
+ {(i===1&&visit.locker?[.04,2.08]:[.04,.65,1.62,2.08]).map(y=><B key={y} p={[0,y,0]} s={[.7,.05,.69]} c="#826343"/>)}
+ {i===1&&visit.locker&&<group>
+  <mesh position={[.25,1.05,0]}><boxGeometry args={[.07,1.99,.64]}/><meshBasicMaterial color="#acd8f0"/></mesh>
+  <B p={[-.06,.13,0]} s={[.55,.12,.64]} c="#eafaff"/>
+  {[-.16,.14].map((z,j)=><group key={z} position={[.08,.16,z]}>
+   {[0,1,2].map(k=><group key={k} position={[0,.39+k*.29+j*.22,0]}>
+    <mesh><coneGeometry args={[.152-k*.02,.58,8]}/><meshStandardMaterial color="#38575d"/></mesh>
+    <mesh position={[0,.08,0]}><coneGeometry args={[.15-k*.02,.54,8]}/><meshBasicMaterial color="#eefaff"/></mesh>
+   </group>)}
+  </group>)}
+ </group>}
+ {i===1&&!visit.locker&&<><B p={[0,1.52,0]}  s={[.04,.04,.65]} c="#c3a773"/><Soft p={[0,1.13,0]} s={[.31,.65,.45]} c={Object.values(visit.wardrobes).some(w=>w.robe)?'#7c8475':'#eadfca'} r={.12}/></>}<group position={[-.37,0,-.35]} rotation={[0,i===1&&visit.locker?-1.28:0,0]}><MiniatureSurface p={[0,1.05,.35]} s={[.06,2.02,.69]} c="#765637"/>{i===1&&<>{[-.255,.255].map(d=><B key={d} p={[-.04,1.0,.35+d]} s={[.045,1.69,.034]} c="#9c7445"/>)}{[.16,1.86].map(y=><B key={y} p={[-.04,y,.35]} s={[.045,.033,.54]} c="#977046"/>)}</>}<B p={[-.045,1.05,.58]} s={[.035,.23,.035]} c="#b79b60"/><SpaPlaque text={'0'+(i+1)} position={[-.041,1.7,.35]} rotation={[0,-Math.PI/2,0]} width={.3} station="locker"/></group></group>)}
  </group><group position={[17.1,H,-2.8]} onClick={e=>open(e,'dressing')}><MiniatureSurface p={[0,.85,0]} s={[.95,.14,.98]} c="#d7c9ad" kind="stone"/><B p={[0,.4,0]} s={[.7,.8,.91]} c="#69503b"/><Soft p={[-.1,.97,0]} s={[.55,.16,.62]} c="#eee7d8" r={.1}/><B p={[.24,1.17,0]} s={[.035,.43,.035]} c="#a28c5f"/><B p={[.12,1.36,0]} s={[.28,.035,.035]} c="#a28c5f"/><group position={[.49,2.0,0]} rotation={[0,-Math.PI/2,0]}><B s={[.94,1.55,.05]} c="#9a8055"/><mesh position={[0,0,.035]}><planeGeometry args={[.87,1.43]}/><meshStandardMaterial color="#b7c1b6" metalness={.95} roughness={.2}/></mesh></group></group>
  <SpaPlaque text="탈의 · 파우더룸" position={[17.7,H+2.9,-2.4]} rotation={[0,-Math.PI/2,0]} width={1.4} station="dressing"/>
  {/* Separate rounded soaking bath faces the uninterrupted eastern glazing. */}

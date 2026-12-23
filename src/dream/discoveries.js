@@ -1,3 +1,4 @@
+import {entryFor,storyEntries} from './routes.js'
 import {recordStorage} from '../recordStorage.js'
 import {TIME_CHOICES} from '../natureMood.js'
 import {WEATHER_CHOICES} from '../seasonPalette.js'
@@ -6,8 +7,12 @@ import {REALMS,ISLANDS,PLANETS,SKY_LEVEL,stopById} from './atlas.js'
 export const passage={opening:null}
 export const DREAM_KEY='mll-dreaming-attic-v1'
 export const TREASURES={
+ harmony:['누아의 인사','낮게, 높게, 다시 낮게. 에리드에서 서로의 울림을 기억하기로 했다.'],
+ impression:['광장의 인쇄물','낡은 활자 자국 사이로 아직 마르지 않은 잉크 냄새가 난다.'],
+ cork:['그물의 부표','쿠바 어촌에서 어부와 함께 고쳐 맨 작은 코르크 부표.'],
+ track:['눈 위의 발자국','두 줄의 토끼 발자국이 풍등 아래 동그랗게 만났다.'],
  star:['이름 없는 별','두 번 짧게, 한 번 길게. 서쪽 지붕에 같은 빛이 답했다.'],
- castle:['공중성 관측 기록','성벽의 금빛 별과 담쟁이 문에 새겨진 문양이 겹쳐졌다.'],
+ castle:['공중성 관측 기록','성벽의 금빛 별과 담쟁이 너머의 고리이 겹쳐졌다.'],
  chart:['용자리 관측도','북쪽 하늘을 감싸는 용의 꼬리 끝에 푸른 잉크가 번졌다.'],
  journal:['이솔의 일지','관측실 북쪽 문에 손을 대었다. 발을 내밀자 구름이 돌이 되었다.'],
  elixir:['새벽 한 방울','보랏빛 안개 속에 아침이 잠들어 있다.'],
@@ -35,8 +40,8 @@ export function normalizeDream(raw){
  s.visited=unique(raw?.visited,k=>Object.hasOwn(REALMS,k))
  for(const k of flags)if(typeof raw?.[k]==='boolean')s[k]=raw[k]
  if(typeof raw?.note==='string')s.note=raw.note.slice(0,1600)
- for(const k of ['fantasy','cosmic']){
-  const v=raw?.climate?.[k]
+ for(const k of ['fantasy','cosmic','paris','cuba']){
+  const v=raw?.climate?.[k]??(k==='paris'?{time:'evening',weather:'cloudy'}:null)
   s.climate[k]={time:TIME_CHOICES.some(([id])=>id===v?.time)?v.time:'inherit',weather:WEATHER_CHOICES.some(([id])=>id===v?.weather)?v.weather:'inherit'}
  }
  return s
@@ -62,13 +67,14 @@ export function collect(id,via){
 }
 export function dreamClimate(id,time,weather,s=state){
  if(!id||id==='dome')return {time,weather}
- const v=s.climate[REALMS[id].cosmic?'cosmic':'fantasy']
+ if(id==='snowwood')return {time,weather:weather==='sunny'?'sunny':'snow'}
+ const v=s.climate[id==='paris'||id==='cuba'?id:REALMS[id].cosmic?'cosmic':'fantasy']
  return {time:v.time==='inherit'?time:v.time,weather:v.weather==='inherit'?weather:v.weather}
 }
 export const brightNight=(time,weather)=>time==='night'&&weather==='sunny'
 export const knowsCastle=s=>s.orb||s.found.includes('castle')
 export function lockHint(id,s=state){
- if(id==='ivyDoor'&&!knowsCastle(s))return '별 모양의 홈이 비어 있다. 맑은 밤 천창의 빛을 황동 망원경으로 따라가 보자. 곁에 있는 별자리판과 다락의 수정구슬도 단서가 될 것 같다.'
+ if(id==='ivyDoor'&&!knowsCastle(s))return '담쟁이 사이 검은 고리가 멈춰 있다. 맑은 밤 천창의 빛을 황동 망원경으로 따라가 보자. 곁에 있는 별자리판과 다락의 수정구슬도 단서가 될 것 같다.'
  if(id==='skyDoor'&&!s.found.includes('journal'))return '문에 잉크 자국이 남아 있다. 탑 아래층 서재의 둥근 탁자에 펼쳐진 일지와 같은 색이다.'
  if(id==='starDoor'&&!s.bridge)return '문 너머로 테라스가 보인다. 구름 위를 걸어 본 사람에게는 꽃길도 열린다고 한다.'
  return ''
@@ -96,7 +102,12 @@ export function chartReturn(id,origin,s=state){
  return {realm:id,origin:book,spot:[x,z,SKY_LEVEL,yaw]}
 }
 export function crossing(realm,id,to,origin,s=state){
+ if(!realm&&Object.hasOwn(entryFor,to)&&entryFor[to]===id){
+  const [x,z,yaw]=REALMS[to].spawn
+  return {realm:to,spot:[x,z,SKY_LEVEL,yaw]}
+ }
  if(!destinations(realm,id,origin,s).includes(to))return null
+ if(Object.hasOwn(storyEntries,to)&&entryFor[realm]===to)return {room:to,spot:storyEntries[to]}
  const from=stopById(realm,id)
  if(!REALMS[to]){
   const door=stopById(null,to)
@@ -112,5 +123,10 @@ export function crossing(realm,id,to,origin,s=state){
   z-=inward*(to==='dome'?1.33:to==='clouds'?1.8:to==='bridge'?3.5:to==='tower'?2.52:2.8)
  }
  if(to==='cosmos')z=4.2
+ if(realm==='hab'||realm==='city'){
+  const airlock=stopById(to,'airlock')
+  x=airlock.at.x;z=airlock.at.z+.5;yaw=Math.PI
+ }
+ if(to==='hab'||to==='city')[x,z,yaw]=dest.spawn
  return {realm:to,origin:bookOrigin,spot:[x,z,SKY_LEVEL,yaw]}
 }

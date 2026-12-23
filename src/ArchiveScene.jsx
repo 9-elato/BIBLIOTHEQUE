@@ -67,6 +67,7 @@ import {studyGardenDoorBlocks} from './studyGardenDoor.js'
 import VegetationSun from './VegetationSun'
 import {useEnvironmentAudio} from './environmentAudio'
 
+import {ManorClouds} from './VoyageNature.jsx'
 import DriftingClouds from './DriftingClouds'
 import {sceneLighting} from './natureMood'
 import WetTrail from './WetTrail.jsx'
@@ -122,6 +123,7 @@ import {SEATS,startSitting,startStanding,advanceSeating} from './seating'
 
 const MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
 const ConservatoryWing=lazy(()=>import('./conservatory/Wing.jsx'))
+const Expedition=lazy(()=>import('./dream/Expedition.jsx'))
 const WormRide=lazy(()=>import('./filmAlley/WormRide.jsx'))
 const ChocolateVoyage=lazy(()=>import('./ChocolateVoyage.jsx'))
 const ShoreRetreat=lazy(()=>import('./ShoreRetreat.jsx'))
@@ -742,6 +744,7 @@ function WalkControl({mapPlayer,shore,flying,saddle,showCoast,showFactory,trail,
     cameraDriver.update({dt,zone,visualY,front,side})
   },-3)
   return <>
+  {realm&&(shore?.kind==='rover'||shore?.kind==='skiff')&&<Suspense fallback={null}><Expedition action={shore} avatar={avatar} pose={pose} moving={moving} playerPosition={playerPosition}/></Suspense>}
   {shore?.kind.startsWith('worm-')&&<Suspense fallback={null}><WormRide action={shore} avatar={avatar} pose={pose} moving={moving} playerPosition={playerPosition}/></Suspense>}
   {showFactory&&<Suspense fallback={null}><ChocolateVoyage action={shore?.kind==='chocolate'?shore:null} avatar={avatar} pose={pose} moving={moving} playerPosition={playerPosition} onOpen={onExperience}/></Suspense>}
   {showCoast&&<Suspense fallback={null}><ShoreRetreat character={character} action={shore} avatar={avatar} player={state} pose={pose} moving={moving}/></Suspense>}
@@ -808,9 +811,10 @@ function ArchiveScene({genres,mapPlayer,shore,arrival,dragonFlight=false,onWorld
   if(venue?.id==='sirocco')Object.assign(light,{sky:'#eac498',fog:'#efbe81',fogNear:28,fogFar:126,ambientColor:'#ffdcc3',ambient:.28,bounceColor:'#b6cbff',hemisphere:.77,sun:'#ffdfa4',sunDirection:[-.6,.32,-1],direct:3.37})
   if(venue?.id==='akari')Object.assign(light,{ambientColor:'#ffcb99',ambient:.39,bounceColor:'#fdd8a1',hemisphere:.68,direct:.28})
   return <Canvas frameloop={blocked&&!shore&&!dragonFlight&&!performing&&!(arrival?.animate&&!arrival.finished)?'demand':'always'} camera={{fov:69,near:.065,far:190,position:[0,2,25]}} shadows dpr={arrival?.animate&&!arrival.finished ? .7 : 1} gl={{powerPreference:'high-performance'}}>
-    {realm?<Suspense fallback={null}><DreamStage saddle={saddle} key={realm} dragonFlight={dragonFlight} realm={realm} time={time} weather={weather} season={resolvedSeason(season)} player={playerPosition}/></Suspense>:<>
+    {realm?<Suspense fallback={null}><DreamStage vehicle={shore?.kind} saddle={saddle} key={realm} dragonFlight={dragonFlight} realm={realm} time={time} weather={weather} season={resolvedSeason(season)} player={playerPosition}/></Suspense>:<>
     {dragonFlight?.pilot?.home&&<Suspense fallback={null}><EstateFlight saddle={saddle} ride={dragonFlight}/></Suspense>}
     <color attach="background" args={[light.sky]}/>{!away&&<DriftingClouds time={time} weather={weather}/>}
+    {!away&&outside&&<Suspense fallback={null}><ManorClouds time={time} weather={weather}/></Suspense>}
     {!map&&<fog attach="fog" args={[light.fog,light.fogNear,light.fogFar]}/>}
     <ambientLight color={light.ambientColor} intensity={light.ambient}/>
     <hemisphereLight args={[light.bounceColor,'#665b48',light.hemisphere]}/>
