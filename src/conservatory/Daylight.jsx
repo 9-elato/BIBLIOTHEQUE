@@ -17,12 +17,12 @@ export default function Daylight({time,weather}){
   for(const {x,z,level,key,kind} of catalog){
    if(key==='lily'||kind==='생물'||key==='silence')continue
    const r=key==='gorgon'?2.42:kind==='석상'?1.54:1.07
-   shade(x,level-FLOOR+.033,z,key==='rib'?4.8:key==='desk'?2.68:r,r)
+   shade(x,level-FLOOR+.033,z,key==='rib'?4.8:r,r)
   }
   for(const {x,z} of seats)shade(x,.039,z,1.04,1.65)
   shade(waterBed.x,.03,waterBed.z,3.56,2.99)
   shade(6.7,.033,-38.6,3.93,3.93)
-  for(let x=-33;x<39;x+=6)for(const z of [-48.7,-31.64])shade(x,.031,z,2.05,1.28)
+  for(let x=-23;x<12;x+=6)for(const z of [-48.7,-31.64])shade(x,.031,z,2.05,1.28)
   const geom=new T.BufferGeometry()
   geom.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
   geom.setAttribute('uv',new T.Float32BufferAttribute(coords,2))
@@ -38,8 +38,8 @@ export default function Daylight({time,weather}){
     vertexShader="varying vec2 point;void main(){point=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
     fragmentShader="varying vec2 point;void main(){gl_FragColor=vec4(.15,.115,.064,.41*(1.-smoothstep(.065,1.,dot(point,point))));}"/>
   </mesh>
-  {light&&<mesh position={[0,.027,-40.15]} rotation={[-Math.PI/2,0,0]}>
-   <planeGeometry args={[77.7,19.19]}/>
+  {light&&<mesh position={[-8.5,.027,-40.15]} rotation={[-Math.PI/2,0,0]}>
+   <planeGeometry args={[40.7,19.19]}/>
    <shaderMaterial uniforms={{slant:{value:angle}}} transparent depthWrite={false}
     vertexShader="varying vec2 tile;void main(){tile=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
     fragmentShader={`uniform float slant; varying vec2 tile;

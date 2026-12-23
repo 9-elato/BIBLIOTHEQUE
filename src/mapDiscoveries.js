@@ -20,26 +20,26 @@ export const thresholds={
 }
 // Stable chart positions keep the same route in view as doors are opened.
 const stars=[
- ['dome',-21.85,-8.6,'다락 북쪽 책장의 금빛 책등을 살펴보세요.','attic'],
- ['tower',-.7,-8.5,'서쪽 지붕 정원에서 성을 관측한 뒤 담쟁이 아치 문을 여세요.','roofrest'],
- ['lab',-.7,-4.85,'마법사의 탑 서재에서 나선 계단을 오르세요.','tower'],
- ['summit',-.7,-1.2,'연금술 작업실에서 한 층 더 올라가세요.','lab'],
- ['bridge',-.7,2.45,'탑 서재의 일지를 읽고 꼭대기 관측실의 별 문을 여세요.','summit'],
- ['castle',-.7,6.1,'하늘다리를 건너 성문을 여세요.','bridge'],
- ['garden',-.7,9.75,'오래된 성의 섬 북쪽 다리를 건너세요.','castle'],
- ['lens',-.7,13.4,'꽃과 폭포의 섬 다리 끝에 문이 있습니다.','garden'],
- ['rock',-.7,17.05,'천문대 섬의 북쪽 다리를 건너세요.','lens'],
- ['valley',-.7,20.7,'검은 바위섬의 마지막 다리를 따라가세요.','rock'],
- ['clouds',-11.1,17.05,'하늘다리의 꽃잎이 날아오는 문으로 들어가세요.','bridge'],
- ['cosmos',-21.3,20.7,'탑 서재나 천문대 섬에서 별빛으로 쓴 책을 펼치세요.','tower'],
- ['luna',-21.3,24.35,'우주의 서재에서 행성 지도를 펴고 달을 고르세요.','cosmos'],
- ['rings',-11.1,24.35,'우주의 서재에서 행성 지도를 펴고 토성을 고르세요.','cosmos'],
- ['storm',-.7,24.35,'우주의 서재에서 행성 지도를 펴고 목성을 고르세요.','cosmos']
+ ['dome',58,32,'다락 북쪽 책장의 금빛 책등을 살펴보세요.','attic'],
+ ['tower',302,32,'서쪽 지붕 정원에서 성을 관측한 뒤 담쟁이 아치 문을 여세요.','roofrest'],
+ ['lab',302,112,'마법사의 탑 서재에서 나선 계단을 오르세요.','tower'],
+ ['summit',180,112,'연금술 작업실에서 한 층 더 올라가세요.','lab'],
+ ['bridge',180,192,'탑 서재의 일지를 읽고 꼭대기 관측실의 별 문을 여세요.','summit'],
+ ['castle',302,192,'하늘다리를 건너 성문을 여세요.','bridge'],
+ ['garden',302,272,'오래된 성의 섬 북쪽 다리를 건너세요.','castle'],
+ ['lens',180,272,'꽃과 폭포의 섬 다리 끝에 문이 있습니다.','garden'],
+ ['rock',58,272,'천문대 섬의 북쪽 다리를 건너세요.','lens'],
+ ['valley',58,352,'검은 바위섬의 마지막 다리를 따라가세요.','rock'],
+ ['clouds',58,112,'하늘다리의 꽃잎이 날아오는 문으로 들어가세요.','bridge'],
+ ['cosmos',180,352,'탑 서재나 천문대 섬에서 별빛으로 쓴 책을 펼치세요.','tower'],
+ ['luna',58,432,'우주의 서재에서 행성 지도를 펴고 마션의 화성을 고르세요.','cosmos'],
+ ['rings',180,432,'우주의 서재에서 행성 지도를 펴고 아르테미스의 달을 고르세요.','cosmos'],
+ ['storm',302,432,'우주의 서재에서 행성 지도를 펴고 로키의 고향 에리드를 고르세요.','cosmos']
 ]
 export function skyChart(visited=[]){
  return stars.map(([id,x,z,hint,from])=>{
-  const w=id==='dome'?3.71:4.73
   const approach=visited.includes(from)?'dream:'+from:REALMS[from]?'roofrest':from
-  return discovery('dream:'+id,REALMS[id].name,[x-w,x+w,z-1.43,z+1.43],visited.includes(id),hint,approach)
+  const room=discovery('dream:'+id,REALMS[id].name,[x-54,x+54,z-26,z+46],visited.includes(id),hint,approach)
+  return {...room,label:[x,z],icon:id}
  })
 }

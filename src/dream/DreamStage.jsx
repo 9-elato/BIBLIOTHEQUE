@@ -46,8 +46,31 @@ function Relic({kind,found}){
  <Sparkles p={[0,y+.5,0]} span={[1,1.3,1]} count={20}/>
  </>
 }
-function ObjectModel({item,state,player,season,weather}){
+function Instrument({token,active}){
+ const solar=token==='moon'
+ return <>
+  <Post p={[0,.16,0]} r={.43} b={.59} h={.32} c="#56606b"/>
+  <Post p={[0,.68,0]} r={.1} h={.8} c="#c6bba1"/>
+  <group position={[0,1.12,0]} rotation={[solar?(active?-.785:-.25):-.16,0,0]}>
+   {solar?<><Box s={[1.46,.91,.13]} c="#d2cbb9"/>
+    {Array.from({length:15},(_,i)=><Box key={i} p={[(i%5-2)*.278,(Math.floor(i/5)-1)*.286,.07]} s={[.265,.27,.04]} c={i%2?'#283e65':'#374f78'}/>)}
+    </>:<>
+    <Post r={.51} h={.27} rot={[1.57,0,0]} c="#ede1c3"/>
+    <Ring p={[0,0,.143]} r={.48} w={.051} rot={[0,0,0]}/>
+    {Array.from({length:13},(_,i)=><group key={i} rotation={[0,0,(i-6)*.33]}>
+     <Box p={[0,.36,.145]} s={[.023,i%3?.06:.108,.021]} c="#524a42"/>
+    </group>)}
+    <Rod a={[0,0,.18]} b={[active?0:-.24,active?.3:.12,.18]} r={.026} c="#a34939"/>
+    <Ball p={[0,0,.19]} r={.06} c="#665649"/>
+   </>}
+  </group>
+  <Ball p={[0,.42,.113]} r={.045} c={active?'#97fbbb':'#ffb64d'} m="lit"/>
+ </>
+}
+
+function ObjectModel({item,state,player,season,weather,realm}){
  const {id,kind}=item
+ if(id==='sample'&&item.token!=='opal')return <Instrument token={item.token} active={!!state.observations?.[realm]}/>
  switch(kind){
  case 'door':case 'portal':return <Threshold item={item} state={state}/>
  case 'stairs':return <Spiral/>
@@ -75,7 +98,7 @@ export default function DreamStage({realm,time,weather,season,player,dragonFligh
  const local=dreamClimate(realm,time,weather,state),family=familyFor(realm),Scene=scenes[family]
  const props={realm,season,player,state,...local}
  return <>
- <Sky {...local} season={season} space={map.cosmic} storm={realm==='valley'} inside={family==='tower'||realm==='cosmos'}/>
+ <Sky realm={realm} {...local} season={season} space={map.cosmic} storm={realm==='valley'} inside={family==='tower'||realm==='cosmos'}/>
  <group position={[0,SKY_LEVEL,0]}>
  <Scene {...props} saddle={saddle} dragonFlight={dragonFlight}/>
  {dragonFlight&&realm!=='valley'&&<DragonFlight saddle={saddle} ride={dragonFlight}/>}

@@ -70,9 +70,9 @@ export function foliage(season,night,open){
    if(rnd()<(season==='spring'?.71:night?.41:.22))flower(x,.79+rnd()*.41,z)
   }
  }
- for(const [x,z,h] of [[-37.3,-43,5.5],[-37.1,-36,4.3],[-34.46,-46.8,3.4],[-25.6,-37.5,5.8],[-30.1,-48.4,4.7],[-29.2,-31.7,3.4],[-21.26,-47.24,3.49],[-7.64,-33,5.13],[5.43,-48.87,7.38],[-8.75,-37.4,4.3],[2.8,-33.8,3.1],[20.5,-34.8,4.4],[17.42,-47.96,3.6],[15.17,-32.5,2.9],[37.4,-47.2,5.25],[36.84,-37,4.3],[35.15,-32,3.6],[31.52,-48.56,5],[30,-42.05,3.54]]){
+ for(const [x,z,h] of [[-27.3,-43,5.5],[-27.1,-36,4.3],[-24.46,-46.8,3.4],[-15.6,-37.5,5.8],[-20.1,-48.4,4.7],[-19.2,-31.7,3.4],[-11.26,-47.24,3.49],[-7.64,-33,5.13],[5.43,-48.87,7.38],[-8.75,-37.4,4.3],[2.8,-33.8,3.1],[20.5,-34.8,4.4],[17.42,-47.96,3.6],[15.17,-32.5,2.9],[37.4,-47.2,5.25],[36.84,-37,4.3],[35.15,-32,3.6],[31.52,-48.56,5],[30,-42.05,3.54]]){
   palm(x,.23,z,h,2.38)
-  if(x!==-25.6)palm(x,.24,z,h*.6,1.53)
+  if(x!==-15.6)palm(x,.24,z,h*.6,1.53)
  }
  // Ground cover stays low through the middle of the feeding range.
  for(const [l,r,n,s] of Object.values(habitats)){
@@ -83,7 +83,7 @@ export function foliage(season,night,open){
    for(let j=0;j<4;j++)leaf(x,.24,z,j*1.62+z,.123,hh,.052,.034,tones[(i+j)%8])
   }
  }
- for(let x=-37;x<39;x+=3){
+ for(let x=-27;x<12;x+=3){
   vine(x,7.38,-49.56,2+rnd()*4)
   if(Math.abs(x)>5.6)vine(x,7.38,-30.79,1.9+rnd()*4)
  }
@@ -96,6 +96,25 @@ export function foliage(season,night,open){
  for(let i=0;i<21;i++){
   if(open&&i>6&&i<14)continue
   vine(-5.33,7.1,-49.68+i*.32,2.57+rnd()*.51)
+ }
+ // Tree ferns along the bank. The nearer fronds should hang lower than
+ // the crowns beyond them, leaving a view between trunks at eye level.
+ for(let i=0;i<37;i++){
+  const side=i<14?-1:i<28?1:0
+  const x=side?12.82+(i%14)*2.18+rnd()*.61:39.64+rnd()*.84
+  const z=side?-40.15+side*(10.39+rnd()*.95):-49.76+(i-28)*2.45
+  const h=4.23+rnd()*3.92,lean=rnd()*1.33-.66
+  stem(x,0,z,x+lean,h,z,.23+rnd()*.19)
+  for(let j=0;j<4;j++){
+   const a=i+j*1.57,dx=cos(a),dz=sin(a)
+   stem(x+dx*1.2,.03,z+dz*1.2,x,1.42,z,.135)
+   const X=x+lean+dx*1.17,Z=z+dz*1.17,Y=h-.7+rnd()
+   stem(x+lean*.63,h*.62,z,X,Y,Z,.096)
+   for(let k=0;k<9;k++)leaf(X,Y,Z,a+k*2.4,1.84+rnd(),rnd()*1.4-1.1,.42,.44,tones[(k+i)%6])
+   if(j===0&&i%2)vine(X,Y,Z,1.8+rnd()*1.82)
+  }
+  palm(x,.18,z,.89+rnd()*1.01,1.93)
+  palm(x-.31,.18,z,0,1.44)
  }
  const g=new BufferGeometry()
  g.setAttribute('position',new Float32BufferAttribute(pos,3));g.setAttribute('color',new Float32BufferAttribute(rgb,3))

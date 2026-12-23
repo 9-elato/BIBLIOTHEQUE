@@ -24,6 +24,7 @@ export default function Cosmos(){
  {[-1,1].map(k=><group key={k} position={[k*5.7,2,2.6]} rotation={[.18,k*.8,.14]}><FlyingBook c="#866eaa"/></group>)}
  <Planet id="rings" p={[5,6,-22]} r={5.2}/>
  <Planet id="luna" p={[-9,2,-15]} r={2.35}/>
+ <Planet id="storm" p={[16,3,6]} r={4.1}/>
  <pointLight position={[0,4,-.9]} intensity={33} distance={13} color="#aba9ff"/>
  <Sparkles p={[0,2,0]} span={[15,5,15]} count={132} color="#c5dcff"/>
  </>

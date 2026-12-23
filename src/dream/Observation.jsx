@@ -3,10 +3,10 @@ import {collect} from './discoveries.js'
 
 const skies={
  castle:['서쪽 하늘','두 번 짧게, 한 번 길게. 별 아래 구름 사이에 무언가 있다.'],
- moon:['달','그림자가 길어지는 밝고 어두운 경계를 따라 분화구의 테두리가 솟아 있다.'],
+ moon:['아르테미스 · 달','분화구 너머로 이어진 돔들이 은빛으로 빛난다.'],
  dragon:['용자리','북극성을 감싸며 긴 꼬리가 이어진다. 마지막 별의 빛깔은 수호자의 비늘과 같다.'],
- saturn:['토성','얼음 조각이 모여 넓은 고리가 되었다. 두 고리 사이의 검은 틈을 찾아보자.'],
- jupiter:['목성','붉은 타원은 멈추지 않는 폭풍이다. 밝은 구름띠 사이를 천천히 흐른다.'],
+ mars:['마션 · 화성','붉은 사막 한가운데 태양 전지판이 줄지어 서 있다.'],
+ erid:['프로젝트 헤일메리 · 에리드','로키의 고향. 두꺼운 대기 아래 숨은 세계를 소리로 그려 본다.'],
  galaxy:['은하수','빛이 흰 강처럼 모이는 자리에는 지도가 기록하지 못한 작은 별이 가득하다.']
 }
 function Castle(){
@@ -34,12 +34,10 @@ function SkyObject({id}){
  return <circle key={i} cx={r*Math.sin(a)} cy={r*Math.cos(a)} r={1.7-i*.0034} fill={i%2?'#e4d0ff':'#ffe1a8'}/>
  })}</g>
  if(id==='moon')return <g><circle r="41" fill="url(#dream-moon)"/>{[[-17,-13,9],[-26,14,6],[11,20,10],[3,4,4],[13,-25,5],[-18,-1,2],[23,-6,9]].map(([x,y,r])=><circle key={x} cx={x} cy={y} r={r} fill="#908895" opacity=".4" stroke="#f6efd7" strokeWidth="1.4"/>)}</g>
- return <g transform="rotate(-19)">
- {id==='saturn'&&<ellipse rx="64" ry="13" stroke="#b8a18c" strokeWidth="6" fill="none"/>}
- <circle r="34" fill="#e8bc90"/>
- {[-2,-1,0,1,2].map(i=><path key={i} d={'M-'+(33-i*i*1.9)+' '+8*i+'q'+(33-i*i*1.9)+' 6 '+(66-i*i*3.8)+' 0'} stroke={i%2?'#b1775d':'#ffe8b5'} strokeWidth={i%2?4:2} fill="none"/>)}
- {id==='saturn'?<path d="M-64 0A64 13 0 0 0 64 0M-57 0A57 9 0 0 0 57 0" fill="none" stroke="#fbe0be" strokeWidth="3"/>:<ellipse cx="10" cy="11" rx="8" ry="4" fill="#a94a37"/>}
- </g>
+ if(id==='mars')return <g transform="rotate(-21)">
+ <circle r="39" fill="#cd6f46"/><path fill="#944635" d="M-36 0Q-28-25-5-11T37-3Q26 8 7 5T-36 0M-8 21q6-16 26-7T-8 21"/>
+ <path d="M-19-34Q0-27 19-34Q0-45-19-34" fill="#f5d9c1"/></g>
+ return <g><circle r="40" fill="#4f464b"/>{[10,19,28,37].map(r=><circle key={r} r={r} stroke="#f3c781" strokeDasharray="12 3" fill="none"/>)}<path d="M-49 1h26l6-13 9 27 7-44 9 58 6-26h34" stroke="#ffedcd" fill="none"/></g>
 }
 export default function Observation({state,id,orb=false}){
  const castle=orb||id==='roofScope'&&(state.found.includes('star')||state.orb||state.found.includes('castle'))

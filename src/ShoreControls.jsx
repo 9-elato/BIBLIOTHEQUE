@@ -1,8 +1,9 @@
 import Steering from './Steering.jsx'
 import React,{useEffect,useRef} from 'react'
+import {startWorm,stopWorm,dismountSpot,topSpeed} from './filmAlley/wormPath.js'
 import './shore.css'
 
-export const startShore=kind=>({kind,light:true,rest:false,view:false,rowing:true,keys:{}})
+export const startShore=kind=>({kind,...(kind.startsWith('worm-')?{pilot:startWorm(Number(kind.slice(-1)))}:{}),light:true,rest:false,view:false,rowing:true,keys:{}})
 export default function ShoreControls({state,change,leave}){
  const boat=state.kind==='rowboat',van=state.kind==='camper'
  const toggle=key=>change(old=>({...old,[key]:!old[key]}))
@@ -21,6 +22,27 @@ export default function ShoreControls({state,change,leave}){
 }
 
 const tilt=value=>Math.min(1.12,Math.max(-.78,value))
+function WormHelm({state,leave}){
+ const {keys,pilot}=state,slider=useRef(),speed=useRef()
+ useEffect(()=>{
+  const update=()=>{
+   slider.current.value=pilot.target
+   speed.current.textContent=pilot.speed.toFixed(1)+' m/s'
+  }
+  const stop=()=>stopWorm(pilot)
+  update()
+  const timer=setInterval(update,120)
+  window.addEventListener('blur',stop)
+  return()=>{clearInterval(timer);window.removeEventListener('blur',stop)}
+ },[pilot])
+ return <>
+  <div className="worm-speed"><Steering keys={keys} drive/>
+   <input type="range" ref={slider} min="0" max={topSpeed} step=".1" defaultValue="0" aria-label="모래벌레 속도" onInput={e=>{pilot.target=Number(e.target.value)}}/>
+   <output ref={speed} aria-live="off"/><button onClick={()=>stopWorm(pilot)}>정지</button>
+  </div>
+  <button onClick={()=>leave(dismountSpot(pilot))}>여기서 내리기</button>
+ </>
+}
 function CruiseControls({state,toggle,leave}){
  const worm=state.kind.startsWith('worm-')
  const drag=useRef(null),keys=state.keys
@@ -28,12 +50,16 @@ function CruiseControls({state,toggle,leave}){
  useEffect(()=>{
   const key=e=>{
    if(e.key==='Escape')leave()
+   if(worm){
+    if(e.code==='Space'&&e.target===document.body){e.preventDefault();keys.brake=true}
+    return
+   }
    if(e.key==='ArrowUp'||e.key==='ArrowDown')keys.tilt=tilt((keys.tilt||0)+(e.key==='ArrowUp'?.09:-.09))
    if(e.key==='ArrowLeft'||e.key==='ArrowRight')keys.pan=(keys.pan||0)+(e.key==='ArrowLeft'?.12:-.12)
   }
   window.addEventListener('keydown',key)
   return()=>window.removeEventListener('keydown',key)
- },[keys,leave])
+ },[keys,leave,worm])
  return <div className="shore-controls" style={{touchAction:'none'}} role="group" aria-label={worm?'모래벌레 탑승':'초콜릿 강 유람선'}
   onPointerDown={e=>{
    if(e.target!==e.currentTarget)return
@@ -47,10 +73,10 @@ function CruiseControls({state,toggle,leave}){
   }}
   onLostPointerCapture={()=>{drag.current=null}}>
   <div>
-   <button onClick={()=>toggle('rowing')}>{state.rowing?'멈추기':'출발'}</button>
+   {worm?<WormHelm state={state} leave={leave}/>:<button onClick={()=>toggle('rowing')}>{state.rowing?'멈추기':'출발'}</button>}
    <button onClick={()=>{reset();toggle('view')}}>{worm?(state.view?'뒤에서 보기':'등 위에서 보기'):state.view?'배 뒤에서':'뱃머리에서'}</button>
    <button onClick={reset}>정면 보기</button>
-   <button onClick={leave}>{worm?'덤퍼 옆에 내리기':'선착장에 내리기'}</button>
+   <button onClick={()=>leave()}>{worm?'덤퍼로':'선착장에 내리기'}</button>
   </div>
  </div>
 }

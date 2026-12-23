@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import {Box,Tube,Ball,Lantern,Lit,Strut,Glass,Ring,Mist,StaticBatch,sides,pi,repeat,brass,hotspot} from './Kit.jsx'
 import {watchTrees,stones,sand,beacons,crags,sandFloor} from './terrain.js'
 import {byFilm,entranceDepth,forkSpan,trailWidth} from './places.js'
-import {WormMouth} from './WormRide.jsx'
+import {WormMouth} from './WormMouth.jsx'
 import {useFilm} from './useFilm.js'
 
 // A ribbon follows the same centre line as the walkable fork. Use the

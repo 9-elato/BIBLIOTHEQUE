@@ -31,8 +31,8 @@ function travel(a,b){
 }
 
 test('both flanking arches, the two opposing gardens and both directions of the spiral can be walked',()=>{
- for(const x of [-2.12,2.12]){
-  for(let i=0;i<=35;i++)assert.equal(walkHeight(x,-28-.1*i,FLOOR,world),FLOOR)
+ for(const x of [-4.4,-2.12,2.12,4.4]){
+  for(let i=Math.abs(x)>4?10:0;i<=35;i++)assert.equal(walkHeight(x,-28-.1*i,FLOOR,world),FLOOR)
  }
  assert.equal(walkHeight(0,-30.1,FLOOR,world),null)
  for(const [a,b] of [['old','grandGlass'],['grandGlass','old'],['grandGlass','medusa'],['medusa','ancient'],['grandGlass','skyPlants'],['skyPlants','glassSpiral'],['skyPlants','seedVault']])travel(a,b)
@@ -82,4 +82,21 @@ test('light, rain, proximity, music and a seasonal or moonlit entrance are indep
  const lunar=catalog.find(x=>x.key==='lunar')
  assert.ok(!available(lunar,'noon')&&available(lunar,'night'))
  assert.equal(closestExhibit(lunar.at,'noon'),undefined)
+})
+test('retired rooms disappear from travel while previous field notes survive a save cycle',()=>{
+ for(const name of ['herbarium','salonGlass','peculiar'])assert.ok(!Object.hasOwn(GARDEN_SPOTS,name))
+ for(const id of ['garden-desk','garden-teaGlass']){
+  assert.ok(!catalog.some(item=>item.id===id))
+  const raw={fieldBook:{[id]:'2026-04-01',orphan:'2026-03-31'},fieldNotes:{[id]:'첫 꽃'}}
+  const restored=normalizeArts(normalizeArts(raw))
+  assert.deepEqual(restored.fieldBook,{[id]:'2026-04-01'})
+  assert.equal(restored.fieldNotes[id],'첫 꽃')
+ }
+})
+test('the grass corridor on the east side has no step or glass partition',()=>{
+ for(let i=0;i<150;i++){
+  const x=10.24+i*.098
+  assert.equal(walkHeight(x,-40,FLOOR,world),FLOOR)
+  assert.equal(floorName(x,-40,FLOOR),x<19?'파충류 정원':'선사시대 정원')
+ }
 })

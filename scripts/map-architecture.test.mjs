@@ -22,7 +22,7 @@ test('adjoining book-gallery and overlapping greenhouse wings have no false inte
 test('mini-game markers follow playable props and stay inside their floor-plan rooms',()=>{
  const plans=floors(),layout=makeStacks([]),markers=plans.flatMap(plan=>mapMiniGames(plan,layout))
  assert.deepEqual(markers.map(m=>m.id).sort(),[LOUNGE_GAME.id,...GAME_SPOTS.map(g=>g.id),'barre','climb'].sort())
- assert.deepEqual(plans.map(plan=>mapMiniGames(plan,layout).length),[2,2,0,0,0,2])
+ assert.deepEqual(plans.map(plan=>mapMiniGames(plan,layout).length),[2,2,0,0,0,2,0])
  for(const plan of plans)for(const marker of mapMiniGames(plan,layout)){
   const room=plan.rooms.find(r=>r.name===marker.roomName&&r.label),[x,y]=marker.point
   assert.ok(plan.rooms.filter(r=>r.name===room.name).some(({space:[l,r,t,b]})=>x>l&&x<r&&y>t&&y<b),marker.id)

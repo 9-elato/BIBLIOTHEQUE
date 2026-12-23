@@ -31,7 +31,7 @@ test('storybook directory preserves accessible destinations on all floors',async
    await writeFile('outputs/story-map-preview.svg',svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace(/(<svg[^>]*>)/,`$1<style>${css.replaceAll('&','&amp;')}</style>`))
   }
   if(floor===2){
-   assert.match(html,/별빛 테라스 이동/);assert.match(html,/유리 돔 관측실 단서/);assert.match(html,/용의 계곡 단서/)
+   assert.match(html,/별빛 테라스 이동/);assert.doesNotMatch(html,/유리 돔 관측실 단서/)
    assert.doesNotMatch(html,/용의 계곡 이동/)
   }
   if(floor===4){
@@ -45,4 +45,14 @@ test('storybook directory preserves accessible destinations on all floors',async
  assert.equal(floorForZone('숲 온천'),3)
  assert.equal(floorForZone('찰리와 초콜릿 공장'),4)
  assert.equal(floorForZone('BOOk 2층 프라이빗 라운지'),4)
+})
+test('the separate attic chart has accessible illustrated routes and preserves discovery gates',()=>{
+ const zone='마션 · 화성',floor=floorForZone(zone)
+ assert.equal(floor,6)
+ const html=renderToStaticMarkup(React.createElement(WorldMap,{floor,zone,stackLayout:{end:45}}))
+ assert.match(html,/다락방 이동/)
+ assert.match(html,/유리 돔 관측실 단서/);assert.match(html,/용의 계곡 단서/)
+ for(const label of [zone,'아르테미스 · 달','프로젝트 헤일메리 · 에리드'])assert.ok(html.includes(label+' 단서'))
+ assert.equal((html.match(/data-sky-icon=/g)||[]).length,16)
+ assert.ok(!html.includes('undefined'))
 })

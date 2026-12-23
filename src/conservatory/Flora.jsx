@@ -27,7 +27,7 @@ function Understory({night,season,weather,open}){
   </mesh>
   {weather==='rain'&&<group ref={drops}>{beds.map(([l,r,n,s],i)=><Orb key={l} p={[(l+r)/2+.26,1,(n+s)/2]} s={[.024,.061,.024]} c="#accdd6" lit/>)}</group>}
   <StaticBatch>
-   {beds.map(([l,r,n,s])=><group key={l} position={[(l+r)/2,0,(n+s)/2]}>
+   {beds.filter(([l])=>l<10).map(([l,r,n,s])=><group key={l} position={[(l+r)/2,0,(n+s)/2]}>
     <B p={[0,.127,0]} s={[r-l,.25,s-n]} c="#a79e85"/>
     <B p={[0,.241,0]} s={[r-l-.18,.08,s-n-.18]} c="#645440"/>
     {seq(7,i=><Orb key={i} p={[(r-l)*Math.sin(i*2.17)*.44,.31,(s-n)*Math.cos(i*1.86)*.45]} s={[.18,.105,.17]} c={i%2?'#8e9273':'#a8957e'}/>)}

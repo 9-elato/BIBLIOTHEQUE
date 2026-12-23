@@ -142,8 +142,7 @@ export default function Greenhouse({time,weather,event,door,active,playerPositio
  {[-11.1,-17.1].map(z=><Vine key={z} x={a*5.23} z={z}/>)}
  <B p={[a*3.4,GREENHOUSE_DOOR_HEIGHT/2,-6.95]} s={[3.9,GREENHOUSE_DOOR_HEIGHT,.12]} c="#b9d3c5" opacity={.25}/><B p={[a*3.4,.45,-6.95]} s={[3.9,.9,.2]} c={stone}/>
  </group>)}
- {[-2.12,2.12].map(x=><B key={x} p={[x,3.48,-30.3]} s={[2.12,1.84,.06]} c="#c9e1d5" opacity={.23}/>)}
- {[-4.25,0,4.25].map(x=><Glazing key={x} x={x} z={-30.3} w={2.12} time={time} weather={weather} event={event}/>)}
+ <Glazing x={0} z={-30.3} w={2.12} time={time} weather={weather} event={event}/>
  {[-1,1].map(a=><B key={'entry-corner'+a} p={[a*5.35,2.175,-6.875]} s={[.10,4.35,.25]} c={iron}/>)}
  <GableClosure/><MeadowStairPortal/>
  <B p={[0,6.46,-18.55]} s={[.12,.13,23.7]} c={brass}/>

@@ -67,7 +67,7 @@
 }
 @media (max-height:500px) and (orientation:landscape) {
  #root [data-sheet].world-map {display:grid;grid-template-columns:minmax(175px,30%) minmax(0,1fr);grid-template-rows:32px auto auto 1fr;column-gap:10px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
- #root [data-sheet].world-map .map-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #root [data-sheet].world-map .map-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
  #root [data-sheet].world-map #floor-map-panel {grid-area:2/2/5/3;min-height:138px}
  #root [data-sheet].world-map .map-location {display:none}
  #root [data-sheet]>.sheet-handle {height:28px;min-height:28px;flex-basis:28px}

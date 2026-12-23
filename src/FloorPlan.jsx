@@ -8,7 +8,7 @@ import {SPRING_POOL} from './basementLayout.js'
 import {mapMiniGames} from './mapMiniGames.js'
 
 import {floorNames} from './worldMapLayout.js'
-const lines={'그랜드부다페스트 호텔 파티세리':['그랜드부다페스트','호텔 파티세리'],'센과 치히로의 행방불명 온천':['센과 치히로의','행방불명 온천'],'찰리와 초콜릿 공장':['찰리와','초콜릿 공장'],'기묘한 식물 정원':['기묘한 식물','정원'],'파충류 정원':['파충류','정원'],'바다 선착장':['바다','선착장'],'북쪽 복도':['북쪽','복도'],'작은 지붕 쉼터':['작은 지붕','쉼터'],'아트 갤러리':['아트','갤','러','리'],'중층 갤러리':['중층','갤러리']}
+const lines={'그랜드부다페스트 호텔 파티세리':['그랜드부다페스트','호텔 파티세리'],'센과 치히로의 행방불명 온천':['센과 치히로의','행방불명 온천'],'찰리와 초콜릿 공장':['찰리와','초콜릿 공장'],'파충류 정원':['파충류','정원'],'바다 선착장':['바다','선착장'],'북쪽 복도':['북쪽','복도'],'작은 지붕 쉼터':['작은 지붕','쉼터'],'아트 갤러리':['아트','갤','러','리'],'중층 갤러리':['중층','갤러리']}
 const rectProps=([l,r,t,b])=>({x:l,y:t,width:r-l,height:b-t})
 export const currentMapRoom=(r,zone)=>(r.id==='cafe'&&(zone==='북카페'||zone.startsWith('BOOk')))||zone===r.name||(r.id==='estate'&&zone==='저택 정원')
 export const mapDestination=room=>room.id||(['개인 작업실','향과 차의 방'].includes(room.name)?'corridor':null)
@@ -44,9 +44,8 @@ function StairTreads({stair}){
 
 function labelSize(room,floor){
  if(floor===1&&['medusa','ancient','grandGlass'].includes(room.id))return 1.83
- if(floor===1&&['peculiar','reptile','herbarium','salonGlass','fossilRoom'].includes(room.id))return 1.43
+ if(floor===1&&['reptile','fossilRoom'].includes(room.id))return 1.43
  if(room.key){
-  if(floor===2)return room.name.length>12?.68:.82
   if(floor===4)return 1.14
   if(floor===1)return 1.29
   if(floor===5)return 1.26
@@ -106,7 +105,7 @@ export default function FloorPlan({plan,floor,zone='',onTravel,onClue,stackLayou
     const [l,right,t]=r.space,x=(l+right)/2
     return <path key={r.name} transform={`translate(${x} ${t+unit*1.36}) scale(${unit})`} d="M0-.79L.65 0L0 .79L-.65 0Z" stroke="#7a6545" fill="#fffbef" strokeWidth=".24"/>
    })}
-   {plan.rooms.filter(r=>r.label).map(room=>{const size=labelSize(room,floor);return <text key={room.name+room.space.join(',')} x={room.label[0]} y={room.label[1]+(room.key?size*.41:0)} textAnchor="middle" className={currentMapRoom(room,zone)?'plan-label current':'plan-label'} style={{fontSize:size,strokeWidth:unit*.4}}>{lines[room.name]?.map((line,i)=><tspan key={line} x={room.label[0]} dy={i?size*1.3:0}>{line}</tspan>)||(floor===2?room.name.replace('마법사의 탑 · 연금술 작업실','탑 · 연금술 작업실'):room.name)}</text>})}
+   {plan.rooms.filter(r=>r.label).map(room=>{const size=labelSize(room,floor);return <text key={room.name+room.space.join(',')} x={room.label[0]} y={room.label[1]+(room.key?size*.41:0)} textAnchor="middle" className={currentMapRoom(room,zone)?'plan-label current':'plan-label'} style={{fontSize:size,strokeWidth:unit*.4}}>{lines[room.name]?.map((line,i)=><tspan key={line} x={room.label[0]} dy={i?size*1.3:0}>{line}</tspan>)||room.name}</text>})}
    {plan.rooms.filter(r=>r.label&&currentMapRoom(r,zone)).map(r=><g key={r.name+r.space.join(',')} transform={`translate(${r.space[0]+unit*1.5} ${r.space[2]+unit*1.5})`}><circle className="plan-current-marker" r={unit*.7}/><circle r={unit*1.1} fill="none" stroke="#6e8054" strokeWidth={unit*.12}/></g>)}
    <g className="plan-north" transform={`translate(${right-unit*4} ${north+unit*(floor===2?1.1:4.5)})`}><path d={`M0 0v${unit*3}m${-unit*.65} ${-unit*2.1}L0 0l${unit*.65} ${unit*.9}`}/><text y={unit*6} textAnchor="middle" style={{fontSize:unit*3.2}}>N</text></g>
   </g>

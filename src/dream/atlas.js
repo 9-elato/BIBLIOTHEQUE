@@ -59,11 +59,12 @@ const island=(name,description,prev,next,stops)=>disc(name,description,7,[
  prop('waystone','공중섬의 이정석','stone',[3.94,1],[2.83,1],{r:.65}),
 ],{family:'island',bridge:[-15.4,-6.3],spawn:[0,4.38,0]})
 export const ISLANDS=['castle','garden','lens','rock']
+// Stable save keys for the three destinations and their samples.
 export const PLANETS=['luna','rings','storm']
 const planet=(name,description,token)=>disc(name,description,8,[
- portal('library','별빛 책갈피','cosmos',0,6.8,0,5.55),
- prop('sample','빛을 머금은 광물','crystal',[0,-3],[0,-1.75],{token,r:.72})
-],{family:'planet',cosmic:true})
+ portal('library','별빛 책갈피','cosmos',-4.4,4.8,-4.4,3.5),
+ prop('sample',{moon:'화성 기지의 태양 전지판',ice:'아르테미스의 기압계',opal:'에리드의 공명 결정'}[token],'crystal',[0,-3],[0,-1.75],{token,r:.72})
+],{family:'planet',cosmic:true,spawn:[0,2.55,0]})
 export const REALMS={
  dome:disc('유리 돔 관측실','책장 뒤에 숨은 단 한 사람의 천문대.',3.7,[
   gate('shelf','책장 뒤로 돌아가기','folio',0,3.2,0,2.1),
@@ -106,7 +107,7 @@ export const REALMS={
  lens:island('천문대 섬','달이 기울면 행성 사이에 서가가 나타난다.','garden','rock',[
   prop('lens','천문대 망원경','scope',[-3.3,-2.2],[-1.77,-2.2],{r:1.14}),
   prop('skyBook','별빛으로 쓴 책','book',[3,-3],[1.97,-2.36],{to:'cosmos'}),
-  prop('model','고리 달린 천체 모형','orrery',[-3.6,1.4],[-2.27,1.36],{r:.8})
+  prop('model','세 세계의 천체 모형','orrery',[-3.6,1.4],[-2.27,1.36],{r:.8})
  ]),
  rock:island('검은 바위섬','오래된 둥지에 푸른 숨결이 남아 있다.','lens','valley',[
   prop('nest','빈 둥지와 비늘 장식','nest',[-3.2,-1.55],[-1.65,-1.55],{token:'scale',r:1.1}),
@@ -130,9 +131,9 @@ export const REALMS={
   prop('drifter','떠돌아다니는 책','book',[-4.17,-1.45],[-2.97,-1.45]),
   prop('starchart','별자리 항해도','chart',[4.17,-1.45],[2.97,-1.45],{token:'chart',r:.68})
  ],{cosmic:true}),
- luna:planet('달 · 은빛 고원','고요한 분화구 너머로 푸른 별이 뜬다.','moon'),
- rings:planet('토성 · 고리의 전망대','얼음 조각이 띠를 이루는 토성 곁의 작은 위성.','ice'),
- storm:planet('목성 · 폭풍 관측소','목성의 구름을 지켜보는 떠 있는 관측 기지.','opal'),
+ luna:planet('마션 · 화성','붉은 모래 위, 태양 전지판 옆 작은 기지에서 감자 잎이 돋아난다.','moon'),
+ rings:planet('아르테미스 · 달','지구를 등진 크레이터 사이로 달의 도시를 잇는 통로가 빛난다.','ice'),
+ storm:planet('프로젝트 헤일메리 · 에리드','로키의 고향 행성. 짙은 대기 속에서 돌기둥에 부딪힌 소리가 되돌아온다.','opal'),
 }
 export function stopById(realm,id){return (realm?REALMS[realm]?.stops:MANOR_STOPS)?.find(s=>s.id===id)}
 export function nearbyDreamStop(p,realm,id){

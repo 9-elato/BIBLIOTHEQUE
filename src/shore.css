@@ -4,3 +4,11 @@
 .shore-controls button:first-child{color:#fff8ec;background:#31524d}
 .shore-controls button:focus-visible,.shore-controls button:hover{outline:1px solid #947751;outline-offset:-2px}
 .shore-controls button:last-child{color:#744723}
+.shore-controls>div:has(.worm-speed){max-width:min(480px,96vw);column-gap:0}
+.worm-speed{display:flex;align-items:center;width:100%;gap:6px;flex-wrap:wrap;justify-content:center;border-bottom:1px solid #805e3933}
+.worm-speed input{min-width:78px;flex:1;max-width:155px;accent-color:#78502b;height:38px}
+.worm-speed output{min-width:56px;font-size:12px;font-variant-numeric:tabular-nums}
+.shore-controls .worm-speed button{padding:4px;min-width:42px}
+.shore-controls .worm-speed .steering button{background:#efe4cd;color:#3a3329}
+.shore-controls .worm-speed .steering button:active{background:#31524d;color:white}
+@media(max-width:425px){.worm-speed .steering{width:100%}.worm-speed .steering button{flex:1}.shore-controls>div:has(.worm-speed)>button{padding:4px 6px;font-size:12px}}

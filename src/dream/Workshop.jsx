@@ -94,6 +94,6 @@ export function Orrery({scale=1,spin=true}){
  return <group scale={scale}><Table r={.66}/><Post p={[0,1.16,0]} r={.04} h={.61} c={gold}/>
  <group ref={root} position={[0,1.55,0]} rotation={[.17,0,.31]}>
  <Ball r={.212} c="#ffda8b" m="lit"/>{[.44,.67,.93].map((r,i)=><group key={r} rotation={[.17*i,i*2,i*.26]}>
- <Ring r={r} w={.013}/><Ball p={[r,0,0]} r={.081+i*.026} c={['#789197','#c27f76','#abb384'][i]}/></group>)}
+ <Ring r={r} w={.013}/><Ball p={[r,0,0]} r={.081+i*.026} c={['#d4784e','#d7d3ca','#624651'][i]}/></group>)}
  </group></group>
 }

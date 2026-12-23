@@ -27,7 +27,14 @@ export function Furniture({item:f}){
   drawing=<>{box(w,d,{rx:Math.min(w,d)*.08,className:type==='display'?'map-display':'map-wood'})}{box(w*.86,d*.76,{rx:Math.min(w,d)*.05,className:'map-tabletop'})}{type==='desk'?<><rect x={-w*.16} y={-d*.2} width={w*.25} height={d*.4} className="map-paper"/><path d={`M${-w*.035} ${-d*.2}v${d*.4}`}/><circle cx={w*.33} cy={-d*.18} r={Math.min(w,d)*.12} className="map-brass"/></>:type==='record'?<circle r={Math.min(w,d)*.32} fill="#797964"/>:Array.from({length:type==='display'?4:type==='counter'?3:1},(_,i)=><circle key={i} cx={w*(i-(type==='display'?1.5:type==='counter'?1:0))*.22} cy="0" r={Math.min(w,d)*.15} className="map-cup"/>)}</>
  }else if(type==='fireplace')drawing=<>{box(w,d,{className:'map-stone'})}{box(w*.65,d*.62,{fill:'#8e7c60'})}<path d={`M${-w*.18} ${d*.22}Q${-w*.32} 0 0 ${-d*.3}Q${-w*.04} 0 ${w*.12} ${-d*.14}Q${w*.35} ${d*.12} ${w*.18} ${d*.22}Z`} fill="#dcb56c" stroke="none"/></>
  else if(type==='statue')drawing=<><circle className="map-stone" r={w*.49}/><ellipse rx={w*.31} ry={w*.135} className="map-brass"/><circle cy={-w*.09} r={w*.164} className="map-linen"/></>
- else if(type==='habitat')drawing=<>{box(w,d,{rx:.48,fill:'#c8d4af',stroke:'#94a47d'})}<ellipse cx={.18*w} cy={-.17*d} rx={w*.19} ry={d*.16} className="map-pool"/>{[-1,1].map(k=><circle key={k} cx={k*w*.35} cy={k*d*.33} r={.64} fill="#94a47d"/>)}</>
+ else if(type==='habitat')drawing=<g>
+  <g transform={`scale(${w/10} ${d/10})`} stroke="none">
+   <path d="M-4.9 0Q-5-5-2-4.5C1-4 2-5 4-3.6Q5-2 4.5 1.5C4 4 3 5 0 4Q-5 5-4.9 0" fill="#c4d5ac"/>
+   <path d="M-2-1C-1-3 2-3 3-1S1 1 0 1.5Q-3 2-2-1" fill="#92bab1"/>
+   <path d="M-1 0q.7-.6 1.3 0t1.3 0" stroke="#f4efd3" strokeWidth=".18" fill="none"/>
+  </g>
+  {[-1,1].map(k=><circle key={k} cx={k*w*.31} cy={k*d*.24} r={.65} fill="#839b70"/>)}
+ </g>
  else if(type==='plant'||type==='planter')drawing=<><circle r={Math.min(w,d)*.4} className="map-pot"/>{Array.from({length:6},(_,i)=><ellipse key={i} cx={w*.18} cy="0" rx={w*.27} ry={d*.12} transform={`rotate(${i*60})`} className={type==='planter'?'map-herb':'map-leaf'}/>)}<circle r={Math.min(w,d)*.1} fill="#859263" stroke="none"/></>
  else if(type==='pond'&&f.outline){
   const points=f.outline.map(p=>p.join(',')).join(' ')
@@ -76,7 +83,6 @@ export function MapLandscape({floor,texture,season,weather}){
  </g>
  if(floor===1)return <g className="plan-landscape"><path d="M-8-30Q-5-33 2-32T8-25L10-19Q13-13 8-8L5-6H-6L-10-11Q-13-16-9-21Z" fill={`url(#${texture}-grass)`} opacity=".65"/><PlanTree season={season} x={-10} y={-23} size={.7}/><PlanTree season={season} x={8.5} y={-25} size={.7}/><path d="M-7-26H-5.5L-4-29H0V-30" stroke="#948463" strokeDasharray=".34 .25" strokeWidth=".12" fill="none"/></g>
  if(floor===2)return <g className="plan-landscape">
-  <path d="M-21.85-8.6V-6.1H-17M-9-8.5H-.7V20.7M-6.1 2.45H-.7M-6.1 2.45V15H-11.1V17.05M-16 14V17.05H-11.1M-.7 13.4H-5.8V19H-21.3V24.35M-21.3 22.52H-.7V24.35M-11.1 22.52V24.35" stroke="#9b926d" fill="none" strokeWidth=".064" strokeDasharray=".23 .16"/>
   <path d="M-24 5Q-20 2-16 5T-7 5Q-3 13-8 15H-23Q-27 11-24 5Z" fill="#dbe0cc" opacity=".4"/><PlanTree season={season} x={-24.8} y={13} size={.4}/><PlanTree season={season} x={-6.4} y={12} size={.4}/></g>
  return <g className="plan-landscape"><path d="M6-5Q8-8 17-7T28-5L29 5Q30 15 28.7 25Q27 29 18 28T8 26Q5 20 10 15L8 8Q4 2 6-5Z" fill={`url(#${texture}-grass)`} opacity=".8"/>{[[6.3,7.5],[10,16],[8.5,24],[28.6,18],[28.7,7]].map(([x,y],i)=><PlanTree season={season} key={i} x={x} y={y} size={.75}/>)}</g>
 }

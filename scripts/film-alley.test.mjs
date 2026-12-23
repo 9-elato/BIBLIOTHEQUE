@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {planLocation,shopAt,planBounds} from '../src/filmAlley/shopPlan.js'
-import {wormLength,wormPoint,wormStops} from '../src/filmAlley/wormPath.js'
+import {advanceWorm,dismountSpot,startWorm,stopWorm,stride,topSpeed} from '../src/filmAlley/wormPath.js'
 import {crags} from '../src/filmAlley/terrain.js'
 import {cafeX,cafeZ} from '../src/cafeExpansion.js'
 import {alleyZ} from '../src/alleyPlacement.js'
@@ -218,16 +218,37 @@ test('shop plans follow interior coordinates, stair levels and saved film IDs',(
   assert.ok(planBounds(shop,floor)[2]<=location.z)
  }
 })
-test('the worm loops over the dunes with clearance for the body and picks up at each thumper',()=>{
- assert.ok(wormPoint(0).distanceTo(wormPoint(wormLength))<.0001)
- for(const [i,[x,z]] of beacons.entries()){
-  const stop=wormPoint(wormStops[i])
-  assert.ok(Math.hypot(stop.x-x,stop.z-z)<4.2)
- }
- for(let d=0;d<wormLength;d+=.25){
-  const p=wormPoint(d)
-  assert.ok(Number.isFinite(p.y)&&Math.abs(p.z)<55&&Math.abs(p.x)<45)
-  for(const [x,z,r] of crags)assert.ok(Math.hypot(p.x-x,p.z-z)>r*1.45+3.2)
-  for(const [x,z] of beacons)assert.ok(Math.hypot(p.x-x,p.z-z)>3.3)
+test('rider sets heading and cruising speed, brakes and dismounts on walkable sand',()=>{
+ const p=startWorm(0),{x,z}=p
+ for(let i=0;i<30;i++)advanceWorm(p,{},.1)
+ assert.deepEqual([p.x,p.z],[x,z])
+ for(let i=0;i<7;i++)advanceWorm(p,{ArrowLeft:true},.1)
+ assert.ok(p.yaw< -1)
+ for(let i=0;i<6;i++)advanceWorm(p,{ArrowUp:true},.1)
+ assert.ok(p.x<x&&p.z<z)
+ const speed=p.speed
+ advanceWorm(p,{},.1)
+ assert.equal(speed,p.speed)
+ advanceWorm(p,{ArrowDown:true},.1)
+ assert.ok(p.speed<speed)
+ stopWorm(p)
+ assert.equal(p.speed+p.target,0)
+})
+test('free steering from every thumper keeps the rider clear of cliffs and the body connected',()=>{
+ for(const [index] of beacons.entries()){
+  const p=startWorm(index)
+  for(let frame=0;frame<900;frame++){
+   advanceWorm(p,{ArrowUp:true,ArrowLeft:frame%180<22,ArrowRight:frame%125>112},.1)
+   assert.ok(p.speed>=0&&p.speed<=topSpeed)
+   const [wx,wz,y]=dismountSpot(p)
+   const ground=walkHeight(wx,wz,y,world)
+   assert.ok(ground!==null&&Math.abs(ground-y)<1e-8)
+   for(const [x,z,r] of crags)assert.ok(Math.hypot(p.x-x,p.z-z)>r*1.45+3.2)
+   for(const [x,z] of beacons)assert.ok(Math.hypot(p.x-x,p.z-z)>3.3)
+   for(let i=1;i<p.segments.length;i++){
+    const a=p.segments[i-1],b=p.segments[i]
+    assert.ok(Math.abs(Math.hypot(b.x-a.x,b.z-a.z)-stride)<1e-5)
+   }
+  }
  }
 })

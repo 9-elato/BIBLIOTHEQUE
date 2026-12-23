@@ -95,3 +95,16 @@ test('personal records round-trip, validate collectibles and keep weather overri
  assert.deepEqual(dreamClimate('dome','noon','rain'),{time:'noon',weather:'rain'})
  assert.deepEqual(normalizeDream({visited:['__proto__'],found:['fake','star','star']}).found,['star'])
 })
+test('the three novel destinations preserve discovery slots and arrive clear of the return portal',()=>{
+ const saved=normalizeDream({visited:['luna','rings','storm'],found:['moon','ice','opal']})
+ const titles=['마션 · 화성','아르테미스 · 달','프로젝트 헤일메리 · 에리드']
+ for(const [i,id] of PLANETS.entries()){
+  assert.equal(REALMS[id].name,titles[i])
+  assert.ok(saved.visited.includes(id))
+  const sample=stopById(id,'sample')
+  assert.ok(saved.found.includes(sample.token))
+  const door=stopById(id,'library'),arrival=crossing('cosmos','planetMap',id,'tower',saved)
+  assert.ok(Math.abs(arrival.spot[0]-door.x)>2)
+  assert.equal(arrival.spot[2],SKY_LEVEL)
+ }
+})

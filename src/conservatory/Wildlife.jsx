@@ -127,7 +127,6 @@ function Reptile({id,p,turn=0,player,still=false}){
 export function Wildlife({player,night}){
  return <>
   <StaticBatch>
-   {[[31.92,.249,-34.95,1.58,1.12],[14.55,.247,-45.33,1.99,1.32]].map(([x,y,z,a,b])=><Orb key={x} p={[x,y,z]} s={[a,.042,b]} c="#6ba5a0"/>)}
    {[[12.85,-36.6],[16.45,-36.12],[11.95,-47.16]].map(([x,z])=><Orb key={x} p={[x,.41,z]} s={[.89,.58,.71]} c="#938e72"/>)}
    <Link a={[16,.26,-43.8]} b={[16.51,2.86,-43.8]} w={.19} c="#785936"/>
    <Link a={[16.4,2.2,-43.8]} b={[17.3,3,-44.1]} w={.112} c="#785936"/>
@@ -135,9 +134,9 @@ export function Wildlife({player,night}){
    {seq(6,i=><Orb key={i} p={[16.5+.55*cos(i),2.96+.18*sin(i),-44+.37*sin(i)]} s={[.55,.089,.225]} c="#547a56" r={[.4,i,0]}/>)}
   </StaticBatch>
   <group onClick={click('garden-silence')}>
-   <Orb p={[-23.56,.43,-37.48]} s={[.916,.53,.521]} c="#92907d"/>
-   <Reptile id="gecko" still p={[-23.61,1.06,-37.61]}/>
-   <Reptile id="coil" still p={[-24.46,.52,-37.62]}/>
+   <Orb p={[-13.56,.43,-37.48]} s={[.916,.53,.521]} c="#92907d"/>
+   <Reptile id="gecko" still p={[-13.61,1.06,-37.61]}/>
+   <Reptile id="coil" still p={[-14.46,.52,-37.62]}/>
   </group>
   <Reptile id="crown" p={[12.85,1.11,-36.6]} turn={.43} player={player}/>
   <Reptile id="coil" p={[16.45,1.01,-36.12]} turn={2.1} player={player}/>

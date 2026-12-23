@@ -3,10 +3,14 @@ import * as T from 'three'
 import {useFrame} from '@react-three/fiber'
 import StaticBatch from '../StaticBatch.jsx'
 import {B,Orb,Rod,Link,Rail,Hoop,Floor,seq,gold,wood} from '../arts/Decor.jsx'
-import {FLOOR,LOFT,spiral,spiralPoint,aisles,seedWalls,balcony,transept,habitats} from './plan.js'
+import {FLOOR,LOFT,spiral,spiralPoint,aisles,seedWalls,balcony,transept,archCenters,archRadius,glassEnd} from './plan.js'
 
+
+import Wetlands from './Wetlands.jsx'
 
 const bronze='#8d7549',iron='#43594e',celadon='#aed6c9',h=LOFT-FLOOR
+const west=transept[0],span=glassEnd-west,center=west+span/2
+const ribs=[west,-23,-17,-11,-5.35,0,5.35,glassEnd]
 function Arc({x}){
  return <group position={[x,7.4,-40.15]} rotation={[0,Math.PI/2,0]} scale={[9.84,4.9,1]}>
   <Hoop p={[0,0,0]} w={1} t={.012} arc={Math.PI} c={iron}/>
@@ -18,13 +22,13 @@ function Roof({weather,time,season}){
  useFrame(({clock:c})=>clock.value=c.elapsedTime)
  const rain=weather==='rain',winter=season==='winter'||weather==='snow'
  const uniforms=useMemo(()=>({clock,glass:{value:new T.Color(time==='night'?'#6c93ad':time==='evening'?'#f2c698':'#caece5')},rain:{value:+rain},snow:{value:+winter}}),[time,clock,rain,winter])
- return <mesh position={[0,7.4,-40.15]} rotation={[0,0,-Math.PI/2]} scale={[4.9,1,9.84]} userData={{noCameraCollision:true}}>
-  <cylinderGeometry args={[1,1,78,48,1,true,Math.PI,Math.PI]}/>
+ return <mesh position={[center,7.4,-40.15]} rotation={[0,0,-Math.PI/2]} scale={[4.9,1,9.84]} userData={{noCameraCollision:true}}>
+  <cylinderGeometry args={[1,1,span,48,1,true,Math.PI,Math.PI]}/>
   <shaderMaterial transparent side={T.DoubleSide} depthWrite={false} uniforms={uniforms}
     vertexShader="varying vec2 film;void main(){film=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
     fragmentShader={`uniform vec3 glass;uniform float clock,rain,snow;varying vec2 film;
      void main(){
-      vec2 g=vec2(film.y*360.,abs(film.x-.5)*95.);float id=fract(sin(floor(g.x)*47.3)*8321.);
+      vec2 g=vec2(film.y*192.,abs(film.x-.5)*95.);float id=fract(sin(floor(g.x)*47.3)*8321.);
       g.y-=clock*(.42+id);vec2 cell=fract(g)-.5;
       float drop=rain*(1.-smoothstep(.04,.17,length(cell*vec2(1.6,.65))))*step(.63,id);
       float frost=snow*(1.-smoothstep(.05,.23,abs(film.x-.5)+.014*sin(g.x*.43)));
@@ -37,8 +41,7 @@ function Roof({weather,time,season}){
 
 function Walls({night}){
  return <>
-  {seq(14,i=>{
-   const x=-39+i*6
+  {ribs.map((x,i)=>{
    return <group key={x}>
     <Arc x={x}/>
     {[-49.92,-30.4].map(z=><group key={z} position={[x,0,z]}>
@@ -49,16 +52,16 @@ function Walls({night}){
     </group>)}
    </group>
   })}
-  {seq(11,i=>{const a=i*Math.PI/10;return <B key={i} p={[0,7.39+4.9*Math.sin(a),-40.15+9.83*Math.cos(a)]} s={[78,.086,.098]} c={i%2?iron:bronze}/>})}
+  {seq(11,i=>{const a=i*Math.PI/10;return <B key={i} p={[center,7.39+4.9*Math.sin(a),-40.15+9.83*Math.cos(a)]} s={[span,.086,.098]} c={i%2?iron:bronze}/>})}
   {[-49.93,-30.36].map((z,i)=><group key={z}>
-   {(i?[[-39,-5.35],[5.35,39]]:[[-39,39]]).map(([l,r])=><group key={l}>
+   {(i?[[west,-5.35],[5.35,glassEnd]]:[[west,glassEnd]]).map(([l,r])=><group key={l}>
     <B p={[(l+r)/2,.36,z]} s={[r-l,.72,.27]} c="#c0b89f"/>
     <B p={[(l+r)/2,4.02,z]} s={[r-l,6.75,.046]} alpha={.25} c={celadon}/>
     {[.76,2.75,5.72,7.36].map(y=><B key={y} p={[(l+r)/2,y,z]} s={[r-l,.09,.11]} c={y===.76?bronze:iron}/>)}
     {seq(Math.ceil((r-l)/2),k=><B key={k} p={[l+2*k,4,z]} s={[.048,6.7,.05]} c={iron}/>)}
    </group>)}
   </group>)}
-  {[-38.95,38.95].map(x=><group key={x}>
+  {[west+.05].map(x=><group key={x}>
    <B p={[x,.38,-40.13]} s={[.26,.76,19.6]} c="#b8ae94"/>
    <B p={[x,4,-40.13]} s={[.06,6.8,19.6]} c={celadon} alpha={.23}/>
    <mesh position={[x,7.4,-40.15]} rotation={[0,Math.PI/2,0]} scale={[9.84,4.9,1]}><circleGeometry args={[1,36,0,Math.PI]}/><meshStandardMaterial color={celadon} side={2} transparent opacity={.25} depthWrite={false}/></mesh>
@@ -72,9 +75,9 @@ function Walls({night}){
    {[1,3.63].map(y=><B key={y} p={[(l+r)/2,y,(n+s)/2]} s={[r-l+.06,.094,s-n+.06]} c={bronze}/>)}
    <Rod p={[r,1.82,s]} w={.085} h={3.64} c={iron}/>
   </group>)}
-  {[-2.12,2.12].map(x=><group key={x} position={[x,0,-30.35]}>
-   {[-1.075,1.075].map(u=><Rod key={u} p={[u,1.76,0]} h={3.52} w={.087} c={iron}/>)}
-   <Hoop p={[0,3.44,0]} w={1.08} arc={Math.PI} t={.082} c={bronze}/>
+  {archCenters.map(x=><group key={x} position={[x,0,-30.35]}>
+   {[-archRadius,archRadius].map(u=><Rod key={u} p={[u,1.16,0]} h={2.32} w={.087} c={iron}/>)}
+   <Hoop p={[0,2.31,0]} w={archRadius} arc={Math.PI} t={.082} c={bronze}/>
   </group>)}
  </>
 }
@@ -125,28 +128,19 @@ function GardenPath({points,width}){
  useEffect(()=>()=>mesh.dispose(),[mesh])
  return <mesh geometry={mesh} receiveShadow><meshStandardMaterial side={2} color="#e3d6b7"/></mesh>
 }
-const path=[[-34,-38.4],[-29,-40],[-23,-39.6],[-15,-40.36],[-9.9,-40.55],[-4,-36.64],[0,-36],[3.07,-42.6],[8,-44.85],[14.4,-40.02],[20,-39.4],[24,-40.5],[28,-43.37],[34,-42.89]]
+const path=[[-24,-38.4],[-19,-40],[-13,-39.6],[-9.9,-40.55],[-4,-36.64],[0,-36],[3.07,-42.6],[8,-44.85],[10.25,-41.82]]
 export function House({time,weather,season,open}){
  const night=time==='night'||time==='evening'
  return <>
-  <Floor rect={[transept[0],transept[1],transept[2],-30.4]} level={0} kind="marble"/>
-  <Floor rect={[-19.86,-10.09,-37.38,-30.52]} level={.024} kind="parquet"/>
+  <Floor rect={[west,glassEnd,transept[2],-30.4]} level={0} kind="marble"/>
+  <Floor rect={[19,30,-50,-44]} level={.025} kind="boards"/>
+  <Wetlands night={night}/>
   <Floor rect={[-12,12,balcony[2],-45.08]} level={h} kind="boards"/>
   <GardenPath points={path} width={.91}/>
   <Roof {...{time,weather,season}}/>
   <StaticBatch revision={String(night)}>
    <Walls night={night}/><Stair/>
    {seedWalls.map(([l,r,n,s])=><B key={n} p={[-5.5,h+1.64,(n+s)/2]} s={[.16,3.28,s-n]} c={iron}/>)}
-   {Object.values(habitats).map(([l,r,n,s],i)=><group key={i}>
-    <B p={[(l+r)/2,.104,(n+s)/2]} s={[r-l,.208,s-n]} c="#736445"/>
-    <B p={[(l+r)/2,.218,(n+s)/2]} s={[r-l-.12,.048,s-n-.12]} c="#72825b"/>
-    {i===1&&<>
-     <B p={[(l+r)/2,3.73,s]} s={[r-l,7.36,.09]} c="#c9e2d9" alpha={.13}/>
-     <B p={[l,3.73,(n+s)/2]} s={[.08,7.36,s-n]} c="#c9e2d9" alpha={.13}/>
-     {[l,r].map(x=><Rod key={x} p={[x,3.76,s]} w={.09} h={7.52} c={iron}/>)}
-     <B p={[(l+r)/2,7.43,s]} s={[r-l,.125,.15]} c={gold}/>
-    </>}
-   </group>)}
   </StaticBatch>
   <group position={[-5.5,h,-46.4]}>
    {!open?<B p={[0,1.63,0]} s={[.18,3.26,2.32]} c="#375840"/>:<pointLight color="#ffdb96" intensity={3} distance={4} position={[0,2,0]}/>}

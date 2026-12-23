@@ -58,9 +58,12 @@ test('the terrace is distinct from its passage, and only visited worlds offer di
  const rooms=floors(45)[2].rooms,visited=Object.keys(REALMS)
  assert.equal(rooms.find(r=>r.name==='별빛 테라스').id,'terrace')
  assert.ok(rooms.find(r=>r.name==='별빛 텐트 통로').id)
- const unlocked=floors(45,{}, {},visited)[2].rooms
+ assert.ok(!rooms.some(r=>r.key?.startsWith('dream:')))
+ const chart=floors(45)[6].rooms
+ const unlocked=floors(45,{}, {},visited)[6].rooms
+ assert.equal(new Set(chart.map(room=>room.icon)).size,visited.length+1)
  for(const id of visited){
-  const key='dream:'+id,locked=rooms.find(r=>r.key===key)
+  const key='dream:'+id,locked=chart.find(r=>r.key===key)
   assert.equal(locked.id,null)
   assert.ok(locked.clue.hint&&ROOM_SPOTS[locked.clue.approach])
   assert.equal(chartReturn(id,'lens',{visited:[]}),null)

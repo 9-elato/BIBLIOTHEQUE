@@ -27,7 +27,7 @@
 .app .world-map-head>.panel-mover{margin:0;position:static;flex:0 0 auto}
 .app .world-map-head>button{flex:0 0 44px;width:44px;min-height:44px}
 .app .world-map .map-location{margin:0;font-size:12px;line-height:1.5;flex:none}
-.app .world-map .map-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0;flex:none}
+.app .world-map .map-tabs{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr 1.55fr 1fr 1fr;gap:4px;margin:0;flex:none}
 .app .world-map .map-tabs button{padding:6px 2px;min-height:44px;font-size:14px}
 .app .world-map #floor-map-panel{flex:1 1 0;display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:6px;touch-action:auto}
 .app .world-map .map-zoom-tools{position:static;padding:0;gap:6px;flex:none;flex-wrap:wrap}

@@ -38,7 +38,7 @@ import {waterPosition,advanceSpaWater,requestSpaReturn} from './forestSpaMotion.
 import useForestSpaAudio from './useForestSpaAudio.js'
 import {beginSpringVisit,leaveSpringVisit,springDryProgress,SPRING_CUP_SHELF} from './springRest.js'
 import {setPrivateSeat,privateSnapshot,privateSeatMotion} from './privateRest.js'
-import {glassSeat,isDrinkRestSeat,isCafeDrinkSeat,createBookBarRest,applyBookBarAction,requestBookBarStand,advanceBookBarRest,bookBarCanStand,bookBarRestLabel} from './bookBarRest.js'
+import {isDrinkRestSeat,isCafeDrinkSeat,createBookBarRest,applyBookBarAction,requestBookBarStand,advanceBookBarRest,bookBarCanStand,bookBarRestLabel} from './bookBarRest.js'
 import {drinkSnapshot,collectDrink} from './cafeDrink.js'
 import {clickFloorTarget} from './clickFloorTarget.js'
 import {createCameraGestures} from './cameraGestures.js'
@@ -631,9 +631,6 @@ function WalkControl({mapPlayer,shore,flying,saddle,showCoast,showFactory,trail,
       if(oldSeat.seat.bathing){waterPosition.x=result.pose.x;waterPosition.z=result.pose.z}
       if(spaResult.exit)result.seating=startStanding(result.seating,world)
       if(result.seating&&isDrinkRestSeat(oldSeat.seat.id)){
-        if(glassSeat(oldSeat.seat.id)&&result.seating.phase==='seated'&&drinkSnapshot()&&!oldSeat.bookbar?.placed){
-          oldSeat.bookbar={...createBookBarRest(true),placed:true,stage:'placing'}
-        }
         result.seating.bookbar=advanceBookBarRest(oldSeat.bookbar||createBookBarRest(isCafeDrinkSeat(oldSeat.seat.id)),dt,result.seating.phase==='seated',!!drinkSnapshot())
         if(bookBarCanStand(result.seating.bookbar)&&result.seating.phase==='seated'){
           result.seating=startStanding(result.seating,world)
@@ -707,7 +704,7 @@ function WalkControl({mapPlayer,shore,flying,saddle,showCoast,showFactory,trail,
      Object.assign(mapPlayer.current,playerPosition.current)
      mapPlayer.current.yaw=s.yaw
     }
-    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'&&s.seated.spaDrink?.stage==='placing'?'받침에 내려놓는 중':s.seated.phase==='entering'?(pose.current.bathStage==='edge'?'가장자리에 앉는 중':pose.current.bathStage==='feet'?'발부터 천천히 담그는 중':pose.current.bathStage==='lower'?'몸을 천천히 낮추는 중':'앉는 중'):s.seated.phase==='leaving'?(s.seated.seat.bathing?'가장자리에 앉아 발을 빼는 중':'일어나는 중'):s.seated.bookbar?bookBarRestLabel(s.seated.bookbar).replace('북카페에서',glassSeat(s.seated.seat.id)?'온실에서':'북카페에서'):s.seated.spaWater?(s.seated.spaWater.returning?'가장자리로 돌아오는 중':s.seated.spaWater.mode==='free'?(pose.current.walking?'탕 안에서 이동 중':'앉아서 반신욕 중'):s.seated.spaWater.mode==='float'?'물 위에 떠 있는 중':s.seated.spaWater.mode==='swim'?'천천히 수영 중':'물속에서 걷는 중'):s.seated.seat.bathing?'앉아서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='reclined'?'기대어 쉬는 중':isSpaSeat(s.seated.seat)&&s.seated.posture==='lying'?'누워 쉬는 중':s.seated.posture==='lying'?(s.skyGaze&&s.seated.seat.id==='attic-daybed'?'천창 바라보는 중':'누워 읽기'):heldBook?'독서 중':'휴식 중'}`:''
+    const seatText=s.seated?`${s.seated.seat.label} · ${s.seated.transitionBlocked?'이동 공간 대기 중':s.seated.phase==='floorExit'?'안전한 경로로 나오는 중':s.seated.phase==='entering'&&s.seated.spaDrink?.stage==='placing'?'받침에 내려놓는 중':s.seated.phase==='entering'?(pose.current.bathStage==='edge'?'가장자리에 앉는 중':pose.current.bathStage==='feet'?'발부터 천천히 담그는 중':pose.current.bathStage==='lower'?'몸을 천천히 낮추는 중':'앉는 중'):s.seated.phase==='leaving'?(s.seated.seat.bathing?'가장자리에 앉아 발을 빼는 중':'일어나는 중'):s.seated.bookbar?bookBarRestLabel(s.seated.bookbar):s.seated.spaWater?(s.seated.spaWater.returning?'가장자리로 돌아오는 중':s.seated.spaWater.mode==='free'?(pose.current.walking?'탕 안에서 이동 중':'앉아서 반신욕 중'):s.seated.spaWater.mode==='float'?'물 위에 떠 있는 중':s.seated.spaWater.mode==='swim'?'천천히 수영 중':'물속에서 걷는 중'):s.seated.seat.bathing?'앉아서 반신욕 중':s.seated.seat.id==='meadow-rest'?'하늘 구경 중':s.seated.seat.recliner?(s.seated.pendingStand?'간식 정리 중':Math.abs((s.seated.recline||0)-(s.seated.posture==='reclined'?.42:0))>.015?'등받이 조절 중':s.seated.snack?.kind==='popcorn'?'팝콘 먹는 중':s.seated.snack?.kind==='cola'?'콜라 마시는 중':s.seated.posture==='reclined'?'좌석 젖혀 감상 중':'영화 감상 중'):s.seated.posture==='reclined'?'기대어 쉬는 중':isSpaSeat(s.seated.seat)&&s.seated.posture==='lying'?'누워 쉬는 중':s.seated.posture==='lying'?(s.skyGaze&&s.seated.seat.id==='attic-daybed'?'천창 바라보는 중':'누워 읽기'):heldBook?'독서 중':'휴식 중'}`:''
     if(seatText!==lastSeatStatus.current){
      const ready=s.seated?.phase==='seated'&&!s.seated.transitionBlocked&&!s.seated.exitBlocked
      const water=s.seated?.spaWater

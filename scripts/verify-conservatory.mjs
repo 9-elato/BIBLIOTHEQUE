@@ -79,7 +79,7 @@ async function visitByDay(){
  await page.setViewportSize({width:1200,height:720})
  await frame()
  await shot('grand-wide')
- for(const [area,file] of [['메두사의 정원','west'],['기묘한 식물 정원','gallery'],['선사시대 정원','east'],['자연사 표본실','fossils']]){
+ for(const [area,file] of [['메두사의 정원','west'],['파충류 정원','gallery'],['선사시대 정원','east'],['자연사 표본실','fossils']]){
   await map(1)
   await travel(area,file)
  }

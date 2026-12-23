@@ -20,7 +20,7 @@ export const TREASURES={
  compass:['길을 기억하는 나침반','바늘은 북쪽 대신 내가 돌아갈 다락방을 가리킨다.'],
  petal:['구름 꽃잎','닿는 순간 사라지는 구름을 꽃잎 한 장에 눌러 담았다.'],
  planetMap:['미지의 행성 지도','은빛 바닥 아래 흐르는 세 갈래 궤도.'],
- moon:['월석','달의 고원에서 찾은 은빛 돌.'],ice:['고리 얼음','토성의 고리를 비추는 작은 결정.'],opal:['폭풍 오팔','목성의 소용돌이를 닮은 무늬가 있다.'],
+ moon:['붉은 암석','화성 기지 옆에서 발견한 산화철 빛 돌.'],ice:['월면 유리','아르테미스의 돔을 비추는 달의 유리 조각.'],opal:['공명 결정','에리드의 잔향을 품은 작은 결정.'],
 }
 const flags=['orb','shelf','bridge','roofLight','openDome','fountain','spin']
 const defaults=()=>({found:[],visited:[],display:[],note:'',climate:{},roofLight:true,fountain:true,openDome:true})
@@ -103,7 +103,7 @@ export function crossing(realm,id,to,origin,s=state){
   return {room:to==='ivyDoor'?'roofrest':to==='starDoor'?'terrace':'attic',spot:[door.at.x,door.at.z,door.level,Math.atan2(door.at.x-door.x,door.z-door.at.z)]}
  }
  const bookOrigin=to==='cosmos'&&['tower','lens'].includes(realm)?realm:origin
- const dest=REALMS[to],back=dest.stops.find(p=>p.to===(realm||from.id))
+ const dest=REALMS[to],back=dest.family!=='planet'&&dest.stops.find(p=>p.to===(realm||from.id))
  // Clear the door and its camera boom on arrival. Books and stairs stay
  // beside their matching object to preserve the return route.
  let [x,z,yaw]=back?[back.at.x,back.at.z,Math.atan2(back.at.x-back.x,back.z-back.at.z)]:dest.spawn

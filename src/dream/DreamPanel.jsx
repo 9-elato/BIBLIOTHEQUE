@@ -94,17 +94,20 @@ function AirGuide({realm}){
 }
 function OrbitStudy({realm,s}){
  const [n,set]=useState(0)
- const [label,goal,answer]={
-  luna:['달의 위상을 돌려 보름달 찾기','🌕','달이 온전히 밝아진 밤'],
-  rings:['기울기를 바꿔 고리를 수평으로 맞추기','0°','토성의 고리가 선으로 겹친 순간'],
-  storm:['붉은 소용돌이를 가운데에 맞추기','가운데','대적점이 중앙을 지나는 순간']
+ const [label,choices,goal,answer]={
+  luna:['화성 기지의 태양 전지판을 햇빛에 맞추세요. 목표 각도 45°',['0°','15°','30°','45°','60°'],3,'감자 온실에 전력이 들어왔다'],
+  rings:['아르테미스의 두 기압계를 맞추세요. 돔 안쪽은 26 kPa',['18','22','26','30','34'].map(k=>k+' kPa'),2,'기압이 같아져 연결 통로가 열렸다'],
+  storm:['에리드의 메아리를 따라 5번의 맥동을 맞추세요.',['1회','2회','3회','4회','5회'],4,'암석 사이에서 같은 울림이 되돌아왔다']
  }[realm]
- const choices={luna:['🌑','🌒','🌓','🌔','🌕'],rings:['−60°','−30°','0°','30°','60°'],storm:['서쪽','서쪽 가장자리','가운데','동쪽 가장자리','동쪽']}[realm]
- return <section><label>{label}<input type="range" min="0" max="4" value={n} onChange={e=>set(+e.target.value)}/></label>
+ return <section><label>{label}<input type="range" min="0" max="4" value={n} aria-valuetext={choices[n]} onChange={e=>set(+e.target.value)}/></label>
  <output>{choices[n]}</output>
- {realm!=='luna'&&<div style={{width:88,height:60,margin:'12px auto',borderRadius:'50%',background:realm==='rings'?'#ddb481':'repeating-linear-gradient(#c18968,#f1d3a7 12px)',display:'grid',placeItems:'center'}}><span style={realm==='rings'?{border:'3px solid #b78952',width:132,height:10,borderRadius:'50%',transform:'rotate('+choices[n].replace('−','-').replace('°','deg')+')'}:{background:'#983c2d',width:23,height:14,borderRadius:'50%',transform:'translateX('+((n-2)*16)+'px)'}}/></div>}
- <button disabled={choices[n]!==goal} onClick={()=>saveDream({observations:{...s.observations,[realm]:answer}})}>관측 기록하기</button>
- {s.observations?.[realm]&&<p>{answer} · 기록됨</p>}</section>
+ <svg viewBox="0 0 180 46" width="180" style={{display:'block',margin:'0 auto'}} aria-hidden="true">
+ {[goal,n].map((v,i)=><g key={i} stroke={i?'#81522e':'#b5a48e'} fill="none" strokeWidth={i?2:4}>
+ {realm==='luna'?<path transform={'rotate('+(-v*15)+' 90 40)'} d="M86 34h52v6H86z M98 34v6m12-6v6m12-6v6"/>:
+ realm==='rings'?<path d={'M30 '+(38-8*v)+'h120'}/>:<polyline points={Array.from({length:151},(_,x)=>(15+x)+','+(23+15*Math.sin(x*(v+1)*Math.PI/75))).join(' ')}/>}
+ </g>)}</svg>
+ <button disabled={n!==goal} onClick={()=>saveDream({observations:{...s.observations,[realm]:answer}})}>관측 기록하기</button>
+ {s.observations?.[realm]&&<p>{s.observations[realm]} · 기록됨</p>}</section>
 }
 function Guide({s,...props}){
  const [tab,select]=useState('길잡이')

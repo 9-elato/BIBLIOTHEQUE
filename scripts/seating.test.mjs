@@ -1,6 +1,7 @@
 import test from 'node:test'
 import {soakHeight} from '../src/springEntry.js'
 import {BETWEEN_SEATS} from '../src/between/plan.js'
+import {seats as transeptSeats} from '../src/conservatory/plan.js'
 import {ART_SEATS} from '../src/arts/plan.js'
 import {DAYBED_QUILT_TOP,DAYBED_SUPPORT} from '../src/daybedContact.js'
 import assert from 'node:assert/strict'
@@ -40,7 +41,7 @@ test('both garden benches are reachable from the path and allow walking after st
 })
 function finish(state){let result;for(let i=0;i<240;i++){result=advanceSeating(state,1/60);state=result.seating;if(!state||state.phase==='seated')return result}throw Error('transition did not finish')}
 test('all seat and bath approaches are reachable and select the correct seat',()=>{
- assert.equal(SEATS.length,65+SPA_SEATS.length+DREAM_SEATS.length+ART_SEATS.length+BETWEEN_SEATS.length)
+ assert.equal(SEATS.length,62+transeptSeats.length+SPA_SEATS.length+DREAM_SEATS.length+ART_SEATS.length+BETWEEN_SEATS.length)
  assert.equal(new Set(SEATS.map(s=>s.id)).size,SEATS.length)
  for(const s of SEATS){assert.equal(walkHeight(s.entry.x,s.entry.z,s.level,world),s.level,s.id);assert.equal(nearbySeat(origin(s),world)?.id,s.id)}
 })

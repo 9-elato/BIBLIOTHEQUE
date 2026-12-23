@@ -36,25 +36,26 @@ export function Falling({weather,p=[0,0,0],span=[18,12,18]}){
  return <points position={p} scale={span} ref={points} frustumCulled={false}><bufferGeometry><bufferAttribute attach="attributes-position" args={[data,3]}/></bufferGeometry><pointsMaterial color={rain?'#a9cdea':'#fffdfa'} size={rain?.053:.105} transparent opacity={.85} depthWrite={false}/></points>
 }
 export function Planet({id,p,r=2}){
- const rings=id==='rings',moon=id==='luna',root=useRef()
+ const moon=id==='rings',mars=id==='luna',root=useRef()
  useFrame((_,dt)=>root.current.rotation.y+=dt*.072)
  return <group position={p} scale={r} rotation={[.1,0,-.26]}><group ref={root}>
- <Ball r={1} c={rings?'#d4ae81':moon?'#d7d3ca':'#ca8860'}/>
- {moon?Array.from({length:22},(_,i)=><group key={i} rotation={[i*1.86,i*2.41,0]}><Ball p={[0,0,.974]} r={.046+(i%4)*.037} s={[1,1,.17]} c="#9496a5"/></group>):
- Array.from({length:11},(_,i)=>{const y=(i-5)*.15;return <Ring key={i} p={[0,y,0]} r={Math.sqrt(1-y*y)-.021} w={.044+i%3*.011} c={i%2?'#edcba4':'#ad684c'}/>})}
- {id==='storm'&&<Ball p={[.26,-.22,.936]} s={[1.7,.75,.32]} r={.126} c="#a84932"/>}
- </group>{rings&&[1.26,1.42,1.57,1.68].map((v,i)=><Ring key={i} r={v} w={i===1?.094:.04} c={i%2?'#ad8b75':'#f6dfac'}/>)}</group>
+ <Ball r={1} c={moon?'#d7d3ca':mars?'#d4784e':'#57424a'}/>
+ {id==='storm'?[.98,1.04,1.1].map(a=><Ring key={a} rot={[.24,0,0]} r={a} w={.013} c="#f8ba6f" m="lit"/>):
+ Array.from({length:22},(_,i)=><group key={i} rotation={[i*1.86,i*2.41,0]}><Ball p={[0,0,.974]} r={.046+(i%4)*.037} s={[moon?1:1.5,1,.2]} c={moon?'#9496a5':'#a44f39'}/></group>)}
+ {mars&&<Ball p={[0,.955,0]} r={.31} s={[1,.21,1]} c="#f8dfca"/>}
+ </group></group>
 }
-export default function Sky({time,weather,season,space,storm,inside}){
+export default function Sky({realm,time,weather,season,space,storm,inside}){
  const m=natureMood(time,weather,season),clouds=useRef(),night=time==='night',mist=weather==='fog'
  const [zenith,horizon]=palettes[time]||palettes.noon
  const cosmicHorizon=({morning:'#403468',noon:'#20406b',evening:'#4e2c53',night:'#080e28'})[time]||'#080e28'
- const base=space?(mist?'#494969':weather==='cloudy'?'#262b46':cosmicHorizon):storm?'#304359':weather==='sunny'?horizon:m.horizon
- const uniforms=useMemo(()=>({top:{value:new Color(space?'#060620':weather==='sunny'?zenith:m.sky)},bottom:{value:new Color(base)}}),[base,zenith,space,weather,m.sky])
+ const mars=realm==='luna',erid=realm==='storm'
+ const base=erid?'#483844':mars?(night?'#553343':'#e5a374'):space?(mist?'#494969':weather==='cloudy'?'#262b46':cosmicHorizon):storm?'#304359':weather==='sunny'?horizon:m.horizon
+ const uniforms=useMemo(()=>({top:{value:new Color(erid?'#201822':mars&&!night?'#9e5f51':space?'#060620':weather==='sunny'?zenith:m.sky)},bottom:{value:new Color(base)}}),[base,zenith,space,weather,m.sky,mars,erid,night])
  useFrame((_,dt)=>{if(clouds.current)clouds.current.rotation.y+=dt*(storm?.05:.009)})
  return <>
  <color attach="background" args={[base]}/>
- <fog attach="fog" args={[base,mist?4:space?14:11,mist?31:space?78:55]}/>
+ <fog attach="fog" args={[base,erid?6:mist?4:space?14:11,erid?33:mist?31:space?78:55]}/>
  <hemisphereLight args={[night?'#d2d4ff':'#fff0e0','#78697b',night?1.03:1.7]}/>
  <directionalLight position={[7,44,6]} color={m.sun} intensity={night?.81:1.7}/>
  <group position={[0,SKY_LEVEL,0]} userData={{noCameraCollision:true}}>
@@ -65,7 +66,7 @@ export default function Sky({time,weather,season,space,storm,inside}){
  gl_FragColor=vec4(mix(bottom,top,smoothstep(-.12,.76,v.y))+vec3(.035,.019,.055)*band,1.);
  #include <colorspace_fragment>
  }`}/></mesh>
- {(space||m.evening&&weather==='sunny')&&<><Stars/><group position={[0,-6,0]} rotation={[.45,0,.21]}><Stars galaxy count={1400}/></group></>}
+ {!erid&&(!mars||night)&&(space||m.evening&&weather==='sunny')&&<><Stars/><group position={[0,-6,0]} rotation={[.45,0,.21]}><Stars galaxy count={1400}/></group></>}
  {!space&&<>
  <Ball p={[-17,17,-34]} r={night?2.58:3.2} c={night?'#fff2d0':'#ffdfad'} m="lit"/>
  <group ref={clouds}><StaticBatch revision={time+weather}>

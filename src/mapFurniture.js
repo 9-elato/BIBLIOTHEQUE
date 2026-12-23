@@ -41,7 +41,7 @@ export function roomFurniture(room,stackLayout={}){
    if(key==='garden-rib')items.push(item(key,'display',x,z,6.85,2.04))
    else if(kind==='석상')items.push(item(key,'statue',x,z,key==='garden-gorgon'?2.74:1.65,1.62))
    else if(kind==='식물')items.push(item(key,'plant',x,z,1.26,1.26))
-   else items.push(item(key,key==='garden-desk'?'desk':'table',x,z,key==='garden-desk'?3.73:1.32,1.16))
+   else items.push(item(key,'table',x,z,1.32,1.16))
   }
   if(id==='grandGlass')items.push(item('glass-pond','pond',waterBed.x,waterBed.z,waterBed.rx*2,waterBed.rz*2))
   if(id==='ancient'||id==='reptile')for(const [name,rect] of Object.entries(habitats)){
@@ -51,7 +51,7 @@ export function roomFurniture(room,stackLayout={}){
    beds.forEach(([l,r,n,s],i)=>{
     if(isInside(l,n,bounds))items.push(item('bed-'+i,'planter',(l+r)/2,(s+n)/2,Math.min(2.5,r-l),Math.min(2.5,s-n)))
    })
-   for(const seat of conservatorySeats)if(isInside(seat.x,seat.z,bounds))items.push(item(seat.id,seat.id==='glass-bergere'?'chair':'sofa',seat.x,seat.z,seat.id==='glass-bergere'?1:2.35,.86,{turn:seat.turn,seats:2}))
+   for(const seat of conservatorySeats)if(isInside(seat.x,seat.z,bounds))items.push(item(seat.id,'sofa',seat.x,seat.z,2.35,.86,{turn:seat.turn,seats:2}))
   }
   return furniture(bounds,items,[0,0,0,0])
  }
