@@ -1,0 +1,10 @@
+.quiet-dialog.whisper-journal{width:min(27rem,95vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;line-height:1.65;color:#314338;background:#fcf9ed;border:1px solid #b8bda8}
+.whisper-journal form,.whisper-journal label{display:grid;gap:.65rem}
+.whisper-journal textarea,.whisper-journal input,.whisper-text{width:100%;box-sizing:border-box;border:1px solid #c8cfbd;border-radius:8px;padding:.8rem;background:#fffffa;color:#28352c;line-height:1.65;font-size:1rem}
+.whisper-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:.75rem 0}
+.whisper-journal .whisper-primary:enabled{color:#fffaf0;background:#355a48;border-color:#355a48}
+.whisper-journal small{display:block;margin-top:1rem;color:#5e685b}
+.whisper-journal details{margin:1rem 0}
+.whisper-journal summary{cursor:pointer;padding:.5rem 0}
+.whisper-journal .whisper-row{width:100%;margin:.2rem 0}
+@media(max-width:650px){.quiet-dialog.whisper-journal{width:100%;font-size:14px}}

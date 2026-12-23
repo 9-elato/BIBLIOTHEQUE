@@ -1,4 +1,5 @@
 import {BASEMENT_HEIGHT} from './basementLayout.js'
+import {gateBlocked,slideGate} from './whisperGarden.js'
 import {SPA_ROOMS} from './forestSpaLayout.js'
 
 // Room air cools as the panels separate and recovers more slowly once shut.
@@ -11,6 +12,7 @@ export const makeThermalDoors=()=>Object.fromEntries(SPA_ROOMS.map(({id})=>[id,0
 export const panelOffset=opening=>.53+1.06*opening
 export function advanceThermalDoors(doors,p,dt){
  if(!doors)return
+ slideGate(doors,p,dt)
  if(!loss.has(doors))loss.set(doors,{})
  const drop=loss.get(doors)
  let changed=false
@@ -27,6 +29,6 @@ export function advanceThermalDoors(doors,p,dt){
  if(changed)subscribers.forEach(fn=>fn())
 }
 export function thermalDoorBlocks(doors,x,z){
- return doors&&SPA_ROOMS.some(({id,bounds,door})=>Math.abs(x-bounds[1])<.31&&
+ return gateBlocked(doors,x,z)||doors&&SPA_ROOMS.some(({id,bounds,door})=>Math.abs(x-bounds[1])<.31&&
   Math.abs(Math.abs(z-door)-panelOffset(doors[id]))<.77)
 }

@@ -5,6 +5,7 @@ import {artsSnapshot} from './arts/collection.js'
 import {DREAM_FIXTURES,dreamFloor} from './dream/atlas.js'
 import {nearShore} from './spaGardenPlan.js'
 import {gardenHeight,gardenZone,gateInBloom} from './conservatory/plan.js'
+import {groveFloor} from './whisperGarden.js'
 import {thermalDoorBlocks} from './thermalDoors.js'
 import {SPA_SOLIDS,spaZone,BATH_GARDEN} from './forestSpaLayout.js'
 import {onRainPaving} from './quietLayout.js'
@@ -148,6 +149,8 @@ function supported(regions,x,z){
 
 export function walkHeight(x,z,previousY,world,flight=false){
  if(world.realm)return dreamFloor(world.realm,x,z,previousY)
+ const grove=groveFloor(x,z,previousY,world.thermalDoors)
+ if(grove!==undefined)return grove
  const level=factoryLevel(x,z,previousY)
  if(level!==undefined)return level
  const film=filmHeight(x,z,previousY)

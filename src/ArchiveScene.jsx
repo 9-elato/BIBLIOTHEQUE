@@ -35,6 +35,7 @@ import {SPA_ZONES,spaBathAt,spaActionAt} from './forestSpaLayout.js'
 import {SPRING_POOL} from './basementLayout.js'
 import {advanceThermalDoors,makeThermalDoors,thermalDoorBlocks} from './thermalDoors.js'
 import {waterPosition,advanceSpaWater,requestSpaReturn} from './forestSpaMotion.js'
+import {groveTarget,groveY,groveZones,gate as groveGate} from './whisperGarden.js'
 import useForestSpaAudio from './useForestSpaAudio.js'
 import {beginSpringVisit,leaveSpringVisit,springDryProgress,SPRING_CUP_SHELF} from './springRest.js'
 import {setPrivateSeat,privateSnapshot,privateSeatMotion} from './privateRest.js'
@@ -128,6 +129,7 @@ const WormRide=lazy(()=>import('./filmAlley/WormRide.jsx'))
 const ChocolateVoyage=lazy(()=>import('./ChocolateVoyage.jsx'))
 const ShoreRetreat=lazy(()=>import('./ShoreRetreat.jsx'))
 const EstateFlight=lazy(()=>import('./dream/DragonFlight.jsx'))
+const WhisperGarden=lazy(()=>import('./WhisperGarden.jsx'))
 const DreamStage=lazy(()=>import('./dream/DreamStage.jsx'))
 import ArtsWing from './arts/ArtsWing.jsx'
 const AtticDiscoveries=lazy(()=>import('./dream/AtticDiscoveries.jsx'))
@@ -250,6 +252,7 @@ function WalkControl({mapPlayer,shore,flying,saddle,showCoast,showFactory,trail,
       else if(action.type==='between')visitStop(action.station)
       else if(action.type==='arts')ui.onExperience('arts:'+action.station)
       else if(action.type==='telescope')ui.onExperience('telescope')
+      else if(action.type==='whisper')visitGrove(action.station)
       else if(action.type==='forestSpa')ui.onExperience('forest-spa-'+action.station)
       else if(action.type==='quiet')ui.onExperience(action.kind)
       else if(action.type==='place')ui.onPlaceNearby?.(action.target)
@@ -433,6 +436,25 @@ function WalkControl({mapPlayer,shore,flying,saddle,showCoast,showFactory,trail,
     }
     const ritualState=e=>{if(s.seated?.seat.id.startsWith('veranda-'))s.ritual=e.detail}
     const quietOpen=e=>{if(status.current.blocked||s.ladder)return;if(s.seated){if(s.seated.seat.id==='rain-alcove-bench'&&s.seated.phase==='seated'&&e.detail==='quiet-rain')status.current.onExperience('quiet-rain');return;}const a=quietActionAt(s);if(a?.kind===e.detail){autoWalk.current=null;s.keys.clear();status.current.onExperience(a.kind)}}
+    function visitGrove(id){
+     const ui=status.current
+     if(ui.blocked||ui.world.realm||s.seated||s.ladder||s.ride||observerMode(ui.mode)||ui.mode==='overview')return
+     const station=groveTarget(id,s)
+     if(!station)return
+     s.keys.clear();autoWalk.current=null
+     if(Math.hypot(s.x-station.x,s.z-station.z)>station.range){
+      walkTo({x:station.at[0],z:station.at[1],level:groveY,lookAt:station,whisper:id})
+     }else if(id==='gate'){
+      ui.world.thermalDoors.bamboo=Math.max(.01,ui.world.thermalDoors.bamboo||0)
+      walkTo({x:groveGate.x,z:groveGate.z+(s.z<groveGate.z?1.88:-1.88),level:groveY})
+     }else{
+      s.yaw=Math.atan2(station.x-s.x,s.z-station.z)
+      s.bodyYaw=-s.yaw;s.manualOrbit=false
+      ui.onExperience('whisper:'+id)
+     }
+    }
+    const groveClick=e=>visitGrove(e.detail)
+    window.addEventListener('whisper-visit',groveClick)
     const spaOpen=e=>{if(status.current.blocked||s.ladder||s.seated)return;const a=spaActionAt(s);if(a?.station===e.detail){autoWalk.current=null;s.keys.clear();status.current.onExperience('forest-spa-'+a.station)}}
     const spaCommand=e=>{
       const command=e.detail;if(s.level> -5||s.ladder||tour.current?.running)return
@@ -498,6 +520,7 @@ function WalkControl({mapPlayer,shore,flying,saddle,showCoast,showFactory,trail,
       window.removeEventListener('dream-walk',guidedWalk)
       window.removeEventListener('arts-walk',guidedWalk)
       window.removeEventListener('dream-sip',dreamDrink)
+      window.removeEventListener('whisper-visit',groveClick)
       window.removeEventListener('forest-spa-open',spaOpen)
       window.removeEventListener('forest-spa-action',spaCommand)
       window.removeEventListener('quiet-open',quietOpen)
@@ -594,6 +617,7 @@ function WalkControl({mapPlayer,shore,flying,saddle,showCoast,showFactory,trail,
       autoWalk.current.shift()
       if(goal.between&&present(byId[goal.between],world,journal().found))visitStop(goal.between)
       if(goal.exhibit)onExperience('arts:'+goal.exhibit)
+      if(goal.whisper)window.dispatchEvent(new CustomEvent('whisper-visit',{detail:goal.whisper}))
     }else{const step=Math.min(d,3.6*Math.min(dt,realm?.13:.05)),before={x:s.x,z:s.z,level:s.level};Object.assign(s,movePlayer(s,(goal.x-s.x)/d*step,(goal.z-s.z)/d*step,world));if(Math.hypot(s.x-before.x,s.z-before.z)<step*.5){if(!((s.level< -5&&thermalDoorBlocks(thermalDoors,before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step))||(cafeDoor.open&&cafeDoor.amount<1&&cafeEntranceBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,cafeDoor))||(gardenDoor.open&&gardenDoor.amount<1&&studyGardenDoorBlocks(before.x+(goal.x-before.x)/d*step,before.z+(goal.z-before.z)/d*step,gardenDoor)))){autoWalk.current=null;setWalkFeedback('blocked')}}else{moving.current=true;s.bodyYaw=facingForMovement(s.bodyYaw,s.x-before.x,s.z-before.z,dt)}}}
     if(!realm&&!s.ride&&!blocked){const transfer=alleyPortalTransition(portalBefore,s,mode);if(transfer){const {trail,...position}=transfer;Object.assign(s,position);if(trail)cameraYaw.current+=Math.PI
      else if(transfer.yaw!==undefined){s.pitch=approachPitch(s.x,s.z,mode);cameraYaw.current=s.yaw;s.manualOrbit=false}
@@ -807,14 +831,21 @@ function ArchiveScene({genres,mapPlayer,shore,arrival,dragonFlight=false,onWorld
   const unlock=()=>{if(!open)setOpen(true)}
   const venue=filmZone(localZone),away=!!venue
   const event=seasonEvent(season),light=sceneLighting({time,weather,season,outside,greenhouse:inGreenhouse,cozy:inLounge})
+  const groveActive=groveZones.includes(localZone)
+  if(groveActive){
+   const dark=time==='night'||time==='evening'
+   Object.assign(light,{sky:dark?'#19363a':'#88a894',fog:dark?'#19363a':'#88a894',fogNear:3.5,fogFar:dark?15:22,
+    ambientColor:dark?'#99bcc7':'#d3e2bf',ambient:dark?.5:.68,bounceColor:'#c3ddcc',hemisphere:dark?.48:.86,
+    sun:dark?'#b3deef':'#ffe6b7',sunDirection:[-.5,.67,-.45],direct:dark?.76:1.54})
+  }
   if(venue?.id==='vesper')Object.assign(light,{sky:'#201c46',fog:'#474579',fogNear:4,fogFar:54,ambientColor:'#8175ee',ambient:.76,bounceColor:'#a0bfff',hemisphere:.67,sun:'#adcfff',sunDirection:[.33,.39,-1],direct:1.38})
   if(venue?.id==='sirocco')Object.assign(light,{sky:'#eac498',fog:'#efbe81',fogNear:28,fogFar:126,ambientColor:'#ffdcc3',ambient:.28,bounceColor:'#b6cbff',hemisphere:.77,sun:'#ffdfa4',sunDirection:[-.6,.32,-1],direct:3.37})
   if(venue?.id==='akari')Object.assign(light,{ambientColor:'#ffcb99',ambient:.39,bounceColor:'#fdd8a1',hemisphere:.68,direct:.28})
   return <Canvas frameloop={blocked&&!shore&&!dragonFlight&&!performing&&!(arrival?.animate&&!arrival.finished)?'demand':'always'} camera={{fov:69,near:.065,far:190,position:[0,2,25]}} shadows dpr={arrival?.animate&&!arrival.finished ? .7 : 1} gl={{powerPreference:'high-performance'}}>
     {realm?<Suspense fallback={null}><DreamStage vehicle={shore?.kind} saddle={saddle} key={realm} dragonFlight={dragonFlight} realm={realm} time={time} weather={weather} season={resolvedSeason(season)} player={playerPosition}/></Suspense>:<>
     {dragonFlight?.pilot?.home&&<Suspense fallback={null}><EstateFlight saddle={saddle} ride={dragonFlight}/></Suspense>}
-    <color attach="background" args={[light.sky]}/>{!away&&<DriftingClouds time={time} weather={weather}/>}
-    {!away&&outside&&<Suspense fallback={null}><ManorClouds time={time} weather={weather}/></Suspense>}
+    <color attach="background" args={[light.sky]}/>{!away&&!groveActive&&<DriftingClouds time={time} weather={weather}/>}
+    {!away&&!groveActive&&outside&&<Suspense fallback={null}><ManorClouds time={time} weather={weather}/></Suspense>}
     {!map&&<fog attach="fog" args={[light.fog,light.fogNear,light.fogFar]}/>}
     <ambientLight color={light.ambientColor} intensity={light.ambient}/>
     <hemisphereLight args={[light.bounceColor,'#665b48',light.hemisphere]}/>
@@ -824,6 +855,9 @@ function ArchiveScene({genres,mapPlayer,shore,arrival,dragonFlight=false,onWorld
     {/* The walk-out spa uses its own hillside panorama below the estate terrain. */}
     <group visible={!inForestSpa&&!pocket}><VillageAlley player={playerPosition} time={time} weather={weather} onOpen={onExperience} activeZone={localZone}/></group>
     <group visible={!inForestSpa&&!pocket&&!away}><TransportStation time={time}/><BookCafe door={cafeDoor} playerPosition={playerPosition} config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><RainCorridor weather={weather}/><HerbTeaCorner/><SeasonalOutdoors weather={weather} time={time}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow gardenDoor={gardenDoor} playerPosition={playerPosition} studyOpen={gateReady} end={layout.end} weather={weather}/></group>
+    {inForestSpa&&(groveActive||localZone==='숲 노천탕')&&<Suspense fallback={null}>
+     <WhisperGarden doors={thermalDoors} time={time} player={playerPosition}/>
+    </Suspense>}
     {inForestSpa&&<WetTrail trail={trail}/>}
     <Basement player={playerPosition} thermalDoors={thermalDoors} time={time} weather={weather} occupied={inForestSpa} visible={outside||map||['중앙 홀','서가','동쪽 잔디 들판','지붕 있는 회랑','지하 계단',...SPA_ZONES].includes(localZone)}/>
     <group visible={!inForestSpa&&!pocket&&!away}>

@@ -4,6 +4,7 @@ import {nearestStation} from './arts/plan.js'
 import {closestExhibit} from './conservatory/catalog.js'
 import {artsSnapshot,plantStops} from './arts/collection.js'
 import {nearbyDreamStop} from './dream/atlas.js'
+import {groveAction} from './whisperGarden.js'
 import {spaActionAt} from './forestSpaLayout.js'
 import {canBoardTransport} from './transportState.js'
 import {tavernActionAt} from './tavernState.js'
@@ -61,6 +62,8 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   const observe=stop&&{type:'between',station:stop.id,label:stop.label}
   if(stop?.id==='tea'&&world?.gateReady)return observe
   const scent=scentRoomAction(s);if(scent)return scent
+  const grove=groveAction(s,world?.thermalDoors)
+  if(grove)return {type:'whisper',station:grove.id,label:grove.label}
   const spa=spaActionAt(s);if(spa)return spa
   const quiet=quietActionAt(s);if(quiet)return quiet
   if(Math.abs(s.level-BOOK_BAR.level)<.1&&near(BOOK_BAR.point.x,BOOK_BAR.point.z,1.1))return {type:'bookbar',label:'북바 음료 고르기'}

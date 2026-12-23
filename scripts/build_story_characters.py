@@ -1,4 +1,4 @@
-"""Build the three visitors from the supplied character studies.
+"""Build the visitors and desert mouse from the supplied character studies.
 Blender --background --factory-startup --python scripts/build_story_characters.py
 
 Draw in game coordinates (Y up, facing +Z). Each independently posed piece
@@ -33,6 +33,20 @@ def actor(name, x):
 
 
 def part(name, parent, joint=origin):
+    # Reshape in world coordinates, including the joints (Blender's vertical axis is Z).
+    if name.startswith('Jack'):
+        def height(y):
+            if name == 'JackSkull':
+                return 4.448 + (y - 2.49) / 1.5
+            return 1.96 * y if y <= 1.55 else 3.038 + (y - 1.55) * 1.5
+        scale = 1 / 1.5 if name == 'JackSkull' else 1
+        mesh.verts = [(x * scale, (z + .03) * scale - .03, height(y)) for x, z, y in mesh.verts]
+        joint = (joint[0], height(joint[1]), joint[2])
+    if name in ('EmilyBodice', 'EmilyBouquet', 'EmilyBoneArm', 'EmilyGown'):
+        def slender(y):
+            return .8 - .077 * exp(-((y - 1.42) / .22)**2) + .072 * max(0, 1 - y)
+        mesh.verts = [(x * slender(y), z * .87, y) for x, z, y in mesh.verts]
+        joint = (joint[0] * slender(joint[1]), joint[1], joint[2] * .87)
     flush(name)
     ob = bpy.data.objects[name]
     pivots[name] = p = Vector(joint)
@@ -81,23 +95,6 @@ def soften(points, closed=False):
     return pts
 
 
-def weathered(rings):
-    """Chip the outer stone without multiplying the geometry of small joints."""
-    n = len(rings[0])
-    rows = []
-    for a, b in zip(rings, rings[1:]):
-        for step in range(4):
-            layer = [p.lerp(q, step / 4) for p, q in zip(a, b)]
-            row = []
-            for i, p in enumerate(layer):
-                for j in range(3):
-                    rough = Vector([rng.uniform(-.006, .006) for _ in range(3)])
-                    row.append(p.lerp(layer[(i + 1) % n], j / 3) + rough)
-            rows.append(row)
-    rows.append([p.lerp(rings[-1][(i + 1) % n], j / 3) for i, p in enumerate(rings[-1]) for j in range(3)])
-    return rows
-
-
 def facet(points, radii, color, n=10):
     # Broken, pentagonal cross sections with strata following the bend.
     rings = []
@@ -113,25 +110,18 @@ def facet(points, radii, color, n=10):
             ring.append(p + radii[j] * (f * (cos(angle) * a + sin(angle) * b) + rng.uniform(-.11, .11) * v))
         rings.append(ring)
     start = len(mesh.colors)
-    ring_mesh(weathered(rings) if len(points) > 3 else rings, color)
+    ring_mesh(rings, color)
     for k in range(start, len(mesh.colors)):
         tint = rng.uniform(.34, 1.24)
         red, green, blue, _ = mesh.colors[k]
         mesh.colors[k] = (red * .78 * tint, green * tint, (blue + green * .24) * tint, 1)
-    for i in range(0, n, 3):
-        line([ring[i] for ring in rings], .004, '633d2d', 3)
+
 
 
 def rock_segment(a, b, radius, color):
     axis = b - a
     facet([a + axis * f for f in (0, .13, .39, .65, .9, 1)],
           [radius * f for f in (.68, .96, 1, .89, .72, .42)], color)
-    for t in (.32, .69):
-        p = a + axis * t
-        s = radius * (1.02 if t < .5 else .87)
-        facet([p, p + axis * .035, p + axis * .09], [s * .91, s, s * .94], '9f6339')
-
-
 def stone_hand(wrist, direction):
     mid = wrist + direction * .075
     ball(mid, (.115, .112, .116), 'bf874f', 9)
@@ -338,16 +328,16 @@ def emily_face():
              (2.595, .256, .224, .009), (2.661, .198, .161, .014), (2.704, .095, .096, .009),
              (2.717, .014, .019, 0)], '9bcee7', 40)
     for s in sides:
-        ball((s * .131, 2.391, .215), (.129, .141, .089), '354270', 22)
+        ball((s * .131, 2.391, .215), (.118, .128, .085), '354270', 22)
         # Fine eyeliner, arched brows and individual lashes.
         cord([(s * .033, 2.574, .25), (s * .076, 2.544, .247), (s * .163, 2.528, .221),
               (s * .218, 2.49, .182)], [.005, .014, .011, .002], navy)
         for j in range(10):
             a = -1.14 + j * .331
-            p = Vector((s * (.131 + .105 * cos(a)), 2.377 + .095 * sin(a), .267))
+            p = Vector((s * (.131 + .094 * cos(a)), 2.377 + .085 * sin(a), .267))
             d = Vector((s * (.019 + .032 * cos(a)), .047 * sin(a), .021))
             cord([p, p + d * .58, p + d + up * .008], [.0075, .005, .001], navy, 5)
-        pts = [(s * (.131 + .107 * cos(i * pi / 15)), 2.372 + .103 * sin(i * pi / 15), .261) for i in range(16)]
+        pts = [(s * (.131 + .095 * cos(i * pi / 15)), 2.372 + .092 * sin(i * pi / 15), .261) for i in range(16)]
         line(pts, .014, '142039')
         ball((s * .248, 2.232, -.014), (.026, .036, .024), 'e1ecf3', 8)
         line([(s * .255, 2.314, -.014), (s * .248, 2.232, -.014)], .005, 'b3d3db')
@@ -366,12 +356,12 @@ def emily_face():
     line([(-.068, 2.17, .237), (0, 2.169, .26), (.065, 2.171, .238)], .005, '482442')
     part('EmilyFace', 'Emily', (0, 2.11, .012))
     for s in sides:
-        ball((s * .129, 2.374, .246), (.104, .1, .088), 'fffbfc', 22)
+        ball((s * .129, 2.374, .246), (.093, .089, .083), 'fffbfc', 22)
     part('EmilyEyes', 'EmilyFace', (0, 2.374, .246))
     for s in sides:
         x = s * .121
-        ball((x, 2.366, .333), (.023, .024, .011), '1b2442', 12)
-        ball((x - .006, 2.375, .343), (.0055,) * 3, 'ffffff', 6)
+        ball((x, 2.366, .328), (.023, .024, .011), '1b2442', 12)
+        ball((x - .006, 2.375, .338), (.0055,) * 3, 'ffffff', 6)
     part('EmilyPupils', 'EmilyEyes', (0, 2.374, .334))
 
 
@@ -405,10 +395,17 @@ def waves():
     arc = [Vector((.322 * sin(i * .144), 2.605 + .132 * cos(i * .144), .195 * cos(i * .144))) for i in range(-12, 13)]
     line(arc, .017, '6d777c')
     for i, p in enumerate(arc):
-        if i % 2:
-            flower(p, .051 if i % 4 == 1 else .043, ['b7c2ed', '8384b9', 'f5f6ee'][i % 3])
+        if i in (4, 7, 8, 14, 17, 21):
+            continue
+        stem = p + Vector((.024 * cos(3 * i), .064 * sin(5 * i) + .012, .044))
+        line([p, stem], .008, '796449')
+        if i % 3:
+            flower(stem, .031 + .025 * sin(i)**2, ['996963', 'c2ac89', '926876'][i % 3], 3 + i % 3)
         else:
-            ball(p + up * .035, (.02,) * 3, 'e8fbff', 7)
+            cord([stem, stem + (.064 if i % 2 else -.083) * up], [.018, .001], '817147')
+    for i in (2, 19, 22):
+        p = arc[i]
+        cord([p, p - .085 * up, p + Vector((.025, -.147, .027))], [.007, .005, .001], '847156')
     part('EmilyLocks', 'EmilyFace', (0, 2.468, 0))
     # A single open gauze surface, pleated and torn at the hem.
     rows = []
@@ -423,7 +420,10 @@ def waves():
             y = 2.659 - 1.98 * f - .19 * cos(a) * sin(2.8 * f) - .147 * cos(a)
             row.append((x, y + f**5 * (.175 * cos(8 * a) + .075 * sin(20 * a)), z))
         rows.append(row)
-    sheet(rows, 'd9e6fe')
+    sheet(rows, 'bcb5aa')
+    for i in reversed(range(48)):
+        if i in (2, 7, 14, 23, 24, 33, 46):
+            del mesh.polys[19 * 48 + i]
     veil = part('EmilyVeil', 'EmilyFace', (0, 2.524, -.197))
     gauze = mesh.mat.copy()
     gauze.name = 'Moonlit tulle'
@@ -432,7 +432,8 @@ def waves():
     veil.data.materials[0] = gauze
     for k in (0, 48):
         line([row[k] for row in rows], .009, silk)
-    line(rows[-1], .009, silk)
+    for k in (3, 11, 20, 35):
+        line(rows[-1][k:k + 4], .006, 'a89982')
     for j in range(1, 20, 2):
         for k in (0, 48):
             ball(rows[j][k], (.014,) * 3, 'fff3d9', 6)
@@ -442,7 +443,7 @@ def waves():
 def gown():
     # The underdress is in shadow. Two pleated panels split over it at the front.
     profile([(.06, .453, .373, -.13), (.4, .32, .262, -.093), (.76, .248, .205, -.056),
-             (1.2, .183, .148, -.013), (1.4, .118, .103, 0)], '7594bf', 54, 9, .067)
+             (1.2, .183, .148, -.013), (1.4, .118, .103, 0)], '686879', 54, 9, .067)
     for s in sides:
         rows = []
         for j in range(13):
@@ -453,14 +454,32 @@ def gown():
                 wave = .065 * sin(12 * a + 2 * f) + .035 * cos(7 * a - 1.4 * f)
                 r = (.144 + .35 * f**.63 + .144 * f**4) * (1 + wave * min(1, f * 3.5))
                 y = 1.37 * (1 - f) + f**5 * (.109 + .041 * sin(9 * a) + .036 * sin(23 * a))
+                y += f**6 * (.033 + .113 * abs(sin(i * 3.77 + s)) + .207 * (i % 8 == 1))
                 row.append((s * r * sin(a), y, .854 * r * cos(a) - .126 * f))
             rows.append(row if s < 0 else row[::-1])
-        sheet(rows, silk)
-        for k in (0, -1):
-            line([row[k] for row in rows], .009, 'adc3e8')
-        line(rows[-1], .011, 'fbf7ff')
-        for p in rows[-1][::2]:
-            ball(p, (.022, .019, .024), 'b1caed', 6)
+        start, first = len(mesh.polys), len(mesh.colors)
+        sheet(rows, 'd6cdbb')
+        # Frayed, sun-stained gores with actual openings over the darker petticoat.
+        for i, row in enumerate(rows):
+            for k, p in enumerate(row):
+                j = first + i * len(row) + k
+                stain = (.12 + .32 * (i / 12)**2 + .10 * sin(2 * i + k) + .08 * cos(3 * k + i))
+                mesh.colors[j] = (*(c * (1 - stain) for c in mesh.colors[j][:3]), 1)
+        tears = [(3, 7, 12), (9, 9, 12), (14, 5, 8), (21, 7, 11), (29, 9, 12), (36, 6, 10), (40, 8, 12)]
+        holes = set()
+        for k, a, b in tears:
+            for i in range(a + (k * s % 2), b):
+                holes.add(start + i * 42 + k)
+                if i > a + 1 and i % 3:
+                    holes.add(start + i * 42 + k - 1)
+                p = Vector(rows[i][k])
+                cord([p, p + Vector((.013, -.038, .009)), p - .084 * up], [.006, .003, .001], 'b99c7b', 4)
+        for j in sorted(holes, reverse=True):
+            del mesh.polys[j]
+        for k in range(1, 40, 6):
+            line(rows[-1][k:k + 3], .006, 'ae9a7d')
+            p = Vector(rows[-1][k])
+            cord([p, p - up * .093], [.009, .001], 'ac9986', 4)
     part('EmilyGown', 'Emily', (0, 1.37, 0))
 
 
@@ -480,18 +499,21 @@ def emily():
             scallop = .044 * abs(sin(2 * a)) if y > 1.7 else 0
             row.append((rx * cos(a), y + scallop, z + rz * sin(a)))
         bodice.append(row)
-    ring_mesh(bodice, 'd2e6ff')
+    ring_mesh(bodice, 'c7bfaf')
     for k in range(1, 32):
-        ball(bodice[-1][k], (.017, .021, .016), 'fffaf8', 8)
+        if k in (5, 7, 12, 13, 19, 24, 25, 26):
+            continue
+        ball(bodice[-1][k], (.017, .021, .016), 'c8b18d', 8)
     for k in (5, 10, 22, 27):
-        line([row[k] for row in bodice], .006, 'adc5e2')
+        line([row[k] for row in bodice], .006, '9b7f70')
     for k in (13, 16, 19):
-        flower(Vector(bodice[-1][k]) + Vector((0, 0, .019)), .035, 'effaff', 5)
+        flower(Vector(bodice[-1][k]) + Vector((0, 0, .019)), .035, 'bb9982', 4)
     for s in sides:
         shoulder = Vector((s * .296, 1.778, .003))
         ball(shoulder, (.077, .064, .069), bone if s < 0 else skin, 12)
     for i, p in enumerate(bodice[0][::2]):
-        ball(Vector(p) + .018 * sin(5 * i) * up, (.028,) * 3, 'e7f3ff', 7)
+        if i % 5 not in (0, 1):
+            ball(Vector(p) + .018 * sin(5 * i) * up, (.018,) * 3, 'b8a98f', 7)
     part('EmilyBodice', 'Emily')
     emily_face()
     waves()
@@ -518,6 +540,42 @@ def emily():
     part('EmilyBouquet', 'Emily', (.296, 1.778, .003))
 
 
+def jerboa():
+    actor('MuadDib', 4)
+    fur, cream = 'be7d42', 'ffe3b6'
+    ball((0, .237, -.034), (.146, .173, .179), fur, 18)
+    ball((0, .222, .039), (.11, .148, .139), cream, 16)
+    for s in sides:
+        ball((s * .098, .189, -.091), (.083, .113, .104), 'a36038', 14)
+        cord([(s * .113, .29, .033), (s * .128, .247, .132), (s * .068, .25, .19)],
+             [.033, .024, .016], cream)
+        cord([(s * .118, .183, -.11), (s * .126, .049, -.189), (s * .147, .035, .12)],
+             [.032, .023, .019], 'c68c64')
+        ball((s * .148, .031, .12), (.045, .029, .083), cream)
+    part('Hopper', 'MuadDib')
+    ball((0, .397, .118), (.148, .129, .127), 'ce8c4e', 18)
+    ball((0, .36, .208), (.104, .069, .083), cream, 12)
+    ball((0, .38, .288), (.03, .018, .018), '48312a')
+    for s in sides:
+        ball((s * .086, .42, .211), (.047, .053, .038), '241a1b', 14)
+        ball((s * .074, .44, .244), (.012,) * 3, 'fff7d9', 6)
+        for i in range(3):
+            line([(s * .04, .36, .27), (s * .11, .37 - .015 * i, .284),
+                  (s * (.208 - i * .02), .391 - i * .031, .261)], .0018, 'fbe4c5', 3)
+    part('Snout', 'Hopper', (0, .332, .068))
+    for s in sides:
+        pts = [Vector((s * x, y, z)) for x, y, z in
+               [(.085, .457, .081), (.123, .537, .052), (.195, .643, .016), (.209, .724, -.016)]]
+        for inset, col in ((0, '9d5d34'), (.022, 'eea18b')):
+            cord([p + Vector((0, 0, inset)) for p in pts], [.035, .074 - inset, .086 - inset, .012], col, 12)
+        part('EarWest' if s < 0 else 'EarEast', 'Snout', pts[0])
+    cord([(0, .17, -.16), (.04, .125, -.34), (.119, .17, -.56), (.154, .288, -.72)],
+         [.024, .017, .013, .014], 'cb8657')
+    cord([(.155, .288, -.713), (.167, .339, -.77), (.17, .379, -.82)], [.015, .035, .003], '422821')
+    part('Tassel', 'Hopper', (0, .17, -.16))
+
+
+jerboa()
 rocky()
 jack()
 emily()

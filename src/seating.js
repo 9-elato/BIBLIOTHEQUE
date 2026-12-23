@@ -1,6 +1,7 @@
 import {BETWEEN_SEATS} from './between/plan.js'
 import {ART_SEATS} from './arts/plan.js'
 import {DREAM_SEATS,REALMS} from './dream/atlas.js'
+import {groveBench} from './whisperGarden.js'
 import {SPA_SEATS} from './forestSpaLayout.js'
 import {ROOF_SEATS} from './atticAccess.js'
 import {COURT_BENCH} from './basementLayout.js'
@@ -32,7 +33,7 @@ function seat(id,label,x,z,turn,level,height,side=0,front=.24,approach=1.12){
 const sofaNames=['월넛 긴 소파','올리브 소파','가죽 소파','독서 안락의자']
 
 export const SEATS=[
- ...SPA_SEATS,
+ ...SPA_SEATS,groveBench,
  ...DREAM_SEATS,
  {...seat('basement-sofa-west','지하 크림 소파',10.7,4.4,Math.PI,-5.2,.68,0,.14,1.25),spa:true,canLie:true,lieTurn:-Math.PI/2,lieX:11.65},
  {...seat('basement-sofa-east','지하 숲 전망 소파',15,4.4,Math.PI,-5.2,.68,0,.14,1.25),spa:true,canLie:true,lieTurn:Math.PI/2,lieX:14.34},

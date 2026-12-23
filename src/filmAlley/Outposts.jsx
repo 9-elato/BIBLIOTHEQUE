@@ -2,6 +2,7 @@ import React,{useMemo,useRef,useEffect} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {Box,Tube,Ball,Lantern,Lit,Strut,Glass,Ring,Mist,StaticBatch,sides,pi,repeat,brass,hotspot} from './Kit.jsx'
+import DesertMice from './DesertMice.jsx'
 import StoryCharacter from '../StoryCharacter.jsx'
 import {cemeteryGuides,watchTrees,stones,sand,beacons,crags,sandFloor} from './terrain.js'
 import {byFilm,roomZ,entranceDepth,forkSpan,trailWidth} from './places.js'
@@ -126,7 +127,7 @@ function Spirits({open,lit,player}){
    <StoryCharacter name={name} x={byFilm.vesper.cx+x} z={roomZ+z} player={player} yaw={jack?.46:-.46} lit={lit}/>
    {jack?<Lantern p={[-.58,.25,.28]} scale={.35} c={color}/>:
     <Mist p={[0,.02,0]} width={1.15} depth={1.1} size={.78} rise={1.4} count={9} color="#e4eeff" opacity={.34}/>}
-   <pointLight position={[jack?-.52:0,jack?1.85:1.95,1.36]} intensity={5} distance={4.8} color={jack?color:'#ffe6fa'}/>
+   <pointLight position={[jack?-.52:0,jack?3.38:1.95,1.36]} intensity={5} distance={4.8} color={jack?color:'#ffe6fa'}/>
   </group>
  })
 }
@@ -274,10 +275,11 @@ function Sandworm({signal,all}){
   <group ref={dust}><Mist p={[0,-1,0]} width={11} depth={8} count={34} rise={5} speed={.61} size={6.33} color="#ffd398" opacity={.56}/></group>
  </group>
 }
-export function Dunes({open}){
+export function Dunes({open,player}){
  const m=useFilm().memories,signal=useRef({index:-1,age:0})
  return <group name="sirocco-dunes">
   <Sky/><Sand/>
+  <React.Suspense fallback={null}><DesertMice player={player}/></React.Suspense>
   <group position={[0,0,entranceDepth(byFilm.sirocco)]}><Trail sandy/></group>
   <StaticBatch>
    {crags.map(([x,z,r],i)=><group key={i} position={[x,sandFloor(x,z)-r*.8,z]} scale={r} rotation={[0,i,0]}>

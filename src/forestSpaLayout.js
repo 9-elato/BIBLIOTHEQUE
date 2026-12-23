@@ -1,6 +1,7 @@
 import {BASEMENT_HEIGHT as H,SPRING_POOL,SPRING_BATH,SPRING_BENCH_TOP} from './basementLayout.js'
 
 import {bathFootprint,groves} from './spaGardenPlan.js'
+import {groveZone,groveZones} from './whisperGarden.js'
 export {BATH_GARDEN} from './spaGardenPlan.js'
 
 // Keep the original stair and interior pool. The west wing expands below grade.
@@ -56,7 +57,7 @@ export const SPA_FIXTURES=[
  ]),
  ...groves.map(([x,z,r],i)=>({id:'spa-grove-'+i,rect:[x-r,x+r,z-r,z+r]})),
  ...[[5,17.5],[20.5,28]].map(([l,r],i)=>({id:'spa-planter-'+i,rect:[l,r,27,27.55]})),
- {id:'spa-stone-bank',rect:[5,28,44.26,45]},
+ {id:'spa-stone-bank',rect:[5,24.65,44.26,45]},
  {id:'spa-pavilion',rect:[12.86,14.04,22.86,23.74]},
  {id:'spa-fridge',rect:[16.91,17.68,3.05,4.15]},
  {id:'spa-linen',rect:[7.46,8.12,4.75,5.81]},
@@ -115,8 +116,9 @@ export function spaActionAt(p){
  }
  return station?{type:'forestSpa',station:station.id,label:station.name+' 열기'}:null
 }
-export const SPA_ZONES=['지하 숲 라운지','숲 온천','건식 사우나','습식 사우나','황토 찜질방','사우나 휴게 공간','온천 수영장','온천 숲 데크','숲 노천탕']
+export const SPA_ZONES=['지하 숲 라운지','숲 온천','건식 사우나','습식 사우나','황토 찜질방','사우나 휴게 공간','온천 수영장','온천 숲 데크','숲 노천탕',...groveZones]
 export function spaZone(x,z){
+ if(z>=45)return groveZone(z)
  if(z>=27)return '숲 노천탕'
  if(z>20.3)return '온천 숲 데크'
  if(x<14&&z>6.5)return SPA_ROOMS.find(r=>x<9.02&&z>=r.bounds[2]&&z<r.bounds[3])?.name||'사우나 휴게 공간'

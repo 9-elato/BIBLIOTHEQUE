@@ -153,6 +153,11 @@ export async function startManor(db,auth,report,lock){
  if(pendingValue){dirty=true;sync()}
  else report('서버 기록 확인 완료')
  return {id,name:auth.name,catalog:auth.catalog,linked:auth.linked,deviceId:auth.deviceId,api,sync,stop,
+  // The garden is local only. Keep the active account's key inside this session.
+  garden:{
+   seal(rows){if(!alive)throw Error('세션이 끝났습니다.');return seal(vaultKey,rows)},
+   open(raw){if(!alive)throw Error('세션이 끝났습니다.');return unseal(vaultKey,raw)}
+  },
   async share(method,args){
    if(!auth.linked||!['publish_shared_catalog','open_owner_notes','revoke_shared_catalog'].includes(method))throw Error('공유한 계정으로 입장하세요.')
    const {data,error}=await db.rpc(method,{...args,p_ticket:ticket})

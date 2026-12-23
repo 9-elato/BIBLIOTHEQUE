@@ -263,6 +263,9 @@ def garden():
     for i,(x,z,r) in enumerate(plan['groves']):bed(x,z,r,i)
     for j in range(21):
         x=2.9+j*1.41
+        # Leave the bend to the lower garden clear, preserving the remaining seeded beds.
+        if 24 < x < 29:
+            x = 22.2 if x < 26 else 30.5
         z=45.43+u(-.18,.9)
         group('Boulders')
         stone(x,.39,z,1.33,u(.7,1.64),1.12,'656854')

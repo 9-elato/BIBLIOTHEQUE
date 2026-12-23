@@ -40,7 +40,7 @@ test('Erid and cemetery characters animate their own joints, leaving cached pose
  globalThis.window=new EventTarget()
  try{
   for(const [name,joint,minHeight,maxHeight] of [
-   ['Rocky','RockyArm',1.42,1.97],['Emily','EmilyBouquet',2.7,3.17],['Jack','JackHand',3,3.28]
+   ['Rocky','RockyArm',1.42,1.97],['Emily','EmilyBouquet',2.7,3.17],['Jack','JackHand',4.7,5.06]
   ]){
    const stage=await mountBookcase(Character,{name,x:0,z:0,yaw:0,player:{current:{x:0,z:2}}})
    try{

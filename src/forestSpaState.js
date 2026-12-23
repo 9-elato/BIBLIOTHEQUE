@@ -1,4 +1,5 @@
 import {SPA_ROOMS} from './forestSpaLayout.js'
+import {nearGrove} from './whisperGarden.js'
 
 export const SPA_SETTINGS_KEY='mll-forest-spa-v1'
 export const SPA_SOUNDS={lounge:'라운지',water:'숲 온천',pool:'수영장',wood:'편백 사우나',steam:'습식 사우나',clay:'황토 찜질방',forest:'숲 데크',falls:'노천탕'}
@@ -35,6 +36,7 @@ export function spaAudioMix(p,weather,season){
  const below=Math.max(0,1-Math.abs(p.level+5.2)/1.2),near=(x,z,r)=>Math.max(0,1-Math.hypot(p.x-x,p.z-z)/r)*below
  const {sounds}=settings,forest=near(21,24,15)*sounds.forest,falls=near(16,36,17)*sounds.falls
  const pool=near(22,10,11)*sounds.pool
+ const bamboo=nearGrove(p.x,p.z,p.level)?unit((p.z-50)/7,0)*sounds.forest:0
  // Let sound carry along each widened room and through its entrance,
  // falling off more quickly through the shared walls to the north and south.
  const roomSound=({bounds:[left,right,north,south],door})=>{
@@ -45,10 +47,11 @@ export function spaAudioMix(p,weather,season){
  const [dry,steam,clay]=SPA_ROOMS
  return {lounge:near(12,1,12)*sounds.lounge,water:Math.max(near(22,-3,8)*sounds.water,pool),pool,
   steam:roomSound(steam)*sounds.steam,wood:roomSound(dry)*sounds.wood,clay:roomSound(clay)*sounds.clay,
-  forest,falls,rain:weather==='rain'?Math.max(forest,falls):0,insects:season==='summer'?Math.max(forest,falls):0}
+  forest:Math.max(forest,bamboo*.82),bamboo,falls,rain:weather==='rain'?Math.max(forest,falls):0,insects:season==='summer'?Math.max(forest,falls):0}
 }
 export function spaAudioCaption(p,weather,season){
  if(settings.volume===0)return ''
  const mix=spaAudioMix(p,weather,season)
+ if(mix.bamboo>.18)return '바람에 스치는 대나무 잎'
  return Object.entries({steam:'은은한 수증기',wood:'사우나 나무',water:mix.pool>.18?'수영장 물소리':'잔잔한 온천 물결',rain:'숲의 빗소리',forest:'숲바람',clay:'잔잔한 황토방',falls:'폭포 물소리',lounge:spaFire(season)?'벽난로':'조용한 라운지'}).filter(([key])=>mix[key]>.18).slice(0,2).map(([,label])=>label).join(' · ')
 }

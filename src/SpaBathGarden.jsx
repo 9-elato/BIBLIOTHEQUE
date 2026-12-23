@@ -86,7 +86,7 @@ export default function SpaBathGarden({time,weather}){
    <shapeGeometry args={[floor]}/><meshStandardMaterial color={snow?'#e4e9e7':weather==='rain'?'#7c805f':'#959769'}/>
   </mesh>
   <StaticBatch revision={season+weather}>
-   {[[16,53,68,16],[-5,36,20,18]].map(([x,z,w,d])=><mesh key={x} position={[x,H-.04,z]} rotation={[-Math.PI/2,0,0]}>
+   {[[1,53,38,16],[41,53,20,16],[-5,36,20,18]].map(([x,z,w,d])=><mesh key={x} position={[x,H-.04,z]} rotation={[-Math.PI/2,0,0]}>
     <planeGeometry args={[w,d]}/><meshStandardMaterial color={snow?'#e4e9e7':profile.grass}/>
    </mesh>)}
    {[-1,1].map(side=><group key={side}>
@@ -94,7 +94,7 @@ export default function SpaBathGarden({time,weather}){
      <icosahedronGeometry args={[1,1]}/><meshStandardMaterial color={snow?'#bbcecf':i%2?'#698269':'#456858'}/>
     </mesh>)}
    </group>)}
-   {Array.from({length:19},(_,i)=><mesh key={i} position={[-3+i*2.14,H+.82,48.8+Math.sin(i)*.9]} scale={[3.4,2.9+Math.sin(i*.69)*1.15,2.5]}>
+   {Array.from({length:19},(_,i)=>i>=12&&i<=14?null:<mesh key={i} position={[-3+i*2.14,H+.82,48.8+Math.sin(i)*.9]} scale={[3.4,2.9+Math.sin(i*.69)*1.15,2.5]}>
     <icosahedronGeometry args={[1,1]}/><meshStandardMaterial color={snow?'#cadcd8':i%3?'#4f6f56':profile.leaf}/>
    </mesh>)}
   </StaticBatch>
