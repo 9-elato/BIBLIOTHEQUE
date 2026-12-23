@@ -2,8 +2,9 @@ import React,{useMemo,useRef,useEffect} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {Box,Tube,Ball,Lantern,Lit,Strut,Glass,Ring,Mist,StaticBatch,sides,pi,repeat,brass,hotspot} from './Kit.jsx'
-import {watchTrees,stones,sand,beacons,crags,sandFloor} from './terrain.js'
-import {byFilm,entranceDepth,forkSpan,trailWidth} from './places.js'
+import StoryCharacter from '../StoryCharacter.jsx'
+import {cemeteryGuides,watchTrees,stones,sand,beacons,crags,sandFloor} from './terrain.js'
+import {byFilm,roomZ,entranceDepth,forkSpan,trailWidth} from './places.js'
 import {WormMouth} from './WormMouth.jsx'
 import {useFilm} from './useFilm.js'
 
@@ -117,76 +118,24 @@ function Marker({i}){
   {repeat(3,k=><Box key={k} p={[0,.91-k*.13,.212]} s={[.7-k*.1,.04,.05]} c="#433e54"/>)}
  </group>
 }
-function Spirits({open,lit}){
- const keeper=useRef(),bride=useRef()
- useFrame(({clock})=>{
-  const t=clock.elapsedTime*.74
-  keeper.current.position.x=-1.89+Math.sin(t)*.75
-  keeper.current.position.z=14.4+.42*Math.cos(t)
-  keeper.current.rotation.y=.42+Math.cos(t)*.56
-  bride.current.position.y=.23+.125*Math.sin(t*2)
-  bride.current.position.x=2.25+.68*Math.cos(t)
-  bride.current.rotation.y=-.42+.37*Math.sin(t)
+function Spirits({open,lit,player}){
+ const color=lit?'#ffcd73':'#83deff'
+ return cemeteryGuides.map(({name,station,x,z})=>{
+  const jack=name==='Jack'
+  return <group key={station} name={'vesper-'+station} position={[x,0,z]} onClick={hotspot(open,'vesper:'+station)}>
+   <StoryCharacter name={name} x={byFilm.vesper.cx+x} z={roomZ+z} player={player} yaw={jack?.46:-.46} lit={lit}/>
+   {jack?<Lantern p={[-.58,.25,.28]} scale={.35} c={color}/>:
+    <Mist p={[0,.02,0]} width={1.15} depth={1.1} size={.78} rise={1.4} count={9} color="#e4eeff" opacity={.34}/>}
+   <pointLight position={[jack?-.52:0,jack?1.85:1.95,1.36]} intensity={5} distance={4.8} color={jack?color:'#ffe6fa'}/>
+  </group>
  })
- const color=lit?'#ffcd73':'#83deff',bone='#ffe2bc',coat='#196061'
- return <>
-  <group name="vesper-lantern-cartographer" ref={keeper} position={[-1.89,0,14.4]} onClick={hotspot(open,'vesper:keeper')}>
-   <StaticBatch>
-    <Tube p={[0,.71,0]} r={.48} top={.31} h={.92} c={coat}/>
-    <Ring p={[0,.52,0]} r={.438} t={.043} rot={[pi/2,0,0]} c="#984836"/>
-    <Ball p={[0,1.47,0]} s={[.42,.414,.36]} c={bone}/>
-    <Box p={[0,1.236,.136]} s={[.42,.23,.38]} c={bone}/>
-    {repeat(4,i=><Box key={i} p={[(i-1.5)*.079,1.179,.329]} s={[.017,.107,.015]} c="#6b4d47"/>)}
-    {sides.map(a=><group key={a}>
-     <Ball p={[a*.155,1.493,.303]} s={[.116,.135,.061]} c="#2b1e2e"/>
-     <Lit p={[a*.155,1.493,.358]} s={[.039,.04,.016]} c={color}/>
-     <Ring p={[a*.155,1.493,.357]} r={.136} t={.014} c={brass}/>
-     <Ball p={[a*.2,.148,.07]} s={[.166,.127,.26]} c="#32263b"/>
-     <Strut a={[a*.31,1.02,0]} b={[a*.53,.84,.36]} r={.137} tip={.089} c={coat}/>
-     <Ball p={[a*.53,.84,.36]} s={[.116,.12,.11]} c={bone}/>
-    </group>)}
-    <Tube p={[0,1.8,0]} r={.48} h={.066} c="#945337"/>
-    <Tube p={[0,1.914,0]} r={.333} top={.275} h={.24} c={coat}/>
-    <Tube p={[0,1.86,0]} r={.345} h={.069} c={brass}/>
-    <Ring p={[.54,.728,.39]} r={.092} t={.016} c={brass}/>
-    <Lantern p={[.54,.454,.39]} scale={.39} c={color}/>
-    <Box p={[-.54,.9,.44]} rot={[0,.54,.2]} s={[.38,.44,.105]} c="#996338"/>
-   </StaticBatch>
-   <pointLight position={[.52,.78,.67]} intensity={6} distance={5} color={color}/>
-  </group>
-  <group name="vesper-moonflower-bride" ref={bride} position={[2.25,.2,2.5]} onClick={hotspot(open,'vesper:bride')}>
-   <StaticBatch>
-    <Tube p={[0,.5,0]} r={.66} top={.215} h={.99} c="#e4b4bf"/>
-    <Tube p={[0,1.11,0]} r={.228} top={.35} h={.4} c="#ffd9cc"/>
-    <Ball p={[0,1.617,-.11]} s={[.44,.484,.42]} c="#6b394f"/>
-    <Ball p={[0,1.984,-.27]} s={[.276,.28,.3]} c="#6b394f"/>
-    <Ball p={[0,1.599,.102]} s={[.332,.359,.306]} c="#ffdbc2"/>
-    {sides.map(a=><group key={a}>
-     <Ball p={[a*.127,1.582,.387]} s={[.04,.049,.03]} c="#372238"/>
-     <Strut a={[a*.269,1.22,0]} b={[a*.08,.986,.445]} r={.123} tip={.069} c="#fff2dd"/>
-     <Ring p={[a*.35,1.524,.17]} r={.062} t={.015} c={brass}/>
-    </group>)}
-    {repeat(13,i=><group key={i} rotation={[0,2*pi*i/13,0]}>
-     <Ball p={[0,1.89,.32]} s={[.092,.069,.083]} c={i%2?'#fa956a':'#ffefd8'}/>
-     <Ball p={[0,.045,.57]} s={[.17,.094,.132]} c="#fff2db"/>
-     <Lit p={[0,.983+.149*Math.sin(4*i),.473+.102*Math.cos(i)]} s={[.074,.077,.078]} c={i%3?color:'#ff936c'}/>
-    </group>)}
-   </StaticBatch>
-   <mesh position={[0,1.24,-.38]} rotation={[.22,0,0]}>
-    <cylinderGeometry args={[.38,.69,1.48,22,1,true,pi*.59,pi*.82]}/>
-    <meshStandardMaterial color="#ffe5f0" side={THREE.DoubleSide} transparent opacity={.43} depthWrite={false}/>
-   </mesh>
-   <Mist p={[0,.02,0]} width={1.15} depth={1.1} size={.78} rise={1.4} count={9} color="#ffe4ff" opacity={.34}/>
-   <pointLight position={[0,1.61,1.24]} intensity={5} distance={4} color="#ffe2e8"/>
-  </group>
- </>
 }
-export function Cemetery({open}){
+export function Cemetery({open,player}){
  const m=useFilm().memories
  const bell=useRef()
  useFrame(({clock})=>{if(bell.current)bell.current.rotation.z=Math.sin(clock.elapsedTime*(m.chime?2.6:.89))*(m.chime?.32:.03)})
  return <group name="moon-cemetery">
-  <Sky night/><Spirits open={open} lit={m.chime}/>
+  <Sky night/><Spirits open={open} lit={m.chime} player={player}/>
   <group position={[0,0,entranceDepth(byFilm.vesper)]}><Trail/></group>
   <StaticBatch>
    <Box p={[0,-.19,0]} s={[65,.36,76]} c="#30364b" finish="plaster"/>

@@ -36,8 +36,8 @@ const guides={
  sirocco:'황동 고리가 달린 덤퍼가 능선을 따라 세 곳에 있어요. 피스톤이 모래를 두드리면 모래벌레가 그 진동을 따라옵니다. 모래벌레에 올라 방향키나 WASD로 조종하세요. 위아래로 속도를 조절하고 좌우로 방향을 틀 수 있어요.'
 }
 const voices={
- bride:['루네 · 달맞이꽃의 유령 신부','꽃 세 송이를 밤길에 두고 왔어요. 비석 세 곳에 불빛이 돌아오면, 언덕 끝 종을 한 번 울려 주시겠어요?'],
- keeper:['엘리오 · 해골 길잡이','왼쪽 길부터 파란 불빛을 따라가세요. 세 불씨가 깨어나면 제 등불도 종소리를 따라 금빛으로 바뀐답니다.','밤 안개 속에서도 불씨가 길을 밝혀요. 세 곳을 밝힌 뒤 납골당의 종을 울려 보세요.'],
+ bride:['유령신부 에밀리','꽃 세 송이를 밤길에 두고 왔어요. 비석 세 곳에 불빛이 돌아오면, 언덕 끝 종을 한 번 울려 주시겠어요?'],
+ keeper:['잭 스켈링턴','왼쪽 길부터 파란 불빛을 따라가세요. 세 불씨가 깨어나면 제 등불도 종소리를 따라 금빛으로 바뀐답니다.','밤 안개 속에서도 불씨가 길을 밝혀요. 세 곳을 밝힌 뒤 납골당의 종을 울려 보세요.'],
  temper:['윌리 웡카 · 공장 주인','어서 오세요. 분수 뒤로 세 다리가 보이세요? 가운데 다리 오른편 선착장에서 배를 타면 폭포와 커다란 물레를 가까이서 볼 수 있어요. 봉봉 한 알 드릴까요?','어서 오세요. 기계는 천천히 돌고 있어요. 오른쪽 제조실에서 사탕을 만들고 다리를 건너 포장해 보세요.'],
  herbs:['린 · 탕지기','오늘 물에는 어떤 향을 띄울까요? 나무통에서 풀면 물빛도 달라진답니다.','새 물을 받는 중이에요. 먼저 향을 골라 두실래요?'],
  bather:['여행객 소라','가만히 귀를 대면 물이 세 번 쉬었다가 떨어져요. 저 위 난간에서 마시는 차도 좋아요.','탕이 데워지는 소리가 들리네요.'],
@@ -83,10 +83,11 @@ export default function FilmPanel({station,time,open,close,ride}){
  return <div className="experience-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}>
   <section ref={panel} className="experience-dialog film-panel" role="dialog" aria-modal="true" aria-labelledby="park-title">
    <SheetHandle/><button className="experience-close" onClick={close} aria-label="장소 안내 닫기">닫기 ×</button><PanelMover name="영화 골목"/>
-   <p className="eyebrow">{f?'〈'+f.film+'〉':'PROMENADE DU CINÉMA'}</p>
+   <p className="eyebrow">{key==='keeper'?'〈크리스마스의 악몽〉':f?'〈'+f.film+'〉':'PROMENADE DU CINÉMA'}</p>
    <h2 id="park-title">{title}</h2>
    {f?.hours&&<small>{active?'영업 중':'조용한 자유 관람'}　·　영업 {f.hours.map(h=>period[h]).join(' / ')}</small>}
-   {guide?<p>{guides[id]}</p>:voice&&<p>{key==='bride'&&m.chime?'종소리가 돌아오니 시들었던 꽃들이 다시 피었어요. 저 등불을 따라가면 골목으로 돌아갈 수 있어요.':voice[active?1:2]}</p>}
+   {guide?<p>{guides[id]}</p>:voice&&<p>{m.chime&&key==='bride'?'종소리가 돌아오니 시들었던 꽃들이 다시 피었어요. 잭의 금빛 등불을 따라가면 골목으로 돌아갈 수 있어요.':
+    m.chime&&key==='keeper'?'들었어요? 저 종소리에 맞춰 묘지 전체가 춤을 추더군요. 이 금빛 등불 뒤로 난 길이 골목으로 이어져요.':voice[active?1:2]??voice[1]}</p>}
    {id==='akari'&&m.herbs&&<p>오늘의 탕　{m.herbs}</p>}
    {id==='mendls'&&<p>{m.pastry?m.pastry+(m.ribbon?' · '+m.ribbon+' 리본':''):'먼저 중앙 진열대에서 디저트를 골라 주세요.'}</p>}
    {choice&&<div className="film-choices">{actions[choice].map(v=><button key={v} disabled={choice==='ribbon'&&!m.pastry} aria-pressed={m[choice]===v} onClick={()=>act(choice,v)}>{v}</button>)}</div>}

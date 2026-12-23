@@ -13,7 +13,7 @@ import {meadowHeight} from '../src/meadowLayout.js'
 import {walkHeight,movePlayer,floorName} from '../src/navigation.js'
 import {interactionAt} from '../src/interactions.js'
 import {byFilm,filmRooms,frontPoint,entry,roomZ,openAt,entranceDepth,trailTap} from '../src/filmAlley/places.js'
-import {galleryY,siteObjects,beacons,sandFloor} from '../src/filmAlley/terrain.js'
+import {galleryY,cemeteryGuides,siteObjects,beacons,sandFloor} from '../src/filmAlley/terrain.js'
 import {emptyFilm,collectTicket,FILM_KEY,saveMemory,setMix,readFilm,actions} from '../src/filmAlley/records.js'
 import {soundtrack,playPlace} from '../src/filmAlley/score.js'
 import {readBackup,planRestore,describeBackup} from '../src/recordBackup.js'
@@ -83,7 +83,16 @@ test('bath steps lower the visitor into the water and the separate gallery has c
  assert.equal(walkHeight(620,roomZ-5.89,galleryY,world),null)
  assert.equal(action(local('akari',3.9,7)).station,'akari:herbs')
 })
-test('patisserie counters, lamplighter, belfry and thumpers have reachable interaction points',()=>{
+test('cemetery visitors can reach both guides without walking through them',()=>{
+ for(const g of cemeteryGuides){
+  const {x,z}=local('vesper',g.x,g.z)
+  assert.equal(walkHeight(x,z,0,world),null)
+  const approach=local('vesper',g.x,g.z+1.55)
+  assert.equal(action(approach).station,'vesper:'+g.station)
+  assert.ok(findClickPath(entry(byFilm.vesper),approach,world))
+ }
+})
+test('patisserie counters, cemetery guides, belfry and thumpers have reachable interaction points',()=>{
  assert.ok(siteObjects.vesper.some(([id])=>id==='keeper'))
  assert.equal(siteObjects.sirocco.filter(([,title])=>title.includes('덤퍼')).length,3)
  for(const id of ['vesper','mendls','sirocco']){

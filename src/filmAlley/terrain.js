@@ -23,11 +23,15 @@ export const stones=[
 export const watchTrees=[[-8,18],[9,10],[-9,3],[10,-3],[-9,-13],[9,-19],[-14,-21],[15,21]]
 export const beacons=[[-6,37],[9,4],[-7,-32]]
 export const crags=[[-22,37,4],[17,28,3],[-25,-8,7],[28,-20,6],[17,-43,3],[-29,-52,4],[35,38,4]]
+export const cemeteryGuides=[
+ {name:'Jack',station:'keeper',label:'잭 스켈링턴과 이야기하기',x:-1.89,z:14.4,reach:3.15,radius:.84},
+ {name:'Emily',station:'bride',label:'유령신부 에밀리와 이야기하기',x:2.25,z:2.5,reach:3.1,radius:1.12}
+]
 export const siteObjects={
  bonbon:[['temper','윌리 웡카와 이야기하고 시식하기',-3.55,26.42,2.87]],
  akari:[['herbs','탕지기에게 약탕 부탁하기',4.95,7.3,3],['bather','손님의 물소리 듣기',1,-2.35,2.6],['tea','회랑에서 차 마시기',3,-10,3,galleryY]],
  mendls:[['tasting','파티시에의 디저트 고르기',0,-3.48,3.58],['wrap','리본을 묶어 상자 완성하기',4.65,3,3.2],['tasting','케이크 진열장 보기',-4.65,3,3.2]],
- vesper:[['keeper','해골 길잡이 엘리오와 이야기하기',-1.89,14.4,3.15],['bride','유령 신부 루네와 이야기하기',2.25,2.5,3.1],...[[ -4,7],[5,-6],[-5,-11]].map(([x,z],i)=>['wick'+i,'비석의 작은 불씨 살리기',x,z,2.8]),['chime','납골당 종을 울리기',0,-20,3]],
+ vesper:[...cemeteryGuides.map(g=>[g.station,g.label,g.x,g.z,g.reach]),...[[ -4,7],[5,-6],[-5,-11]].map(([x,z],i)=>['wick'+i,'비석의 작은 불씨 살리기',x,z,2.8]),['chime','납골당 종을 울리기',0,-20,3]],
  sirocco:beacons.map(([x,z],i)=>['vane'+i,'덤퍼로 모래벌레 부르기',x,z,4])
 }
 export function siteAt(id,x,z,level){
@@ -73,6 +77,7 @@ export function filmHeight(x,wz,prev=0){
  }
  if(f.id==='mendls')return hotelFloor(x,z,prev)
  if(f.id==='vesper'){
+  if(cemeteryGuides.some(g=>Math.hypot(x-g.x,z-g.z)<g.radius))return null
   if(stones.some(([a,b])=>Math.abs(x-a)<1&&Math.abs(z-b)<.7)||watchTrees.some(([a,b])=>Math.hypot(x-a,z-b)<1))return null
   if(z< -16&&z> -24&&(Math.abs(Math.abs(x)-4)<.65||z< -22&&Math.abs(x)<4)||Math.hypot(x,z+20)<.84)return null
  }

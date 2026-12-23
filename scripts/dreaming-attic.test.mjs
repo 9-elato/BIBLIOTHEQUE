@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {REALMS,SKY_LEVEL,MANOR_STOPS,ISLANDS,PLANETS,stopById} from '../src/dream/atlas.js'
+import {REALMS,SKY_LEVEL,MANOR_STOPS,ISLANDS,PLANETS,stopById,dreamFloor} from '../src/dream/atlas.js'
 import {DREAM_KEY,TREASURES,brightNight,normalizeDream,destinations,crossing,dreamClimate,loadDream,saveDream,dreamSnapshot} from '../src/dream/discoveries.js'
 import {ROOM_SPOTS} from '../src/layout.js'
 import {walkHeight,movePlayer} from '../src/navigation.js'
@@ -107,4 +107,14 @@ test('the three novel destinations preserve discovery slots and arrive clear of 
   assert.ok(Math.abs(arrival.spot[0]-door.x)>2)
   assert.equal(arrival.spot[2],SKY_LEVEL)
  }
+})
+
+test('the existing harmony keepsake belongs to Rocky and remains reachable',()=>{
+ const saved=normalizeDream({visited:['storm'],found:['harmony']})
+ assert.deepEqual(saved.found,['harmony'])
+ assert.equal(TREASURES.harmony[0],'로키의 인사')
+ const echo=stopById('storm','echo')
+ assert.ok(echo.name.includes('로키'))
+ assert.equal(dreamFloor('storm',echo.x,echo.z,echo.level),null)
+ assert.equal(dreamFloor('storm',echo.at.x,echo.at.z,echo.level),echo.level)
 })

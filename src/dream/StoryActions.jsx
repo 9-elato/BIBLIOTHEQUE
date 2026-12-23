@@ -30,10 +30,10 @@ function Listener(){
   }else chime([pitch?587:294])
  }
  return <>
-  <p>누아의 빛 고리가 낮게, 높게, 다시 낮게 울립니다. 같은 순서로 답해 보세요.</p>
-  <button onClick={()=>{play([]);chime([294,587,294])}}>누아의 인사 듣기</button>
+  <p>로키가 앞팔을 들고 낮게, 높게, 다시 낮게 인사를 건넵니다. 같은 순서로 답해 보세요.</p>
+  <button onClick={()=>{play([]);chime([294,587,294])}}>로키의 인사 듣기</button>
   <div className="dream-tags">{['낮은음','높은음'].map((s,i)=><button key={s} onClick={()=>send(i)}>{s}</button>)}</div>
-  <p role="status">{notes.map(n=>n?'높음':'낮음').join(' · ')} {greet?'누아가 화음으로 답했습니다. 인사를 발견 기록에 남겼습니다.':notes.length===3?'다시 한 번 고리가 울립니다.':''}</p>
+  <p role="status">{notes.map(n=>n?'높음':'낮음').join(' · ')} {greet?'로키가 화음으로 답했습니다. 인사를 발견 기록에 남겼습니다.':notes.length===3?'로키의 인사를 다시 듣고 답해 보세요.':''}</p>
  </>
 }
 export default function StoryActions({id,ride}){

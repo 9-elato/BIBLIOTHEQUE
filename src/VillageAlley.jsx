@@ -35,7 +35,7 @@ export default function VillageAlley({time,weather,onOpen,activeZone,player}){
   const shop=ALLEY_INTERIORS.find(s=>s.id===film.shop)
   return <AlleyMaterials.Provider value={materials}><AlleyInterior shop={shop} player={player} time={time} season={season} onOpen={onOpen}/></AlleyMaterials.Provider>
  }
- if(film?.gate)return <AlleyMaterials.Provider value={materials}><FilmRoom film={film} open={onOpen} time={time}/></AlleyMaterials.Provider>
+ if(film?.gate)return <AlleyMaterials.Provider value={materials}><FilmRoom film={film} open={onOpen} time={time} player={player}/></AlleyMaterials.Provider>
  return <AlleyMaterials.Provider value={materials}><group name="village-alley">
  {(activeZone==='작은 골목'||ALLEY_SHOPS.some(s=>s.name===activeZone))&&<><Street season={season} time={time} weather={weather}/><Cobblestones rect={[-13,-3,alleyZ(115),alleyZ(136)]} wet={weather==='rain'} snow={snow}/></>}
  <StaticBatch revision={season+weather+time}>

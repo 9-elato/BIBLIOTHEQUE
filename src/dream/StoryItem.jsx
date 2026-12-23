@@ -1,29 +1,11 @@
 import React,{useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
+import StoryCharacter from '../StoryCharacter.jsx'
 import VoyageNature from '../VoyageNature.jsx'
 import {Ball,Book,Box,Post,Ring,Rod,Table,wood,gold,ink,cream} from './Workshop.jsx'
 
 const row=(n,draw)=>Array.from({length:n},(_,i)=>draw(i))
 const vertical=[0,0,0],mint='#98f4de'
-function Resonance({player,item}){
- const root=useRef(),rays=useRef()
- useFrame(({clock})=>{
-  const t=clock.elapsedTime,near=player?.current&&Math.hypot(player.current.x-item.x,player.current.z-item.z)<3.5
-  root.current.position.y=1.49+.16*Math.sin(t*1.2)
-  root.current.rotation.y=t*.41
-  rays.current.scale.setScalar(1+(near?.23:.078)*Math.sin(t*(near?6:2)))
-  rays.current.rotation.x=.36*Math.sin(t*.84)
- })
- return <group ref={root}>
-  <Ball r={.46} s={[1,1.46,1]} c="#d29fff" m="glass"/>
-  <Ball r={.23} c="#fff0b7" m="lit"/>
-  <group ref={rays}>{row(8,i=><group key={i} rotation={[0,i*.7854,0]}>
-   <Ring r={.37} w={.028} p={[.46,.14,0]} rot={[0,0,0]} c={i%2?mint:'#ffaaed'} m="lit"/>
-   <Rod a={[.59,-.23,0]} b={[.38,-.8,0]} r={.022} c="#8585fc" m="lit"/>
-   <Ball p={[.38,-.84,0]} r={.062} c="#fff3a6" m="lit"/>
-  </group>)}</group>
- </group>
-}
 function Speakers(){
  const pair=useRef()
  useFrame(({clock})=>pair.current.children.forEach((p,i)=>{
@@ -54,7 +36,7 @@ function Placard({paper=false}){
 }
 export default function StoryItem({kind,player,item}){
  switch(kind){
- case 'listener':return <Resonance player={player} item={item}/>
+ case 'listener':return <StoryCharacter name="Rocky" player={player} x={item.x} z={item.z} yaw={-.86}/>
  case 'hatch':return <group position={[0,1.34,.09]}>
   <Post h={.18} r={1.27} n={12} c="#c6b493" rot={[1.57,0,0]}/>
   <Post h={.25} r={1.09} c="#334854" rot={[1.57,0,0]}/>

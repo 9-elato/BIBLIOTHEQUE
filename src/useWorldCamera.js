@@ -1,6 +1,6 @@
 import {railX,railZ} from './filmAlley/hotelLayout.js'
 import {byFilm,atGate,roomZ} from './filmAlley/places.js'
-import {SKY_LEVEL} from './dream/atlas.js'
+import {SKY_LEVEL,REALMS,stopById} from './dream/atlas.js'
 import {createCameraBoom,thirdPersonElevation} from './cameraBoom.js'
 import {transportCamera} from './transportPose.js'
 import {useEffect,useMemo,useRef} from 'react'
@@ -112,6 +112,15 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
     v.eye.copy(avatar.current.position);v.eye.y+=.97
     v.goal.copy(v.eye).add(v.delta.set(climb?0:mirror?1.6:2,climb?.73:1.13,climb?4.8:mirror?3.6:3.7))
     v.look.copy(v.eye);if(mirror)v.look.z-=1
+   }
+   // A short, low companion disappears behind the avatar at Erid's greeting spot.
+   // Swing the boom to the shoulder only for a head-on approach in third person.
+   if(current==='third'&&zone===REALMS.storm.name&&!manual&&!s.manualOrbit&&!s.ride){
+    const rocky=stopById('storm','echo'),x=rocky.x-s.x,z=rocky.z-s.z,r=Math.hypot(x,z)
+    const facing=(x*sin-z*cos)/Math.max(.01,r)
+    const amount=THREE.MathUtils.smoothstep(facing,.74,.99)*(1-THREE.MathUtils.smoothstep(r,1.7,3.6))
+    v.goal.lerp(v.point.set(s.x+distance*(.78*cos-.46*sin),v.eye.y+distance*.42,s.z+distance*(.78*sin+.46*cos)),amount)
+    v.look.lerp(v.point.set(s.x+x*.58,v.eye.y-.54,s.z+z*.58),amount)
    }
    // When looking inward at a gallery rail, lean over it instead of
    // shortening the boom against the wall behind the visitor's head.

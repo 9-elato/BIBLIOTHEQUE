@@ -7,7 +7,7 @@ import {REALMS,ISLANDS,PLANETS,SKY_LEVEL,stopById} from './atlas.js'
 export const passage={opening:null}
 export const DREAM_KEY='mll-dreaming-attic-v1'
 export const TREASURES={
- harmony:['누아의 인사','낮게, 높게, 다시 낮게. 에리드에서 서로의 울림을 기억하기로 했다.'],
+ harmony:['로키의 인사','낮게, 높게, 다시 낮게. 에리드에서 서로의 울림을 기억하기로 했다.'],
  impression:['광장의 인쇄물','낡은 활자 자국 사이로 아직 마르지 않은 잉크 냄새가 난다.'],
  cork:['그물의 부표','쿠바 어촌에서 어부와 함께 고쳐 맨 작은 코르크 부표.'],
  track:['눈 위의 발자국','두 줄의 토끼 발자국이 풍등 아래 동그랗게 만났다.'],

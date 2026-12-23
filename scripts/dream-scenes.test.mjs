@@ -15,22 +15,60 @@ const source=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffs
 globalThis.__dreamGuardian=source
 const nature=await readFile('public/models/voyage_nature.glb')
 globalThis.__nature=await new GLTFLoader().parseAsync(nature.buffer.slice(nature.byteOffset,nature.byteOffset+nature.byteLength),'')
-after(()=>{delete globalThis.__nature;delete globalThis.__dreamGuardian})
+const cast=await readFile('public/models/story_characters.glb')
+globalThis.__cast=await new GLTFLoader().parseAsync(cast.buffer.slice(cast.byteOffset,cast.byteOffset+cast.byteLength),'')
+after(()=>{delete globalThis.__cast;delete globalThis.__nature;delete globalThis.__dreamGuardian})
 const dir=await mkdtemp(path.resolve('outputs/dream-scenes-')),file=path.join(dir,'scene.mjs')
 after(()=>rm(dir,{recursive:true,force:true}))
 await build({stdin:{contents:`
  import React,{Suspense} from 'react'
  import Stage from './src/dream/DreamStage.jsx'
+ export {default as Character} from './src/StoryCharacter.jsx'
  export {default as Attic} from './src/dream/AtticDiscoveries.jsx'
  export function Scene(props){return <Suspense fallback={null}><Stage {...props}/></Suspense>}
  `,resolveDir:process.cwd(),loader:'jsx'},outfile:file,bundle:true,format:'esm',platform:'node',packages:'external',logLevel:'silent',
  define:{'import.meta.env.BASE_URL':'"/"'},
  plugins:[{name:'local-guardian',setup(b){
   b.onLoad({filter:/[\\/]useLibraryModel\.js$/},()=>({contents:
-   'export function useLibraryModel(url){if(url==="/models/voyage_nature.glb")return globalThis.__nature;if(url!=="/models/valley_guardian.glb")throw Error(url);return globalThis.__dreamGuardian}'
+   'export function useLibraryModel(url){if(url==="/models/story_characters.glb")return globalThis.__cast;if(url==="/models/voyage_nature.glb")return globalThis.__nature;if(url!=="/models/valley_guardian.glb")throw Error(url);return globalThis.__dreamGuardian}'
   }))
  }}]})
-const {Scene,Attic}=await import(pathToFileURL(file).href)
+const {Scene,Attic,Character}=await import(pathToFileURL(file).href)
+
+test('Erid and cemetery characters animate their own joints, leaving cached poses untouched',async()=>{
+ const previous=globalThis.window
+ globalThis.window=new EventTarget()
+ try{
+  for(const [name,joint,minHeight,maxHeight] of [
+   ['Rocky','RockyArm',1.42,1.97],['Emily','EmilyBouquet',2.7,3.17],['Jack','JackHand',3,3.28]
+  ]){
+   const stage=await mountBookcase(Character,{name,x:0,z:0,yaw:0,player:{current:{x:0,z:2}}})
+   try{
+    const root=stage.scene.getObjectByName(name),moving=root.getObjectByName(joint)
+    const source=globalThis.__cast.scene.getObjectByName(joint)
+    assert.equal(moving.geometry,source.geometry)
+    const rest=source.quaternion.clone()
+    stage.advance(.25)
+    const initial=moving.quaternion.clone()
+    if(name==='Rocky'){
+     assert.equal(root.children.filter(o=>o.name.startsWith('RockyLeg')).length,4)
+     window.dispatchEvent(new CustomEvent('library-chime',{detail:[294,587,294]}))
+    }
+    if(name==='Emily')assert.ok(root.getObjectByName('EmilyVeil').material.transparent)
+    for(let i=1;i<=30;i++){
+     stage.advance(.25+i*.065)
+     root.updateMatrixWorld(true)
+     const box=new THREE.Box3().setFromObject(root,true)
+     assert.ok(box.max.y>minHeight&&box.max.y<maxHeight,name+' height '+box.max.y)
+     assert.ok(box.min.y>-.035&&box.min.y<.28,name+' ground '+box.min.y)
+     if(i===7&&name==='Rocky')assert.ok(moving.rotation.x<-.08,'high note lifts the front arm')
+    }
+    assert.ok(initial.angleTo(moving.quaternion)>.01,name)
+    assert.ok(source.quaternion.equals(rest))
+   }finally{await stage.dispose()}
+  }
+ }finally{globalThis.window=previous}
+})
 
 test('folded and extended sails clear the ground, the cave roof and the castle steps',()=>{
  const step=3.88-1.74/2,castleX=REALMS.castle.stops.find(s=>s.id==='hatchling').x
@@ -132,7 +170,7 @@ function checkPlacement(scene,objects,realm,stops){
 
 for(const [realm,m] of Object.entries({manor:{stops:MANOR_STOPS},...REALMS})){
  test(realm+' · rendered landmarks have physical geometry, click handlers and valid animation frames',async()=>{
-  const stage=await mountBookcase(realm==='manor'?Attic:Scene,{realm,player:{current:{x:0,z:0}},season:'winter',time:'night',weather:'snow'})
+  const stage=await mountBookcase(realm==='manor'?Attic:Scene,{realm,player:{current:{x:0,z:0}},season:'winter',time:'night',weather:'snow'},{browser:realm==='storm'})
   try{
    const objects=clickables(stage.scene)
    assert.equal(objects.length,m.stops.length)
