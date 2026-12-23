@@ -47,7 +47,7 @@ export default function VillageAlley({time,weather,onOpen,activeZone,player}){
   </group>)}
   <Box p={[-14.4,1.25,34.5]} s={[.09,2.5,.09]} c="#6d634c"/>
  </StaticBatch>
- <Sign text="작은 골목 ↓" sub="북카페 · 사탕 공장 · 영화 골목" position={[-14.4,2.25,34.45]} rotation={[0,Math.PI,0]} width={2.6} height={.8}/>
+ <Sign text="작은 골목 ↓" sub="북카페 · 찰리와 초콜릿 공장 · 영화 골목" position={[-14.4,2.25,34.45]} rotation={[0,Math.PI,0]} width={2.6} height={.8}/>
  <Cobblestones rect={ALLEY_APPROACH} wet={weather==='rain'} snow={snow}/><Cobblestones rect={ALLEY_LANE} wet={weather==='rain'} snow={snow}/>
  {ALLEY_SHOPS.map(s=><Shop player={player} key={s.id} shop={s} time={time} weather={weather} season={season} onOpen={onOpen}/>)}
  {ALLEY_INTERIORS.filter(s=>s.name===activeZone).map(s=><AlleyInterior player={player} key={s.id} shop={s} time={time} season={season} onOpen={onOpen}/>)}

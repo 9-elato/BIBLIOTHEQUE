@@ -20,8 +20,8 @@ after(()=>{candyFactoryAccess.secret=false;return rm(dir,{recursive:true,force:t
 await build({stdin:{contents:"export {default as Factory} from './src/CandyFactory.jsx';export {default as Machines} from './src/CandyFactoryMachines.jsx';",resolveDir:process.cwd()},outfile:file,bundle:true,platform:'node',format:'esm',packages:'external',logLevel:'silent'})
 const {Factory,Machines}=await import(pathToFileURL(file).href)
 
-test('the tiny unchanged facade opens into a factory over fifty times its footprint',()=>{
- assert.deepEqual([outer.w,outer.d,outer.height],[8,8,5.9]);assert.ok(room.w*room.d>outer.w*outer.d*50);assert.ok(room.height>=18)
+test('the expanded clockworks open into a factory over twenty times their footprint',()=>{
+ assert.deepEqual([outer.w,outer.d,outer.height],[17,8,11]);assert.ok(room.w*room.d>outer.w*outer.d*20);assert.ok(room.height>=18)
  for(const p of FACTORY_SOLIDS){assert.ok(Math.abs(p.x)+p.w/2<=room.w/2+.01,p.id);assert.ok(Math.abs(p.z)+p.d/2<=room.d/2+.01,p.id)}
 })
 test('all factory stations have walkable routes; the ticket door blocks both directions until unlocked',()=>{

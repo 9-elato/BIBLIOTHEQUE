@@ -49,7 +49,7 @@ export function TavernExterior({shop:s,time,season,weather,onOpen}){
 }
 function Passage({depth,height}){return <group name="tavern-revealed-stone-passage" position={[0,0,-depth/2]}>
  <Box p={[0,-.1,-1.7]} s={[3,.2,3.4]} c="#8d7b60" finish="plaster"/>{[-1,1].map(a=><Box key={a} p={[a*1.6,height/2,-1.7]} s={[.2,height,3.4]} c="#706554" finish="plaster"/>)}<Box p={[0,height+.075,-1.7]} s={[3.4,.15,3.4]} c="#6a5b48" finish="plaster"/>
- <group position={[0,0,-4.2]}><Box p={[0,-.1,0]} s={[9,.2,3]} c="#afa088"/>{[-1,1].map(a=><group key={a} position={[a*3,0,0]}><Box p={[0,1.7,0]} s={[2.3,3.4,.2]} c={a===1?'#c1a68a':'#8c7460'}/><Box p={[0,1.5,.14]} s={[1.4,1.6,.08]} c="#b9a273" glow="#ddb36c"/><Sign text={a===1?'Bonbon & Co.':'BOOk'} position={[0,2.7,.15]} width={2} height={.35} color="#344037"/></group>)}</group>
+ <group position={[0,0,-4.2]}><Box p={[0,-.1,0]} s={[9,.2,3]} c="#afa088"/>{[-1,1].map(a=><group key={a} position={[a*3,0,0]}><Box p={[0,1.7,0]} s={[2.3,3.4,.2]} c={a===1?'#c1a68a':'#8c7460'}/><Box p={[0,1.5,.14]} s={[1.4,1.6,.08]} c="#b9a273" glow="#ddb36c"/><Sign text={a===1?'찰리와 초콜릿 공장':'BOOk'} position={[0,2.7,.15]} width={2} height={.35} color="#344037"/></group>)}</group>
  <Lantern position={[-1.36,2.2,-2]}/><Lantern position={[1.36,2.2,-2]}/>
  </group>}
 function GardenPorch({depth,height}){return <group name="tavern-library-garden-view" position={[0,0,depth/2]}>

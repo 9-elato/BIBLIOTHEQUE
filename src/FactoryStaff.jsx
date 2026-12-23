@@ -49,7 +49,7 @@ export default function FactoryStaff({time,progress,focus,action,onOpen}){
    <Sign text="초콜릿 금박" position={[0,.76,.56]} width={1.38} height={.37} color={ink}/>
   </group>
   <group onClick={action('lookout')} position={[balcony.x,balcony.y,26.61]} rotation={[0,pi,0]}>
-   <Sign text="Bonbon & Co." sub="기념 엽서" position={[0,1.2,.12]} width={1.48} height={.83} color="#fff1ce" ink={ink}/>
+   <Sign text="찰리와 초콜릿 공장" sub="기념 엽서" position={[0,1.2,.12]} width={1.48} height={.83} color="#fff1ce" ink={ink}/>
   </group>
  </>
 }

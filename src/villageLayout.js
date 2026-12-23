@@ -1,4 +1,4 @@
-import {filmGround,filmSpots,roomAt,filmTransfer,atExtension,gateAt,roomZ} from './filmAlley/places.js'
+import {byFilm,filmGround,filmSpots,roomAt,filmTransfer,atExtension,gateAt,roomZ} from './filmAlley/places.js'
 import {filmHeight,siteAt} from './filmAlley/terrain.js'
 import {alleyZ} from './alleyPlacement.js'
 import {TAVERN_NAME,TAVERN_INNER,TAVERN_OUTER,tavernLocal,tavernGateBlocks,tavernDoorBlocks} from './tavernLayout.js'
@@ -14,7 +14,7 @@ export const ALLEY_LANE=[-13,-3,alleyZ(70),alleyZ(115)]
 export const ALLEY_APPROACH=[-13.8,-7.4,26.9,alleyZ(58.5)]
 export const ALLEY_SHOPS=[
  {id:'leaky-cauldron',name:TAVERN_NAME,subtitle:'장작의 온기 곁에 머물다, 숨은 벽돌문 너머 작은 골목으로',kind:'pub',x:-9,z:65,w:12,d:10,turn:Math.PI,wall:'#684034',trim:'#30231e',roof:'#39312e',awning:'#494437',mark:'OLD INN · BRICK & WALNUT',height:3.8,floor:'#654a35',top:'#78583d',accent:'#b58b49'},
- {id:'candy-shop',name:'Bonbon & Co.',subtitle:'황금 티켓 너머, 달콤한 상상이 만들어지는 곳',kind:'candy',x:1,z:99,w:8,d:8,turn:-Math.PI/2,wall:'#583025',trim:'#211e26',roof:'#242128',awning:'#f0aa83',mark:'수제 사탕',height:4.4,floor:'#a46a4c',top:'#eee0df',accent:'#9a5738',pink:'#dc9cbd',gold:'#d5b257'},
+ {id:'candy-shop',name:byFilm.bonbon.name,subtitle:'황금 티켓 너머, 달콤한 상상이 만들어지는 곳',kind:'candy',x:1,z:99,w:17,d:8,turn:-Math.PI/2,wall:'#583025',trim:'#211e26',roof:'#242128',awning:'#f0aa83',mark:'수제 사탕',height:9.5,floor:'#a46a4c',top:'#eee0df',accent:'#9a5738',pink:'#dc9cbd',gold:'#d5b257'},
 ].map(s=>({...s,z:alleyZ(s.z),height:s.height+1.5}))
 export const shopPoint=(s,x,z)=>[s.x+Math.cos(s.turn)*x+Math.sin(s.turn)*z,s.z-Math.sin(s.turn)*x+Math.cos(s.turn)*z]
 export function shopRect(s,x,z,w,d){const p=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>shopPoint(s,x+a*w/2,z+b*d/2));return [Math.min(...p.map(v=>v[0])),Math.max(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[1]))]}
@@ -121,7 +121,7 @@ export function nearbyFilm(s){
  if(Math.abs(s.level)<.15&&Math.abs(s.z-storefront.z)<1.41){
   const [x,z]=localShopPoint(storefront,s.x,s.z)
   if(Math.abs(x)<1.4&&z>=storefront.d/2-.8&&z<=storefront.d/2+2.7)
-   return {type:'filmGate',gate:storefront,label:'사탕 공장 들어가기'}
+   return {type:'filmGate',gate:storefront,label:storefront.name+' 들어가기'}
  }
  const gate=gateAt(s)
  if(gate)return {type:'filmGate',gate,label:gate.name+' 들어가기'}

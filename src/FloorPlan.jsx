@@ -8,7 +8,7 @@ import {SPRING_POOL} from './basementLayout.js'
 import {mapMiniGames} from './mapMiniGames.js'
 
 import {floorNames} from './worldMapLayout.js'
-const lines={'기묘한 식물 정원':['기묘한 식물','정원'],'파충류 정원':['파충류','정원'],'바다 선착장':['바다','선착장'],'북쪽 복도':['북쪽','복도'],'작은 지붕 쉼터':['작은 지붕','쉼터'],'아트 갤러리':['아트','갤','러','리'],'중층 갤러리':['중층','갤러리']}
+const lines={'그랜드부다페스트 호텔 파티세리':['그랜드부다페스트','호텔 파티세리'],'센과 치히로의 행방불명 온천':['센과 치히로의','행방불명 온천'],'찰리와 초콜릿 공장':['찰리와','초콜릿 공장'],'기묘한 식물 정원':['기묘한 식물','정원'],'파충류 정원':['파충류','정원'],'바다 선착장':['바다','선착장'],'북쪽 복도':['북쪽','복도'],'작은 지붕 쉼터':['작은 지붕','쉼터'],'아트 갤러리':['아트','갤','러','리'],'중층 갤러리':['중층','갤러리']}
 const rectProps=([l,r,t,b])=>({x:l,y:t,width:r-l,height:b-t})
 export const currentMapRoom=(r,zone)=>(r.id==='cafe'&&(zone==='북카페'||zone.startsWith('BOOk')))||zone===r.name||(r.id==='estate'&&zone==='저택 정원')
 export const mapDestination=room=>room.id||(['개인 작업실','향과 차의 방'].includes(room.name)?'corridor':null)

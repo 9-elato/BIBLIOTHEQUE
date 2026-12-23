@@ -10,7 +10,7 @@ export const FACTORY_STATIONS=[
  {id:'gallery',x:2.4,z:-13.42,title:'보석 사탕 진열실',detail:'유리병에 담긴 빛과 향'},
  {id:'gate',x:-9.7,z:-24,title:'황동 책등 살피기',detail:'기억의 색인'},
  {id:'secret',x:-17.6,z:-24,title:'비밀 창고',detail:'잊힌 과자와 오래된 레시피'},
- {id:'packing',x:18,z:-20.91,title:'사탕 상자 포장하기',detail:'상자 · 리본 · Bonbon & Co. 금박 인장'},
+ {id:'packing',x:18,z:-20.91,title:'사탕 상자 포장하기',detail:'상자 · 리본 · 공장 금박 인장'},
 ]
 export const FACTORY_WORKBENCHES=[{id:'jelly',x:18.94,z:9.42,color:'#a9cfc0',label:'젤리 연구대'},{id:'toffee',x:23,z:9.42,color:'#e8b9ca',label:'캐러멜 · 토피'},{id:'lollipop',x:18.94,z:-9.42,color:'#ead08c',label:'막대사탕 작업대'}]
 export const GALLERY_SHELVES=[-150,-110,-70,-30,30,70,110,150].map((degrees,i)=>{const a=degrees*Math.PI/180;return {id:'gallery-shelf-'+i,x:Math.sin(a)*8,z:-23+Math.cos(a)*8,turn:a,w:3.2,d:.7}})

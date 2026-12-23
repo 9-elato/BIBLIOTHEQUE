@@ -2,7 +2,8 @@ import React,{useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {Box,Tube,Ball,Ring,StaticBatch,Glass,Staff,Lit,Sign,Entry,Strut,repeat,brass,pi,sides,hotspot} from './Kit.jsx'
 import {useFilm} from './useFilm.js'
-import {openAt} from './places.js'
+import {hotelFloors,stairRun,stairX,stairWidth,railX,railZ,stairHeight} from './hotelLayout.js'
+import {byFilm,openAt} from './places.js'
 import {actions} from './records.js'
 const blush='#edb6be',ivory='#fff0da',plum='#873856',sea='#469fa3'
 const glazes=['#d35d81','#91ac72','#ffe6ac'],ribbons=['#4574a2','#e9919f','#874672']
@@ -54,19 +55,49 @@ function Chandelier({z,y,on}){
   </group>)}
  </group>
 }
+function GalleryStairs({side}){
+ const steps=32,run=stairRun*2/steps
+ return <group name={side<0?'west-stair':'east-stair'} position={[side*stairX,0,0]}>
+  {hotelFloors.slice(1).map((top,i)=>{
+   const bottom=hotelFloors[i],rise=(top-bottom)/steps
+   return <group key={top}>
+    {repeat(steps,j=>{
+     const z=stairRun-(j+.5)*run,h=stairHeight(i,z)
+     return <group key={j} position={[0,h,z]}>
+      <Box p={[0,-rise,0]} s={[stairWidth,rise*2,run+.012]} c={walnut}/>
+      <Box p={[0,.012,0]} s={[stairWidth*.74,.027,run+.01]} c={carpet} finish="fabric"/>
+      <Box p={[0,.024,run*.46]} s={[stairWidth*.8,.023,.033]} c={brass}/>
+     </group>
+    })}
+    {sides.map(a=><group key={a} position={[a*stairWidth*.49,0,0]}>
+     {repeat(steps+1,j=><Tube key={j} p={[0,bottom+j*rise+.48,stairRun-j*run]} r={j%4?.025:.059} h={1.02} c={j%4?brass:walnut}/>)}
+     <Strut a={[0,bottom+1,stairRun]} b={[0,top+1,-stairRun]} r={.083} c={walnut}/>
+     <Strut a={[0,bottom+1.07,stairRun]} b={[0,top+1.07,-stairRun]} r={.029} c={brass}/>
+     {sides.map(d=><Lit key={d} p={[0,(d>0?bottom:top)+1.16,d*stairRun]} s={[.128,.16,.128]} c="#ffd492"/>)}
+    </group>)}
+    {sides.map(d=><Box key={d} p={[0,top-.26,d*10.5]} s={[3.36,.52,5]} c={ivory}/>)}
+    <Box p={[-side*1.34,top-.26,0]} s={[.25,.52,16]} c={walnut}/>
+    <Box p={[-side*1.34,top+.49,0]} s={[.065,1,16]} c={walnut}/>
+    <Box p={[-side*1.34,top+1,0]} s={[.14,.07,16]} c={brass}/>
+   </group>
+  })}
+  <Box p={[0,hotelFloors[2]+.52,stairRun]} s={[stairWidth,1.04,.1]} c={walnut}/>
+  <Box p={[0,hotelFloors[2]+1.06,stairRun]} s={[stairWidth,.07,.15]} c={brass}/>
+ </group>
+}
 function Atrium({on}){
  return <group name="grand-budapest-atrium">
-  <Entry width={22} z={13} ink={plum}/>
-  <Box p={[0,11.93,13]} s={[22,8.16,.24]} c={peach}/>
-  <Box p={[0,16.1,0]} s={[22,.26,26]} c={ivory} finish="plaster"/>
-  <Box p={[0,-.117,0]} s={[22,.22,26]} c="#e4b297" finish="plaster"/>
-  <Box p={[0,8,-13]} s={[22,16,.2]} c={peach} finish="plaster"/>
+  <Entry width={28} z={13} ink={plum}/>
+  <Box p={[0,11.93,13]} s={[28,8.16,.24]} c={peach}/>
+  <Box p={[0,16.1,0]} s={[28,.26,26]} c={ivory} finish="plaster"/>
+  <Box p={[0,-.117,0]} s={[28,.22,26]} c="#e4b297" finish="plaster"/>
+  <Box p={[0,8,-13]} s={[28,16,.2]} c={peach} finish="plaster"/>
   <Box p={[0,.008,1.32]} s={[13.31,.031,22.98]} c={carpet} finish="fabric"/>
   {sides.map(a=><group key={a}>
    {[6.15,6.44,2.66].map(x=><Box key={x} p={[a*x,.027,1.32]} s={[.069,.009,22.92]} c="#e2a15e"/>)}
    {repeat(9,i=><Box key={i} p={[a*2.26,.029,11.6-i*2.42]} s={[.285,.011,.285]} rot={[0,pi/4,0]} c={brass}/>)}
-   <Box p={[a*11,8,0]} s={[.24,16,26]} c={peach} finish="plaster"/>
-   {repeat(5,i=><group key={i} position={[a*10.71,0,10-i*5]} rotation={[0,-a*pi/2,0]}>
+   <Box p={[a*14,8,0]} s={[.24,16,26]} c={peach} finish="plaster"/>
+   {repeat(5,i=><group key={i} position={[a*13.71,0,10-i*5]} rotation={[0,-a*pi/2,0]}>
     <Box p={[0,2.39,0]} s={[4.87,4.79,.235]} c="#aa6852" finish="plaster"/>
     <Box p={[0,2.26,.14]} s={[3.88,4.36,.12]} c={walnut}/>
     {repeat(3,j=><Box key={j} p={[(j-1)*1.22,2.41,.22]} s={[1.13,3.55,.095]} c="#c58c78" glow={on?'#ffd29d':'#5b3438'}/>)}
@@ -76,7 +107,8 @@ function Atrium({on}){
      <Box p={[0,y+.43,.196]} s={[1.6,2.23,.048]} c="#e39589"/>
     </group>)}
    </group>)}
-   {[5.16,9.96].map(y=><Balcony key={y} p={[a*8.68,y,0]} width={26} turn={-a*pi/2}/>)}
+   <GalleryStairs side={a}/>
+   {hotelFloors.slice(1).map(y=><Balcony key={y} p={[a*railX,y,0]} width={26} turn={-a*pi/2}/>)}
    {[-8,0,8].map(z=><group key={z} position={[a*7.59,0,z]}>
     <Box p={[0,8,0]} s={[1.03,16,1.05]} c={ivory} finish="plaster"/>
     <Box p={[0,2.35,0]} s={[1.22,4.7,1.21]} c="#b47453" finish="plaster"/>
@@ -85,7 +117,7 @@ function Atrium({on}){
      <Box p={[0,y+.176,0]} s={[1.44,.09,1.41]} c={brass}/>
     </group>)}
     <Lit p={[-a*.642,3.44,0]} s={[.216,.37,.24]} c="#ffdf9d" power={on?1:.26}/>
-    <Box p={[0,14.27,0]} s={[1,7.4,.94]} c={ivory} rot={[0,0,-a*.85]}/>
+    <Box p={[-a*1.6,14.65,0]} s={[.74,4.7,.94]} c={ivory} rot={[0,0,-a*.85]}/>
    </group>)}
    <group position={[a*6.07,0,-8.73]}>
     <Tube r={.54} top={.79} h={1.32} p={[0,.66,0]} c={walnut}/>
@@ -98,7 +130,7 @@ function Atrium({on}){
     </group>)}
    </group>
   </group>)}
-  {[5.16,9.96].map(y=><Balcony key={y} p={[0,y,-10.74]} width={17.54}/>)}
+  {hotelFloors.slice(1).map(y=>sides.map(a=><Balcony key={y+'-'+a} p={[0,y,a*railZ]} width={railX*2} turn={a>0?pi:0}/>))}
   {repeat(3,i=><group key={i} position={[(i-1)*4.83,0,-12.69]}>
    {[0,5.16,9.96].map(y=><group key={y} position={[0,y,0]}>
     <Box p={[0,1.866,0]} s={[3.15,3.75,.25]} c={walnut}/>
@@ -137,8 +169,10 @@ export function Boutique({time,open}){
     </group>)}
    </group>)}
   </StaticBatch>
-  <Sign text="Mendl’s" sub="P Â T I S S E R I E" ink={ivory} color={plum} position={[0,.63,-2.18]} width={1.65} height={.64} handwritten/>
+  <Sign text={byFilm.mendls.name} sub="P Â T I S S E R I E" ink={ivory} color={plum} position={[0,.63,-2.18]} width={2.51} height={.64}/>
   <Sign text="GRAND BUDAPEST HOTEL" ink={plum} color={ivory} position={[0,4.91,-10.59]} width={6.13} height={.64}/>
+  {sides.map(a=>hotelFloors.map((y,i)=><Sign key={a+'-'+i} text={i<2?(i+2)+'층 회랑 ↑':'3층 회랑'} ink={ivory} color={plum} position={[a*12.26,y+2.05,-12.72]} width={2.85} height={.62}/>))}
+  {sides.map(a=>hotelFloors.slice(0,2).map((y,i)=><Sign key={a+'-'+i} text={(i+2)+'층 ↑'} position={[a*11,y+.59,8.09]} width={1.21} height={.44} color={plum}/>))}
   <Staff role="chef" open={on} p={[-.6,.01,-3.36]} onClick={station('tasting')}/>
   <group onClick={station('tasting')}><Cake p={[.66,1.26,-2.49]} flavour={glaze}/></group>
   {sides.map(a=><group key={a} position={[a*4.65,0,2]} onClick={station(a===1?'wrap':'tasting')}>

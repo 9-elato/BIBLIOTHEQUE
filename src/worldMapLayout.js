@@ -109,13 +109,13 @@ export function floors(end,arts={},{found={}}={},visited=[],ticket=false,tickets
  windows:[windowRun([26,-6.5],[26,6.2])],
  links:[['basementstairs','1층 중앙 홀']]},
  {bounds:[-39,9,alleyZ(55),alleyZ(156)],rooms:[
-  discovery('candySecret','과자 공장 비밀 창고',[-32,-17,alleyZ(108),alleyZ(115)],ticket,'Bonbon & Co.의 보석 회랑에 놓인 병이나 상자 속 황금 티켓을 찾아보세요.','candy-shop'),
+  discovery('candySecret','과자 공장 비밀 창고',[-32,-17,alleyZ(108),alleyZ(115)],ticket,'찰리와 초콜릿 공장의 보석 회랑에 놓인 병이나 상자 속 황금 티켓을 찾아보세요.','candy-shop'),
   room('film-fork','두 갈래 길',[-13,-3,alleyZ(115),alleyZ(139)],[-8,alleyZ(135)],'outdoor'),
   ...filmRooms.map(f=>{
    const [x,z]=f.gate
    if(f.secret)return discovery(f.id,f.name,[x-7,x+7,alleyZ(141),alleyZ(154)],tickets[f.id],f.hint,'film-fork')
    const side=x< -8?-1:1
-   return room(f.id,f.name,[Math.min(x,x+side*11),Math.max(x,x+side*11),alleyZ(z-7),alleyZ(z+7)],[x+side*5.5,alleyZ(z)])
+   return room(f.id,f.name,[Math.min(x,x+side*11),Math.max(x,x+side*11),alleyZ(z-9),alleyZ(z+9)],[x+side*5.5,alleyZ(z)])
   }),
   room('alley','작은 골목',ALLEY_LANE,[-8,alleyZ(114.2)],'outdoor'),
   room('estate','도서관 산책길',[-12,-6,alleyZ(55),alleyZ(60)],[-9,alleyZ(57.2)],'outdoor'),

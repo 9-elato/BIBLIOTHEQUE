@@ -1,4 +1,5 @@
-import {roomAt,roomZ,filmStreet,entranceDepth} from './places.js'
+import {hotelFloor} from './hotelLayout.js'
+import {roomAt,roomZ,filmStreet,entranceDepth,trailWidth} from './places.js'
 
 export const galleryY=4.2,stairTop=-6,stairBottom=5
 const clamp=v=>Math.min(1,Math.max(0,v))
@@ -26,10 +27,11 @@ export const siteObjects={
  bonbon:[['temper','윌리 웡카와 이야기하고 시식하기',-3.55,26.42,2.87]],
  akari:[['herbs','탕지기에게 약탕 부탁하기',4.95,7.3,3],['bather','손님의 물소리 듣기',1,-2.35,2.6],['tea','회랑에서 차 마시기',3,-10,3,galleryY]],
  mendls:[['tasting','파티시에의 디저트 고르기',0,-3.48,3.58],['wrap','리본을 묶어 상자 완성하기',4.65,3,3.2],['tasting','케이크 진열장 보기',-4.65,3,3.2]],
- vesper:[['keeper','등지기 엘리오와 이야기하기',-1.89,14.4,3.15],...[[ -4,7],[5,-6],[-5,-11]].map(([x,z],i)=>['wick'+i,'비석의 작은 불씨 살리기',x,z,2.8]),['chime','납골당 종을 울리기',0,-20,3]],
+ vesper:[['keeper','해골 길잡이 엘리오와 이야기하기',-1.89,14.4,3.15],['bride','유령 신부 루네와 이야기하기',2.25,2.5,3.1],...[[ -4,7],[5,-6],[-5,-11]].map(([x,z],i)=>['wick'+i,'비석의 작은 불씨 살리기',x,z,2.8]),['chime','납골당 종을 울리기',0,-20,3]],
  sirocco:beacons.map(([x,z],i)=>['vane'+i,'덤퍼로 모래벌레 부르기',x,z,4])
 }
 export function siteAt(id,x,z,level){
+ if(id==='mendls'&&level>.18)return null
  let nearest=null,min=Infinity
  for(const [key,label,a,b,r,y=0] of siteObjects[id]||[]){
   const d=Math.hypot(x-a,z-b)
@@ -60,15 +62,16 @@ export function filmHeight(x,wz,prev=0){
  if(!f)return undefined
  x-=f.cx
  const z=wz-roomZ
- if(Math.abs(x)>f.w/2-.55||z< -f.d/2+.55||z>f.d/2-.3||z>entranceDepth(f)-.08&&Math.abs(x)>1.32)return null
+ if(Math.abs(x)>f.w/2-.55||z< -f.d/2+.55||z>f.d/2-.3)return null
+ if(f.secret){
+  const distance=entranceDepth(f)-z
+  if(distance<6&&Math.abs(x)>trailWidth+Math.max(0,distance-1.5)*3.8)return null
+ }else if(prev<.18&&z>entranceDepth(f)-.08&&Math.abs(x)>1.32)return null
  if(f.id==='akari'){
   const h=bathFloor(x,z,prev)
   return h===null||Math.abs(h-prev)>.18?null:h
  }
- if(f.id==='mendls'){
-  if(Math.abs(Math.abs(x)-4.65)<1.6&&Math.abs(z-2)<3.15||Math.hypot(x,z+4.65)<2.81||Math.abs(x)>9.95||z< -11.26)return null
-  if(Math.hypot(Math.abs(x)-6.07,z+8.73)<1.09||Math.abs(Math.abs(x)-7.59)<.93&&[-8,0,8].some(p=>Math.abs(z-p)<.93))return null
- }
+ if(f.id==='mendls')return hotelFloor(x,z,prev)
  if(f.id==='vesper'){
   if(stones.some(([a,b])=>Math.abs(x-a)<1&&Math.abs(z-b)<.7)||watchTrees.some(([a,b])=>Math.hypot(x-a,z-b)<1))return null
   if(z< -16&&z> -24&&(Math.abs(Math.abs(x)-4)<.65||z< -22&&Math.abs(x)<4)||Math.hypot(x,z+20)<.84)return null

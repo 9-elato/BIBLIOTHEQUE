@@ -5,9 +5,9 @@ import {alleyZ} from '../alleyPlacement.js'
 import {hasSnowCover,seasonProfile} from '../seasonPalette.js'
 import {canReachEvent} from '../interactionReach.js'
 import Weather from '../Weather.jsx'
-import {filmRooms,openAt,isDark,forkSpan} from './places.js'
+import {storefronts,trails,byFilm,openAt,isDark} from './places.js'
 import {Screen} from './Bath.jsx'
-import {Arch} from './Outposts.jsx'
+import {Trail} from './Outposts.jsx'
 import {Cake,Parcel} from './Sweets.jsx'
 
 function Eaves({w,y,z,snow}){
@@ -40,7 +40,7 @@ function OnsenFront({on,snow}){
   </group>)}
   {[3.45,6.85,10.53].map((y,i)=><Eaves key={y} y={y} z={0} w={15.6-i*.2} snow={snow}/>)}
   <Sign text="湯" ink="#f6e2a8" plain width={3.7} height={1.73} position={[0,2.77,.59]}/>
-  <Sign text="아카리 온천" sub="灯　·　湯 屋" color="#542124" ink="#ffdc88" width={4.21} height={1.22} position={[0,4.12,1.74]}/>
+  <Sign text={byFilm.akari.name} sub="灯　·　湯 屋" color="#542124" ink="#ffdc88" width={6.55} height={1.22} position={[0,4.12,1.74]}/>
  </>
 }
 const stucco='#ee9da9',limestone='#ffe2cc',slate='#394058'
@@ -126,15 +126,15 @@ function PatisserieFront({on,snow}){
   </group>)}
   <Box p={[0,3.22,.52]} s={[3.83,.165,1.66]} c={slate}/>
   <Box p={[0,3.16,1.37]} s={[3.96,.134,.115]} c={brass}/>
-  <Sign text="Mendl’s" sub="P Â T I S S E R I E" color="#81354b" width={3.58} height={1.055} handwritten position={[0,3.815,1.09]}/>
+  <Sign text={byFilm.mendls.name} sub="P Â T I S S E R I E" color="#81354b" width={6.75} height={1.055} position={[0,3.815,1.09]}/>
  </group>
 }
 function Gate({f,time,snow}){
- const on=openAt(f.id,time),sandy=f.id==='sirocco'
+ const on=openAt(f.id,time)
  return <group name={'film-portal-'+f.id} position={[f.gate[0],0,f.gate[1]]} rotation={[0,f.turn,0]}>
   <StaticBatch revision={time+snow}>
-   {f.secret?<Arch sandy={sandy}/>:f.id==='akari'?<OnsenFront on={on} snow={snow}/>:<PatisserieFront on={on} snow={snow}/>}
-   {!f.secret&&<group position={[0,0,-.19]}>
+   {f.id==='akari'?<OnsenFront on={on} snow={snow}/>:<PatisserieFront on={on} snow={snow}/>}
+   <group position={[0,0,-.19]}>
     <Box p={[0,1.57,0]} s={[3.17,3.14,.16]} c="#30202b"/>
     {sides.map(a=><group key={a} position={[a*.77,0,.11]}>
      <Box p={[0,1.46,0]} s={[1.46,2.9,.09]} c={f.ink}/>
@@ -144,12 +144,11 @@ function Gate({f,time,snow}){
      <Tube p={[-a*.53,1.06,.17]} r={.045} h={.52} c={brass}/>
     </group>)}
     <Box p={[0,.046,.2]} s={[3.24,.09,.7]} c={brass}/>
-   </group>}
-   {!f.secret&&<Sign text={on?'영업 중':'마감 · 자유 관람'} color={f.ink} position={[1.81,1.43,.9]} width={1.24} height={.34}/>}
+   </group>
+   <Sign text={on?'영업 중':'마감 · 자유 관람'} color={f.ink} position={[1.81,1.43,.9]} width={1.24} height={.34}/>
   </StaticBatch>
   {f.id==='akari'&&<Mist p={[0,.04,1.06]} width={3} depth={1.5} size={1.78} rise={2.24} opacity={.14}/>}
-  {f.secret&&<Mist p={[0,.05,.5]} width={2} depth={1} size={1.67} rise={3} wind={sandy?2:0} color={sandy?'#ffdc88':'#999cf3'} opacity={.48}/>}
-  {isDark(time)&&<pointLight position={[0,3,1.47]} distance={9} color={f.id==='vesper'?'#6f93ff':'#ffc180'} intensity={on?17:3}/>}
+  {isDark(time)&&<pointLight position={[0,3,1.47]} distance={9} color="#ffc180" intensity={on?17:3}/>}
   <mesh position={[0,1.39,.09]} onClick={e=>{e.stopPropagation();if(canReachEvent(e,2.76))window.dispatchEvent(new Event('library-interact'))}} userData={{noCameraCollision:true}}>
    <planeGeometry args={[3.05,2.74]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/>
   </mesh>
@@ -193,21 +192,18 @@ export default function Street({season,weather,time}){
    <Box p={[-8,-.036,125.8]} s={[10,.046,21.6]} c={snow?'#c9d4da':weather==='rain'?'#776e64':'#b5ab9b'}/>
 
    {sides.map(a=><group key={a}>
-    {repeat(28,i=><Box key={i} p={[-8+a*forkSpan(136+i*.5),.012,136+i*.5]} s={[4.85,.024,.67]} rot={[0,i<22?a*.31:0,0]} c={snow?'#d0d9df':a<0?'#78778a':'#dbb487'} finish="plaster"/>)}
-    {[116.56,136,145,151].map(z=><AvenueTree key={z} p={[-8+a*(z<140?6.56:14.6),0,z]} season={season} snow={snow}/>)}
+    {[132,136,145].map(z=><AvenueTree key={z} p={[-8+a*(z<140?6.56:14.6),0,z]} season={season} snow={snow}/>)}
     {[140,145,150].map(z=><AvenueTree key={z} p={[-8+a*(z===140?.61:2.3),0,z]} season={season} snow={snow}/>)}
-    {[81.9,93.4,104.5].map(z=><group key={z} position={[-8+a*4.17,0,z]}>
+    {[84.8,90,108].map(z=><group key={z} position={[-8+a*4.17,0,z]}>
      <Tube p={[0,2.45,0]} r={.068} h={4.9} c={wood}/>
      <Box p={[0,4.91,0]} s={[1.91,.09,.085]} c={wood}/>
      <Lantern p={[-a*.53,4.49,0]} scale={.62} on={dark} c={season==='winter'?'#ef6453':'#ffbf68'}/>
     </group>)}
-    {repeat(4,i=><group key={i} position={[-8+a*(forkSpan(139+i*2.8)+2.46),0,139+i*2.8]}>
-     <Tube p={[0,.63,0]} h={1.26} r={.083} c={wood}/><Lit p={[0,1.37,0]} s={[.179,.24,.179]} c={a===-1?'#8dc9ff':'#ffbc59'}/>
-    </group>)}
    </group>)}
   </StaticBatch>
   <PendantRow season={season} time={time}/>
-  {filmRooms.map(f=><Gate key={f.id} f={f} time={time} snow={snow}/>)}
+  {trails.map(f=><group key={f.id} position={[f.gate[0],0,f.gate[1]]} rotation={[0,f.turn,0]}><Trail sandy={f.id==='sirocco'} preview snow={snow}/></group>)}
+  {storefronts.map(f=><Gate key={f.id} f={f} time={time} snow={snow}/>)}
   {['rain','snow'].includes(weather)&&[77,97,117,137].map(z=><group key={z} position={[-8,0,z-22]}><Weather weather={weather}/></group>)}
  </group>
 }

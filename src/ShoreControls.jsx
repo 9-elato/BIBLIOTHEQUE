@@ -6,7 +6,7 @@ export const startShore=kind=>({kind,light:true,rest:false,view:false,rowing:tru
 export default function ShoreControls({state,change,leave}){
  const boat=state.kind==='rowboat',van=state.kind==='camper'
  const toggle=key=>change(old=>({...old,[key]:!old[key]}))
- if(state.kind==='chocolate')return <CruiseControls {...{state,toggle,leave}}/>
+ if(state.kind==='chocolate'||state.kind.startsWith('worm-'))return <CruiseControls {...{state,toggle,leave}}/>
  return <div className="shore-controls" role="group" aria-label={boat?'나룻배':van?'차박':'해변 캠핑'}>
   <div>
    {(boat||van)&&<button onClick={()=>change(s=>({...s,manual:!s.manual,rest:false,view:false}))}>{state.manual?(van?'원위치 주차':'자동 항로'):(boat?'직접 노 젓기':'모래사장 운전')}</button>}
@@ -22,6 +22,7 @@ export default function ShoreControls({state,change,leave}){
 
 const tilt=value=>Math.min(1.12,Math.max(-.78,value))
 function CruiseControls({state,toggle,leave}){
+ const worm=state.kind.startsWith('worm-')
  const drag=useRef(null),keys=state.keys
  const reset=()=>{keys.pan=0;keys.tilt=0}
  useEffect(()=>{
@@ -33,7 +34,7 @@ function CruiseControls({state,toggle,leave}){
   window.addEventListener('keydown',key)
   return()=>window.removeEventListener('keydown',key)
  },[keys,leave])
- return <div className="shore-controls" style={{touchAction:'none'}} role="group" aria-label="초콜릿 강 유람선"
+ return <div className="shore-controls" style={{touchAction:'none'}} role="group" aria-label={worm?'모래벌레 탑승':'초콜릿 강 유람선'}
   onPointerDown={e=>{
    if(e.target!==e.currentTarget)return
    e.currentTarget.setPointerCapture(e.pointerId)
@@ -47,9 +48,9 @@ function CruiseControls({state,toggle,leave}){
   onLostPointerCapture={()=>{drag.current=null}}>
   <div>
    <button onClick={()=>toggle('rowing')}>{state.rowing?'멈추기':'출발'}</button>
-   <button onClick={()=>{reset();toggle('view')}}>{state.view?'배 뒤에서':'뱃머리에서'}</button>
+   <button onClick={()=>{reset();toggle('view')}}>{worm?(state.view?'뒤에서 보기':'등 위에서 보기'):state.view?'배 뒤에서':'뱃머리에서'}</button>
    <button onClick={reset}>정면 보기</button>
-   <button onClick={leave}>선착장에 내리기</button>
+   <button onClick={leave}>{worm?'덤퍼 옆에 내리기':'선착장에 내리기'}</button>
   </div>
  </div>
 }

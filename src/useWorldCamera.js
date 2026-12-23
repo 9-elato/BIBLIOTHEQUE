@@ -1,3 +1,4 @@
+import {railX,railZ} from './filmAlley/hotelLayout.js'
 import {byFilm,atGate,roomZ} from './filmAlley/places.js'
 import {SKY_LEVEL} from './dream/atlas.js'
 import {createCameraBoom,thirdPersonElevation} from './cameraBoom.js'
@@ -112,6 +113,19 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
     v.goal.copy(v.eye).add(v.delta.set(climb?0:mirror?1.6:2,climb?.73:1.13,climb?4.8:mirror?3.6:3.7))
     v.look.copy(v.eye);if(mirror)v.look.z-=1
    }
+   // When looking inward at a gallery rail, lean over it instead of
+   // shortening the boom against the wall behind the visitor's head.
+   let overlook=0
+   if(current==='third'&&zone===byFilm.mendls.name&&s.level>5&&!manual&&!s.manualOrbit){
+    const x=s.x-byFilm.mendls.cx,z=s.z-roomZ
+    const edge=Math.max(Math.abs(x)-railX,Math.abs(z)-railZ)
+    const facing=Math.abs(x)-railX>Math.abs(z)-railZ?-Math.sign(x)*sin:Math.sign(z)*cos
+    overlook=(1-THREE.MathUtils.smoothstep(edge,.85,1.83))*THREE.MathUtils.smoothstep(facing,.48,.89)
+    if(overlook){
+     v.goal.lerp(v.point.set(s.x+sin*.59,v.eye.y+.64,s.z-cos*.59),overlook)
+     v.look.lerp(v.point.set(s.x+sin*8,1.31,s.z-cos*8),overlook)
+    }
+   }
    // Collision remains enabled even when automatic distance adjustment is off.
    d.elapsed+=delta;if(d.elapsed>.10||d.zone!==zone){collectCameraObstacles(scene,d.obstacles);d.elapsed=0;d.zone=zone}
    const ignore=hit=>d.target&&(belongsTo(hit.object,d.target.object)&&!(d.target.instanceId!==undefined&&hit.instanceId!==d.target.instanceId))
@@ -137,9 +151,9 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
     const hotel=byFilm.mendls
     let lift=0
     if(zone==='작은 골목'&&sin>.67){
-     const {depth,side}=atGate(s.x,s.z,hotel)
+     const {depth,side}=[hotel,byFilm.akari,{gate:[-3,99],turn:-Math.PI/2}].map(f=>atGate(s.x,s.z,f)).reduce((a,b)=>Math.abs(a.side)<Math.abs(b.side)?a:b)
      if(depth>0&&depth<10)lift=.39*THREE.MathUtils.smoothstep(sin,.67,.99)*(1-THREE.MathUtils.smoothstep(Math.abs(side),1,6))
-    }else if(zone===hotel.name&&s.z>roomZ+4){
+    }else if(zone===hotel.name&&s.level<.1&&s.z>roomZ+4){
      lift=.115*THREE.MathUtils.smoothstep(cos,.5,1)*THREE.MathUtils.smoothstep(s.z-roomZ,4,10)
     }
     v.look.y+=lift*v.goal.distanceTo(v.eye)
@@ -153,7 +167,7 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    d.initialized=true;s.cameraSnap=false
    const baseFov=prefs.fov+(third?3:0),desiredFov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov/2))/(third||special&&!walkingFirst?1:zoom.current)))
    if(Math.abs(camera.fov-desiredFov)>.03){camera.fov=reduced?desiredFov:THREE.MathUtils.damp(camera.fov,desiredFov,9*prefs.transitionSpeed,delta);camera.updateProjectionMatrix();invalidate()}
-   avatar.current.visible=(third||special)&&camera.position.distanceTo(v.point.set(s.x,v.eye.y,s.z))>(s.level===SKY_LEVEL?1.64:.85)&&(!s.skyGaze||special)
+   avatar.current.visible=overlook<.52&&(third||special)&&camera.position.distanceTo(v.point.set(s.x,v.eye.y,s.z))>(s.level===SKY_LEVEL?1.64:.85)&&(!s.skyGaze||special)
    s.firstCameraVisible=current==='first'&&!s.ride&&!s.skyGaze&&!s.cinema
    if(camera.view?.enabled)camera.clearViewOffset();if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
    if(!special)publishCameraView({label:lifestyle?'생활 시점':current==='first'?'1인칭':'3인칭'})

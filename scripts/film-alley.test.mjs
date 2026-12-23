@@ -1,5 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {planLocation,shopAt,planBounds} from '../src/filmAlley/shopPlan.js'
+import {wormLength,wormPoint,wormStops} from '../src/filmAlley/wormPath.js'
+import {crags} from '../src/filmAlley/terrain.js'
+import {cafeX,cafeZ} from '../src/cafeExpansion.js'
 import {alleyZ} from '../src/alleyPlacement.js'
 import {alleyPortalTransition,alleyZone,ALLEY_INTERIORS,shopPoint,visitAt} from '../src/villageLayout.js'
 import {ROOM_SPOTS} from '../src/layout.js'
@@ -8,7 +12,7 @@ import {findClickPath} from '../src/clickNavigation.js'
 import {meadowHeight} from '../src/meadowLayout.js'
 import {walkHeight,movePlayer,floorName} from '../src/navigation.js'
 import {interactionAt} from '../src/interactions.js'
-import {byFilm,filmRooms,frontPoint,entry,roomZ,openAt} from '../src/filmAlley/places.js'
+import {byFilm,filmRooms,frontPoint,entry,roomZ,openAt,entranceDepth,trailTap} from '../src/filmAlley/places.js'
 import {galleryY,siteObjects,beacons,sandFloor} from '../src/filmAlley/terrain.js'
 import {emptyFilm,collectTicket,FILM_KEY,saveMemory,setMix,readFilm,actions} from '../src/filmAlley/records.js'
 import {soundtrack,playPlace} from '../src/filmAlley/score.js'
@@ -31,7 +35,7 @@ const store=()=>{
 test('a continuous level street, all thresholds and their exits work both ways',()=>{
  const middle=point([-8,alleyZ(126)])
  step(point([-8,alleyZ(114)]),middle)
- for(const f of filmRooms){
+ for(const f of filmRooms.filter(f=>!f.secret)){
   const near=point(frontPoint(f,1.8)),threshold=point(frontPoint(f,-.42))
   assert.ok(findClickPath(middle,near,world),f.name)
   assert.equal(action(near).gate.id,f.id)
@@ -138,4 +142,92 @@ test('hours dim the shops without closing them, each score respects its own chan
   phrases.add(notes.join('/'))
  }
  assert.equal(phrases.size,5)
+})
+
+test('open trails preserve strides, heading and lateral position in both directions',()=>{
+ for(const f of filmRooms.filter(f=>f.secret)){
+  for(const offset of [-1.7,0,1.7]){
+   const start=point([f.gate[0]+offset,alleyZ(149)])
+   assert.notEqual(action(start)?.type,'filmGate')
+   const tap=trailTap(start,start.x,alleyZ(153))
+   assert.ok(tap&&findClickPath(start,tap,world))
+   const next=step(start,point([start.x,alleyZ(150.12)]))
+   const into=alleyPortalTransition(start,{...next,yaw:Math.PI,bodyYaw:0})
+   assert.ok(into.trail)
+   assert.equal(visitAt(into.x,into.z),f.id)
+   const tapBack=trailTap(into,into.x,roomZ+entranceDepth(f)+1)
+   assert.ok(tapBack&&findClickPath(into,tapBack,world))
+   assert.ok(Math.abs(into.x-f.cx+offset)<1e-6)
+   assert.ok(Math.abs(into.z-roomZ-entranceDepth(f)+.12)<1e-6)
+   const out=step(into,local(f.id,-offset,entranceDepth(f)+.13))
+   const back=alleyPortalTransition(into,out)
+   assert.ok(Math.abs(back.x-start.x)<1e-6)
+   assert.ok(Math.abs(back.z-alleyZ(149.87))<1e-6)
+   assert.ok(Math.abs(Math.cos(back.yaw)+1)<1e-6)
+   assert.equal(walkHeight(back.x,back.z,0,world),0)
+  }
+ }
+})
+test('both hotel stairways connect all galleries without a drop into the lobby',()=>{
+ for(const side of [-1,1]){
+  const at=(x,z,y=0)=>local('mendls',side*x,z,y)
+  let p=step(entry(byFilm.mendls),at(12.3,10))
+  for(const y of [5.16,9.96]){
+   assert.ok(findClickPath(p,at(12.3,-9,y),world),'walk up a flight by tapping its landing')
+   p=step(p,at(12.3,-9))
+   assert.equal(p.level,y)
+   p=step(p,at(9.68,-11.51))
+   p=step(p,at(-9.68,-11.51))
+   p=step(p,at(-9.68,11.5))
+   p=step(p,at(0,11.5))
+   const front=step(p,at(0,12.25))
+   assert.equal(alleyPortalTransition(p,front),null)
+   assert.equal(walkHeight(p.x,roomZ+10.7,y,world),null)
+   p=step(p,at(9.68,11.5))
+   p=step(p,at(12.3,10))
+  }
+  for(const y of [5.16,0]){
+   p=step(p,at(9.68,10))
+   p=step(p,at(9.68,-9))
+   p=step(p,at(12.3,-9))
+   p=step(p,at(12.3,10))
+   assert.equal(p.level,y)
+  }
+ }
+})
+
+test('shop plans follow interior coordinates, stair levels and saved film IDs',()=>{
+ assert.equal(byFilm.mendls.name,'그랜드부다페스트 호텔 파티세리')
+ assert.equal(byFilm.akari.name,'센과 치히로의 행방불명 온천')
+ assert.equal(byFilm.bonbon.name,'찰리와 초콜릿 공장')
+ for(const f of [byFilm.vesper,byFilm.sirocco])assert.equal(shopAt(f.name),undefined)
+ for(const room of ALLEY_INTERIORS){
+  const shop=shopAt(room.name)
+  const position=planLocation(shop,{...point(shopPoint(room,2,-3)),yaw:-room.turn})
+  assert.ok(Math.abs(position.x-2)<1e-6&&Math.abs(position.z+3)<1e-6)
+  assert.equal(position.angle,0)
+  assert.equal(planLocation(shop,point(ROOM_SPOTS[room.id])),null)
+ }
+ const cafe=shopAt('BOOk 2층 사색실')
+ assert.equal(planLocation(cafe,point([cafeX(-42),cafeZ(23),7.2])).floor,1)
+ for(const [id,y,floor] of [['akari',-1.06,0],['akari',4.2,1],['mendls',0,0],['mendls',5.16,1],['mendls',9.96,2]]){
+  const shop=shopAt(byFilm[id].name),location=planLocation(shop,local(id,1,-11.5,y))
+  assert.equal(location.floor,floor)
+  assert.equal(location.x,1)
+  assert.equal(location.z,-11.5)
+  assert.ok(planBounds(shop,floor)[2]<=location.z)
+ }
+})
+test('the worm loops over the dunes with clearance for the body and picks up at each thumper',()=>{
+ assert.ok(wormPoint(0).distanceTo(wormPoint(wormLength))<.0001)
+ for(const [i,[x,z]] of beacons.entries()){
+  const stop=wormPoint(wormStops[i])
+  assert.ok(Math.hypot(stop.x-x,stop.z-z)<4.2)
+ }
+ for(let d=0;d<wormLength;d+=.25){
+  const p=wormPoint(d)
+  assert.ok(Number.isFinite(p.y)&&Math.abs(p.z)<55&&Math.abs(p.x)<45)
+  for(const [x,z,r] of crags)assert.ok(Math.hypot(p.x-x,p.z-z)>r*1.45+3.2)
+  for(const [x,z] of beacons)assert.ok(Math.hypot(p.x-x,p.z-z)>3.3)
+ }
 })
