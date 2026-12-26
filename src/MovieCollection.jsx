@@ -13,7 +13,7 @@ export default function MovieCollection({records,onSelect,selected,children,disa
   {children}
   <p className="help-text">{rows.length}편 · 영화를 골라 감상 기록을 펼쳐보세요.</p>
   {!rows.length?<p className="movie-empty">{records.length?'조건에 맞는 영화가 없습니다.':'첫 영화 기록을 남기면 이곳에 꽂힙니다.'}</p>:<div className={'movie-cabinet movie-cabinet--'+view}>
-   {rows.map((r,i)=><button type="button" key={r.id} className="movie-case" disabled={disabled} aria-label={`${r.title} · ${r.director||'감독 미입력'} · ${movieRatingLabel(r.rating)}`} aria-pressed={selected===r.id} onClick={()=>onSelect(r.id)} style={{'--case-color':['#59665b','#76554d','#53616b','#7c6b4e'][i%4]}}>
+   {rows.map((r,i)=><button type="button" key={r.id} className="movie-case" disabled={disabled} aria-label={`${r.title} · ${r.director||'감독 미입력'} · ${movieRatingLabel(r.rating)}`} aria-pressed={selected===r.id} onClick={()=>onSelect(r.id)} style={{'--case-color':['#262626','#484848','#343434','#525252'][i%4]}}>
     <span className="movie-case-art" aria-hidden="true">{r.poster?<MoviePoster src={r.poster} title={r.title}/>:<span className="movie-case-placeholder">CINÉMA<span>{r.title}</span></span>}</span>
     <span className="movie-case-title">{r.title}</span><small className="movie-case-meta">{r.status} · {movieRatingLabel(r.rating)}</small>
    </button>)}

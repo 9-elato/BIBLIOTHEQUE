@@ -1,9 +1,10 @@
+import {norm,split,visible} from './literaryData.js'
 import {localDateKey} from './activityRecords.js'
 import {ARCHIVE_SECTIONS,readingMetadata} from './libraryArchive.js'
 
 export const statusLabel=status=>({'읽고 싶음':'읽기 전','잠시 중단':'중단','읽기 포기':'중단'}[status]||status)
 export const readingNow=status=>status==='읽는 중'||status==='재독'
-export const noteFields={notes:'감상',quote:'인용문',question:'질문',after:'책을 덮은 뒤의 생각',free:'자유 기록'}
+export const noteFields={notes:'감상',quote:'인용문',before:'읽기 전의 생각',question:'질문',after:'책을 덮은 뒤의 생각',free:'자유 기록'}
 export const drawerNames={quote:'인용문',question:'질문',thought:'생각',source:'자료'}
 const dateOf=s=>typeof s!=='string'?'':s.includes('T')?localDateKey(new Date(s)):s.slice(0,10)
 const byDate=(a,b)=>b.date.localeCompare(a.date)
@@ -32,7 +33,7 @@ export function beginAgain(from,to){
 export function changeReading(values,status,today=localDateKey()){
  const reset=beginAgain(values.status,status)
  return {status,completed:status==='완독'?values.completed||today:'',
-  ...(reset?{notes:'',quote:'',rating:0,progress:'',question:'',after:'',free:'',entries:[]}:{}),
+  ...(reset?{notes:'',quote:'',rating:0,progress:'',before:'',question:'',after:'',free:'',entries:[]}:{}),
   started:reset||!values.started?(readingNow(status)?today:''):values.started}
 }
 export function readingSessionRows(book,entry={}){
@@ -68,7 +69,7 @@ export function saveReadingEntry(entry={},previous,book,patch={},today=localDate
  const end=done?book.completed||today:stopped?(statusLabel(row.status)==='중단'&&row.end||today):''
  const next={...row,start:started,end,status:book.status,reread:row.reread||book.status==='재독'}
  if(!reset&&index>=0)history[index]=next
- else if(book.status!=='읽고 싶음'||book.notes||book.quote||patch.question||patch.free||patch.after||patch.entries?.length)history.push(next)
+ else if(book.status!=='읽고 싶음'||book.notes||book.quote||patch.before||patch.question||patch.free||patch.after||patch.entries?.length)history.push(next)
  const {started:_,...journal}=patch
  const meta=readingMetadata(entry,book)
  const prior=reset?{}:entry.journal
@@ -91,16 +92,17 @@ export function buildArchive(books,archive,query=''){
    for(const k of Object.keys(noteFields))add(['quote','question'].includes(k)?k:'thought',row.reading[k],row,k)
    add('thought',row.notes,row,'history')
   }
-  if(book.status!=='완독')continue
+  const scope=book.status==='완독'?'full':'reading'
   const date=dateOf(entry.revisions?.at(-1)?.at)||book.completed||''
   for(const [key,label] of ARCHIVE_SECTIONS){
    const section=entry.sections?.[key]
    if(!section)continue
    for(const field of ['personal','ai','sources']){
+    if(field!=='personal'&&!visible({scope:section.scope||'full',page:section.page},scope,entry.journal?.progress))continue
     if(section[field])add('source',label+' · '+section[field],null,key,dateOf(section.editedAt||section.aiGeneratedAt)||date)
    }
   }
-  for(const ref of entry.references||[])add('source',[ref.title,ref.url].filter(Boolean).join(' · '),null,'references',date)
+  if(scope==='full')for(const ref of entry.references||[])add('source',[ref.title,ref.url].filter(Boolean).join(' · '),null,'references',date)
  }
  for(const rows of Object.values(drawers))rows.sort((a,b)=>byDate(a,b)||(b.row?.reading.updatedAt||'').localeCompare(a.row?.reading.updatedAt||''))
  return {sessions:sessions.sort(byDate),drawers}
@@ -133,6 +135,21 @@ export function yearSummary(sessions,year){
  // Multiple completions of a single edition in one year occupy one physical spine.
  const tower=[...new Map([...completed].sort(byDate).reverse().map(r=>[r.book.id,r])).values()]
  return {completed,stopped,reread,tower}
+}
+
+// Use only explicit completion dates. Editing notes later must never move a book into another year.
+export function readingAlbum(sessions,year,choice){
+ const finished=sessions.filter(r=>r.status==='완독'&&r.end?.slice(0,4)===year)
+ const editions=new Map()
+ const countries=new Set()
+ for(const row of finished){
+  const id=row.book.id
+  if(!editions.has(id)||editions.get(id).end<row.end)editions.set(id,row)
+  for(const name of split(row.book.country))countries.add(norm(name))
+ }
+ const rows=[...editions.values()].sort((a,b)=>b.end.localeCompare(a.end))
+ return {rows,countries:countries.size,rereads:finished.filter(r=>r.reread||r.round>1).length,
+  featured:rows.find(r=>String(r.book.id)===choice)}
 }
 export function roundNotice(values,entry={}){
  const fields={...entry.journal,...values}

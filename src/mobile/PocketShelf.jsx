@@ -15,7 +15,7 @@ export function currentBook(books,archive){
 
 function Cover({book}){
  return <span className="pocket-cover" style={{backgroundColor:book.color||'#375447'}}>
-  {book.cover?<CoverImage url={book.cover} title=""/>:<span className="cloth-cover" aria-hidden="true"/>}
+  <CoverImage url={book.cover} title={book.title}/>
  </span>
 }
 function Progress({book,entry}){
@@ -75,6 +75,7 @@ export function PocketReading({book,entry,write}){
   <div><Cover book={book}/><Progress book={book} entry={entry}/></div>
   {book.quote&&<blockquote>{book.quote}</blockquote>}
   {book.notes&&<p>{book.notes}</p>}
+  {j?.before&&<><h3>읽기 전의 생각</h3><p>{j.before}</p></>}
   {j?.question&&<><h3>읽으며 떠오른 질문</h3><p>{j.question}</p></>}
   {j?.after&&<><h3>책을 덮은 뒤의 생각</h3><p>{j.after}</p></>}
   {j?.free&&<><h3>자유 기록</h3><p>{j.free}</p></>}

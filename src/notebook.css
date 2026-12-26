@@ -1,18 +1,18 @@
 /* The compact drawer and the spread share one set of fields. */
 .notebook-spread,.notebook-leaf,.movie-facts,.movie-notes {display:contents}
-.notebook-spread>.notebook-switch,.leaf-heading,.history-overview,.app .drawer.panel-folded .drawer-tools .drawer-resize {display:none}
+.notebook-spread>.notebook-switch,.leaf-heading,.app .drawer.panel-folded .drawer-tools .drawer-resize {display:none}
 .app .drawer .drawer-tools .drawer-resize {
  flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;
 }
 .app .drawer .reader-actions {padding-inline:0}
 .app .drawer-backdrop:has(>[data-notebook]) {
- justify-content:center;align-items:center;background:#18161185;backdrop-filter:blur(3px);
+ justify-content:center;align-items:center;background:#19191955;backdrop-filter:blur(3px);
 }
 .app .drawer[data-notebook][data-panel-kind].movable-panel:not(.panel-folded) {
  width:100%;max-width:100%;height:100%;max-height:100%;translate:0 0!important;
  align-self:center;margin:0;padding:8px clamp(12px,2vw,38px) 14px;
- background:var(--cream);border:5px solid var(--ink);border-radius:15px;
- box-shadow:inset 0 0 0 1px #b79865,0 8px 35px #16151466;
+ background:#f3f3f3;border:1px solid var(--rule);border-radius:10px;
+ box-shadow:0 8px 35px #1111;
 }
 .app .drawer[data-notebook] .drawer-tools>.panel-mover {display:none}
 .app .drawer .notebook-title {
@@ -21,9 +21,9 @@
 }
 .app [data-notebook] .notebook-spread {
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;
- background:linear-gradient(90deg,#fffdf6,#fffaf0 45%,#f5eedf 49%,#d8cbb4 49.95%,#bbaa8e 50%,#f2ead9 50.5%,#fffaf0 54%,#fffdf6);
- border:1px solid #d9cdb7;border-radius:10px;
- box-shadow:0 2px 0 #f9f1de,0 3px 0 #c4b699,0 5px 0 #fffaf1,0 6px 0 #d9cdb7;
+ background:linear-gradient(90deg,#fff,#fff 46%,#f8f8f8 49.5%,#ddd 50%,#f9f9f9 50.5%,#fff 54%);
+ border:1px solid var(--rule);border-radius:10px;
+ box-shadow:0 2px 0 #fff,0 3px 0 #ddd,0 6px 12px #0000000a;
  margin-bottom:8px;
 }
 .app [data-notebook] .notebook-leaf {
@@ -35,16 +35,12 @@
  font:600 calc(16px * var(--font-scale))/1.55 var(--ui-heading);letter-spacing:.05em;
  border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:14px;
 }
-.app [data-notebook] .leaf-heading span+span {font:italic 16px Georgia,serif;color:#817052}
-.app [data-notebook] .history-overview {display:block}
-.app [data-notebook] .history-overview ol {padding-left:20px;border-left:1px solid var(--rule);list-style:circle}
-.app [data-notebook] .history-overview li {margin-bottom:18px}
-.app [data-notebook] .history-overview li p {white-space:pre-wrap}
+.app [data-notebook] .leaf-heading span+span {font:italic 16px Georgia,serif;color:var(--ui-muted)}
 .app .drawer[data-notebook] form :is(.movie-facts,.movie-notes) {display:grid;min-width:0;gap:14px}
 .app .drawer[data-notebook] .book-editor-layout .draft-status {grid-column:1/-1}
 .app .drawer[data-notebook] :is(.reading-record,.editor-writing,.movie-editor,.bw-pages) textarea {
- background:repeating-linear-gradient(transparent 0 calc(2em - 1px),#99836230 calc(2em - 1px) 2em) content-box;
- color:var(--ink);line-height:2;border-color:#ddcfb9;border-radius:4px;
+ background:repeating-linear-gradient(transparent 0 calc(2em - 1px),#00000017 calc(2em - 1px) 2em) content-box;
+ color:var(--ink);line-height:2;border-color:var(--rule);border-radius:4px;
  padding:8px 10px;box-shadow:none;background-attachment:local;
 }
 .app .drawer[data-notebook] .reading-record textarea[aria-label=감상] {min-height:clamp(11rem,31vh,27rem)}
@@ -62,11 +58,11 @@
  }
  .app [data-notebook] .book-editor-layout :is(.book-editor-info,.editor-writing){
   padding:20px clamp(16px,2.8vw,60px);border:1px solid var(--rule);
-  background:linear-gradient(90deg,#fffdf6 85%,#fbf4e7 97%,#dfd3bd);
-  border-radius:10px 0 0 10px;box-shadow:0 3px 0 #f7efdd,0 4px 0 #d4c7af;
+  background:linear-gradient(90deg,#fff 85%,#fafafa 97%,#e5e5e5);
+  border-radius:10px 0 0 10px;box-shadow:0 3px 0 #fff,0 4px 0 #ddd;
  }
  .app [data-notebook] .book-editor-layout .editor-writing {
-  border-radius:0 10px 10px 0;background:linear-gradient(90deg,#eadeca,#fffdf6 8%);
+  border-radius:0 10px 10px 0;background:linear-gradient(90deg,#eee,#fff 8%);
  }
  .app [data-notebook] .book-editor-layout>.editor-buttons {justify-content:flex-end}
  .app .drawer[data-notebook] .reader-actions {padding:0 12px 0 0;justify-content:center;background:none;flex:1 1 auto}
@@ -90,7 +86,7 @@
  .app .drawer[data-notebook] .drawer-tools .reader-actions {order:1;width:100%;padding:2px 0}
  .app .drawer[data-notebook] .notebook-spread {
   grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
-  background:linear-gradient(90deg,#e6dac4,#fffcf3 3%);border-radius:4px 10px 10px 4px;
+  background:linear-gradient(90deg,#e6e6e6,#fff 3%);border-radius:4px 10px 10px 4px;
  }
  .app .drawer[data-notebook] .notebook-switch {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:5px;gap:4px}
  .app .drawer[data-notebook] .notebook-switch button {margin:0;padding:6px 2px;font-size:calc(13px * var(--font-scale));min-width:0}
@@ -116,8 +112,7 @@
 
 /* Book artwork has no imitation binding. Generated text-only covers keep their colour. */
 .app .drawer .book-preview-pair {gap:clamp(12px,4vw,34px);margin:16px 0}
-.app .drawer .book-preview-pair :is(.detail-book,.book-preview-spine):has(img),
-.app .drawer .shelf-spine:has(img) {
+.app .drawer .book-preview-pair :is(.detail-book,.book-preview-spine):has(img) {
  background:none!important;border:0;box-shadow:none;padding:0;border-radius:0;
 }
 .app .drawer .book-preview-pair :is(.detail-book,.book-preview-spine):has(img) {
@@ -130,7 +125,6 @@
  padding:0;border:0;border-radius:0;box-shadow:none;
 }
 .app .drawer .book-preview-pair .book-preview-spine img {max-height:clamp(158px,28vh,280px)}
-.app .drawer .shelf-spine img {display:block;object-fit:contain;object-position:center bottom;border-radius:0}
 .app .drawer .book-tools {margin:14px 0 6px}
 .app .drawer .book-tools :is(button,a.button),.app .drawer .book-favorite {
  display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -139,7 +133,7 @@
 .app .drawer .book-tools a.button,.app .drawer button.book-favorite:not([aria-pressed=true]),
 .app .drawer .reader-actions .shelf-return,.app .drawer .book-editor-layout .shelf-return {
  background:transparent;border-color:transparent;box-shadow:none;
- text-decoration:underline;text-decoration-color:#b8a887;text-underline-offset:5px;
+ text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:5px;
 }
 .app .drawer .book-favorite {width:100%;font-size:calc(13px * var(--font-scale))}
 .app .drawer .reader-actions .accent {font-weight:600}

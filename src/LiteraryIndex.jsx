@@ -1,10 +1,8 @@
 import React,{useState} from 'react'
-import land from 'world-atlas/land-110m.json'
-import {feature} from 'topojson-client'
-import {fields,idFor,split,located,visible} from './literaryData.js'
-const outlines=feature(land,land.objects.land).features.flatMap(f=>f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).map(poly=>poly.map(ring=>'M'+ring.map(([x,y])=>[(x+180)*2,(90-y)*2].map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')).join('')
+import {fields,idFor,split} from './literaryData.js'
+const LiteraryMap=React.lazy(()=>import('./LiteraryMap.jsx'))
 const facets={author:'작가',movement:'문학 사조',influence:'비평적 연관성',era:'문학사적 시대',country:'국가',language:'원어',region:'문학권',genre:'장르',topics:'주제어',series:'작품군 · 분권과 시리즈'}
-const profile={birthYear:'출생 연도',birthplace:'출생지',nationality:'국적',active:'활동 시기',authorStyle:'문학적 특징',works:'주요 작품',awards:'수상 이력',movement:'관련 사조'}
+const profile={birthYear:'출생 연도',birthplace:'출생지',activityPlace:'활동지',nationality:'국적',active:'활동 시기',authorStyle:'문학적 특징',works:'주요 작품',awards:'수상 이력',movement:'관련 사조'}
 const school={definition:'정의',background:'등장 배경',start:'시작 연도',history:'역사적 전개',features:'주요 특징',authors:'대표 작가',works:'대표 작품',contrast:'관련 사조와 차이'}
 const tokens=(b,k)=>k==='author'?[b.author].filter(Boolean):split(b[k]||(k==='genre'?b.category:''))
 const keypress=fn=>({role:'button',tabIndex:0,onClick:fn,onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}})
@@ -20,7 +18,7 @@ function Explorer({books:input,archive,onArchive,owner,onSelect}){
   if(b.status!=='완독')return {...row,topics:'',motifs:'',storyTime:''}
   return row
  })
- const [tab,setTab]=useState('분류'),[facet,setFacet]=useState('author'),[choice,choose]=useState(''),[marker,mark]=useState(''),[full,reveal]=useState(false),[star,focus]=useState('')
+ const [tab,setTab]=useState('분류'),[facet,setFacet]=useState('author'),[choice,choose]=useState(''),[star,focus]=useState('')
  const groups=new Map()
  for(const b of books)for(const name of new Set(tokens(b,facet))){
   const volume=facet==='series'&&archive.books[b.id]?.volume
@@ -50,8 +48,6 @@ function Explorer({books:input,archive,onArchive,owner,onSelect}){
   const year=v=>Number(String(v).match(/\d{1,4}/)?.[0]||Infinity)
   times.sort((a,b)=>year(a.value)-year(b.value))
  }
- const places=tab==='세계 지도'?books.flatMap(b=>(archive.books[b.id]?.places||[]).filter(p=>b.status==='완독'&&visible(p,full?'full':'none')).map(p=>({...p,book:b}))):[]
- const selected=places.find(p=>p.id===marker)
  return <><nav className="lit-tabs">{['분류','연대표','세계 지도','문학의 우주'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</nav>
  {tab==='분류'&&<><div className="literary-meta"><label>탐색 기준<select value={facet} onChange={e=>{setFacet(e.target.value);choose('')}}>{Object.entries(facets).map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label><label>항목<select value={group?.id||''} onChange={e=>choose(e.target.value)}>{[...groups.values()].map(g=><option key={g.id} value={g.id}>{g.name} · {g.rows.length}권</option>)}</select></label></div>
  {!group?<p>작품에 이 분류를 채우면 여기에 연결됩니다.</p>:<><h3>{group.name} · {rows.length}권</h3>
@@ -61,10 +57,7 @@ function Explorer({books:input,archive,onArchive,owner,onSelect}){
  <h4>작품 나란히 보기</h4>{rows.map(b=><article key={b.id}>{work(b)}<p>{[b.firstYear,b.era,b.genre].filter(Boolean).join(' · ')}</p>{['topics','motifs','style'].map(k=>b[k]&&<p key={k}>{fields[k]} · {b[k]}</p>)}</article>)}</>}</>}
  {tab==='연대표'&&<>{owner&&<form onSubmit={e=>{e.preventDefault();const id=crypto.randomUUID();if(onArchive(a=>({...a,chronicle:{...a.chronicle,[id]:{id,...Object.fromEntries(new FormData(e.target))}}})))e.target.reset()}}><div className="literary-meta"><label>연도<input name="value" required type="number"/></label><label>역사적 사건<input name="label" required/></label></div><button>사건 추가</button></form>}
  {times.map(t=><div className="lit-event" key={t.id}><b>{t.value}</b>　{t.open?<button onClick={t.open}>{t.label}</button>:<>{t.label} {owner&&<button onClick={()=>onArchive(a=>({...a,chronicle:Object.fromEntries(Object.entries(a.chronicle).filter(([k])=>k!==t.id))}))}>삭제</button>}</>}</div>)}{!times.length&&<p>최초 출간 연도나 판본 연도를 기록해 보세요.</p>}</>}
- {tab==='세계 지도'&&<><label><input type="checkbox" checked={full} onChange={e=>reveal(e.target.checked)}/>독립 도서의 완독 후 장소도 표시</label><p>● 작품 배경　◆ 작가 출생지　■ 국적 · 점선은 확인 전 좌표입니다. 지도를 좌우로 넘겨보세요.</p>
- <div className="lit-scroll"><svg viewBox="0 0 720 360" style={{background:'#dbe5df'}}><path d={outlines} fill="#fff4dc" stroke="#a58d69" strokeWidth=".5" fillRule="evenodd"/>{places.filter(p=>located({...p,verified:true})).map(p=><g key={p.id} {...keypress(()=>mark(p.id))} aria-label={p.name} transform={'translate('+((180 + +p.lon)*2)+' '+((90-p.lat)*2)+')'}><circle r="12" fill="transparent"/>{!located(p)&&<circle r="9" stroke="#75512a" fill="none" strokeDasharray="3 2"/>}{p.type==='배경'?<circle r="5" fill="#9a4229"/>:<rect x="-5" y="-5" width="10" height="10" fill={p.type==='작가 출생지'?'#455f47':'#504066'} transform={p.type==='작가 출생지'?'rotate(45)':''}/>}</g>)}</svg></div>
- <small>Natural Earth · World Atlas</small>{selected&&<article><h4>{selected.name}</h4>{places.filter(p=>p.name===selected.name).map(p=><div key={p.id}>{work(p.book)}<p>{p.type} · {p.role} {p.people}</p></div>)}</article>}
- <div className="lit-tabs">{places.map(p=><button key={p.id} onClick={()=>mark(p.id)}>{p.name} · {located(p)?p.type:located({...p,verified:true})?'좌표 초안':'목록만'}</button>)}</div>{!places.length&&<p>문학 분석에서 장소를 추가하고 좌표를 확인하면 지도에 표시됩니다.</p>}</>}
+ {tab==='세계 지도'&&<React.Suspense fallback={<p>지도를 펴는 중…</p>}><LiteraryMap {...{books,archive,owner,onSelect}}/></React.Suspense>}
  {tab==='문학의 우주'&&<Universe {...{books,star,focus,work,archive,owner,write}}/>}</>
 }
 function Universe({books,star,focus,work,archive,owner,write}){
@@ -83,11 +76,11 @@ function Universe({books,star,focus,work,archive,owner,write}){
   const shared=tags(n.b).filter(t=>tags(active.b).includes(t))
   if(shared.length){const id=JSON.stringify([n.b.id,active.b.id].sort());proposals.push({n,id,shared,state:archive.connections?.[id]})}
  }
- return <><p>같은 저자는 금색 실선으로 잇고, 선택한 별과 주제가 겹치는 작품은 점선으로 제안합니다. 완독한 별은 더 밝습니다.</p>
- <div className="lit-scroll"><svg viewBox={'0 0 720 '+Math.max(y,160)} style={{background:'#202c36'}}>{bands.map(({name,y,h},i)=><g key={name}><rect y={y} width="720" height={h} fill={i%2?'#293c43':'#222e3b'}/><text x="16" y={y+23} fill="#d9c094">{name}</text></g>)}
- {lines.map(([a,b])=><line key={b.b.id} x1={a.x} x2={b.x} y1={a.y} y2={b.y} stroke="#d4af71"/>)}
- {proposals.map(({n,id,state})=>state!=='거절'&&<line key={id} x1={active.x} y1={active.y} x2={n.x} y2={n.y} stroke="#aad7cb" strokeWidth="2" strokeDasharray={state==='확인'?'':'5 4'}/>)}
- {nodes.map(n=>{const {b,x,y}=n,hue=[...split(b.movement)[0]||''].reduce((v,c)=>(v*31+c.charCodeAt(0))%360,0);return <g key={b.id} {...keypress(()=>focus(b.id))} aria-label={b.title}><circle cx={x} cy={y} r="22" fill="transparent" stroke={n===active?'#ffe4af':'none'}/><text x={x} y={y+9} textAnchor="middle" fontSize="28" fill={b.movement?'hsl('+hue+',75%,78%)':'#ffedbc'} opacity={b.status==='완독'?1:.48}>✦</text><text x={x} y={y+40} textAnchor="middle" fill="#ffefd2" fontSize="13">{b.title.slice(0,12)}</text></g>})}</svg></div>
+ return <><p>가는 선은 같은 작가, 굵은 선은 직접 연결한 작품이에요. 점선은 주제가 비슷한 작품을 알려 줍니다. 완독한 별은 더 밝게 보입니다.</p>
+ <div className="lit-scroll"><svg viewBox={'0 0 720 '+Math.max(y,160)} style={{background:'#191919'}}>{bands.map(({name,y,h},i)=><g key={name}><rect y={y} width="720" height={h} fill={i%2?'#262626':'#1c1c1c'}/><text x="16" y={y+23} fill="#ddd">{name}</text></g>)}
+ {lines.map(([a,b])=><line key={b.b.id} x1={a.x} x2={b.x} y1={a.y} y2={b.y} stroke="#888"/>)}
+ {proposals.map(({n,id,state})=>state!=='거절'&&<line key={id} x1={active.x} y1={active.y} x2={n.x} y2={n.y} stroke="#eee" strokeWidth="2" strokeDasharray={state==='확인'?'':'5 4'}/>)}
+ {nodes.map(n=>{const {b,x,y}=n;return <g key={b.id} {...keypress(()=>focus(b.id))} aria-label={b.title}><circle cx={x} cy={y} r="22" fill="transparent" stroke={n===active?'#fff':'none'}/><text x={x} y={y+9} textAnchor="middle" fontSize="28" fill="#fff" opacity={b.status==='완독'?1:.48}>✦</text><text x={x} y={y+40} textAnchor="middle" fill="#eee" fontSize="13">{b.title.slice(0,12)}</text></g>})}</svg></div>
  {active&&<article>{work(active.b)}<p>{active.b.author} · {active.b.movement||'사조 미분류'}</p>{proposals.map(({n,id,shared,state})=><div key={id} className="lit-work">{work(n.b)} {shared.join(', ')} · {state||'연결 제안'} {owner&&['확인','거절'].map(v=><button key={v} onClick={()=>write('connections',id,v)}>{v}</button>)}</div>)}</article>}</>
 }
 const normAuthor=b=>idFor('author',b.author)

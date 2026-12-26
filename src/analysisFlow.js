@@ -4,13 +4,15 @@ import {applyAnalysisDraft} from './bookAnalysis.js'
 export function hasAnalysis(entry={}){
  return Boolean(entry.generations?.length||Object.values(entry.sections||{}).some(section=>section.ai?.trim()))
 }
-export function analysisPayload(book,entry,regenerate=false){
- if(book.status!=='완독'||!book.title?.trim()||!book.author?.trim()||(!regenerate&&hasAnalysis(entry)))return null
- return {title:book.title,author:book.author,status:'완독',spoilers:'full',
-  feature:regenerate?'regenerate':'analysis',sections:ARCHIVE_SECTIONS.map(([k])=>k)}
+export function analysisPayload(book,entry,regenerate=false,spoilers=book.status==='완독'?'full':'none',page){
+ if(!book.title?.trim()||!book.author?.trim()||(!regenerate&&hasAnalysis(entry)))return null
+ if(!['none','reading','full'].includes(spoilers))return null
+ if(spoilers==='reading'&&(!Number.isSafeInteger(+page)||+page<=0||book.pages>0&&+page>book.pages))return null
+ return {title:book.title,author:book.author,status:book.status,spoilers,...(spoilers==='reading'?{page:+page}:{}),
+  feature:regenerate?'regenerate':'analysis',sections:ARCHIVE_SECTIONS.map(([k])=>k).filter(k=>spoilers!=='none'||k!=='events')}
 }
 export function automaticPayload(previous,book,entry){
- if(previous?.status==='완독'||entry?.attemptedAnalysis)return null
+ if(book.status!=='완독'||previous?.status==='완독'||entry?.attemptedAnalysis)return null
  return analysisPayload(book,entry)
 }
 export function generatedEntry(entry,result,regenerate=false){
@@ -21,9 +23,9 @@ export function generatedEntry(entry,result,regenerate=false){
   const old=sections[row.key]
   if(old?.aiOriginal===old?.ai&&old?.ai&&!old.editedAt&&!old.aiReviewed)sections[row.key]={...old,ai:''}
  }
- const generated={...result,scope:'full'}
+ const generated={...result,scope:result.scope||'full'}
  const next=applyAnalysisDraft({...entry,sections},generated,rows.map(row=>row.key))
- const version={id:crypto.randomUUID(),at:result.generatedAt,sections:rows}
+ const version={id:crypto.randomUUID(),at:result.generatedAt,sections:rows,scope:generated.scope,page:generated.page}
  return {...next,generations:[...(entry.generations||[]),version]}
 }
 export function analysisEdits(previous,next){

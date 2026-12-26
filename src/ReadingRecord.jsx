@@ -8,17 +8,10 @@ import {editFields,positionInBook,readingChanges,readingFields} from './recordWo
 import {roundNotice,beginAgain,changeReading,currentSession,statusLabel} from './readingArchive.js'
 import useEditorDraft from './useEditorDraft.js'
 
-const labels={entries:'날짜별 기록',progress:'읽은 쪽',status:'독서 상태',rating:'별점',started:'독서 시작일',completed:'완독일',notes:'감상',quote:'인용문',question:'읽으며 떠오른 질문',after:'책을 덮은 뒤의 생각',free:'자유 기록'}
+const labels={entries:'날짜별 기록',progress:'읽은 쪽',status:'독서 상태',rating:'별점',started:'독서 시작일',completed:'완독일',notes:'감상',quote:'인용문',before:'읽기 전의 생각',question:'읽으며 떠오른 질문',after:'책을 덮은 뒤의 생각',free:'자유 기록'}
 const empty=()=>({base:{},edits:{}})
 export default function ReadingRecord({book,entry,editable,onSave,expanded,focus}){
  const reflections=React.useRef(null)
- React.useLayoutEffect(()=>{
-  if(expanded||(!focus?.noteId&&['question','after','free'].includes(focus?.field)))reflections.current.open=true
-  if(focus?.field&&!focus.noteId){
-   const id=requestAnimationFrame(()=>reflections.current?.closest('form')?.querySelector('[data-note="'+focus.field+'"]')?.scrollIntoView({block:'center'}))
-   return ()=>cancelAnimationFrame(id)
-  }
- },[expanded,focus])
  const draft=useEditorDraft('reading:'+book.id,empty)
  const [notice,setNotice]=useState(''),[error,setError]=useState('')
  const [composing,setComposing]=useState(false)
@@ -27,6 +20,13 @@ export default function ReadingRecord({book,entry,editable,onSave,expanded,focus
  const {base,edits}=draft.value
  const {updates,conflicts}=readingChanges(current,base,edits)
  const values={...current,...updates},position=positionInBook(values.progress,book.pages)
+ React.useLayoutEffect(()=>{
+  if(expanded||values.status==='읽고 싶음'||(!focus?.noteId&&['before','question','after','free'].includes(focus?.field)))reflections.current.open=true
+  if(focus?.field&&!focus.noteId){
+   const id=requestAnimationFrame(()=>reflections.current?.closest('form')?.querySelector('[data-note="'+focus.field+'"]')?.scrollIntoView({block:'center'}))
+   return ()=>cancelAnimationFrame(id)
+  }
+ },[expanded,focus,values.status])
  const changed=Object.keys(updates).length>0
  const pageError=position.error&&Object.hasOwn(updates,'progress')?position.error:''
  const dateError=values.completed&&values.started>values.completed?'완독일이 시작일보다 빠릅니다.':''
@@ -94,11 +94,11 @@ export default function ReadingRecord({book,entry,editable,onSave,expanded,focus
   if(!e.nativeEvent.isComposing&&!composing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();e.currentTarget.requestSubmit()}
  }}>
   <div className="record-content">
-  <NotebookSpread initialPage={focus?.noteId||['quote','question','after','free'].includes(focus?.field)?1:0} labels={['오늘의 감상','문장과 여운']}>
+  <NotebookSpread initialPage={focus?.noteId||['quote','before','question','after','free'].includes(focus?.field)?1:0} labels={['오늘의 감상','문장과 여운']}>
   <fieldset disabled={!editable}>
    <div className="reading-record-line">
     <label>독서 상태<select aria-label="독서 상태" value={values.status==='읽고 싶음'?values.status:statusLabel(values.status)} onChange={e=>changeStatus(e.target.value)}>{STATUSES.map(s=><option key={s} value={s}>{statusLabel(s)}</option>)}</select></label>
-    <label>읽은 쪽<input inputMode="numeric" aria-invalid={!!pageError} aria-describedby={pageError?warningId:undefined} value={values.progress} placeholder={book.pages?'총 '+book.pages+'쪽':'쪽수 또는 장'} onChange={e=>change({progress:e.target.value})}/></label>
+    <label>읽은 쪽<input data-note="progress" inputMode="numeric" aria-invalid={!!pageError} aria-describedby={pageError?warningId:undefined} value={values.progress} placeholder={book.pages?'총 '+book.pages+'쪽':'쪽수 또는 장'} onChange={e=>change({progress:e.target.value})}/></label>
     <label>별점<select value={values.rating} onChange={e=>change({rating:+e.target.value})}><option value={0}>미평가</option>{STAR_RATINGS.map(n=><option key={n} value={n}>★ {n.toFixed(1)}</option>)}</select></label>
    </div>
    {pageError&&<p id={warningId} className="record-warning" role="alert">{pageError}</p>}
@@ -113,8 +113,9 @@ export default function ReadingRecord({book,entry,editable,onSave,expanded,focus
   </fieldset>
   <fieldset disabled={!editable}>
    {area('quote',2,'다시 읽고 싶은 구절')}
-   <details ref={reflections}><summary>질문과 여운{values.question||values.after||values.free?' · 기록 있음':''}</summary>
-    {area('question',2,'다음에 다시 생각할 것')}{area('after',3,'마지막 장을 덮고 남은 것')}{area('free',3,'기억해 두고 싶은 것')}
+   <details ref={reflections}><summary>읽기 전과 후 · 질문과 여운{values.before||values.question||values.after||values.free?' · 기록 있음':''}</summary>
+    {area('before',2,'이 책을 펼치며 기대하는 것')}{area('after',3,'마지막 장을 덮고 남은 것')}
+    {area('question',2,'다음에 다시 생각할 것')}{area('free',3,'기억해 두고 싶은 것')}
    </details>
    <DatedNotes items={values.entries} change={entries=>change({entries})} focus={focus?.noteId}/>
   </fieldset>

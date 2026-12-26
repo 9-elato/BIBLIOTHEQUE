@@ -1,0 +1,126 @@
+/* The spine is the binding itself. The flat cover and spine previews remain unframed. */
+#root .app .drawer .shelf-bay {
+ background:linear-gradient(115deg,#f8f8f8,#f0f0f0);border:1px solid var(--rule);
+ box-shadow:none;color:var(--ink);border-radius:8px;
+}
+#root .app .drawer .shelf-bay>h3 {
+ text-align:left;padding:6px 3px 10px;margin:0;border:0;color:var(--ink);
+ font:700 var(--control-type)/1.5 var(--ui-heading);
+}
+#root .app .drawer .shelf-row {
+ position:relative;border:0;padding:14px 6px 0;margin-bottom:19px;
+ background:linear-gradient(transparent 85%,#00000009);box-shadow:none;
+}
+.shelf-row::after {
+ content:"";position:absolute;inset:100% 0 auto;height:9px;
+ background:linear-gradient(white,#f6f6f6 70%,#e4e4e4);border-radius:1px;
+ box-shadow:0 3px 5px #0002;pointer-events:none;
+}
+.shelf-carousel[data-arranging=false] .shelf-row.empty-row {display:none}
+#root .app .drawer .shelf-row .empty-slot {color:var(--ui-muted);background:#fff;border-color:#888}
+#root .app .drawer .shelf-spine.is-selected {outline:2px solid var(--ink);outline-offset:2px}
+#root .app .drawer .shelf-carousel {scrollbar-color:#aaa transparent}
+#root .app .drawer .shelf-table-books {background:var(--soft);flex-wrap:wrap}
+#root .app .drawer .shelf-organizer {background:var(--soft);border-color:var(--rule)}
+#root .app .drawer .spine-tooltip {background:var(--sheet);color:var(--ink);border-color:var(--rule)}
+.shelf-ribbon,.shelf-index {position:absolute;pointer-events:none;background:#222;box-shadow:0 0 1px #fff}
+.shelf-ribbon {
+ top:-5px;right:1px;width:5px;height:36%;clip-path:polygon(0 0,100% 0,100% 100%,50% 90%,0 100%);
+ border-inline:1px solid #aaa;background:linear-gradient(90deg,#999,#ccc 30%,#bbb 55%,#777)
+}
+.shelf-index {left:0;bottom:10%;width:4px;height:10%;border:1px solid #777;border-left:0;border-radius:0 1px 1px 0}
+.shelf-index.is-note {bottom:23%;background:#fff}
+#root .app .drawer .shelf-slot:nth-child(even) {--cloth:#cdcdcd}
+#root .app .drawer .shelf-slot:nth-child(3n) {--cloth:#e2e2e2}
+#root .app .drawer .shelf-spine:is(:has(.shelf-ribbon),.is-selected,:hover,:focus-visible) {--cloth:#222;--type:white}
+#root .app .drawer .shelf-spine:has(.shelf-ribbon) .bound-type {inset-inline:0 5px}
+.shelf-carousel[data-arranging=false] .shelf-row {display:flex;align-items:end;gap:0}
+.shelf-carousel[data-arranging=false] .shelf-slot {flex:0 1 var(--slot-width,0px);min-width:0}
+#root .app .drawer .shelf-spine {
+ display:block;flex:none;width:min(100%,var(--book-width));min-width:0;max-width:none;
+ height:var(--book-height);min-height:0;padding:0;margin:0;border:none;border-radius:3px 3px 2px 2px;
+ background:none;box-shadow:2px -1px 4px #0002,0 2px 3px #0002;isolation:isolate;
+}
+#root .app .drawer .shelf-spine::before {
+ content:"";position:absolute;bottom:calc(100% - 2px);left:1px;right:0;height:5px;
+ background:repeating-linear-gradient(0deg,#ccc 0 1px,#fff 1px 2px);
+ transform:skew(-27deg);transform-origin:bottom;border:1px solid #aaa;border-bottom:0;border-radius:3px 3px 0 0;
+}
+#root .app .drawer .shelf-spine:is(:hover,:focus-visible,.is-selected) {
+ transform:translate(1px,-6px) scale(1.035);z-index:3;box-shadow:3px 5px 7px #0003;
+}
+#root .app .drawer .shelf-slot:nth-child(-n+2) .spine-tooltip {left:0;transform:none}
+#root .app .drawer .shelf-slot:nth-child(n+5) .spine-tooltip {left:auto;right:0;transform:none}
+#root .app .drawer .spine-tooltip {bottom:calc(100% + 7px);font-size:12px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.bound-spine {
+ position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:inherit;
+ color:var(--type,#191919);background:var(--cloth,#f6f6f6);pointer-events:none;
+}
+.bound-spine.has-art {background:transparent}
+#root .app .drawer .bound-spine img {
+ display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;
+ border:none;border-radius:0;box-shadow:none;object-fit:contain;object-position:center
+}
+.bound-spine::after {
+ content:"";position:absolute;inset:0;border-radius:inherit;
+ background:linear-gradient(var(--direction,90deg),#0003,transparent 10%,#ffffff21 25%,transparent 52%,#0001 87%,#0003);
+ box-shadow:inset 0 1px 1px #fff6,inset 0 -1px 2px #0002;
+}
+.bound-type {
+ position:absolute;inset:8px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ padding:5px 0;gap:4px;
+}
+.bound-spine.has-art .bound-type {opacity:0}
+.shelf-spine .bound-spine {container-type:size}
+@container (width < 46px){
+ #root .app .drawer .shelf-spine .bound-type .spine-author {display:none}
+}
+#root .app .drawer .bound-type .spine-title {
+ flex:1;min-height:0;max-height:none;font:600 13px/1.2 var(--ui-heading,serif);letter-spacing:.06em;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;writing-mode:vertical-rl;color:inherit;
+}
+#root .app .drawer .shelf-spine .spine-title {
+ font-size:clamp(10px,calc((100cqh - 58px) / var(--title-count)),13px);
+}
+#root .app .drawer .bound-type .spine-author {
+ flex:none;font-size:10px;color:inherit;line-height:1.2;margin:0;
+ white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+.app .stack-columns {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));align-items:end;gap:24px 10px;margin:24px auto;
+}
+.app .stack-columns>div {
+ display:flex;flex-direction:column;align-items:center;justify-self:center;width:min(100%,310px);padding:0 6px;
+ border-bottom:7px double #aaa;filter:drop-shadow(2px 6px 5px #0002)
+}
+#root .app .drawer .stack-columns button {
+ --direction:180deg;position:relative;display:block;flex:none;width:min(var(--length),94%);height:var(--thickness);
+ min-height:0;color:#222;background:transparent;padding:0;margin:0;border:none;border-radius:5px 3px 3px 5px;
+ box-shadow:1px 1px 3px #0004;transition:transform .2s;
+}
+#root .app .drawer .stack-columns button:nth-child(even) {left:2%;--cloth:#ddd}
+#root .app .drawer .stack-columns button::before {
+ content:"";position:absolute;inset:2px -5px 2px auto;width:6px;transform:skewY(-23deg);
+ background:repeating-linear-gradient(#ccc 0 1px,#fff 1px 3px);border-block:1px solid #aaa
+}
+#root .app .drawer .stack-columns button:is(:hover,:focus-visible) {transform:translateX(-5px);z-index:2}
+.stack-columns .bound-spine {container-type:size}
+#root .app .drawer .stack-columns .bound-spine img {
+ position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(-90deg);
+}
+#root .app .drawer .stack-columns .bound-type {
+ inset:3px 9px;flex-direction:row;border:0;padding:0 9px;gap:8px;
+}
+#root .app .drawer .stack-columns .bound-type .spine-title {text-align:left;writing-mode:horizontal-tb;min-width:0;letter-spacing:0}
+#root .app .drawer .stack-columns .bound-type small {flex:none;color:inherit;font-size:11px;white-space:nowrap}
+#root .app .drawer .stack-columns button:is(:hover,:focus-visible) .has-art .bound-type {
+ opacity:1;inset:0;background:#181818eb;color:#fff;padding:0 10px
+}
+@media(max-width:540px){
+ #root .app .drawer .shelf-spine {height:calc(var(--book-height) * .89)}
+ #root .app .drawer .stack-columns .bound-type .spine-title {font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #root .app .drawer .stack-columns button {transition:none}
+}

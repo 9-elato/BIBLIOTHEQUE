@@ -6,7 +6,7 @@ export default function BookAnalysisAssistant({book,entry,disabled,onApply,revie
  const inputRef=React.useRef(null)
  const [raw,setRaw]=useState(''),[error,setError]=useState(''),[result,setResult]=useState(null),[selected,setSelected]=useState([]),[notice,setNotice]=useState('')
  useEffect(()=>{setRaw('');setResult(null);setSelected([]);setError('');setNotice('')},[book.id,book.title,book.author])
- const eligible=emptyAnalysisSections(entry,spoilers),prompt=freeAnalysisPrompt(book,eligible,spoilers,page,entry),ready=spoilers!=='reading'||Number(page)>0
+ const eligible=emptyAnalysisSections(entry,spoilers),prompt=freeAnalysisPrompt(book,eligible,spoilers,page,entry),ready=spoilers!=='reading'||Number.isSafeInteger(+page)&&Number(page)>0&&!(book.pages>0&&+page>book.pages)
  function preview(input=raw,auto=false){
   setNotice('')
   try{
@@ -20,7 +20,7 @@ export default function BookAnalysisAssistant({book,entry,disabled,onApply,revie
   }catch(e){setResult(null);setError(e.message)}
  }
  return <section className="analysis-assistant" aria-label="문학 분석 도우미">
- <div className="analysis-buttons">{!ready?<><p>위에서 읽은 쪽수를 입력하세요.</p><button type="button" disabled>문학 분석 시작 ↗</button></>:<a className="button accent" aria-label="문학 분석 시작" href={'https://chatgpt.com/?q='+encodeURIComponent(prompt)} target="_blank" rel="noopener noreferrer">문학 분석 시작 ↗</a>}
+ <div className="analysis-buttons">{!ready?<><p>책의 범위 안에서 읽은 쪽수를 입력해 주세요.</p><button type="button" disabled>문학 분석 시작 ↗</button></>:<a className="button accent" aria-label="문학 분석 시작" href={'https://chatgpt.com/?q='+encodeURIComponent(prompt)} target="_blank" rel="noopener noreferrer">문학 분석 시작 ↗</a>}
  <button type="button" disabled={disabled||!ready} onClick={async()=>{try{const input=await navigator.clipboard.readText();preview(input,true)}catch{setError('클립보드를 열 수 없습니다. 아래 칸에 답변을 붙여넣으세요.');inputRef.current?.focus()}}}>복사한 답변으로 빈칸 채우기</button></div>
  {message&&<p role="status">{message}</p>}
  {review?<><p className="help-text">{notice||'내용을 확인한 뒤 저장하세요.'}</p>{review}</>:!message&&<p className="help-text">새 창에서 답변을 복사해 오세요. 비어 있는 항목만 채웁니다.</p>}

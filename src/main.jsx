@@ -131,6 +131,9 @@ import './inkPaper.css'
 import './notebook.css'
 import './mobile/pocket.css'
 import './controls.css'
+import '@fontsource/nanum-myeongjo/korean-400.css'
+import '@fontsource/nanum-myeongjo/korean-700.css'
+import './journal.css'
 import NotebookSpread from './NotebookSpread.jsx'
 import BookEditor from './BookEditor.jsx'
 import SoundCaption from './SoundCaption.jsx'
@@ -196,9 +199,9 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
    const values=readingFields(previous,entry)
    const {updates,conflicts}=readingChanges(values,base,edits)
    if(conflicts.length)return a
-   const {progress,question,after,free,started,entries,...fields}={...values,...updates}
+   const {progress,before,question,after,free,started,entries,...fields}={...values,...updates}
    const next={...previous,...fields}
-   const saved=saveReadingEntry(entry,previous,next,{progress,question,after,free,started,entries,updatedAt:new Date().toISOString()})
+   const saved=saveReadingEntry(entry,previous,next,{progress,before,question,after,free,started,entries,updatedAt:new Date().toISOString()})
    written=true;completion=[previous,next,saved]
    return saveVolume(a,book.id,saved,entry.volume)
   })
@@ -354,13 +357,13 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  </div>
  {pocket&&!onExplore&&<div hidden={Boolean(current)||adding}>{quickShelf}</div>}
  {panel==='books'&&<div hidden={Boolean(current)||adding}><LibraryShelf genres={genres} books={books} placements={placementState.placements} archive={archive.data} onArchive={archive.update} onPlacements={placementState.replace} onSelect={openFromShelf} onAdd={()=>registerBook('읽고 싶음')} owner={canEditShelf} initialGenre={shelfGenre}/></div>}{archive.error&&isOverlay&&<p role="alert">{archive.error}</p>}
- {current&&!editing&&<><div className="reader-summary"><h2>{current.title}</h2><span>{[current.author,current.category].filter(Boolean).join(' · ')}</span>{(placementState.error||placementNotice)&&<small role="status">{placementState.error||placementNotice}</small>}<RecordSaveStatus/></div><BookDetailTabs key={current.id} bookId={current.id} reading={pocket} initialTab={pocket?(writing?'record':'read'):panel==='activities'?origin?.tab||'record':undefined}>{(tab,writeNote)=><>
+ {current&&!editing&&<><div className="reader-summary"><h2>{current.title}</h2><span>{[current.author,current.category].filter(Boolean).join(' · ')}</span>{(placementState.error||placementNotice)&&<small role="status">{placementState.error||placementNotice}</small>}<RecordSaveStatus/></div><BookDetailTabs key={current.id} bookId={current.id} reading={pocket} initialTab={pocket?(writing?'record':'read'):origin?.tab||(panel==='activities'?'record':undefined)}>{(tab,writeNote)=><>
  {tab==='read'&&<PocketReading book={current} entry={archive.data.books[current.id]} write={writeNote}/>}
  <div className="record-info" hidden={tab!=='info'}>
  {tab==='info'&&<LocalReader key={current.id}/>}
   <NotebookSpread labels={['책과 표지','작품 정보']}>
    <div>
-    <div className="book-preview-pair"><div className="detail-book" style={{background:current.color}}>{current.cover?<CoverImage url={current.cover} title={current.title}/>:<>✦<h3>{current.title}</h3><p>{current.author}</p></>}</div><div className="book-preview-spine" style={{'--book-color':current.color||'#536354','--book-width':`${bookSpinePixels(current.pages)}px`}}>{spineSource(current.spine)?<img src={spineSource(current.spine)} alt={current.title+' 책등'}/>:current.title}</div></div>
+    <div className="book-preview-pair"><div className="detail-book" style={{background:current.color}}>{current.cover?<CoverImage url={current.cover} title={current.title}/>:<><h3>{current.title}</h3><p>{current.author}</p></>}</div><div className="book-preview-spine" style={{'--book-color':current.color||'#536354','--book-width':`${bookSpinePixels(current.pages)}px`}}>{spineSource(current.spine)?<img src={spineSource(current.spine)} alt={current.title+' 책등'}/>:current.title}</div></div>
     <div className="stats-tile">{statusLabel(current.status)} · {current.rating?`★ ${current.rating}/5`:'별점 없음'}{current.completed?` · ${current.completed}`:''}</div>
     <div className="editor-buttons book-tools">{!onExplore&&<button onClick={()=>{setHeldBook(current.id);close()}}><BookOpen size={15}/>책 들고 돌아가기</button>}{heldBook===current.id&&<button onClick={()=>setHeldBook(null)}><Library size={15}/>책 돌려놓기</button>}<a className="button" href={discussionLink(current)} target="_blank" rel="noopener noreferrer">독서 토론 <ExternalLink size={14}/></a></div><button className="book-favorite" disabled={!canEditShelf} aria-pressed={Boolean(archive.data.books[current.id]?.favorite)} onClick={()=>archive.update(a=>({...a,books:{...a.books,[current.id]:{...a.books[current.id],favorite:!a.books[current.id]?.favorite}}}))}><Star size={14}/>{archive.data.books[current.id]?.favorite?'아끼는 책 전시에서 빼기':'아끼는 책으로 전시'}</button>
    </div>
@@ -380,7 +383,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
   </NotebookSpread>
  </div>
  {tab==='record'&&<ReadingRecord focus={origin} expanded={notebook} key={current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={(base,edits)=>saveReading(current,base,edits)}/>}
- {['analysis','history'].includes(tab)&&<BookLiteraryArchive aiAccess={analysis} expanded={notebook} library={books} archive={archive.data} focus={origin} view={tab} key={tab+current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} onSave={entry=>archive.update(a=>{
+ {['analysis','history'].includes(tab)&&<BookLiteraryArchive aiAccess={analysis} expanded={notebook} library={books} archive={archive.data} focus={origin} view={tab} key={tab+current.id} book={current} entry={archive.data.books[current.id]} editable={canEditShelf} writeNote={field=>{setOrigin({tab:'record',field});writeNote()}} onSave={entry=>archive.update(a=>{
   const existing=a.books[current.id]||{}
   const updated={...existing,...entry,sessionId:existing.sessionId,favorite:existing.favorite,journal:existing.journal,meta:{...existing.meta,...entry.meta,status:current.status}}
   if(tab==='history'){

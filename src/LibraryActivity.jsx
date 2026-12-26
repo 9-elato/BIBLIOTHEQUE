@@ -9,7 +9,7 @@ import CatPaw from './CatPaw'
 import React,{useState,useEffect} from 'react'
 import {BookOpen,Music2,Film} from 'lucide-react'
 import {ATTENDANCE_KEY,readVisits,stampVisit,localDateKey,activityCounts} from './activityRecords'
-const journals=[['reading','독서 기록'],['day','하루 모아보기'],['cabinet','기록 서랍'],['ledger','독서 장부'],['tower','책 탑'],['study','문학 연구실'],['suggest','도서 추천']]
+const journals=[['reading','독서 기록'],['day','하루 모아보기'],['cabinet','기록 서랍'],['ledger','독서 장부'],['tower','책 탑'],['album','독서 앨범'],['study','문학 연구실'],['suggest','도서 추천']]
 const activities=[['attendance','발자국'],['register','등록 대장'],['orders','희망 도서 주문장'],['arts','취향과 운동'],['manor','저택 수첩']]
 export default function LibraryActivity({analysis,initial:section='reading',books,archive={books:{}},onArchive,owner,onRegister,onOrder,onBook,onCatalog,onMusic,onMovies,legacyNote}){
  const [initial]=useState(()=>{try{return {days:readVisits(recordStorage),error:''}}catch(e){return {days:[],error:e.message}}})

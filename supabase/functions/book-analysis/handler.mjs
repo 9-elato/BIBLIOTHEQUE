@@ -18,7 +18,6 @@ export function createAnalysisHandler({env,fetcher=fetch,metered=false}){
    const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
    body=JSON.parse(new TextDecoder().decode(bytes))
    if(!metered||body.feature!=='usage')input=validateAnalysisInput(body)
-   if(metered&&input&&(body.status!=='완독'||input.spoilers!=='full'))return reply(400,'완독한 책만 분석할 수 있습니다.')
   }catch{return reply(400,'제목·저자와 분석 범위를 확인하세요.')}
   const deadline=AbortSignal.timeout(55000)
   try{

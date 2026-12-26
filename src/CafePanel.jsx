@@ -1,5 +1,4 @@
 import CafeCatalogEditor from './CafeCatalogEditor.jsx'
-import CafeExhibitionPanel from './CafeExhibitionPanel.jsx'
 import {cafeMenu,cafeGoods} from './cafeCatalog.js'
 import MovieJournal from './MovieJournal.jsx'
 import CafeFilmPlayer from './CafeFilmPlayer.jsx'
@@ -17,6 +16,8 @@ import CafeInvitation from './CafeInvitation'
 import {withCafePoster,importPoster,posterSource} from './cafePoster'
 import {stampPassport} from './passport.js'
 import React,{useState,useEffect} from 'react'
+// The exhibition checks 3D interaction distance. Keep that dependency out of the direct reading route.
+const CafeExhibitionPanel=React.lazy(()=>import('./CafeExhibitionPanel.jsx'))
 import {youtubeVideoId} from './cinemaLink'
 import {upcomingScreenings,validCafeTime} from './cafeData'
 export default function CafePanel({config,books,owner,onSave,initialSection='invitation',notice,onClose,character}){
@@ -25,7 +26,7 @@ export default function CafePanel({config,books,owner,onSave,initialSection='inv
  useEffect(()=>{if(notice||editing)return;const id={invitation:'cafe',menu:'cafe-menu',books:'cafe-books',goods:'goods',posters:'cafe-posters',journal:'movie-journal',mail:'cafe-mail'}[section];if(id)stampPassport('browse:'+id)},[section,notice,editing])
  const update=(key,value)=>setDraft(d=>({...d,[key]:value})),video=youtubeVideoId(config.filmUrl),dates=upcomingScreenings(config.startTime)
  if(owner&&catalogEdit)return <CafeCatalogEditor config={config} kind={catalogEdit} onSave={onSave} onClose={()=>setCatalogEdit(null)}/>
- if(notice?.exhibition)return <CafeExhibitionPanel config={config} owner={owner} onSave={onSave} initialGoods={notice.goodsZone}/>
+ if(notice?.exhibition)return <React.Suspense fallback={<p>전시를 준비하고 있어요.</p>}><CafeExhibitionPanel config={config} owner={owner} onSave={onSave} initialGoods={notice.goodsZone}/></React.Suspense>
  if(notice?.goodsZone||notice?.goodsName)return <>{owner&&<button onClick={()=>setCatalogEdit('goods')}>굿즈 편집</button>}<CafeGoodsGallery key={notice.goodsName||'collection'} goods={cafeGoods(config)} initialName={notice.goodsName}/></>
  if(notice?.privateBooking)return <CafeReservations roomId={notice.roomId}/>
  if(notice?.cinemaLobby)return <CinemaLobbyPanel onClose={onClose}/>

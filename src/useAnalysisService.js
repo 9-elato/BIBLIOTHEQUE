@@ -26,13 +26,12 @@ export default function useAnalysisService(db,session,archive,books){
    if(!book){report('');return}
    if(!result?.sections?.length)throw Error('출처를 확인한 분석을 얻지 못했습니다.')
    const current=latest.current.find(b=>b.id===id)
-   if(current&&(current.title!==book.title||current.author!==book.author))return report('책 정보가 바뀌어 결과를 적용하지 않았습니다.')
+   if(!current||current.title!==book.title||current.author!==book.author)return report('책 정보가 바뀌어 결과를 적용하지 않았습니다.')
    let applied=false
    const saved=archive.update(a=>{
-    const entry=a.books[id]
-    if(!entry||entry.meta?.status!=='완독')return a
+    const entry=a.books[id]||{meta:{status:current.status}}
     applied=true
-    return saveVolume(a,id,generatedEntry(entry,result,payload.feature==='regenerate'),entry.volume)
+    return saveVolume(a,id,generatedEntry(entry,{...result,scope:payload.spoilers,page:payload.page},payload.feature==='regenerate'),entry.volume)
    })
    report(!saved?'분석을 저장하지 못했습니다.':applied?'분석 초안을 저장했습니다. 출처와 해석을 확인하세요.':'')
   }catch(e){report(e.message)}finally{pending.current.delete(id)}
@@ -45,5 +44,5 @@ export default function useAnalysisService(db,session,archive,books){
  }
  return {enabled,complete,messages,usage:archive.data.analysisUsage,
   refresh:()=>request({feature:'usage'}),
-  run:(book,entry,again)=>request(analysisPayload(book,entry,again),book)}
+  run:(book,entry,again,scope,page)=>request(analysisPayload(book,entry,again,scope,page),book)}
 }

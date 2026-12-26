@@ -22,7 +22,7 @@ export default function GroupAnalysis({group,volume}){
  {prior.length>0&&<p>이전 분석 연결됨 · {refs(prior.map(m=>m.no))}</p>}
  <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'개별 권으로 돌아가기':group.type==='split'?'작품 통합 분석':'시리즈 연결과 통합 분석'}</button>
  {open&&<article>
- <p>완독하고 분석을 저장한 권만 반영합니다. {done.length?refs(done.map(m=>m.no)):'아직 반영할 기록이 없습니다.'}</p>
+ <p>현재 권은 결말 포함을 선택하면, 다른 권은 완독한 뒤에 저장한 분석을 볼 수 있어요. {done.length?refs(done.map(m=>m.no)):'아직 반영할 기록이 없습니다.'}</p>
  {summaries.map(s=><blockquote key={s.sources.at(-1).id}><b>통합 해석 · {refs(s.sources.map(x=>x.no))}</b><p>{s.text}</p></blockquote>)}
  {done.length>1&&<blockquote><b>권을 잇는 단서</b><p>재등장 {recurring.length}명 · 새 관계 기록 {changes.length}건 · 반복 상징 {shared.length}개</p>
  {changes.map(r=><p key={r.id}>{names.get(r.from)} → {names.get(r.to)}　{a.relations.filter(p=>p.from===r.from&&p.to===r.to&&p.volumes[0]<=r.volumes[0]).map(p=>refs(p.volumes)+' '+p.label).join(' → ')}</p>)}</blockquote>}

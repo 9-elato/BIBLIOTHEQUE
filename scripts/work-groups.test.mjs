@@ -43,3 +43,11 @@ test('bibliographic clues are advisory',()=>{
  assert.deepEqual(c.matches,['기본 제목','저자','원제','출판사'])
  assert.deepEqual(c.different,['ISBN','권차'])
 })
+
+test('an explicit full analysis only includes the current unfinished volume',()=>{
+ const library=[book(1),book(2,'읽는 중'),book(3,'읽고 싶음')]
+ const data=library.reduce((a,b,i)=>saveVolume(a,b.id,entry(i+1,b.status),link(i+1)),{books:{}})
+ assert.deepEqual(groupView(data,library,'2').done.map(m=>m.no),[1])
+ assert.deepEqual(groupView(data,library,'2',Infinity,true).done.map(m=>m.no),[1,2])
+ assert.deepEqual(groupView(data,library,'1').done.map(m=>m.no),[1])
+})

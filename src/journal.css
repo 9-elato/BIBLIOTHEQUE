@@ -1,0 +1,156 @@
+/* Neutral stationery belongs to the records, not to the surrounding 3D rooms. */
+.app :is(.direct-reading,.pocket-shelf,.drawer:is([data-panel-kind=books],[data-panel-kind=pocket],[data-panel-kind=reader],[data-panel-kind=editor],[data-panel-kind=activities],[data-panel-kind=movies]),.experience-dialog:has(.library-shelf,.movie-journal)) {
+ --ink:#191919;--cream:#fff;--sheet:#fff;--soft:#f5f5f5;--rule:#dedede;
+ --ui-text:var(--ink);--ui-border:var(--rule);--ui-muted:#585858;--ui-paper:255 255 255;
+ --ui-heading:'Nanum Myeongjo','Noto Serif KR','Batang',serif;
+ --ui-body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+ --mini-font:var(--ui-body);
+ scrollbar-color:#aaa transparent;
+}
+:root[data-contrast=high] .app :is(.drawer,.pocket-shelf,.direct-reading) {
+ --ink:#000;--rule:#777;--ui-muted:#303030
+}
+#root .app :is(.reading-record,.literary-archive,.book-editor-layout,.movie-journal,.pocket-reading,.album-book) :is(textarea,.read-text,blockquote),
+#root .app .pocket-reading p,#root .app .reader-summary h2,#root .app .notebook-title,
+#root .app :is(.reading-collections,.library-shelf,.loan-card,.loan-notes,.movie-journal) :is(h2,h3) {
+ font-family:var(--ui-heading);letter-spacing:normal
+}
+#root .app :is(.reading-record,.literary-archive,.book-editor-layout,.movie-journal) textarea {
+ font-family:var(--ui-heading);line-height:2;font-weight:400;letter-spacing:0;
+}
+#root .app .drawer[data-notebook] .drawer-tools {background:transparent}
+#root .app .drawer[data-notebook] .reader-summary .record-save-status {background:none}
+#root .app .drawer[data-notebook] .record-submit {background:transparent}
+#root .app .drawer[data-notebook] .leaf-heading {font:700 calc(18px * var(--font-scale))/1.6 var(--ui-heading);letter-spacing:0}
+#root .app .drawer .book-preview-pair :is(.detail-book,.book-preview-spine):not(:has(img)),
+#root .app .pocket-cover:not(:has(img)){
+ background:#282828!important;color:#fff;box-shadow:0 3px 6px #0001;border:0
+}
+#root .app .drawer .book-preview-pair .detail-book:not(:has(img)) :is(h3,p){color:#fff}
+#root .app .pocket-cover:has(img){background:none!important;box-shadow:none;border-radius:0}
+#root .app .pocket-cover img{object-fit:contain}
+#root .app .pocket-cover .cover-fallback {
+ display:grid;place-items:center;width:100%;height:100%;text-align:center;overflow:hidden;
+ background:#282828;color:white;padding:6%;overflow-wrap:anywhere;
+ font:700 10px/1.4 var(--ui-heading)
+}
+#root .app .pocket-current .pocket-cover .cover-fallback {font-size:12px}
+#root .app .drawer .book-preview-pair .detail-book::before {content:none}
+#root .app .drawer .record-match mark {background:#e3e3e3;color:#161616}
+#root .app .drawer :is(.book-placement,.reading-progress,.reading-dates,.record-filters,.local-reader) {color:var(--ui-muted)}
+#root .app .drawer .reading-progress progress {accent-color:var(--ink)}
+#root .app .drawer .literary-index {border:1px solid var(--rule);background:var(--sheet);border-radius:6px}
+#root .app .drawer .literary-index>summary {font:600 var(--control-type)/1.5 var(--ui-body);color:var(--ink)}
+#root .app .drawer .literary-index article {border-color:var(--rule)}
+#root .app .drawer .lit-event {border-color:var(--rule)}
+#root .app :is(.drawer,.direct-reading) :is(.library-shelf,.reading-collections,.reading-record,.literary-archive,.movie-journal,.pocket-shelf) :focus-visible {
+ outline:2px solid var(--ink);outline-offset:2px
+}
+#root .app .drawer :is(.lit-tabs,.memory-cabinet,.movie-journal-tabs,.movie-view-tabs) {
+ display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:8px 0 16px;border-bottom:1px solid var(--rule)
+}
+#root .app .drawer :is(.lit-tabs,.memory-cabinet,.movie-journal-tabs,.movie-view-tabs) button {
+ flex:1 1 auto;font-size:var(--control-type);font-weight:400;
+ margin:0;color:var(--ui-muted);padding:6px 3px;min-width:0;min-height:var(--tap);
+ background:none;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;
+}
+#root .app .drawer :is(.lit-tabs,.memory-cabinet,.movie-journal-tabs,.movie-view-tabs) button:is(:hover,[aria-pressed=true]) {
+ border-bottom-color:var(--ink);color:var(--ink);font-weight:600
+}
+
+/* The same bookmark appears on the spine and in the resume strip. */
+.shelf-resume {
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:12px 22px;padding:14px 0;margin-block:4px 12px;border-bottom:1px solid var(--rule);
+}
+.shelf-resume div {display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.shelf-resume div:first-child {flex:1 1 160px}
+.shelf-resume div:nth-child(2) {flex:1 1 115px;font-size:var(--control-note)}
+.shelf-resume strong {font:700 calc(17px * var(--font-scale))/1.6 var(--ui-heading)}
+.shelf-resume progress {height:7px;width:100%;accent-color:var(--ink)}
+#root .app .shelf-resume button {margin:0 0 0 auto;font-size:var(--control-type)}
+#root .app .drawer :is(.loan-card,.loan-notes) {padding:8px 1px 20px;min-width:0;overflow-wrap:anywhere}
+#root .app .drawer .loan-card h3 {font-size:calc(20px * var(--font-scale));margin:0 0 5px}
+.loan-card p {margin:0 0 22px;white-space:pre-wrap}
+.loan-card dl {margin:14px 0 22px;border-top:1px solid var(--rule)}
+.loan-card dl div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.loan-card dd {margin:0;font-variant-numeric:tabular-nums;font-weight:500}
+.loan-card time {font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
+#root .app .drawer .loan-notes>h3 {font:500 var(--control-type)/1.5 var(--ui-body);color:var(--ui-muted);margin:0}
+.loan-notes>p,.album-book>span:last-child {
+ font:400 calc(16px * var(--font-scale))/2 var(--ui-heading);white-space:pre-wrap;
+ border-bottom:1px solid var(--rule);margin:10px 0 22px;padding-bottom:12px
+}
+.loan-history {clear:both;margin-top:14px}
+.loan-history summary {cursor:pointer;padding:12px 0}
+#root .app .drawer .loan-notes>button {display:block;margin-left:auto}
+#root .app .drawer:not([data-notebook]) .loan-card::before {
+ content:'독서 대출카드';display:block;margin-bottom:14px;border-bottom:1px solid var(--rule);
+ padding-bottom:10px;font:700 calc(16px * var(--font-scale))/1.55 var(--ui-heading)
+}
+
+/* The same index collapses to a selector in narrow drawers. */
+.library-activity,.reading-collections {container-type:inline-size}
+#root .app .library-activity .activity-tabs:has(button:nth-child(8)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (min-width:360px) {
+ #root .app .library-activity .activity-tabs:has(button:nth-child(8)) {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container (min-width:860px) {
+ #root .app .library-activity .activity-tabs:has(button:nth-child(8)) {grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+.author-file {display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.author-drawers {display:none;overflow:auto;scrollbar-width:thin}
+#root .app .drawer .author-file .author-select {min-width:0;width:100%;margin:0}
+#root .app .drawer .author-drawers button {
+ flex:none;max-width:100%;padding:9px 13px;border-radius:5px;margin:0;
+ min-height:44px;font-size:var(--control-type);white-space:normal;
+}
+#root .app .drawer .author-drawers button[aria-pressed=true] {
+ color:#fff;background:var(--ink);border-color:var(--ink)
+}
+#root .app .drawer .memory-cards h3 {margin:0 0 4px}
+#root .app .drawer .memory-cards button :is(strong,small,span) {min-width:0;overflow-wrap:anywhere;max-width:100%}
+.album-pages {
+ display:grid;grid-template-columns:minmax(0,1fr);margin:16px 0;
+ background:#fff;border:1px solid var(--rule);border-radius:9px;
+ box-shadow:0 3px 6px #0000000a;overflow:hidden
+}
+.album-pages>section {min-width:0;padding:clamp(14px,4cqw,38px)}
+.album-pages>section+section {border-top:1px solid var(--rule)}
+#root .app .drawer .album-pages h3 {margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--rule);font-size:calc(19px * var(--font-scale))}
+.album-counts {display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin:16px 0 26px}
+.album-counts dt {font-size:var(--control-note);color:var(--ui-muted)}
+.album-counts dd {margin:5px 0 0;font:700 calc(18px * var(--font-scale))/1.4 var(--ui-heading)}
+#root .app .drawer .album-pages select {width:100%;margin:0;max-width:100%}
+#root .app .drawer .album-book {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:4px;justify-items:center;
+ width:100%;padding:10px 0 0;border:0;box-shadow:none;background:none;color:var(--ink);margin:0
+}
+#root .app .drawer .album-book :is(.cover-fallback,img) {
+ display:grid;place-items:center;max-width:72%;width:auto;height:clamp(154px,31vh,300px);
+ margin:14px auto;object-fit:contain;box-shadow:0 4px 7px #0002
+}
+#root .app .drawer .album-book .cover-fallback {
+ aspect-ratio:2/3;background:#222;color:white;padding:16px;
+ font:700 calc(17px * var(--font-scale))/1.6 var(--ui-heading);overflow:auto;overflow-wrap:anywhere;
+}
+.album-book>span:last-child {text-align:left;width:100%;overflow-wrap:anywhere;margin-bottom:0}
+#root .app .drawer .album-book:has(.cover-fallback)>strong {display:none}
+@container (min-width:660px) {
+ .album-pages {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .album-pages>section+section {border-top:0;border-left:1px solid var(--rule);box-shadow:inset 9px 0 14px -12px #0003}
+}
+@container (min-width:510px) {
+ .author-file:has(.author-drawers) {grid-template-columns:minmax(145px,26%) minmax(0,1fr);gap:clamp(18px,4cqw,64px)}
+ #root .app .drawer .author-file .author-select {display:none}
+ .author-drawers {display:grid;max-height:65vh;background:#eee;padding:6px;border-radius:6px;gap:3px}
+ #root .app .drawer .author-drawers button {box-shadow:0 1px 3px #0001;border-color:#ddd;min-height:58px;font-family:var(--ui-heading)}
+}
+@container (max-width:659px) {
+ .album-pages>section:first-child .memory-list {max-height:32vh;overflow:auto}
+}
+@media(max-width:420px) {
+ #root .app .drawer .lit-tabs {display:grid;grid-template-columns:1fr 1fr}
+ #root .app .drawer .movie-view-tabs button {flex-basis:110px}
+ .shelf-resume div:first-child {flex-basis:100%}
+}

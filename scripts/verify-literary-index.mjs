@@ -28,7 +28,7 @@ try{
  }
  await register()
  await p.getByText('복사한 답변으로 빈칸 채우기').waitFor()
- const result={bookTitle:'해변의 카프카 2',bookAuthor:'무라카미 하루키',synthesis:{volumes:[1,2],text:'통합 검증'},places:[{name:'도쿄',lat:35.68,lon:139.69,type:'배경'}],meta:{birthplace:'교토',country:'일본',language:'일본어',topics:'기억',firstYear:2002},characters:Array.from({length:12},(_,i)=>({name:i?'인물'+i:'카프카'})),relations:[{from:'카프카',to:'인물1',kind:'가족',label:'자매'}],sections:[{key:'period',text:'현대',sources:[{title:'검증용 자료',url:'https://example.org/literature'}]}]}
+ const result={bookTitle:'해변의 카프카 2',bookAuthor:'무라카미 하루키',synthesis:{volumes:[1,2],text:'통합 검증'},places:[{name:'도쿄',lat:35.68,lon:139.69,type:'배경'},{name:'활동지 예시',type:'작가 활동지',lat:40,lon:-73}],meta:{birthplace:'교토',country:'일본',language:'일본어',topics:'기억',firstYear:2002},characters:Array.from({length:12},(_,i)=>({name:i?'인물'+i:'카프카'})),relations:[{from:'카프카',to:'인물1',kind:'가족',label:'자매'}],sections:[{key:'period',text:'현대',sources:[{title:'검증용 자료',url:'https://example.org/literature'}]}]}
  const paste=p.getByRole('button',{name:'복사한 답변으로 빈칸 채우기'})
  assert.equal(await p.getByRole('link',{name:'문학 분석 시작'}).count(),1)
  if(width===320||width===768){
@@ -110,7 +110,21 @@ try{
  assert.equal(await p.locator('.volume-panel .cast-canvas .cast-face').count(),1)
  assert.equal(await p.locator('.volume-panel .cast-filters button').count(),3)
  await click('개별 권으로 돌아가기');await click('문학 아카이브 · 작가와 작품 탐색')
- await p.getByText(/교토/).first().waitFor();await click('연대표');await p.getByText('2002',{exact:true}).waitFor();await click('세계 지도');await p.locator('.lit-scroll path').waitFor();await p.locator('svg [aria-label=도쿄]').waitFor();await click('문학의 우주');assert.equal(await p.locator('.lit-scroll g[role=button]').count(),2)
+ await p.getByText(/교토/).first().waitFor();await click('연대표');await p.getByText('2002',{exact:true}).waitFor();await click('세계 지도');await p.locator('.lit-scroll path').first().waitFor()
+ await p.locator('svg [aria-label=도쿄]').waitFor()
+ const worldMap=p.locator('.literary-map')
+ await worldMap.getByRole('button',{name:'지도 확대'}).click()
+ assert.equal(await worldMap.locator('output').textContent(),'2배')
+ await worldMap.locator('.map-filters [data-place="작가 활동지"]').click()
+ assert.equal(await worldMap.locator('svg [aria-label=도쿄]').count(),0)
+ await worldMap.locator('svg [aria-label="활동지 예시"]').waitFor()
+ await worldMap.locator('.map-filters [data-place="작가 출생지"]').click()
+ await worldMap.locator('.map-register button').filter({hasText:'교토'}).click()
+ await worldMap.getByRole('button',{name:'위치 지정',exact:true}).waitFor()
+ if(process.env.MOBILE_SHOTS)await worldMap.screenshot({path:process.env.MOBILE_SHOTS+'/map-'+width+'.png'})
+ const spills=await worldMap.evaluate(el=>[el,...el.querySelectorAll('*')].filter(e=>e.scrollWidth>e.clientWidth+2&&e.clientWidth>0).map(e=>[e.tagName,e.className,e.clientWidth,e.scrollWidth]).slice(0,6))
+ assert.ok(await worldMap.evaluate(el=>el.scrollWidth<=el.clientWidth+2),JSON.stringify(spills))
+ await click('문학의 우주');assert.equal(await p.locator('.lit-scroll g[role=button]').count(),2)
  const overflow=await p.locator('.experience-dialog').evaluate(el=>el.scrollWidth-el.clientWidth);assert.ok(overflow<3,'overflow '+overflow);assert.deepEqual(errors,[]);console.log('PASS',width);await p.close()
  }
 }finally{await browser.close();await server.close()}

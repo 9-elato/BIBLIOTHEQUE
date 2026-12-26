@@ -95,8 +95,17 @@ test('recommendations exclude owned titles and saved duplicates and never store 
  assert.ok(beyond.every(b=>b.bridge&&b.anchor===old.id))
  assert.equal(unseen([{title:'수레바퀴아래서'}],similar).length,2)
 })
-test('analysis generation requires completion, respects cached drafts, and keeps corrections on regeneration',()=>{
- assert.equal(analysisPayload(now,entry),null)
+test('manual analysis works at any progress, automation requires completion and preserves corrections',()=>{
+ for(const status of ['읽고 싶음','읽는 중','중단','포기','재독']){
+  const book={...now,status,pages:300}
+  const safe=analysisPayload(book,entry)
+  assert.equal(safe.spoilers,'none')
+  assert.equal(safe.sections.includes('events'),false)
+  assert.equal(analysisPayload(book,entry,false,'reading','120').page,120)
+  assert.equal(analysisPayload(book,entry,false,'reading',301),null)
+  assert.equal(analysisPayload(book,entry,false,'full').sections.includes('events'),true)
+  assert.equal(automaticPayload(null,book,entry),null)
+ }
  const payload=automaticPayload(now,old,{})
  assert.deepEqual(Object.keys(payload).sort(),['title','author','status','spoilers','feature','sections'].sort())
  assert.equal(automaticPayload(old,old,{}),null)
@@ -122,11 +131,12 @@ test('metered endpoint fails closed before generation and allows read-only usage
   return Response.json({ok:p_feature==='usage',reason:p_feature==='usage'?null:'monthly_limit',usage:{percent:100}})
  }})
  const body=analysisPayload(old,{})
- assert.equal((await handler(request({...body,status:'중단'}))).status,400)
+ assert.equal((await handler(request({...body,spoilers:'reading',page:0}))).status,400)
  assert.equal(calls,0)
+ assert.equal((await handler(request(analysisPayload({...now,status:'중단'},{})))).status,429)
  assert.equal((await handler(request(body))).status,429)
  assert.equal((await handler(request({feature:'usage'}))).status,200)
- assert.equal(calls,2)
+ assert.equal(calls,3)
 })
 test('metered requests reserve and settle once, with actual usage and no account key or journal sent for analysis',async()=>{
  const calls=[]

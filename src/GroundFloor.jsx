@@ -8,7 +8,7 @@ import {canReachEvent} from './interactionReach.js'
 import {WING_FURNITURE} from './stacksLayout'
 import StaticBatch from './StaticBatch'
 import {CORRIDOR_CEILING,PASSAGE_CEILING,underside,suspension} from './fixtureMounts'
-import {bookDimensions} from './bookAppearance'
+import {bookHeight,shelfRow} from './bookAppearance'
 import {shelfImage,spineSource} from './bookMetadata'
 import {HALL_ARCH,archInfillPoints,SECRET_BOOKCASE_SCALE,SECRET_BOOKCASE_TOP,CORRIDOR_TOP} from './groundArchitecture'
 import {cutFloor} from './basementLayout'
@@ -151,9 +151,13 @@ function ArchiveDesk({index,onNote,tower}){
   <Box p={[0,.025,.25]} s={[.32,.012,.09]} c={gold} metal={.4}/>
   {tower.slice(0,30).map((book,i)=>{
    const level=Math.floor(i/2),offset=tower.length>1?i%2?.3:-.3:0
-   return <group key={book.id} position={[offset,.073+level*.102,-.025]} rotation={[0,Math.sin(i*19)*.095,0]}>
-    <Box p={[0,0,0]} s={[.53,.098,.355]} c={book.color||covers[i%covers.length]}/>
-    <Box p={[0,0,.18]} s={[.42,.009,.005]} c="#d9c49d"/>
+   const spine=spineSource(book.spine),cloth=book.color||covers[i%covers.length],length=bookHeight(book)
+   return <group key={book.id} position={[offset,.07+level*.098,-.025]} rotation={[0,Math.sin(i*19)*.065,0]}>
+    <Box p={[0,0,-.005]} s={[length-.016,.076,.328]} c="#dfcfae"/>
+    {[-.0435,.0435].map(y=><Box key={y} p={[0,y,0]} s={[length,.011,.355]} c={cloth}/>)}
+    <Box p={[0,0,.168]} s={[length,.076,.019]} c={cloth}/>
+    {spine?<BookCoverMesh binding url={spine} position={[0,0,.179]} rotation={[0,0,Math.PI/2]} size={[.098,length]}/>:
+     <SpineTitle horizontal book={book} color={cloth} size={[length,.098]} position={[0,0,.179]}/>}
    </group>
   })}
  </group>
@@ -217,16 +221,16 @@ export function Bookcase({item,genre,onGenre,onPick,heldBook}) {
     </group>)}
     {[.67,1.32,1.97,2.62].map((y,row)=><group key={y}>
       <Box p={[0,y-.05,.02]} s={[2.55,.11,.68]} c={trim}/>
-      {Array.from({length:6},(_,i)=>{
-        const book=item.books[row*6+i]
+      {shelfRow(item.books,row).map(({book,x,thickness:thick,index})=>{
         if(!book||book.id===heldBook)return null
-        const {height:h,thickness:thick}=bookDimensions(book.pages)
-        return <ShelfBookInteraction key={book.id} book={book} position={[(i-2.5)*.373,y+h/2,.15]} onPick={onPick}>
-          <Box p={[0,0,0]} s={[thick,h,.35]} c={book?.color||covers[(i+row)%covers.length]}/>
-          <Box p={[0,h*.23,.178]} s={[thick*.85,.016,.014]} c={book?gold:'#a18262'} metal={book ? .45 : 0}/>
-          {shelfImage(book)&&<BookCoverMesh url={shelfImage(book)} position={[0,spineSource(book.spine)?0:.12,.196]} size={[thick-.008,spineSource(book.spine)?h-.018:.27]}/>}
-          {!spineSource(book.spine)&&<SpineTitle title={book.title} width={thick-.008}/>}
-          {book&&<Round p={[0,-h*.23,.182]} r={.018} scale={[1,1,.28]}/>}
+        const h=bookHeight(book),spine=spineSource(book.spine),cover=spine?'':shelfImage(book),cloth=book.color||covers[index%covers.length]
+        return <ShelfBookInteraction key={book.id} book={book} position={[x,y+.005+h/2,.145]} onPick={onPick}>
+          <Box p={[0,0,0]} s={[thick,h,.35]} c={cloth}/>
+          <Box p={[0,h/2,-.005]} s={[thick-.016,.002,.32]} c="#e1cfaa"/>
+          {spine?<BookCoverMesh binding url={spine} position={[0,0,.176]} size={[thick,h]}/>:<>
+           {cover&&<BookCoverMesh url={cover} position={[0,h/4,.176]} size={[thick-.012,h*.45]}/>}
+           <SpineTitle book={book} color={cloth} size={[thick,cover?h/2:h]} position={[0,cover?-h/4:0,.176]}/>
+          </>}
         </ShelfBookInteraction>
       })}
     </group>)}

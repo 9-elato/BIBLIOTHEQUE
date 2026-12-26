@@ -4,7 +4,7 @@ import {fitImage,coverColor} from './bookAppearance'
 import {useThree} from '@react-three/fiber'
 import {spineSource} from './bookMetadata'
 import React,{useEffect,useState,useMemo} from 'react'
-import {TextureLoader,SRGBColorSpace,CanvasTexture} from 'three'
+import {TextureLoader,SRGBColorSpace,CanvasTexture,PlaneGeometry} from 'three'
 import {normalizeCoverUrl} from './coverUrl'
 
 const coverPools=new WeakMap()
@@ -26,7 +26,7 @@ function coverPool(gl){
 export {CoverImage} from './CoverImage.jsx'
 
 // Do not suspend the entire scene on an external image; preserve the book on failure.
-export function BookCoverMesh({url,position=[0,0,0],rotation=[0,0,0],size=[.3,.4],onColor}){
+export function BookCoverMesh({url,position=[0,0,0],rotation=[0,0,0],size=[.3,.4],onColor,binding=false}){
  const {gl}=useThree()
  const src=spineSource(url)||normalizeCoverUrl(url),[loaded,setLoaded]=useState(null)
  useEffect(()=>{
@@ -41,11 +41,65 @@ export function BookCoverMesh({url,position=[0,0,0],rotation=[0,0,0],size=[.3,.4
   return ()=>{live=false;lease.release()}
  },[src,gl,onColor])
  if(!src||loaded?.src!==src)return null
- return <mesh userData={{noCameraCollision:true}} position={position} rotation={rotation}><BlenderPropGeometry kind="plane" args={fitImage(loaded.texture.image.width,loaded.texture.image.height,size)}/><meshBasicMaterial map={loaded.texture} toneMapped={false} polygonOffset polygonOffsetFactor={-1}/></mesh>
+ const faceSize=fitImage(loaded.texture.image.width,loaded.texture.image.height,size)
+ if(binding)return <SpineFace texture={loaded.texture} size={faceSize} position={position} rotation={rotation}/>
+ return <mesh userData={{noCameraCollision:true}} position={position} rotation={rotation}><BlenderPropGeometry kind="plane" args={faceSize}/><meshBasicMaterial map={loaded.texture} toneMapped={false} polygonOffset polygonOffsetFactor={-1}/></mesh>
 }
 
-export function SpineTitle({title,width}){
- const texture=useMemo(()=>{const c=document.createElement('canvas');c.width=192;c.height=256;const x=c.getContext('2d');x.fillStyle='#eee2c8';x.fillRect(0,0,192,256);x.fillStyle='#342b22';x.textAlign='center';x.textBaseline='middle';const chars=Array.from(title||'');const lines=[];for(let i=0;i<chars.length;i+=4)lines.push(chars.slice(i,i+4).join(''));const count=Math.max(1,lines.length);x.font=`bold ${Math.min(40,220/count)}px sans-serif`;lines.forEach((line,i)=>x.fillText(line,96,18+(i+.5)*220/count,176));const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;return t},[title])
+// The spine bows a few millimetres away from the boards. Only the face bends,
+// so the shelf footprint and the picking target stay fixed.
+function SpineFace({texture,size:[w,h],position,rotation,horizontal=false}){
+ const geometry=useMemo(()=>{
+  const g=new PlaneGeometry(w,h,horizontal?1:12,horizontal?12:1)
+  const vertices=g.attributes.position
+  for(let i=0;i<vertices.count;i++){
+   const x=2*(horizontal?vertices.getY(i)/h:vertices.getX(i)/w)
+   vertices.setZ(i,.009*(1-x*x))
+  }
+  g.computeVertexNormals()
+  return g
+ },[w,h,horizontal])
+ useEffect(()=>()=>geometry.dispose(),[geometry])
+ return <mesh userData={{noCameraCollision:true}} position={position} rotation={rotation}>
+  <primitive object={geometry} attach="geometry"/>
+  <meshStandardMaterial map={texture} roughness={.74}/>
+ </mesh>
+}
+
+export function SpineTitle({book,color,size,position,horizontal=false}){
+ const [width,height]=size
+ const texture=useMemo(()=>{
+  const c=document.createElement('canvas')
+  c.width=horizontal?512:Math.round(512*width/height)
+  c.height=horizontal?Math.round(512*height/width):512
+  const x=c.getContext('2d'),{width:w,height:h}=c
+  x.fillStyle=color
+  x.fillRect(0,0,w,h)
+  x.fillStyle='rgba(20,10,5,.19)'
+  x.fillRect(0,0,w,h)
+  x.fillStyle='#d5b071'
+  for(const offset of [21,27,483,489]){
+   if(horizontal)x.fillRect(offset,7,2,h-14)
+   else x.fillRect(6,offset,w-12,2)
+  }
+  x.fillStyle='#fff1ce'
+  x.textAlign='center'
+  x.textBaseline='middle'
+  x.font='bold 38px serif'
+  if(horizontal)x.fillText(book.title,w/2,h/2,w-90)
+  else{
+   const words=Array.from((book.title||'').trim())
+   const chars=words.length>14?[...words.slice(0,13),'…']:words
+   const step=Math.min(46,325/Math.max(1,chars.length))
+   x.font='bold '+Math.floor(step*.91)+'px serif'
+   chars.forEach((ch,i)=>x.fillText(ch,w/2,213+step*(i-(chars.length-1)/2),w-12))
+   x.font='24px serif'
+   x.fillText(book.author||'◆',w/2,432,w-15)
+  }
+  const texture=new CanvasTexture(c)
+  texture.colorSpace=SRGBColorSpace
+  return texture
+ },[book.title,book.author,width,height,color,horizontal])
  useEffect(()=>()=>texture.dispose(),[texture])
- return <mesh userData={{noCameraCollision:true}} position={[0,-.15,.197]}><BlenderPropGeometry kind="plane" args={[width,.20]}/><meshBasicMaterial map={texture} toneMapped={false}/></mesh>
+ return <SpineFace texture={texture} size={size} position={position} horizontal={horizontal}/>
 }

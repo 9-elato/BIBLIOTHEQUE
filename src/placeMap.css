@@ -1,0 +1,61 @@
+.literary-map,.place-editor,.place-chart {min-width:0;max-width:100%}
+#root .app .literary-map :is(input[type=search],select) {margin:0;min-width:0;box-sizing:border-box;max-width:100%}
+#root .app .literary-map input[type=search] {width:100%}
+.literary-map {display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.literary-index {container-type:inline-size}
+.map-passport,.map-journey {display:grid;align-content:start;min-width:0;gap:12px}
+#root .app .literary-map h3 {border-bottom:1px solid var(--rule);padding-bottom:10px;margin:0}
+@container(min-width:780px){
+ .literary-map {grid-template-columns:minmax(290px,36%) minmax(0,1fr);gap:30px;padding:16px 12px}
+ .map-passport {border-right:1px solid var(--rule);padding-right:24px}
+}
+.map-tools,.map-filters,.map-book {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.map-tools {margin:7px 0}
+.map-tools output {min-width:3em;text-align:center;font-variant-numeric:tabular-nums}
+#root .app :is(.drawer,.experience-dialog) :is(.map-tools,.map-filters,.map-register,.map-book) button {
+ flex:0 0 auto;min-width:42px;min-height:44px;max-width:100%;width:auto;margin:0;padding:6px 10px;
+ border-radius:5px;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);
+ font-size:.9em;line-height:1.35;word-break:keep-all;box-shadow:none
+}
+#root .app :is(.drawer,.experience-dialog) :is(.map-tools,.map-filters,.map-register,.map-book) button:is([aria-pressed=true],:hover) {
+ background:var(--ink);color:white
+}
+.map-filters button:not([data-place=""])::before,.map-register button::before {
+ content:"";flex:none;display:inline-block;width:.7em;height:.7em;border-radius:50%;background:currentColor;box-sizing:border-box;margin-right:4px
+}
+#root .literary-map [data-place="작가 출생지"]::before {transform:rotate(45deg);border-radius:0;border:2px solid currentColor;background:none}
+#root .literary-map [data-place="작가 활동지"]::before {border-radius:0}
+#root .literary-map [data-place="작가 국적"]::before {border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#root .literary-map [data-place="상징"]::before {content:none}
+#root .app :is(.drawer,.experience-dialog) .literary-map .map-filters button {
+ background:transparent;color:var(--ui-muted);border:0;border-bottom:2px solid transparent;border-radius:0;padding:6px 5px
+}
+#root .app :is(.drawer,.experience-dialog) .literary-map .map-filters button[aria-pressed=true] {
+ border-bottom-color:var(--ink);color:var(--ink)
+}
+#root .app :is(.drawer,.experience-dialog) .literary-map .map-filters button:hover {background:var(--soft)}
+#root .app .map-filters button small {color:inherit}
+.map-passport>select {width:100%}
+.map-book select {flex:1 1 120px;min-width:0;width:0}
+#root .place-chart .lit-scroll {max-height:none;overflow:hidden;border-radius:9px;border:1px solid var(--rule)}
+#root .place-chart .lit-scroll svg {display:block;width:100%;min-width:0;height:auto;aspect-ratio:2;touch-action:none;cursor:grab;outline-offset:-3px}
+#root .place-chart svg:active {cursor:grabbing}
+.place-chart svg [role=button] {cursor:pointer}
+.place-chart svg [role=button]:focus-visible {outline:2px solid #111}
+#root .app :is(.drawer,.experience-dialog) .map-reveal {display:flex;flex-direction:row;align-items:center;gap:6px;font-size:.9em}
+#root .app :is(.drawer,.experience-dialog) .map-reveal input {width:17px;height:17px;margin:0;accent-color:var(--ink)}
+.map-current {background:var(--soft);padding:12px;border-left:3px solid var(--ink);overflow-wrap:anywhere}
+.map-register {display:grid;gap:5px;max-height:16rem;overflow:auto}
+#root .app :is(.drawer,.experience-dialog) .map-register button {display:flex;justify-content:start;align-items:center;text-align:left;gap:6px;word-break:normal;overflow-wrap:anywhere}
+#root .app .map-register button small {display:block;color:inherit;opacity:.85}
+.map-register button>span {min-width:0}
+.map-register button>small {flex:none;margin-left:auto}
+.place-editor fieldset {scroll-margin-top:64px;min-width:0}
+.place-editor legend {max-width:100%;overflow-wrap:anywhere}
+.place-editor fieldset>details {margin:8px 0}
+
+#root .app .place-editor fieldset>details {display:block;width:100%;min-width:0}
+#root .app .place-editor :is(.literary-meta,fieldset,.map-tools,.place-chart) {box-sizing:border-box;max-width:100%}
+#root .app .place-editor fieldset>.literary-meta {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+#root .app .place-editor .literary-meta label {width:100%;min-width:0}
+#root .app .place-editor .literary-meta :is(select,input) {width:100%;margin-inline:0;box-sizing:border-box}

@@ -1,5 +1,9 @@
+import BoundSpine from './BoundSpine.jsx'
+import {bookSpinePixels,bookHeight} from './bookAppearance.js'
 import React,{useMemo,useState} from 'react'
-import {buildArchive,drawerNames,ledgerEntries,noteFields,statusLabel,yearSummary} from './readingArchive.js'
+import {buildArchive,drawerNames,ledgerEntries,noteFields,readingAlbum,statusLabel,yearSummary} from './readingArchive.js'
+import {CoverImage} from './CoverImage.jsx'
+import {norm} from './literaryData.js'
 import {Usage} from './AnalysisAccess.jsx'
 import {suggestions,unseen} from './bookSuggestions.js'
 import {localDateKey} from './activityRecords.js'
@@ -17,20 +21,85 @@ function EntryList({rows,open}){
 
 function Cabinet({drawers,open}){
  const [active,setActive]=useState('quote')
- const cards=drawers[active]
+ const [writer,chooseWriter]=useState('')
+ const authors=new Map()
+ for(const cards of Object.values(drawers))for(const {book} of cards){
+  const id=norm(book.author)||'—'
+  authors.set(id,book.author||'저자 미기록')
+ }
+ const author=authors.has(writer)?writer:''
+ const writers=[['','모든 작가'],...[...authors].sort((a,b)=>a[1].localeCompare(b[1],'ko'))]
+ const byAuthor=card=>!author||(norm(card.book.author)||'—')===author
+ const cards=drawers[active].filter(byAuthor)
  return <>
   <div className="memory-cabinet" aria-label="기록 서랍">{Object.entries(drawerNames).map(([id,name])=>
    <button key={id} aria-pressed={active===id} aria-label={name+' 서랍'} onClick={()=>setActive(id)}>
-    <span>{name}<small>{drawers[id].length}</small></span><i aria-hidden="true"/>
+    {name} <small>{drawers[id].filter(byAuthor).length}</small>
    </button>)}</div>
+  <div className="author-file">
+  {authors.size>1&&<>
+  <select className="author-select" aria-label="작가별 서랍" value={author} onChange={e=>chooseWriter(e.target.value)}>
+   {writers.map(([id,name])=><option key={id} value={id}>{name}</option>)}
+  </select>
+  <div className="author-drawers" role="group" aria-label="작가별 서랍">
+   {writers.map(([id,name])=>
+    <button type="button" key={id} aria-pressed={id===author} onClick={()=>chooseWriter(id)}>{name}</button>)}
+  </div>
+  </>}
   <div className="memory-cards" key={active}>
+   <h3>{active==='quote'?'문장':drawerNames[active]} 보관함</h3>
    {cards.map(({book,row,key,text,date,noteId},i)=><button key={i} onClick={()=>row?openRound(open,row,key,noteId):open(book.id,{tab:'analysis',field:key})}>
-    <small>{date||'날짜 미기록'} · {row?row.round+'번째 읽기 · '+(noteFields[key]||'회차 메모'):'문학 연구실'}</small>
-    <span>{text}</span><strong>{book.title} <small>{book.author}</small></strong>
+    <small>{[date,row?row.round+'번째 읽기':'문학 연구실',noteFields[key]].filter(Boolean).join(' · ')}</small>
+    <span>{text}</span><strong>{book.title} <small>{[book.author,statusLabel(book.status)].filter(Boolean).join(' · ')}</small></strong>
    </button>)}
-   {!cards.length&&<p>{active==='source'?'완독한 책의 문학 분석에 저장한 자료가 여기에 모입니다.':'책의 ‘내 기록’에서 남긴 글을 여기서 다시 읽을 수 있습니다.'}</p>}
+   {!cards.length&&<p>{author?'이 작가의 '+drawerNames[active]+' 기록이 없어요.':active==='source'?'책의 문학 분석에 저장한 자료가 여기에 모입니다.':'책의 ‘내 기록’에서 남긴 글을 여기서 다시 읽을 수 있습니다.'}</p>}
+  </div>
   </div>
  </>
+}
+
+function Album({sessions,archive,onArchive,owner,open}){
+ const [picked,setYear]=useState('')
+ const thisYear=localDateKey().slice(0,4)
+ const completed=sessions.filter(r=>r.status==='완독'&&r.end).map(r=>r.end.slice(0,4))
+ const years=[...new Set([thisYear,...completed])].sort().reverse()
+ const year=years.includes(picked)?picked:years.find(y=>completed.includes(y))||thisYear
+ const {rows,countries,rereads,featured}=readingAlbum(sessions,year,archive.annualBooks?.[year])
+ const select=id=>onArchive(a=>{
+  const annualBooks={...a.annualBooks}
+  if(id)annualBooks[year]=id
+  else delete annualBooks[year]
+  return {...a,annualBooks}
+ })
+ const reflection=featured&&(featured.reading.after||featured.reading.notes||featured.notes)
+ return <section className="reading-album">
+  {years.length>1&&<nav className="archive-years" aria-label="앨범 연도">
+   {years.map(y=><button key={y} aria-pressed={year===y} onClick={()=>setYear(y)}>{y}년</button>)}
+  </nav>}
+  <div className="album-pages">
+   <section>
+    <h3>{year} 독서 앨범</h3>
+    <dl className="album-counts">
+     <div><dt>완독</dt><dd>{rows.length}권</dd></div>
+     <div><dt>재독 완독</dt><dd>{rereads}회</dd></div>
+     <div><dt>문학 분류 국가</dt><dd>{countries}개국</dd></div>
+    </dl>
+    {rows.length?<EntryList rows={rows} open={open}/>:<p>책에 완독일을 남기면 이곳에 모입니다.</p>}
+   </section>
+   <section>
+    <h3>올해의 책</h3>
+    {owner&&rows.length>0&&<select aria-label="올해의 책 선택" value={featured?.book.id??''} onChange={e=>select(e.target.value)}>
+     <option value="">완독한 책에서 선택</option>
+     {rows.map(({book})=><option key={book.id} value={book.id}>{book.title} · {book.author}</option>)}
+    </select>}
+    {featured?<button className="album-book" onClick={()=>openRound(open,featured)} aria-label={featured.book.title+' 기록 열기'}>
+     <CoverImage url={featured.book.cover} title={featured.book.title}/>
+     <strong>{featured.book.title}</strong><small>{featured.book.author}</small>
+     {reflection&&<span>{reflection}</span>}
+    </button>:<p>한 권을 고르면 그때 남긴 감상과 함께 펼쳐집니다.</p>}
+   </section>
+  </div>
+ </section>
 }
 function Calendar({sessions,open,tower}){
  const years=useMemo(()=>ledgerEntries(tower?sessions.filter(r=>r.status==='완독').map(r=>({...r,start:'',reading:{},end:r.end||r.date})):sessions),[sessions,tower])
@@ -49,9 +118,9 @@ function Calendar({sessions,open,tower}){
    {!summary.tower.length&&<p>완독일을 남기면 이곳에 책이 한 권씩 쌓입니다.</p>}
    <div className="stack-columns">{Array.from({length:Math.ceil(summary.tower.length/10)},(_,i)=><div key={i}>
     {summary.tower.slice(i*10,i*10+10).reverse().map(r=><button key={r.book.id} onClick={()=>openRound(open,r)}
-      style={{'--spine':r.book.color||'#635548','--length':(87+(r.book.title.length*5)%14)+'%'}}>
-      <span>{r.book.title}{r.volume?' · '+r.volume+'권':''}</span>
-      <small>{r.end?.slice(5)||r.round+'회'}</small>
+      title={r.book.title+' · '+(r.end||r.round+'회')} aria-label={r.book.title+' · '+(r.end||r.round+'회')}
+      style={{'--book-color':r.book.color||'#635548','--length':Math.round(bookHeight(r.book)*460)+'px','--thickness':Math.round(18+bookSpinePixels(r.book.pages)*.6)+'px'}}>
+      <BoundSpine book={r.book} stacked volume={r.volume} date={r.end?.slice(5)||r.round+'회'}/>
      </button>)}</div>)}</div>
   </section>:<section className="archive-ledger" key={year}>
    <h3>{year?year+'년 ':''}독서 장부</h3>
@@ -109,18 +178,19 @@ function Recommendations({books,archive,update,editable,open,register}){
 export default function ReadingCollections({analysis,register,tab,books,archive,onBook:open,onArchive,owner}){
  const [query,search]=useState('')
  const {drawers,sessions}=useMemo(()=>['study','suggest'].includes(tab)?{}:buildArchive(books,archive,query),[books,archive,query,tab])
+ if(tab==='album')return <Album {...{sessions,archive,onArchive,owner,open}}/>
  if(tab==='suggest')return <Recommendations register={register} books={books} archive={archive} update={onArchive} editable={owner} open={open}/>
- const completed=books.filter(b=>b.status==='완독'&&[b.title,b.author].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+ const studyBooks=books.filter(b=>[b.title,b.author].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  return <section className="reading-collections">
-  <input type="search" aria-label="보관함 검색" placeholder={tab==='study'?'완독한 책 또는 작가 찾기':'책, 작가, 남긴 글 찾기'} value={query} onChange={e=>search(e.target.value)}/>
+  <input type="search" aria-label="보관함 검색" placeholder={tab==='study'?'책 제목이나 작가 찾기':'책, 작가, 남긴 글 찾기'} value={query} onChange={e=>search(e.target.value)}/>
   {tab==='cabinet'?<Cabinet drawers={drawers} open={open}/>:tab==='study'?<>
-   <Usage service={analysis}/><div className="memory-list">{completed.map(book=>{
+   <Usage service={analysis}/><div className="memory-list">{studyBooks.map(book=>{
     const entry=archive.books[book.id]
-    const saved=Object.values(entry?.sections||{}).some(s=>s.ai||s.personal)||entry?.characters?.length
+    const saved=Object.values(entry?.sections||{}).some(s=>s.ai||s.personal)||entry?.characters?.length||entry?.places?.length
     return <button onClick={()=>open(book.id,{tab:'analysis'})} key={book.id}>
-     <span><strong>{book.title}</strong><small>{book.author}</small></span><span>{saved?'분석 열기':'연구 시작'}</span>
+     <span><strong>{book.title}</strong><small>{[book.author,statusLabel(book.status)].filter(Boolean).join(' · ')}</small></span><span>{saved?'분석 열기':'연구 시작'}</span>
     </button>
-   })}{!completed.length&&<p>완독한 책이 여기에 모입니다.</p>}</div>
+   })}{!studyBooks.length&&<p>{query?'검색 결과가 없습니다.':'서가에 책을 등록하면 바로 분석할 수 있어요.'}</p>}</div>
   </>:<Calendar sessions={sessions} tower={tab==='tower'} open={open}/>}
  </section>
 }

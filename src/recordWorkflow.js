@@ -17,7 +17,7 @@ export function positionInBook(value,pages){
 export function readingFields(book,entry={}){
  return {status:book.status||'읽고 싶음',completed:book.completed||'',rating:Number(book.rating)||0,
   notes:book.notes||'',quote:book.quote||'',progress:entry.journal?.progress||'',
-  started:currentSession(book,entry)?.start||'',entries:entry.journal?.entries||[],free:entry.journal?.free||'',question:entry.journal?.question||'',after:entry.journal?.after||''}
+  started:currentSession(book,entry)?.start||'',entries:entry.journal?.entries||[],free:entry.journal?.free||'',before:entry.journal?.before||'',question:entry.journal?.question||'',after:entry.journal?.after||''}
 }
 
 const same=(a,b)=>a===b||(a&&b&&typeof a==='object'&&JSON.stringify(a)===JSON.stringify(b))

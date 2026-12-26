@@ -91,19 +91,19 @@ export function saveVolume(archive,id,entry,link){
   for(const [source,row] of Object.entries(summaries)){
    if(row.sources.some(s=>!members.some(m=>m.id===s.id&&m.no===s.no)))delete summaries[source]
   }
-  if(synthesis&&key===link?.id&&synthesis.sources.every(s=>done.some(m=>m.id===s.id&&m.no===s.no))){
+  if(synthesis&&key===link?.id&&synthesis.sources.every(s=>members.some(m=>m.id===s.id&&m.no===s.no))){
    summaries[id]=synthesis
   }
   groups[key]={id:key,name,type,members,summaries,analysis:compile(done,books)}
  }
  return {...archive,books,groups}
 }
-export function groupView(archive,library,id,through=Infinity){
+export function groupView(archive,library,id,through=Infinity,includeCurrent=false){
  const group=archive.groups?.[archive.books?.[id]?.volume?.id]
  if(!group)return null
  const byId=new Map(library.map(b=>[b.id,b]))
  const members=group.members.filter(m=>byId.has(m.id)).map(m=>({...m,title:byId.get(m.id).title,status:byId.get(m.id).status}))
- const done=members.filter(m=>m.status==='완독'&&m.no<=through&&hasAnalysis(archive.books[m.id]))
+ const done=members.filter(m=>(m.status==='완독'||includeCurrent&&m.id===id)&&m.no<=through&&hasAnalysis(archive.books[m.id]))
  const summaries=Object.values(group.summaries||{}).filter(row=>row.sources.every(s=>done.some(m=>m.id===s.id&&m.no===s.no)))
  const analysis=compile(done,archive.books)
  return {...group,members,done,summaries,analysis}

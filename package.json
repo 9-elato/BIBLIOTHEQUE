@@ -13,6 +13,7 @@
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource/nanum-myeongjo": "6.0.0",
     "@react-three/drei": "^10.0.7",
     "@react-three/fiber": "^9.1.2",
     "@supabase/supabase-js": "^2.57.0",

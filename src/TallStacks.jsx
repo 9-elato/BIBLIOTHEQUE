@@ -1,3 +1,4 @@
+import {shelfRow} from './bookAppearance.js'
 import StacksFinishes from './StacksFinishes.jsx'
 import BlenderPropGeometry from './BlenderPropGeometry.jsx'
 import ForestReadingNook,{ForestWindow} from './ForestReadingNook'
@@ -46,7 +47,7 @@ export default function TallStacks({layout,ladders,time,weather,event}){
    </group>)}
    <BookRows offset={j} rows={stackBayTop(c.x)<7?3:6}/></>}
    {/* Decorative folios fill unused lower shelves; real records keep their slots. */}
-   {Array.from({length:24},(_,i)=>!c.books[i]&&<B key={i} p={[(i%6-2.5)*.373,.9+Math.floor(i/6)*.65,.1]} s={[.23,.4,.3]} c={colors[(i+j)%5]}/>)}
+   {[0,1,2,3].map(row=>shelfRow(c.books,row).map(({book,index,x,thickness})=>!book&&<B key={index} p={[x,.875+row*.65,.1]} s={[thickness,.4,.3]} c={colors[(index+j)%5]}/>))}
   </group>)}
   {cases.filter(c=>c.z>0).map(c=><ForestWindow key={c.number} x={c.x} width={3.1} height={stackBayTop(c.x)<7?2.5:4.4} y={stackBayTop(c.x)<7?5.3:6.25} time={time} weather={weather}/>)}
   {j<layout.sections.length-1&&[-1].map(a=>{const x=Math.max(...cases.map(c=>c.x))+2.5,low=belowBookbar(x-1.2,x+1.2);return <group key={a} userData={{noBatch:true}}><StoryWindow position={[x,low?3.85:4.6,a*5.65]} rotation={[0,a>0?Math.PI:0,0]} width={1.35} height={low?4.9:6.4} time={time} weather={weather} event={event} curtain={j%2?'#582d3a':'#294b3d'}/></group>})}
