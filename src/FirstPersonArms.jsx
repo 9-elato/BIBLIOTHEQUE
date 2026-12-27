@@ -14,6 +14,7 @@ import {reducedMotion} from './interfacePreferences.js'
 
 function Paw({character}){const p=characterProfile(character),sleeve=character==='labrador'?'#a72d37':character==='jindo'?'#74797e':'#bcb59f';return <group scale={[companionMotion(character).width,1,companionMotion(character).width]}>
  <mesh position={[0,-.21,.10]} rotation={[.6,0,0]}><capsuleGeometry args={[.068,.32,4,10]}/><meshStandardMaterial color={p.family==='ghost'?p.color:sleeve} roughness={.9}/></mesh>
+ {character==='jindo'&&<mesh position={[0,-.105,.029]} rotation={[.6,0,0]}><cylinderGeometry args={[.071,.072,.024,16]}/><meshStandardMaterial color="#bd2631" roughness={.86}/></mesh>}
  <mesh scale={[.092,.07,.13]}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color={p.color} roughness={.72}/></mesh>
  {p.family!=='ghost'&&[-1,0,1].map(i=><mesh key={i} position={[i*.047,.015,-.08]} scale={[.031,.044,.067]}><sphereGeometry args={[1,10,7]}/><meshStandardMaterial color={p.color} roughness={.72}/></mesh>)}
  {p.family!=='ghost'&&<mesh position={[-.077,-.015,-.02]} scale={[.045,.045,.075]} rotation={[0,0,-.5]}><sphereGeometry args={[1,10,7]}/><meshStandardMaterial color={p.color} roughness={.72}/></mesh>}

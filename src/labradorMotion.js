@@ -2,6 +2,8 @@ import {companionMotion} from './companionMotion.js'
 import {Box3,MathUtils,Vector3,MeshPhysicalMaterial} from 'three'
 import {avatarEyeMaterial,eyeOpenness} from './avatarEyes.js'
 import {prepareDogGarments} from './dogGarments.js'
+import {prepareRetriever,animateRetriever} from './retrieverMotion.js'
+import {prepareSiru,animateSiru} from './siruMotion.js'
 // Measured from fox_librarian.glb at its 1.7m display height and 1.25 depth scale.
 export const FOX_MATCH={height:1.7,depth:2.2186747845*1.7/3.8635792658*1.25,eye:[.272*1.7/3.8635792658,.36*1.7/3.8635792658,.222*1.7/3.8635792658*1.25],eyeColor:[.006048833,.005605392,.005181517]}
 export const DOG_EYE_SIZE=FOX_MATCH.eye.map((size,i)=>size*(i===2?.45:.765))
@@ -34,6 +36,8 @@ function recolorMaterial(source,[color,bakedLuminance]){
  return material
 }
 export function prepareLabrador(scene,character='labrador'){
+ if(scene.getObjectByName('Siru_neck_pivot'))return prepareSiru(scene)
+ if(scene.getObjectByName('Rado_neck_pivot'))return prepareRetriever(scene)
  const ownedGeometries=new Set(),ownedMaterials=new Set(),eyes=[]
  const copy=scene.clone(true),bounds=new Box3().setFromObject(copy),scale=1.7/(copy.getObjectByName('CHARACTER_ROOT')?.userData.avatarReferenceHeight||bounds.max.y-bounds.min.y)
  const depthScale=FOX_MATCH.depth/(copy.getObjectByName('CHARACTER_ROOT')?.userData.avatarReferenceDepth||bounds.max.z-bounds.min.z)
@@ -82,7 +86,9 @@ export function disposeLabrador(model){
  for(const geometry of model.ownedGeometries)geometry.dispose()
  for(const material of model.ownedMaterials)material.dispose()
 }
-export function animateLabrador(model,t,dt,moving,reading,sit,relax=0,bathFeet=0,arts=null){
+export function animateLabrador(model,t,dt,moving,reading,sit,relax=0,bathFeet=0,arts=null,player=null,pose=null){
+ if(model.siru)return animateSiru(model,t,dt,moving,reading,sit,relax,bathFeet,arts,player,pose)
+ if(model.retriever)return animateRetriever(model,t,dt,moving,reading,sit,relax,bathFeet,arts,player,pose)
  const {style}=model,phase=t*style.pace
  for(const eye of model.eyes){eye.node.scale.copy(eye.scale);eye.node.scale.y*=eyeOpenness(t,relax)}
  const a=MathUtils.clamp(sit||0,0,1),stride=MathUtils.damp(model.walk||0,moving&&!arts?1-a:0,12,Math.min(.1,dt))

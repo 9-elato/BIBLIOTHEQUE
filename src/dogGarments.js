@@ -7,7 +7,8 @@ const smooth=MathUtils.smoothstep
 // geometry or accumulates last frame's displacement. The skin and cuff use
 // the same hand reach, while the sleeve's shoulder stays sewn to the torso.
 export function prepareDogGarments(model){
- const {copy,parts,ownedGeometries}=model
+ const {parts,ownedGeometries}=model
+ const copy=model.siru?.body??model.retriever?.body??model.copy
  copy.updateWorldMatrix(true,true)
  const inverse=new Matrix4().copy(copy.matrixWorld).invert(),pieces=[]
  copy.traverse(mesh=>{
@@ -44,10 +45,14 @@ function torso(point,sit){
 export function updateDogGarments(model,time,dt,pose={},moving=false){
  const state=model.garments
  if(!state?.pieces.length)return
- const {copy}=model,{point,base,anchored}=state
+ const copy=model.siru?.body??model.retriever?.body??model.copy,{point,base,anchored}=state
  const sit=MathUtils.clamp(pose?.amount||0,0,1),step=Math.min(.05,Math.max(0,dt))
- state.sway=MathUtils.damp(state.sway,moving?Math.sin(time*8)*.035:0,9,step)
- state.hoodSway=MathUtils.damp(state.hoodSway,moving?Math.sin(time*8-1)*.010:0,5,step)
+ const flutter=model.retriever
+  ?Math.sin(model.retriever.distance*Math.PI*2/1.28-.58)*.043*model.walk
+  :model.siru?Math.sin(model.siru.phase*2*Math.PI-.54)*.045*model.walk:Math.sin(time*8)*.035
+ state.sway=MathUtils.damp(state.sway,moving?flutter:0,9,step)
+ const hood=model.siru?Math.sin(model.siru.phase*2*Math.PI-1)*.026*model.walk:Math.sin(time*8-1)*.010
+ state.hoodSway=MathUtils.damp(state.hoodSway,moving?hood:0,5,step)
  copy.updateWorldMatrix(true,true);state.inverse.copy(copy.matrixWorld).invert()
  state.gravity.set(0,-1,0).transformDirection(state.inverse)
  const signature=[sit,state.sway,state.hoodSway,...state.gravity]
@@ -57,9 +62,11 @@ export function updateDogGarments(model,time,dt,pose={},moving=false){
    signature.push(...arm.matrix.elements,ik?.active?1:0,...(ik?.active?ik.delta:[0,0,0]),ik?.active?ik.amount:0,ik?.articulated?1:0)
  }
  if(signature.length===state.last.length&&signature.every((v,i)=>Math.abs(v-state.last[i])<1e-5))return
+ const torsoStill=model.siru&&state.last[0]===sit
  state.last=signature;state.updates++
  for(const piece of state.pieces){
   const {mesh,geometry,role,rest,arm,armRest}=piece,position=geometry.attributes.position
+  if(torsoStill&&role==='torso')continue
   const ik=arm?getCinemaArmDeformation(arm):null
   if(arm){
    piece.armToCopy.multiplyMatrices(state.inverse,arm.matrixWorld)
@@ -92,6 +99,11 @@ export function updateDogGarments(model,time,dt,pose={},moving=false){
      // The chest limits backward travel; sitting lets the free end settle
      // forward instead of passing through the abdomen or thighs.
      point.z+=weight*(.055*sit+Math.max(-.006,state.gravity.z*.09))
+    }
+    if(role==='cord'){
+     const end=1-smooth(base.y,1.26,1.744)
+     point.x+=end*(state.sway+state.gravity.x*.034)
+     point.z+=end*(Math.abs(state.sway)*.7+Math.max(-.008,state.gravity.z*.038))
     }
     if(role==='hood'){
      const free=smooth(-base.z,.12,.70)

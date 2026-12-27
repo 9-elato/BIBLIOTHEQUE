@@ -18,7 +18,7 @@ FONT=Path('C:/Windows/Fonts/malgun.ttf')
 BOLD=Path('C:/Windows/Fonts/malgunbd.ttf')
 def face(size,bold=False):return ImageFont.truetype(str(BOLD if bold else FONT),size)
 CAST=[('ghost','여백','흰 유령'),('noa','누아','검은 유령'),('fox','우여','주황 여우'),('saha','사하','사막여우'),
-      ('labrador','라도','래브라도 리트리버'),('jindo','진도','흰 진돗개'),('rabbit','오레','흰 토끼'),('oat','오트','베이지 토끼')]
+      ('labrador','라도','래브라도 리트리버'),('jindo','시루','하얀 아기 시고르자브종'),('rabbit','오레','흰 토끼'),('oat','오트','베이지 토끼')]
 manifest={r['id']:r for r in json.loads((OUT/'render-manifest.json').read_text(encoding='utf-8'))}
 completed=[]
 for number,(id,name,species) in enumerate(CAST,1):
@@ -59,7 +59,7 @@ if len(completed)==8:
         for file in completed:z.write(file,'sheets/'+file.name)
         z.write(OUT/'render-manifest.json','render-manifest.json')
         z.writestr('README.txt',(f'캐릭터 검토 이미지 | {args.date}\n\n'
-            '01 여백 / 02 누아 / 03 우여 / 04 사하 / 05 라도 / 06 진도 / 07 오레 / 08 오트\n'
+            '01 여백 / 02 누아 / 03 우여 / 04 사하 / 05 라도 / 06 시루 / 07 오레 / 08 오트\n'
             '각 캐릭터: 01 정면 / 02 측면 / 03 후면 / 04 얼굴 / 05 특징 / 06 연결부 디테일\n'
             'sheets 폴더: 캐릭터별 6컷 검토 시트 8장\n'
             '최상위 폴더: 개별 원본 렌더 48장과 전체 인덱스\n'
@@ -101,7 +101,7 @@ if args.updated:
             + ' / '.join(f'{number:02d} {name}' for number,_,name in selected)+'\n'
             +
             '01 정면 / 02 측면 / 03 후면 / 04 얼굴 / 05 수정부 확대 / 06 측면 연결부\n'
-            'clothing: 라도 목도리와 진도 후드·소매의 앞뒤 확대 4컷과 비교 시트\n'
+            'clothing: 라도 목도리와 시루 후드·소매의 앞뒤 확대 4컷과 비교 시트\n'
             '사이트에 사용하는 모델과 동일한 Blender 형상으로 렌더링했습니다.\n'
             '전신 높이를 맞춘 검토용 배치로, 게임 내 키 비교용은 아닙니다.\n').encode('utf-8'))
     print(archive)

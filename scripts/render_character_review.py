@@ -23,7 +23,7 @@ parser.add_argument('--resume',action='store_true')
 args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 OUT=ROOT/args.output
 OUT.mkdir(parents=True,exist_ok=True)
-CAST=[('ghost','여백'),('noa','누아'),('fox','우여'),('saha','사하'),('labrador','라도'),('jindo','진도'),('rabbit','오레'),('oat','오트')]
+CAST=[('ghost','여백'),('noa','누아'),('fox','우여'),('saha','사하'),('labrador','라도'),('jindo','시루'),('rabbit','오레'),('oat','오트')]
 cycles_preferences=bpy.context.preferences.addons['cycles'].preferences
 cycles_preferences.compute_device_type='OPTIX'
 cycles_preferences.refresh_devices()
@@ -125,7 +125,7 @@ for number,(id,name) in enumerate(CAST,1):
             shots[4]=('05-feature','안경 · 코받침',target,(5,-10,.2),1.9*factor)
             shots[5]=('06-rear-detail','안경 다리 · 귀 연결',(.65*factor,-.20*factor,2.64*factor),(10,-3,.6),1.65*factor)
         elif id in ['labrador','jindo']:
-            ears=[o for o in objects if o.name.startswith(('Jindo upright ear','Rado floppy ear'))]
+            ears=[o for o in objects if o.name.startswith(('Siru folded ear','Jindo upright ear','Rado floppy ear'))]
             elo,ehi=bounds(ears)
             target=tuple((elo[i]+ehi[i])*.5 for i in range(3))
             shots[4]=('05-feature','귀 · 머리 연결',target,(3,-10,.5),max(ehi[0]-elo[0],ehi[2]-elo[2])*1.15)

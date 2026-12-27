@@ -89,26 +89,26 @@
     "source": "assets\\blender\\character_sources\\labrador_arsenal.glb",
     "sourceSha256": "0ce0092e7a3e04c08e41b5ec71288160979b35e9beeb634c2f9146058e37edfb",
     "model": "public\\models\\labrador_arsenal.glb",
-    "modelSha256": "3068e6a21cbf83231a83e1d14721f0855f8bfbb772f66aafbc0ed66865cf251a",
+    "modelSha256": "274035b203b99828fa50cf65c09a023d3e78a9794438c5f1c998be492e0c0057",
     "blend": "assets\\blender\\characters\\labrador.blend",
     "referenceHeight": 4.007696013897657,
-    "height": 3.5076434314250946,
-    "triangles": 61295,
+    "height": 3.619421064853668,
+    "triangles": 63090,
     "renderer": "Blender Cycles",
-    "expression": "neutral"
+    "expression": "quiet curiosity"
   },
   {
     "id": "jindo",
-    "label": "Jindo",
+    "label": "Siru",
     "source": "assets\\blender\\character_sources\\labrador_arsenal.glb",
     "sourceSha256": "0ce0092e7a3e04c08e41b5ec71288160979b35e9beeb634c2f9146058e37edfb",
     "model": "public\\models\\jindo_ufc.glb",
-    "modelSha256": "658fcfd5d8b9bed0bfc0eae3ca35d2f2dced829a06f9eaa7e9ca3ef7fedab3aa",
+    "modelSha256": "10d2661b08ef3e1ea1f219622f3fcbe1598a7b322f323fd1a468f94fc28be5d4",
     "blend": "assets\\blender\\characters\\jindo.blend",
     "referenceHeight": 4.007696013897657,
-    "height": 3.8962168395519257,
-    "triangles": 74236,
+    "height": 3.65213280916214,
+    "triangles": 63981,
     "renderer": "Blender Cycles",
-    "expression": "neutral"
+    "expression": "curious head tilt"
   }
 ]

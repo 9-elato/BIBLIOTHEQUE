@@ -26,12 +26,17 @@ test('Rado pushes forward-facing sunglasses onto the forehead and wears a loose 
   assert.ok(box(lens).max.y<head.max.y+.18,'glasses rest close to the crown without standing up like antennae')
   const p=lens.geometry.attributes.position,points=[]
   for(let i=0;i<p.count;i++)points.push(new Vector3().fromBufferAttribute(p,i).applyMatrix4(lens.matrixWorld))
-  const a=points[0],normal=points[1].clone().sub(a).cross(points[2].clone().sub(a)).normalize()
-  assert.ok(normal.length()>.99)
-  assert.ok(Math.abs(normal.z)>.55&&Math.abs(normal.y)>.50,'lenses face forward and up, as eyewear pushed up from the eyes')
-  for(const point of points)assert.ok(Math.abs(point.clone().sub(a).dot(normal))<1e-5,'rigid lens remains planar')
+  const normal=new Vector3(Math.sign(points[0].x)*.38,.79,.47).normalize()
+  const heights=points.map(p=>normal.dot(p))
+  const rise=Math.max(...heights)-Math.min(...heights)
+  assert.ok(rise>.03&&rise<.081,'both lenses curve shallowly around the crown')
+  const headMesh=rado.getObjectByName('Body_material_3')
+  for(const p of points.filter((_,i)=>i%7===0)){
+   const hit=new Raycaster(p.clone().add(normal),normal.clone().negate()).intersectObject(headMesh)[0]
+   assert.ok(hit&&hit.distance>.999&&hit.distance<1.105,'lens above the actual scalp')
+  }
  }
- const neck=box(rado.getObjectByName('Rado_covered_neck')),scarf=rado.getObjectByName('Arsenal_original_knitted_scarf')
+ const neck=rado.getObjectByName('Rado_covered_neck'),scarf=rado.getObjectByName('Arsenal_original_knitted_scarf')
  assert.ok(scarf.userData.continuousThickness>=.05&&scarf.userData.continuousThickness<=.09,'flat knit keeps a soft fabric thickness')
  const front=[]
  scarf.traverse(mesh=>{if(!mesh.isMesh)return;const p=mesh.geometry.attributes.position
@@ -42,7 +47,10 @@ test('Rado pushes forward-facing sunglasses onto the forehead and wears a loose 
  })
  assert.ok(front.length>20)
  const opening=new Box3().setFromPoints(front)
- assert.ok(opening.min.z>neck.max.z+.08,'front wrap leaves soft ease around the neck')
+ for(const v of front){
+  const hit=new Raycaster(new Vector3(v.x,v.y,4),new Vector3(0,0,-1)).intersectObject(neck)[0]
+  assert.ok(hit&&v.z>hit.point.z+.05,'wrap clears the actual neck at each stitch')
+ }
  const chin=[];const headMesh=rado.getObjectByName('Body_material_3'),p=headMesh.geometry.attributes.position
  for(let i=0;i<p.count;i++){
   const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(headMesh.matrixWorld)
@@ -52,19 +60,22 @@ test('Rado pushes forward-facing sunglasses onto the forehead and wears a loose 
  assert.ok(opening.max.y<Math.min(...chin)-.05,'front wrap rests below the front chin surface')
 })
 
-test('Jindo ears retain a broad white border and both dog noses fit the face',()=>{
+test('Siru has shaded apricot ear folds and both puppy noses fit their muzzle',()=>{
  for(const side of ['L','R']){
-  const outer=box(jindo.getObjectByName('Jindo_upright_ear_'+side))
-  const inner=box(jindo.getObjectByName('Jindo_upright_ear_'+side+'_inset'))
-  const a=outer.getSize(new Vector3()),b=inner.getSize(new Vector3())
-  assert.ok(outer.max.y>3.85&&outer.max.y<4.0,'compact upright ear keeps a rounded toy silhouette')
-  assert.ok(b.x/a.x<.57&&b.y/a.y<.68,'inner color leaves a generous white border')
-  assert.ok(outer.max.y-inner.max.y>a.y*.13,'rounded white tip stays visible above the inset')
+  const ear=jindo.getObjectByName('Siru_folded_ear_'+side)
+  const color=ear.geometry.attributes.color
+  let inner=0,outer=0
+  for(let i=0;i<color.count;i++){
+   if(color.getX(i)-color.getZ(i)>.111)inner++
+   if(color.getZ(i)>.66)outer++
+  }
+  assert.ok(inner>15&&outer>inner,'a white border around a warm inner fold')
  }
  for(const scene of [rado,jindo]){
-  const head=box(scene.getObjectByName('Body_material_3')),nose=box(scene.getObjectByName('Body_material_14'))
-  const ratio=nose.getSize(new Vector3()).x/head.getSize(new Vector3()).x
-  assert.ok(scene===rado?ratio>.15&&ratio<.18:ratio>.11&&ratio<.14,'nose width matches the breed')
+  const nose=box(scene.getObjectByName('Body_material_14'))
+  const gap=Math.abs(scene.getObjectByName('LabradorEyeL').position.x-scene.getObjectByName('LabradorEyeR').position.x)
+  const ratio=nose.getSize(new Vector3()).x/gap
+  assert.ok(scene===rado?ratio>.48&&ratio<.52:ratio>.43&&ratio<.48,'nose width relative to pupil spacing')
   const center=nose.getCenter(new Vector3())
   const hit=new Raycaster(new Vector3(center.x,center.y,4),new Vector3(0,0,-1)).intersectObject(scene.getObjectByName('Body_material_3'),true)[0]
   assert.ok(hit&&nose.min.z<hit.point.z&&nose.max.z>hit.point.z,'nose is mounted into the muzzle')
@@ -101,7 +112,7 @@ test('Uyeo has rigid level frames in front of both eyes with pads resting on the
  }
 })
 
-test('both pairs have continuous, level temples from the rim to the hooked tip',()=>{
+test('temples connect to the hinges and reach their intended ear folds',()=>{
  for(const [scene,rims,arms,hinges] of [
   [fox,'Spectacle_rim_','Temple_','Spectacle_hinge_'],
   [rado,'Rado_crown_sunglass_rim_','Rado_crown_sunglass_temple_','Rado_crown_sunglass_hinge_']
@@ -113,6 +124,16 @@ test('both pairs have continuous, level temples from the rim to the hooked tip',
    const centres=[],points=[]
    for(let i=0;i<p.count;i++)points.push(new Vector3().fromBufferAttribute(p,i).applyMatrix4(arm.matrixWorld))
    assert.ok(points.some(v=>rim.containsPoint(v))&&points.some(v=>hinge.containsPoint(v)))
+   if(scene===rado){
+    const bounds=box(arm)
+    assert.ok(bounds.min.z>0&&bounds.min.y<3.15,'the short temple ends at the ear rather than crossing the nape')
+    for(const y of [3.11,3.17,3.23,3.29,3.35]){
+     const section=points.filter(v=>Math.abs(v.y-y)<.032)
+     assert.ok(section.length,'continuous downturned arm')
+     centres.push(new Box3().setFromPoints(section).getCenter(new Vector3()))
+    }
+    return centres
+   }
    for(const z of [.22,.10,0,-.10,-.2,-.3,-.40]){
     const section=points.filter(v=>Math.abs(v.z-z)<.035)
     assert.ok(section.length,'no gap along the arm')

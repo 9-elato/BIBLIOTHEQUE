@@ -15,7 +15,7 @@ const loader=new GLTFLoader().register(()=>({name:'cast-test-texture',loadTextur
 async function load(id){const b=readFileSync('public/'+characterProfile(id).model);const {scene}=await loader.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');scene.updateMatrixWorld(true);return scene}
 
 test('all eight identities retain selections, correct rigs and dated membership stamps',()=>{
- assert.deepEqual(CHARACTER_PROFILES.map(p=>p.name),['여백','누아','우여','사하','라도','진도','오레','오트'])
+ assert.deepEqual(CHARACTER_PROFILES.map(p=>p.name),['여백','누아','우여','사하','라도','시루','오레','오트'])
  let record={visits:[]}
  CHARACTER_PROFILES.forEach((profile,i)=>{
   assert.equal(savedCharacter(profile.id),profile.id)
@@ -39,7 +39,7 @@ test('new characters carry their approved silhouettes, colors and attached props
  assert.equal(saha.getObjectByName('Bridge'),undefined,'Saha has no inherited glasses')
  const ear=new Box3().setFromObject(saha.getObjectByName('Sculpted_ear_L')).getSize(new Vector3())
  assert.ok(ear.y>1.6&&ear.x>1.2,'large fennec ears')
- for(const name of ['Jindo_UFC_red_patch','Jindo_UFC_lettering','Jindo_curled_tail','Jindo_upright_ear_L','Jindo_upright_ear_R'])assert.ok(jindo.getObjectByName(name),name)
+ for(const name of ['Jindo_UFC_red_patch','Jindo_UFC_lettering','Jindo_curled_tail','Siru_folded_ear_L','Siru_folded_ear_R'])assert.ok(jindo.getObjectByName(name),name)
  assert.equal(jindo.getObjectByName('Jindo_red_wristband').parent.name,'LabradorArmL','wristband follows the anatomical right arm')
  for(const id of ['LabradorFootball','Body_material_0','Body_material_1','Body_material_9'])assert.equal(jindo.getObjectByName(id),undefined)
  assert.equal(oat.getObjectByName('Oat_cream_tummy'),undefined,'belly color is part of the torso, not an offset plate')

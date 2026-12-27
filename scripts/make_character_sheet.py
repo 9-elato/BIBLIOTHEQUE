@@ -16,7 +16,7 @@ draw.text((74,44),'여덟 캐릭터',font=face(49),fill='#332e29')
 draw.text((76,116),'BLENDER CYCLES  /  실제 사이트 모델 · '+args.date,font=face(21),fill='#756b60')
 rows=[('ghost','여백','흰 유령','편지 · 시 · 빗소리'),('noa','누아','검은 유령','무성영화 · 심야 재즈'),
  ('fox','우여','주황 여우','추리소설 · 에스프레소'),('saha','사하','사막여우','여행기 · 지도 · 소리 수집'),
- ('labrador','라도','베이지 래브라도','축구 · 아스날'),('jindo','진도','흰 진돗개','UFC'),
+ ('labrador','라도','베이지 래브라도','축구 · 아스날'),('jindo','시루','하얀 아기 시고르자브종','UFC'),
  ('rabbit','오레','흰 토끼','흑백영화 · 재즈 · 밀크티'),('oat','오트','베이지 토끼','차 · 쿠키 · 실험')]
 for i,(id,name,species,taste) in enumerate(rows):
  x=64+(i%4)*414;y=190+(i//4)*544
@@ -33,11 +33,11 @@ print(FOLDER/'eight-characters-blender.png')
 
 if all((FOLDER/(id+'-back.png')).exists() for id in ['labrador','jindo']):
  dogs=Image.new('RGB',(1800,1360),'#f4f0e7');draw=ImageDraw.Draw(dogs)
- draw.text((68,35),'라도 · 진도',font=face(46),fill='#332e29')
+ draw.text((68,35),'라도 · 시루',font=face(46),fill='#332e29')
  draw.text((70,104),'BLENDER CYCLES  /  실제 사이트 모델 · '+args.date,font=face(21),fill='#756b60')
  for row,(id,title,detail) in enumerate([
    ('labrador','라도 · 래브라도','크림 베이지 · 넓게 처진 귀 · 아스날 유니폼과 목도리'),
-   ('jindo','진도 · 진돗개','아이보리 화이트 · 선 삼각 귀 · UFC 후드와 빨간 손목 밴드')]):
+   ('jindo','시루 · 시고르자브종','우윳빛 흰 털 · 살짝 접힌 귀 · UFC 후드와 빨간 손목 밴드')]):
   y=160+row*578
   draw.rounded_rectangle((50,y,1750,y+552),radius=24,fill='#faf8f3',outline='#ded7ca',width=2)
   for col,(suffix,label) in enumerate([('-front','정면'),('-side','측면'),('-back','후면')]):
@@ -52,9 +52,9 @@ if all((FOLDER/(id+'-back.png')).exists() for id in ['labrador','jindo']):
 
 if all((FOLDER/(id+'-cloth-back.png')).exists() for id in ['labrador','jindo']):
  cloth=Image.new('RGB',(1520,1420),'#f4f0e7');draw=ImageDraw.Draw(cloth)
- draw.text((48,30),'라도 · 진도 | 의상 마감',font=face(38),fill='#332e29')
+ draw.text((48,30),'라도 · 시루 | 의상 마감',font=face(38),fill='#332e29')
  draw.text((50,91),'BLENDER CYCLES / 니트 목도리 · 면 후드 · 소매 마감',font=face(21),fill='#756b60')
- for row,(id,name) in enumerate([('labrador','라도'),('jindo','진도')]):
+ for row,(id,name) in enumerate([('labrador','라도'),('jindo','시루')]):
   labels=('앞면 · 목도리 두께와 소매','뒷면 · 목도리와 유니폼') if id=='labrador' else ('앞면 · 후드와 소매 마감','뒷면 · 후드의 두께와 볼륨')
   for col,(suffix,label) in enumerate(zip(['cloth-front','cloth-back'],labels)):
    x=32+col*744;y=140+row*632

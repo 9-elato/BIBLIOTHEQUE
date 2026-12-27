@@ -21,6 +21,6 @@ export default function CinemaLobbyPanel({onClose}){
   <CinemaChecklist/>
   <button type="button" onClick={()=>{cinemaCurtain.open=true;onClose?.()}}>준비 완료 · 커튼 열기</button>
   <p>커튼이 열리면 바닥을 클릭해 이동하세요. 좌석 앞에서 E로 앉고, 다시 E로 일어납니다.</p>
-  <small>슬리퍼는 우여·사하·라도·진도·오레·오트에게 표시됩니다. 실제 주문·결제 기능은 없습니다.</small>
+  <small>슬리퍼는 우여·사하·라도·시루·오레·오트에게 표시됩니다. 실제 주문·결제 기능은 없습니다.</small>
  </section>
 }

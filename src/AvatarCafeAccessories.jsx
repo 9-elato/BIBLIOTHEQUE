@@ -81,7 +81,9 @@ export default function AvatarCafeAccessories({model,character,player,pose,book,
     if(!part.isMesh||!part.geometry)return
     if(!part.geometry.boundingBox)part.geometry.computeBoundingBox()
     rig.local.multiplyMatrices(rig.inverse,part.matrixWorld)
-    rig.box.union(rig.part.copy(part.geometry.boundingBox).applyMatrix4(rig.local))
+    if(part.userData.siruFoot)rig.part.setFromBufferAttribute(part.geometry.attributes.position)
+    else rig.part.copy(part.geometry.boundingBox)
+    rig.box.union(rig.part.applyMatrix4(rig.local))
    })
    if(rig.box.isEmpty()){shoe.visible=false;return}
    rig.box.getSize(rig.size);rig.box.getCenter(rig.center)

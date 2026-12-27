@@ -3,31 +3,39 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Box3,Vector3,Texture} from 'three'
-import {prepareLabrador,animateLabrador,disposeLabrador,FOX_MATCH,DOG_EYE_SIZE} from '../src/labradorMotion.js'
-import {avatarEyeMaterial,eyeOpenness} from '../src/avatarEyes.js'
+import {prepareLabrador,animateLabrador,disposeLabrador,FOX_MATCH} from '../src/labradorMotion.js'
 const data=readFileSync(new URL('../public/models/labrador_arsenal.glb',import.meta.url))
 // Node validates geometry/animation; embedded image headers are checked separately below.
 const loader=new GLTFLoader().register(()=>({name:'node-test-texture',loadTexture:()=>Promise.resolve(new Texture())}))
 const gltf=await loader.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
 
-test('Labrador eyes retain the fox shape at a smaller, shallower size without changing body scale',()=>{
+test('Rado has recessed puppy eyes at the measured companion scale',()=>{
  const model=prepareLabrador(gltf.scene)
- const size=new Box3().setFromObject(model.copy).getSize(new Vector3())
+ const size=new Box3().setFromObject(model.copy,true).getSize(new Vector3())
  assert.ok(size.z<FOX_MATCH.depth*1.08&&size.z>FOX_MATCH.depth*.80,'sculpted muzzle and tapered tail retain the companion scale')
  assert.ok(Math.abs(model.scale-1.7/model.copy.getObjectByName('CHARACTER_ROOT').userData.avatarReferenceHeight)<1e-10)
  for(const name of ['LabradorEyeL','LabradorEyeR']){
   const eye=model.copy.getObjectByName(name);assert.ok(eye?.isMesh,name)
   const s=new Box3().setFromObject(eye,true).getSize(new Vector3()).toArray()
-  s.forEach((v,i)=>assert.ok(Math.abs(v-DOG_EYE_SIZE[i])<.001,`${name}: ${s}`))
-  eye.material.color.toArray().forEach((v,i)=>assert.ok(Math.abs(v-FOX_MATCH.eyeColor[i])<1e-8))
+  const spacing=Math.abs(model.eyes[0].node.position.x-model.eyes[1].node.position.x)*model.scale
+  assert.ok(s[0]/spacing>.25&&s[0]/spacing<.29&&s[2]<s[0])
+  assert.ok(eye.material.vertexColors&&eye.geometry.attributes.color)
  }
 })
-test('Labrador keeps fox blink timing with restrained glossy untextured eyes',()=>{
- const model=prepareLabrador(gltf.scene),fox=avatarEyeMaterial()
+test('Rado closes the sculpted lids with the glossy eyes and can relax between blinks',()=>{
+ const model=prepareLabrador(gltf.scene)
  for(const {node} of model.eyes){assert.ok(node.material.roughness>=.24&&node.material.roughness<=.35);assert.ok(node.material.specularIntensity>.5&&node.material.specularIntensity<1);assert.equal(node.material.sheen,0);assert.equal(node.material.map,null);assert.equal(node.material.normalMap,null)}
- for(const time of [0,4.72,4.9,9.62]){animateLabrador(model,time,1/60,false,false,0,.6);for(const e of model.eyes)assert.ok(Math.abs(e.node.scale.y/e.scale.y-eyeOpenness(time,.6))<1e-10)}
+ for(const time of [2.79,7.66,8.04,11.96,17.4]){
+  animateLabrador(model,time,1/60,false,false,0)
+  for(const e of model.eyes){
+   assert.ok(e.node.scale.y/e.scale.y<.06)
+   assert.equal(e.lid.morphTargetInfluences[0],1)
+  }
+ }
+ animateLabrador(model,0,1/60,false,false,0,.6)
+ assert.ok(model.eyes.every(e=>e.node.scale.y/e.scale.y<.55))
  animateLabrador(model,0,1/60,false,false,0);for(const e of model.eyes)assert.equal(e.node.scale.y,e.scale.y)
- disposeLabrador(model);fox.dispose()
+ disposeLabrador(model)
 })
 
 test('relaxed Labrador keeps an animatable bare arm without boxing materials',()=>{
@@ -41,7 +49,7 @@ test('relaxed Labrador keeps an animatable bare arm without boxing materials',()
 test('labrador export contains animated parts within a real-time mesh budget',()=>{
  const model=prepareLabrador(gltf.scene)
  assert.equal(Object.keys(model.parts).length,5)
- const size=new Box3().setFromObject(model.copy).getSize(new Vector3())
+ const size=new Box3().setFromObject(model.copy,true).getSize(new Vector3())
  assert.ok(size.y>1.45&&size.y<1.60,'the round reference head keeps the body below its former capped height')
  assert.equal(model.copy.getObjectByName('LabradorFootball'),undefined)
  model.copy.traverse(n=>assert.ok(!/Cap \//.test(n.material?.name||'')))
@@ -81,17 +89,12 @@ test('cloth normal texture is embedded in the GLB for browser delivery',()=>{
  assert.ok(view.byteLength>100)
 })
 
-test('smooth vinyl, fine knit and jersey retain distinct finishes in the web asset',()=>{
+test('combed undercoat, fine knit and jersey retain distinct finishes in the web asset',()=>{
  const json=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
- const materials=['Rado / cream beige coat','Rado / red scarf knit','Rado / red jersey'].map(name=>json.materials.find(m=>m.name===name))
- assert.equal(materials[0].normalTexture,undefined,'vinyl skin has no fur normal map')
- assert.equal(new Set(materials.slice(1).map(m=>m.normalTexture.index)).size,2)
- // Remove the old baked golden tint: the reference colors are now in the GLB
- // itself and agree in Blender and the browser, without a runtime color fix.
+ const materials=['Rado / honey undercoat','Rado / red scarf knit','Rado / red jersey'].map(name=>json.materials.find(m=>m.name===name))
+ assert.equal(new Set(materials.map(m=>m.normalTexture.index)).size,3)
  for(const material of materials)assert.equal(material.pbrMetallicRoughness.baseColorTexture,undefined)
- assert.deepEqual(materials[1].normalTexture.extensions.KHR_texture_transform.scale,[4,4])
- assert.deepEqual(materials[2].normalTexture.extensions.KHR_texture_transform.scale,[10,10])
- assert.ok(materials[1].normalTexture.scale<=.31&&materials[2].normalTexture.scale<=.17,'near-view textile relief stays subtle')
+ for(const mat of materials)assert.ok(mat.normalTexture.scale>0&&mat.normalTexture.scale<=.39)
  assert.ok(materials[1].pbrMetallicRoughness.roughnessFactor>materials[2].pbrMetallicRoughness.roughnessFactor)
 })
 
@@ -113,8 +116,8 @@ test('repeated Labrador switches dispose owned eyes and palette without releasin
  try{
   for(let i=0;i<20;i++){
    const model=prepareLabrador(gltf.scene)
-   assert.equal(model.ownedGeometries.size,2+model.garments.pieces.length)
-   assert.equal(model.ownedMaterials.size,model.materials.size+2)
+   assert.equal(model.ownedGeometries.size,model.garments.pieces.length)
+   assert.equal(model.ownedMaterials.size,model.materials.size)
    const owned=[...model.ownedGeometries,...model.ownedMaterials]
    let ownDisposals=0
    for(const resource of owned){

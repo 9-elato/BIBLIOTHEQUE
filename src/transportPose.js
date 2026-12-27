@@ -12,7 +12,11 @@ export function anchorWorld(r,point){return anchor.fromArray(point).applyEuler(r
 const box=new Box3(),point=new Vector3(),target=new Vector3()
 export function createTransportFoot(node){
  if(!node)return null
- const rig=createCinemaArm(node,'fox');node.updateWorldMatrix(true,true);box.setFromObject(node);rig.inverse.copy(node.matrixWorld).invert()
+ const rig=createCinemaArm(node,'fox');node.updateWorldMatrix(true,true)
+ // A morph's conservative bounds include every thigh correction at once.
+ // Measure the actual planted sole when binding a deformable leg to a board.
+ box.setFromObject(node,node.children.some(child=>child.morphTargetDictionary?.Hip!==undefined))
+ rig.inverse.copy(node.matrixWorld).invert()
  box.getCenter(point);point.y=box.max.y-.015;rig.shoulder.copy(point).applyMatrix4(rig.inverse)
  box.getCenter(point);point.y=box.min.y+.015;rig.palm.copy(point).applyMatrix4(rig.inverse)
  rig.axis.copy(rig.palm).sub(rig.shoulder);rig.length=rig.axis.length();rig.axis.normalize();rig.roundBend=true

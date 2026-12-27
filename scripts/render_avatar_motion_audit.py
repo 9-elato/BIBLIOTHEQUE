@@ -49,7 +49,7 @@ def label(text,x,z,size=.15):
     if font:curve.font=font
     obj=bpy.data.objects.new(text,curve);scene.collection.objects.link(obj);obj.location=(x,-1.6,z);obj.rotation_euler=(math.pi/2,0,0);obj.data.materials.append(ink)
 action_labels={'standing':'서기','sitting':'앉기','lying':'눕기','leaning':'기대기','popcorn':'왼손 팝콘','cola':'오른손 콜라','leaning-cola':'기대어 콜라','carry':'양손 책 들기'}
-char_labels={'ghost':'유령','fox':'여우','labrador':'래브라도','rabbit':'토끼','jindo':'진도'}
+char_labels={'ghost':'유령','fox':'여우','labrador':'래브라도','rabbit':'토끼','jindo':'시루'}
 view=Matrix.Rotation(math.radians(10),4,'X')@Matrix.Rotation(math.radians(-24),4,'Z')
 for row in manifest['results']:
     data=json.loads((folder/row['file']).read_text(encoding='utf-8'))

@@ -36,7 +36,7 @@ CAST = [
     ('fox', 'Uyeo', 'fox_librarian', 'fox_librarian'),
     ('saha', 'Saha', 'fox_librarian', 'saha_fennec'),
     ('labrador', 'Rado', 'labrador_arsenal', 'labrador_arsenal'),
-    ('jindo', 'Jindo', 'labrador_arsenal', 'jindo_ufc'),
+    ('jindo', 'Siru', 'labrador_arsenal', 'jindo_ufc'),
     ('rabbit', 'Ore', 'rabbit_librarian', 'rabbit_librarian'),
     ('oat', 'Oat', 'rabbit_librarian', 'oat_rabbit'),
 ]
@@ -378,7 +378,12 @@ for char,label,source,output in CAST:
     root=load_source(source,label,char)
     if char in ['ghost','noa']:make_ghost(root,char=='noa')
     elif char in ['fox','saha']:make_fox(root,char=='saha')
-    elif char in ['labrador','jindo']:make_dog(root,char=='jindo')
+    elif char=='labrador':
+        from rado_retriever import build_retriever
+        build_retriever(root,material,remove,rgba)
+    elif char=='jindo':
+        from siru_puppy import build_siru
+        build_siru(root,material,remove,rgba,lettering)
     else:make_rabbit(root,char=='oat')
     for obj in list(root.children_recursive):
         if obj.type in ['CURVE','FONT']:
@@ -400,12 +405,14 @@ for char,label,source,output in CAST:
     scene=studio(root,label)
     scene.render.filepath=str(OUTPUT/(char+'.png'))
     text=bpy.data.texts.new('build_character_cast.py');text.write(Path(__file__).read_text(encoding='utf-8'))
-    if char in ['fox','rabbit','oat','labrador']:
+    if char=='labrador':
+        for script in ['rado_retriever.py','dog_sculpt.py']:
+            text=bpy.data.texts.new(script);text.write((ROOT/'scripts'/script).read_text(encoding='utf-8'))
+    if char in ['fox','rabbit','oat']:
         text=bpy.data.texts.new('character_surface_details.py');text.write((ROOT/'scripts/character_surface_details.py').read_text(encoding='utf-8'))
-    if char in ['labrador','jindo']:
-        text=bpy.data.texts.new('character_dogs.py');text.write((ROOT/'scripts/character_dogs.py').read_text(encoding='utf-8'))
-        text=bpy.data.texts.new('dog_sculpt.py');text.write((ROOT/'scripts/dog_sculpt.py').read_text(encoding='utf-8'))
-        text=bpy.data.texts.new('dog_clothing.py');text.write((ROOT/'scripts/dog_clothing.py').read_text(encoding='utf-8'))
+    if char=='jindo':
+        for script in ['siru_puppy.py','rado_retriever.py','dog_sculpt.py','dog_clothing.py']:
+            text=bpy.data.texts.new(script);text.write((ROOT/'scripts'/script).read_text(encoding='utf-8'))
     bpy.ops.wm.save_as_mainfile(filepath=str(BLENDS/(char+'.blend')))
     lo,hi=bounds(root.children_recursive)
     manifest.append({'id':char,'label':label,'source':str((SOURCE/(source+'.glb')).relative_to(ROOT)),
