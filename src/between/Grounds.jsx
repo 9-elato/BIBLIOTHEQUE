@@ -1,4 +1,5 @@
-import React,{useRef} from 'react'
+import React,{useRef,useMemo,useEffect} from 'react'
+import {stationWalk,pathGeometry,pathSections,atFork} from './gardenPath.js'
 import {useFrame} from '@react-three/fiber'
 import StaticBatch from '../StaticBatch.jsx'
 import {B,Orb,Rod,Hoop,Link,Floor,Settle,Arch,seq,gold,ivory,wood,sage,iron,rose} from '../arts/Decor.jsx'
@@ -30,16 +31,22 @@ function FlowerBed({x,z,n=12,color=ivory,turn=0}){
   </group>)}
  </group>
 }
-function Path({start,n=24,curve,width=2.1,step=.7,wet=false,angle=0}){
+const gardenCurve=i=>Math.sin(i*.298)*Math.sin(i*.134)*1.34
+const arrowCurve=i=>.28*Math.sin(i*.67)
+const shoreCurve=i=>Math.sin(i*.4)*.24
+function Path({start,n=24,curve,width=2.1,step=.7,wet=false,angle=0,main=false,station=false}){
+ const sections=useMemo(()=>station?stationWalk:pathSections(n,curve,width,step),[station,n,curve,width,step])
+ const mainStart=main?start[2]:undefined
+ const geometry=useMemo(()=>pathGeometry(sections,wet,mainStart),[sections,wet,mainStart])
+ useEffect(()=>()=>geometry.dispose(),[geometry])
  return <group position={start} rotation={[0,angle,0]}>
-  {seq(n,i=>{
+  <mesh geometry={geometry} receiveShadow><meshStandardMaterial vertexColors roughness={.62}/></mesh>
+  {!station&&seq(n,i=>{
    const x=curve(i),w=width*(.94+.107*Math.sin(.41*i)),a=Math.atan((curve(i+1)-curve(i-1))/(step*2))
    return <group key={i} position={[x,.012,i*step]} rotation={[0,a,0]}>
-    <B p={[0,-.063,0]} s={[w,.138,step*1.52]} c={wet?'#928d7f':['#dec9ab','#d7c5ab','#d3bea3','#cbb596'][i%4]}/>
-    {[-1,1].map(side=><group key={side}>
-     <B p={[side*w*.5,-.043,0]} s={[.155,.13,step*.96]} c={i%3?'#ae8566':'#c09470'}/>
-     <Orb p={[side*(w*.5+.17),-.033,.17*Math.cos(i)]} s={[.098,.065,.071]} c={i%2?'#998872':'#d4be99'}/>
-    </group>)}
+    {[-1,1].map(side=>main&&side===-1&&atFork(mainStart+i*step+Math.sin(a)*w/2)?null:
+     <Orb key={side} p={[side*(w*.5+.22),-.033,.17*Math.cos(i)]} s={[.098,.065,.071]} c={i%2?'#998872':'#d4be99'}/>
+    )}
     {wet&&i%5===3&&<Orb p={[.1,.012,0]} s={[w*.28,.012,.242]} c="#94a7ab"/>}
    </group>
   })}
@@ -48,8 +55,8 @@ function Path({start,n=24,curve,width=2.1,step=.7,wet=false,angle=0}){
 function GardenWalk({weather,d,season,time}){
  const wet=weather==='rain',lit=time==='night'||time==='evening'
  return <StaticBatch revision={[season,weather,time,!!d.found.arrow].join()}>
-  <Path start={[0,0,12.36]} curve={i=>Math.sin(i*.298)*Math.sin(i*.134)*1.34} n={28} width={3.21} wet={wet}/>
-  <Path start={[0,-.006,22.7]} curve={i=>Math.sin(i*.439)*.46} n={14} width={1.65} angle={-.996} wet={wet}/>
+  <Path main start={[0,0,12.36]} curve={gardenCurve} n={28} width={3.21} wet={wet}/>
+  <Path station start={[0,-.009,0]} wet={wet}/>
   {[-1,1].map((a,i)=><group key={a}>
    <Lantern p={[a*3.35,0,17.2+i*4.6]} lit={lit}/>
    <FlowerBed x={a*3.3} z={19.5+i*4.45} n={10} turn={Math.PI/2} color={seasonProfile(season).flower}/>
@@ -60,7 +67,7 @@ function GardenWalk({weather,d,season,time}){
    <Plaque p={[.19,1.44,.14]} w={1.28} h={.336} text="북쪽 →"/>
    <Plaque p={[0,1.82,-.128]} w={1.31} h={.353} text="집으로 ↑" turn={Math.PI}/>
   </group>
-  {d.found.arrow&&<Path start={[-11.78,.025,37.22]} angle={-.92} curve={i=>.28*Math.sin(i*.67)} step={.52} n={10} width={1.25} wet={wet}/>}
+  {d.found.arrow&&<Path start={[-11.78,.025,37.22]} angle={-.92} curve={arrowCurve} step={.52} n={10} width={1.25} wet={wet}/>}
   {time==='morning'&&seq(32,i=><Orb key={i} p={[Math.sin(i)*2.3,.091+(i%4)*.054,16+i*.3]} s={[.025,.035,.025]} c="#e8fffa" lit/>)}
  </StaticBatch>
 }
@@ -216,7 +223,7 @@ function East({visible,season,snow,time,weather,player}){
   <StaticBatch revision={[season,snow,time,weather].join()}>
    <Tree p={[34,0,-23]} size={1.62} snow={snow} leaf={seasonProfile(season).leaf}/>
    <Settle seat={BETWEEN_SEATS[3]}/><Bird p={[25,0,-24]}/>
-   <Path start={[26,0,-18.56]} curve={i=>Math.sin(i*.4)*.24} n={15} width={1.25} step={.54} angle={2.01} wet={weather==='rain'}/>
+   <Path start={[26,0,-18.56]} curve={shoreCurve} n={15} width={1.25} step={.54} angle={2.01} wet={weather==='rain'}/>
    {seq(5,i=><FlowerBed key={i} x={23.68+i*1.82} z={-28.27} n={6} color={seasonProfile(season).flower}/>)}
    <Lantern p={[26.35,0,-17.92]} lit={time==='night'||time==='evening'}/>
    {weather==='rain'&&seq(68,i=><Orb key={i} p={[20.1+6.3*Math.abs(Math.sin(i*12)),3.18,-17.72+3.53*Math.abs(Math.cos(i*4))]} s={[.056,.052,.074]} c="#d2e6e3"/>)}

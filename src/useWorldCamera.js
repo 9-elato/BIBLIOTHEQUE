@@ -1,7 +1,7 @@
 import {railX,railZ} from './filmAlley/hotelLayout.js'
 import {byFilm,atGate,roomZ} from './filmAlley/places.js'
 import {SKY_LEVEL,REALMS,stopById} from './dream/atlas.js'
-import {createCameraBoom,thirdPersonElevation} from './cameraBoom.js'
+import {createCameraBoom,thirdPersonElevation,liftRideCamera} from './cameraBoom.js'
 import {transportCamera} from './transportPose.js'
 import {STATION} from './transportLayout.js'
 import {useEffect,useMemo,useRef} from 'react'
@@ -152,8 +152,10 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    }
    if(p.winterTree&&current==='third'&&!s.manualOrbit&&!manual&&!moving.current){
     // Frame the full fir, keeping the decorating player in the foreground.
+    const {width,height}=live.current.size
+    const lift=height>width ? .55*(1-THREE.MathUtils.smoothstep(height,480,710)):0
     v.goal.set(s.x-sin*distance,2.36,s.z+cos*distance)
-    v.look.set(s.x+sin*2,2.32,s.z-cos*2)
+    v.look.set(s.x+sin*2,2.32+lift,s.z-cos*2)
    }else if(p.winterSnow&&current==='third'&&!s.manualOrbit&&!manual){
     // Keep the ball visible beyond the player's head without turning the
     // movement axes. Manual orbit still takes precedence.
@@ -166,11 +168,15 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    const ignore=hit=>d.target&&(belongsTo(hit.object,d.target.object)&&!(d.target.instanceId!==undefined&&hit.instanceId!==d.target.instanceId))
    const clip=position=>clipBoom(v.eye,position,d.obstacles,ignore)
    if((third||special)&&!d.stage){
+    const minRideDistance=Math.min(5.2,v.eye.distanceTo(v.goal))
     const clearance=clip(v.goal)
+    if(s.ride&&s.ride.kind!=='hover'&&!special&&!manual&&!s.manualOrbit&&clearance<minRideDistance-.02){
+     liftRideCamera(v.eye,v.goal,v.candidate,clip,minRideDistance)
+    }
     // Keep a ride readable beneath trees/low roofs instead of collapsing the
     // camera into the rider. Every candidate is collision checked as well.
-    if((s.ride&&prefs.autoDistance||s.level===SKY_LEVEL)&&!special&&!manual&&!s.seated&&clearance<Math.min(3.5,distance*.5)){
-     let best=clearance;v.best.copy(v.goal)
+    if((s.ride&&prefs.autoDistance||s.level===SKY_LEVEL)&&!special&&!manual&&!s.seated&&v.eye.distanceTo(v.goal)<Math.min(3.5,distance*.5)){
+     let best=v.eye.distanceTo(v.goal);v.best.copy(v.goal)
      for(const [turn,elevation] of [[0,.18],[0,.38],[-.35,.18],[.35,.18]]){
       const a=cameraYaw.current+turn
       v.candidate.set(-Math.sin(a)*Math.cos(elevation),Math.sin(elevation),Math.cos(a)*Math.cos(elevation)).multiplyScalar(distance).add(v.eye)

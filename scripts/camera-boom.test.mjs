@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Mesh,InstancedMesh,BoxGeometry,MeshBasicMaterial,Vector3} from 'three'
-import {createCameraBoom,thirdPersonElevation} from '../src/cameraBoom.js'
+import {createCameraBoom,thirdPersonElevation,liftRideCamera} from '../src/cameraBoom.js'
 import {collectCameraObstacles} from '../src/cameraOcclusion.js'
 
 test('third person cannot orbit beneath the walking surface or over the pole',()=>{
@@ -20,6 +20,22 @@ test('low ceilings pull the camera back while a lower checked angle remains usab
  const obstacles=collectCameraObstacles(scene),a=clip(eye,high,obstacles),b=clip(eye,low,obstacles)
  assert.ok(high.y<2.95);assert.ok(b>a+3);assert.ok(low.y<2.95)
  roof.geometry.dispose();roof.material.dispose()
+})
+test('turning by the inn keeps the rider visible without crossing the wall or a canopy',()=>{
+ const eye=new Vector3(0,1.65,0),clip=createCameraBoom()
+ const wall=new Mesh(new BoxGeometry(20,12,.2)),roof=new Mesh(new BoxGeometry(16,.2,16))
+ wall.position.set(0,5,1.65);roof.position.set(0,3.1,0)
+ wall.updateMatrixWorld(true);roof.updateMatrixWorld(true)
+ for(const obstacles of [[wall],[wall,roof]]){
+  const goal=new Vector3(2,6,7),check=p=>clip(eye,p,obstacles)
+  const original=check(goal)
+  assert.ok(original<2)
+  liftRideCamera(eye,goal,new Vector3(),check,5.2)
+  assert.ok(goal.z<1.55&&Math.abs(goal.x/goal.z-2/7)<1e-6)
+  if(obstacles.includes(roof))assert.ok(goal.y<3)
+  else assert.ok(eye.distanceTo(goal)>4.5)
+ }
+ for(const m of [wall,roof]){m.geometry.dispose();m.material.dispose()}
 })
 test('an unobstructed boom and ignored inspection object keep their distance',()=>{
  const clip=createCameraBoom(),eye=new Vector3(0,1,0),goal=new Vector3(2,3,5),expected=goal.clone()

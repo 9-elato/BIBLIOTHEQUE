@@ -1,7 +1,7 @@
 import {onStationGround} from './transportLayout.js'
 // Shared by the garden meshes and walking collision bounds.
 // Keep a continuous turning apron from every parking bay to the central path.
-export const STATION_EXIT_CLEARANCE=[-10.2,.4,26.2,30.3]
+export const STATION_EXIT_CLEARANCE=[-10.2,.4,24.8,30.3]
 const inExit=(x,z)=>x>=STATION_EXIT_CLEARANCE[0]&&x<=STATION_EXIT_CLEARANCE[1]&&z>=STATION_EXIT_CLEARANCE[2]&&z<=STATION_EXIT_CLEARANCE[3]
 export const GARDEN_ROCKS=[-1,1].flatMap(side=>Array.from({length:7},(_,i)=>({x:side*(3.4+(i%3)*.55),z:17.7+i*1.55,color:['#a48862','#809469','#9da873'][i%3]}))).filter(p=>!onStationGround(p.x,p.z,.6)&&!inExit(p.x,p.z))
 export const GARDEN_BENCHES=[[-5.6,19],[5.6,25]]

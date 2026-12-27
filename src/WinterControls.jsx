@@ -14,7 +14,7 @@ export default function WinterControls({play,hidden}){
  if(!s.open||hidden)return null
  const send=k=>()=>play.request(k)
  const snow=s.kind==='roll',packed=s.kind==='ready',busy=!!s.kind&&!['ready','roll','decorate'].includes(s.kind)
- return <aside className="winter-play" aria-label="겨울 놀이">
+ return <aside className="winter-play" aria-label="겨울 놀이" data-tree={s.tree&&!snow&&!packed||undefined}>
   <div><strong>{s.tree?'정원 트리':'눈 놀이'}</strong><button type="button" aria-label="겨울 놀이 닫기" onClick={send('close')}>닫기</button></div>
   {snow?<><small role="status">{!s.clear?'앞이 막혔어요. 방향을 바꿔 보세요.':s.progress<100?'걸으면서 눈을 굴려요 · '+s.progress+'%':'이 자리에 눈사람을 세워요.'}</small>
    <div><button disabled={!s.clear||s.progress<100} onClick={send('build')}>눈사람 만들기</button><button onClick={send('cancel')}>취소</button></div>

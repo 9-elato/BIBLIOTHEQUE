@@ -19,3 +19,15 @@
 .app .context-actions:has(.winter-play) .transport-controls[data-kind=hover]{display:none}
 @media(max-width:500px){.app .winter-play{width:min(218px,calc(100vw - 24px))}}
 @media(max-height:490px){.app .winter-play{max-height:42dvh}.app .winter-play button{min-height:36px}}
+/* Keep the ornament at the crown visible on short portrait screens. */
+@media(orientation:portrait) and (max-height:800px){
+ .app .context-actions:has(.winter-play[data-tree]){top:max(62px,calc(env(safe-area-inset-top) + 54px))}
+ .app .winter-play[data-tree]{
+  width:min(262px,calc(100vw - 24px));grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px;padding:5px;box-sizing:border-box
+ }
+ .app .winter-play[data-tree]>div{display:contents}
+ .app .winter-play[data-tree] strong{display:none}
+ .app .winter-play[data-tree]>div:first-child button{grid-area:1 / 3;min-height:42px}
+ .app .winter-play[data-tree] button{padding:4px}
+}

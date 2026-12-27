@@ -41,3 +41,18 @@ export function createCameraBoom(){
 }
 
 export const thirdPersonElevation=pitch=>Math.max(.12,Math.min(1.25,.57+pitch))
+
+// Once a wall has shortened the boom, recover framing vertically instead of
+// steering the view sideways. Recheck the higher ray for roofs and awnings.
+export function liftRideCamera(eye,goal,candidate,clip,minimum){
+ const clearance=eye.distanceTo(goal)
+ if(clearance>=minimum||goal.y<eye.y)return
+ candidate.copy(goal).sub(eye)
+ const horizontal=Math.hypot(candidate.x,candidate.z)
+ if(horizontal<.01)return
+ const reach=horizontal-Math.min(.15,(minimum-clearance)*.2,horizontal*.15)
+ candidate.multiplyScalar(reach/horizontal)
+ candidate.y=Math.min(Math.sqrt(minimum*minimum-reach*reach),reach*Math.tan(1.35))
+ candidate.add(eye)
+ if(clip(candidate)>clearance+.02)goal.copy(candidate)
+}

@@ -15,6 +15,7 @@ import {ROOM_SPOTS} from '../src/layout.js'
 import {floors} from '../src/worldMapLayout.js'
 import {avatarActionState} from '../src/avatarActionState.js'
 import {GARDEN_TREES,GARDEN_ROCKS} from '../src/gardenLayout.js'
+import {stationWalk,pathGeometry} from '../src/between/gardenPath.js'
 import {BASEMENT_HEIGHT} from '../src/basementLayout.js'
 import {cafeX,cafeZ} from '../src/cafeExpansion.js'
 const world={end:43.1,entranceOpen:true,gateReady:true}
@@ -104,6 +105,13 @@ test('expanded platform is level, clear of meadow grass and aligned with its Ble
 })
 
 test('the station foot approach reaches the entry axis without a furniture collision',()=>{
+ const paving=pathGeometry(stationWalk,false)
+ paving.computeBoundingBox()
+ assert.ok(Math.abs(paving.boundingBox.max.z-STATION.rect[2])<1e-5,'footpath stops at the platform seam')
+ for(const {x,z,a,r} of stationWalk){
+  for(const offset of [-r*.6,0,r*.6])assert.equal(walkHeight(x+Math.cos(a)*offset,z-Math.sin(a)*offset,0,world),0)
+ }
+ paving.dispose()
  // Largest summer canopy envelope: side lobes extend 0.65 + 1.6m in X,
  // and 0.35 + 1.5m in Z. Keep the roof clear in every season.
  for(const [x,z] of GARDEN_TREES)assert.ok(x+2.25<STATION.x-3.4||x-2.25>STATION.x+3.4||z+1.85<STATION.z+STATION.parkingZ-1.55||z-1.85>STATION.z+STATION.parkingZ+1.65)

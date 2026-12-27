@@ -1,21 +1,22 @@
-import {movePlayer} from './navigation.js'
+import {movePlayer,walkHeight,STAIRS,PLAYER_RADIUS} from './navigation.js'
 import {findClickPath} from './clickNavigation.js'
 import {parkedTransport,parkTransport,canBoardTransport,publishTransport,transportHud} from './transportState.js'
 import {beginFlight,advanceFlight} from './ghostFlight.js'
-import {walkHeight,STAIRS} from './navigation.js'
 import {inCafe} from './cafeLayout.js'
 import {cinemaInside,privateInside} from './cafeExpansion.js'
 import {inMeadow,meadowHeight} from './meadowLayout.js'
 import {inEastMeadow} from './eastMeadowLayout.js'
-import {VEHICLES,transportFor,STATION,STATION_SOLIDS,nearStation} from './transportLayout.js'
-import {ALLEY_SHOPS,ALLEY_BOUNDS,shopBounds,onAlleyGround,onAlleyStreet} from './villageLayout.js'
+import {VEHICLES,transportFor,STATION} from './transportLayout.js'
+import {ALLEY_SHOPS,ALLEY_BOUNDS,ALLEY_SOLIDS,shopBounds,onAlleyGround,onAlleyStreet} from './villageLayout.js'
 import {SPRING_OUTDOOR_REGION,BASEMENT_HEIGHT} from './basementLayout.js'
 const inside=(x,z,r)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]
+const shops=ALLEY_SHOPS.map(shopBounds)
+const streetObstacles=[...shops,...ALLEY_SOLIDS.filter(s=>!s.id.startsWith('interior-')).map(s=>s.rect)]
 
 export function outdoorRidePoint(x,z,world,level=0){
  if(level<-.2)return inside(x,z,SPRING_OUTDOOR_REGION)
  if(inCafe(x,z)||cinemaInside(x,z)||privateInside(x,z))return false
- if(ALLEY_SHOPS.some(s=>inside(x,z,shopBounds(s))))return false
+ if(shops.some(r=>inside(x,z,r)))return false
  const outdoors=onAlleyGround(x,z)||(z>12.7&&Math.abs(x)<12.5&&z<33.5)||inMeadow(x,z,1.4)||inEastMeadow(x,z,world.end)||(x>world.end+12.5&&z>=-34&&z<4)
  if(!outdoors)return false
  // Include landing margins: wheels must never start up a stair or cross its rails.
@@ -38,6 +39,17 @@ export function rideSupport(x,z,yaw,kind,world,level=0){
  return centre
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
+// Reserve the circle traced by the corners on a pivot, including oblique
+// approaches. Never restrict a turn in place or movement away from a wall.
+function roomToTurn(x,z,dx,dz,vehicle){
+ if(z<ALLEY_BOUNDS[2]-2)return true
+ const radius=Math.hypot(vehicle.length,vehicle.width)/2+PLAYER_RADIUS+.1
+ for(const [left,right,back,front] of streetObstacles){
+  const a=x-clamp(x,left,right),b=z-clamp(z,back,front)
+  if(a*dx+b*dz<0&&a*a+b*b<radius*radius)return false
+ }
+ return true
+}
 export function boardTransport(p,world){
  if(!canBoardTransport(p))return false
  const kind=transportFor(p.character);if(kind==='hover'){const ok=beginFlight(p,world);if(ok)publishTransport(transportHud(p));return ok}
@@ -104,7 +116,7 @@ export function advanceTransport(p,direction,dt,world,brake=false){const r=p.rid
  r.steer+=(clamp(angle,-.6,.6)-r.steer)*Math.min(1,delta*8)
  const steeringRate=v.turn/(1+Math.min(1,r.speed/v.speed)*.45)
  const turn=clamp(angle,-steeringRate*delta,steeringRate*delta)*(cruise||r.speed>.02?1:.25),yaw=r.yaw+turn
- if(rideSupport(p.x,p.z,yaw,r.kind,world,p.level)!==null){
+ if(!turn||rideSupport(p.x,p.z,yaw,r.kind,world,p.level)!==null){
   if(!p.manualOrbit&&Number.isFinite(p.yaw))p.yaw-=turn
   r.yaw=yaw
  }else{r.blocked=true;r.speed=r.targetSpeed=0}
@@ -113,8 +125,14 @@ export function advanceTransport(p,direction,dt,world,brake=false){const r=p.rid
  const requested=cruise?r.targetSpeed:v.speed*throttle*(controls?1:Math.max(0,Math.cos(angle))**2)
  const target=brake||r.blocked?0:Math.min(slow?2.1:Infinity,requested*(boost?1.2:1)),rate=target>r.speed?v.acceleration:v.brake
  r.speed+=clamp(target-r.speed,-rate*delta,rate*delta)
- const distance=r.speed*delta,steps=Math.max(1,Math.ceil(distance/.04))
- for(let i=0;i<steps;i++){const x=p.x-Math.sin(r.yaw)*distance/steps,z=p.z-Math.cos(r.yaw)*distance/steps,h=rideSupport(x,z,r.yaw,r.kind,world,p.level);if(h===null||Math.abs(h-p.level)>.1){r.speed=r.targetSpeed=0;r.blocked=true;break}p.x=x;p.z=z;p.level=h;r.distance+=distance/steps}
+ const distance=r.speed*delta,steps=Math.ceil(distance/.04),stride=steps?distance/steps:0
+ const dx=-Math.sin(r.yaw)*stride,dz=-Math.cos(r.yaw)*stride
+ for(let i=0;i<steps;i++){
+  const x=p.x+dx,z=p.z+dz
+  const h=roomToTurn(x,z,dx,dz,v)?rideSupport(x,z,r.yaw,r.kind,world,p.level):null
+  if(h===null||Math.abs(h-p.level)>.1){r.speed=r.targetSpeed=0;r.blocked=true;break}
+  p.x=x;p.z=z;p.level=h;r.distance+=stride
+ }
  r.bodyDrop+=(v.lift*(1-smooth(r.speed/.8))-(r.bodyDrop||0))*Math.min(1,delta*8);r.x=p.x;r.z=p.z;r.ground=p.level;p.bodyYaw=r.yaw;r.lean=-r.steer*Math.min(1,r.speed/v.speed)*.22;r.phase=r.speed>.02?(brake?'braking':'riding'):'stopped'
  if(r.jump){r.jump.time+=delta;r.jump.height=.3*Math.sin(Math.PI*Math.min(1,r.jump.time/.65));if(r.jump.time>=.65){r.jump=null;r.landing=.2;r.soundEvent=(r.soundEvent||0)+1}}r.landing=Math.max(0,(r.landing||0)-delta)
  if(r.pendingDismount&&r.speed===0&&!r.jump){const exit=exitPoint(p,world);if(exit){r.exit=exit;r.spot={x:p.x,z:p.z,level:p.level,yaw:r.yaw};r.phase='dismounting';r.elapsed=0;r.engine=false}else{r.blocked=true;r.pendingDismount=false;r.braking=false}}

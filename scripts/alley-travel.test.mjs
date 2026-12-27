@@ -15,7 +15,7 @@ test('station to tavern entrance is exactly three times the former distance; rai
  assert.ok(ALLEY_APPROACH[1]-ALLEY_APPROACH[0]>=5)
  for(const s of ALLEY_INTERIORS){assert.ok(s.height>({pub:3.8,candy:18})[s.kind]);const shell=interiorShell(s),ceiling=shell.find(p=>p.role==='ceiling');assert.ok(Math.abs(ceiling.p[1]-ceiling.s[1]/2-s.height)<1e-9);for(const wall of shell.filter(p=>p.role==='wall'))assert.ok(wall.p[1]+wall.s[1]/2<=s.height+.001)}
 })
-test('all three vehicles can leave their bay, travel the long connector and brake before the inn',()=>{
+test('all three vehicles can leave their bay, brake and turn back at the inn',()=>{
  for(const character of ['fox','rabbit','labrador']){
   resetTransportParking();const p={...STATION.boarding,bodyYaw:0,character};assert.ok(boardTransport(p,world))
   for(let i=0;i<700&&p.ride.phase!=='stopped';i++)advanceTransport(p,{},1/30,world)
@@ -31,6 +31,40 @@ test('all three vehicles can leave their bay, travel the long connector and brak
   for(let i=0;i<100;i++)advanceTransport(p,{throttle:0,brake:true},1/30,world)
   assert.equal(p.ride.speed,0);assert.notEqual(rideSupport(p.x,p.z,p.ride.yaw,p.ride.kind,world),null)
   assert.ok(topSpeed>VEHICLES[p.ride.kind].speed*.9,character+' can cruise outside pedestrian street')
+  // Approach the actual wall, including the collision margin, on each lane.
+  for(let i=0;i<100&&!p.ride.blocked;i++)advanceTransport(p,{throttle:1},.05,world)
+  const stop=p.z
+  assert.ok(p.ride.blocked&&stop<alleyZ(60)&&p.ride.speed===0)
+  for(let i=0;i<200&&p.ride.yaw>.07;i++){
+   advanceTransport(p,{throttle:0,steer:1},.05,world)
+   assert.equal(p.ride.blocked,false,character+' cannot turn at '+stop)
+  }
+  assert.ok(Math.abs(p.ride.yaw)<.1&&Math.abs(p.yaw+p.ride.yaw)<1e-6)
+  for(let i=0;i<45;i++)advanceTransport(p,{throttle:1},.05,world)
+  assert.ok(p.z<stop-2&&!p.ride.blocked,character+' can return to the station')
+ }
+})
+test('an oblique stop at the inn leaves space to steer either way',()=>{
+ for(const character of ['fox','rabbit','jindo']){
+  resetTransportParking()
+  const p={...STATION.boarding,bodyYaw:0,character}
+  assert.ok(boardTransport(p,world))
+  for(let i=0;i<200&&p.ride.phase!=='stopped';i++)advanceTransport(p,{},.05,world)
+  const yaw=Math.PI*2/3
+  Object.assign(p,{x:-8.6,z:alleyZ(56.8),bodyYaw:yaw,yaw:-yaw})
+  Object.assign(p.ride,{x:p.x,z:p.z,yaw,starting:0})
+  for(let i=0;i<120&&!p.ride.blocked;i++)advanceTransport(p,{throttle:1},.05,world)
+  assert.ok(p.ride.blocked&&p.z>alleyZ(58))
+  for(const steer of [-1,1]){
+   const stopped={...p,ride:{...p.ride}}
+   for(let i=0;i<240&&Math.cos(stopped.ride.yaw)<.95;i++){
+    advanceTransport(stopped,{throttle:0,steer},.05,world)
+    assert.ok(!stopped.ride.blocked)
+   }
+   assert.ok(Math.cos(stopped.ride.yaw)>=.95)
+   assert.equal(stopped.x,p.x)
+   assert.equal(stopped.z,p.z)
+  }
  }
 })
 test('walking street remains slow, drivetrain sound distinguishes the three vehicles and stops on release',()=>{

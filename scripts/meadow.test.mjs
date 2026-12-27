@@ -2,10 +2,27 @@ import {collectCameraObstacles} from '../src/cameraOcclusion.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {meadowHeight,meadowRest,inMeadow} from '../src/meadowLayout.js'
+import {Mesh,Raycaster,Vector3} from 'three'
+import {meadowGeometry} from '../src/meadowGeometry.js'
+import {ALLEY_APPROACH,ALLEY_BOUNDS} from '../src/villageLayout.js'
+import {filmGround} from '../src/filmAlley/places.js'
 import {movePlayer,walkHeight} from '../src/navigation.js'
 import {startSitting,advanceSeating,startStanding} from '../src/seating.js'
 import {interactionAt} from '../src/interactions.js'
 const world={end:45,gateReady:true,entranceOpen:true}
+test('rendered hills stay below the paving along both edges, including between terrain samples',()=>{
+ const mesh=new Mesh(meadowGeometry('#ffffff')),ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+ for(const [left,right,back,front] of [ALLEY_APPROACH,ALLEY_BOUNDS,filmGround]){
+  for(const x of [left+.01,right-.01]){
+   for(let z=Math.max(32,back)+.1;z<front;z+=3.7){
+    ray.ray.origin.set(x,20,z)
+    const hit=ray.intersectObject(mesh,false)[0]
+    assert.ok(hit&&hit.point.y<-.01,'terrain above pavement at '+x+','+z)
+   }
+  }
+ }
+ mesh.geometry.dispose();mesh.material.dispose()
+})
 test('meadow shares a continuous height with the garden and supports round trips over hills',()=>{
  assert.equal(meadowHeight(0,32),0)
  let p={x:0,z:30,level:0,yaw:0}
