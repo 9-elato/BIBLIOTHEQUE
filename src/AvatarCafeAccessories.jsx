@@ -1,3 +1,5 @@
+import WinterHandProps from './WinterHandProps.jsx'
+import {winterHands,winterHandTarget} from './winterPlay.js'
 import {PopcornTub} from './CinemaSnacks.jsx'
 import SpaOutfit from './SpaOutfit.jsx'
 import {createTransportFoot,disposeTransportFoot,poseTransportFeet,transportAnchor,anchorWorld} from './transportPose.js'
@@ -34,6 +36,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book,
  useEffect(()=>{const sync=()=>setKit(readKit());window.addEventListener('library-records-dirty',sync);window.addEventListener('library-records-updated',sync);return()=>{window.removeEventListener('library-records-dirty',sync);window.removeEventListener('library-records-updated',sync)}},[])
  const root=useRef(),cup=useRef(),snackRoot=useRef(),kernel=useRef(),soda=useRef(),teaCup=useRef(),feet=useRef([]),drink=carry.item
  const rig=useMemo(()=>{const nodes=avatarHandNodes(model,character);return {feet:isFoxFamily(character)?['Boot_L','Boot_R'].map(n=>model.getObjectByName(n)):isDogFamily(character)?['LabradorLegL','LabradorLegR'].map(n=>model.getObjectByName(n)):[],hand:nodes.left,right:nodes.right,mouth:model.getObjectByName(isFoxFamily(character)?'Mouth_•_small_smile':'Body_material_8'),part:new Box3(),local:new Matrix4(),box:new Box3(),inverse:new Matrix4(),parentInverse:new Matrix4(),size:new Vector3(),center:new Vector3(),target:new Vector3(),mouthPoint:new Vector3(),delta:new Vector3()}},[model,character])
+ const winterPaws=useRef({left:new Vector3(),right:new Vector3()})
  const hands=useMemo(()=>({left:{target:new Vector3(),reach:0},right:{target:new Vector3(),reach:0}}),[model])
  const cinemaCupPose=useMemo(createCupPose,[]),mouthProbe=useMemo(createMouthProbe,[])
  const strawTip=cinemaStrawTip(character)
@@ -148,14 +151,16 @@ export default function AvatarCafeAccessories({model,character,player,pose,book,
    }
    poseCinemaArm(drinking?arms.current.left:arms.current.right,rig.target,0)
   }else {
+   const winter=pose?.current?.winter,gesture=winter&&winterHands(winter)
    const climbing=pose?.current?.climbing,handlebar=['bicycle','motorcycle'].includes(pose?.current?.transport),balancing=pose?.current?.transport==='skateboard'
    const volume=root.current.parent.getObjectByName('Carried book')
    const carriedBook=volume?.visible?volume:null
    carriedBook?.updateWorldMatrix(true,true)
    for(const side of ['left','right']){
-    const swimming=pose?.current?.swimming;const hand=hands[side],barHand=props.cup&&side===(bar?barSide:'left'),active=Boolean(swimming||handlebar||balancing||drying||carriedBook||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
+    const swimming=pose?.current?.swimming;const hand=hands[side],barHand=props.cup&&side===(bar?barSide:'left'),active=Boolean(winter||swimming||handlebar||balancing||drying||carriedBook||climbing||barHand||(side==='left'&&(teaCup.current.visible||writing)))
     const arts=pose?.current?.arts
-    if(arts){
+    if(winter)winterHandTarget(hand.target,winter,gesture,HAND_SIGN[side],rig.mouthPoint)
+    else if(arts){
      const sign=HAND_SIGN[side],arc=sign*(arts.flourish||0)*(arts.kind==='dance'?style.flair:1)
      hand.target.set(sign*(arts.reach+.09*arc),arts.raise+sign*.14*arts.step*style.flair+.12*arc,arts.forward-.13*arc)
     }
@@ -175,9 +180,14 @@ export default function AvatarCafeAccessories({model,character,player,pose,book,
     ghostHand(side,hand.target,hand.reach)
     // Keep the elbow constraint during the return to rest too. Switching to
     // a free reach on the first idle frame would extend the paw for one beat.
-    if(active||arts)hand.articulated=handlebar||balancing||Boolean(arts&&arts.kind!=='climb'&&arts.kind!=='rowing')
+    if(active||arts)hand.articulated=!!winter||handlebar||balancing||Boolean(arts&&arts.kind!=='climb'&&arts.kind!=='rowing')
     rig.target.copy(hand.target).applyMatrix4(root.current.matrixWorld)
     poseCinemaArm(arms.current[side],rig.target,hand.reach,hand.articulated)
+    if(winter){
+     const paw=winterPaws.current[side]
+     if(arms.current[side])paw.copy(arms.current[side].reached).applyMatrix4(rig.inverse)
+     else paw.copy(hand.target)
+    }
     if(arts?.kind==='weights'&&weights.current[side]){
      const weight=weights.current[side]
      weight.visible=true
@@ -191,6 +201,7 @@ export default function AvatarCafeAccessories({model,character,player,pose,book,
   poseTransportFeet(transportFeet.current,vehicle)
  },-1)
  return <group name="Avatar accessories" ref={root} userData={{noCameraCollision:true}}>
+  <WinterHandProps pose={pose} paws={winterPaws}/>
   <SpringExitDrops player={player}/>
   {['left','right'].map(side=><group key={side} visible={false} ref={node=>weights.current[side]=node}>
    <mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.021,.021,.31,10]}/><meshStandardMaterial color="#ae874e"/></mesh>

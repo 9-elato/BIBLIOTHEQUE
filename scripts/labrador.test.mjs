@@ -18,18 +18,19 @@ test('Rado has recessed puppy eyes at the measured companion scale',()=>{
   const eye=model.copy.getObjectByName(name);assert.ok(eye?.isMesh,name)
   const s=new Box3().setFromObject(eye,true).getSize(new Vector3()).toArray()
   const spacing=Math.abs(model.eyes[0].node.position.x-model.eyes[1].node.position.x)*model.scale
-  assert.ok(s[0]/spacing>.25&&s[0]/spacing<.29&&s[2]<s[0])
+  assert.ok(s[0]/spacing>.37&&s[0]/spacing<.40&&s[2]<s[0])
   assert.ok(eye.material.vertexColors&&eye.geometry.attributes.color)
  }
 })
-test('Rado closes the sculpted lids with the glossy eyes and can relax between blinks',()=>{
+test('Rado closes both sculpted lids over the soft black eyes and can relax between blinks',()=>{
  const model=prepareLabrador(gltf.scene)
- for(const {node} of model.eyes){assert.ok(node.material.roughness>=.24&&node.material.roughness<=.35);assert.ok(node.material.specularIntensity>.5&&node.material.specularIntensity<1);assert.equal(node.material.sheen,0);assert.equal(node.material.map,null);assert.equal(node.material.normalMap,null)}
+ for(const {node} of model.eyes){assert.equal(node.material.sheen,0);assert.equal(node.material.map,null);assert.equal(node.material.normalMap,null)}
  for(const time of [2.79,7.66,8.04,11.96,17.4]){
   animateLabrador(model,time,1/60,false,false,0)
   for(const e of model.eyes){
    assert.ok(e.node.scale.y/e.scale.y<.06)
    assert.equal(e.lid.morphTargetInfluences[0],1)
+   assert.equal(e.bottom.morphTargetInfluences[0],1)
   }
  }
  animateLabrador(model,0,1/60,false,false,0,.6)

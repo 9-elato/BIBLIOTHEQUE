@@ -38,14 +38,24 @@ test('approach and mount are continuous, modal pauses do not skip their animatio
  for(let i=0;i<500&&p.ride.phase!=='stopped';i++){const phase=p.ride.phase;advanceTransport(p,{throttle:1},1/60,world);assert.ok(Math.hypot(p.x-previous.x,p.z-previous.z)<.055);assert.equal(p.ride.speed,0);previous={...p};if(phase==='boarding'&&!seen){const elapsed=p.ride.elapsed;for(let j=0;j<200;j++)advanceTransport(p,{throttle:1},1/60,world,true);assert.equal(p.ride.elapsed,elapsed);seen=true}}
  assert.ok(seen);assert.equal(p.ride.phase,'stopped')
 })
+test('low frame rates still consume the final millimetre of each boarding waypoint',()=>{
+ for(const character of ['fox','rabbit','jindo']){
+  resetTransportParking()
+  const p={...STATION.boarding,character,bodyYaw:0}
+  assert.ok(boardTransport(p,world))
+  for(let i=0;i<160&&p.ride.phase!=='stopped';i++)advanceTransport(p,{throttle:0},.1,world)
+  assert.equal(p.ride.phase,'stopped',character)
+  assert.equal(p.ride.yaw,Math.PI)
+ }
+})
 test('each ground vehicle clears its parking bay through the open apron',()=>{
- for(const character of ['fox','rabbit','labrador']){const p=mount(character),z=p.z;tick(p,{throttle:1},90);assert.ok(p.z<z-.6,character);assert.equal(rideSupport(p.x,p.z,p.ride.yaw,p.ride.kind,world,p.level),p.level)}
+ for(const character of ['fox','rabbit','labrador']){const p=mount(character),z=p.z;tick(p,{throttle:1},90);assert.ok(p.z>z+.6,character);assert.equal(rideSupport(p.x,p.z,p.ride.yaw,p.ride.kind,world,p.level),p.level)}
 })
 
 test('every vehicle leaves the station and joins the meadow without hitting garden furniture',()=>{
  for(const character of ['fox','rabbit','labrador']){
   const p=mount(character)
-  for(const [x,z] of [[p.x,28.7],[0,28.7],[0,36]]){
+  for(const [x,z] of [[p.x,37.5],[0,37.5],[0,43]]){
    let frames=0
    while(Math.hypot(x-p.x,z-p.z)>.55&&frames++<1200){
     const d=Math.hypot(x-p.x,z-p.z)
@@ -58,9 +68,35 @@ test('every vehicle leaves the station and joins the meadow without hitting gard
  }
 })
 
+test('bicycle holds a set speed and stops with Space, a brake, an overlay or a dismount',()=>{
+ const p=mount('fox')
+ tick(p,{throttle:1},20)
+ const selected=p.ride.targetSpeed
+ tick(p,{throttle:0},90)
+ assert.ok(selected>1&&Math.abs(p.ride.speed-selected)<1e-6)
+ assert.equal(transportHud(p).speedMps,transportHud(p).targetSpeed)
+ tick(p,{throttle:0,brake:true},5)
+ assert.ok(p.ride.targetSpeed<selected&&p.ride.targetSpeed>0)
+ transportAction(p,{type:'speed',value:99})
+ assert.equal(p.ride.targetSpeed,VEHICLES.bicycle.speed)
+ transportAction(p,'brake')
+ tick(p,{throttle:1},4)
+ assert.equal(p.ride.speed,0)
+ tick(p,{throttle:0})
+ tick(p,{throttle:1},15)
+ advanceTransport(p,{throttle:1},1/30,world,true)
+ tick(p,{throttle:0},90)
+ assert.equal(p.ride.speed,0)
+ assert.equal(p.ride.targetSpeed,0)
+ tick(p,{throttle:0,steer:1},5)
+ assert.ok(p.ride.yaw<Math.PI)
+ assert.ok(Math.abs(p.yaw+p.ride.yaw)<1e-6)
+})
+
 test('expanded platform is level, clear of meadow grass and aligned with its Blender base',()=>{
  const station=scene.getObjectByName('station'),base=station.getObjectByName('Flush_paving_base')||station.getObjectByName('Flush paving base')
  assert.ok(base)
+ station.traverse(o=>assert.doesNotMatch(o.name,/Back.rail|Shelf.for.helmets|Spare.helmet/))
  const bounds=new Box3().setFromObject(base,true)
  assert.ok(Math.abs(bounds.min.z+STATION.depth/2)<.001&&Math.abs(bounds.max.z-STATION.depth/2)<.001)
  assert.ok(Math.abs(bounds.max.y)<.001)

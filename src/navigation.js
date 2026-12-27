@@ -149,6 +149,8 @@ function supported(regions,x,z){
 
 export function walkHeight(x,z,previousY,world,flight=false){
  if(world.realm)return dreamFloor(world.realm,x,z,previousY)
+ const man=world.snowman
+ if(man&&!flight&&Math.abs(previousY)<.1&&(x-man.x)**2+(z-man.z)**2<(.53+PLAYER_RADIUS)**2)return null
  const grove=groveFloor(x,z,previousY,world.thermalDoors)
  if(grove!==undefined)return grove
  const level=factoryLevel(x,z,previousY)

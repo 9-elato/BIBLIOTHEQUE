@@ -152,8 +152,8 @@ def textile(kind):
     return image
 
 
-def surface(name,color,roughness,material,*,grain=None,strength=.22,shaded=False,metal=0):
-    mat=material(name,color,roughness,.32)
+def surface(name,color,roughness,material,*,grain=None,strength=.22,shaded=False,metal=0,spec=.32):
+    mat=material(name,color,roughness,spec)
     tree=mat.node_tree;shader=tree.nodes.get('Principled BSDF')
     shader.inputs['Metallic'].default_value=metal
     if shaded:
@@ -190,7 +190,7 @@ def down(ob,parent,material,count,kind,seed):
     candidates=[]
     for v in mesh.vertices:
         p=ob.matrix_world@v.co
-        if kind=='skull' and ((-p.y>.42 and abs(p.x)<.46) or p.z<1.99):continue
+        if kind=='skull' and ((-p.y>.42 and abs(p.x)<.56) or p.z<1.99):continue
         if kind=='ear' and (p.z>3.10 or abs(p.x)<.71):continue
         if kind=='tail' and p.y<.74:continue
         candidates.append(v)
@@ -224,9 +224,78 @@ def down(ob,parent,material,count,kind,seed):
     mount(tuft,parent)
 
 
+def soften_socket(u,y,z,eye_x,eye_y):
+    # Keep the cheeks from stretching the lower inside corner into a point
+    # when viewed in profile. Blend the eye seat into the cheek and forehead.
+    dx,dy=u-eye_x,y-eye_y
+    seat=.755-.46*dx-.17*dy-.45*dx*dx
+    return blend(seat,z,ramp(.123,.305,math.hypot(dx,dy)))
+
+
+def puppy_expression(parent,front,fur,eye,nose,lip,col,*,eye_x,eye_y,radius,lid_color,
+                     nose_y,nose_z,nose_width,mouth_y):
+    """Round inlaid eyes with a single painted glint, and a soft felt muzzle."""
+    # Concentrate the first few rings on the highlight. It moves and closes
+    # with the eye in both Blender and Three, without another mesh or texture.
+    rings=[.001,.115,.143,.18,.31,.44,.58,.71,.82,.91,.96,.99,1.,.97,.84,.61,.32,.002]
+    ink,glint=col('100F12'),col('FFF9EF')
+    for sign,label in [(-1,'L'),(1,'R')]:
+        x=sign*eye_x
+        def socket(i,a):
+            r=rings[i]
+            bias=min(1,(1-r)/.78) if i<12 else 0
+            u=r*sin(a)-.32*bias
+            v=r*cos(a)+.37*bias
+            X=x+radius*u
+            Y=eye_y+radius*1.02*v
+            dome=sqrt(max(0,1-u*u-v*v))
+            return X,Y,front(X,Y)-.005+(.061 if i<12 else -.052)*dome
+        def color(X,Y,Z):
+            dx=(X-x)/radius+.32
+            dy=(Y-eye_y)/(1.02*radius)-.37
+            dot=ramp(.18,.115,math.hypot(dx,dy)) if Z>front(X,Y) else 0
+            return blend(ink,glint,dot)
+        ball=loft('LabradorEye'+label,parent,eye,range(len(rings)),32,socket,
+                  center=(x,eye_y,front(x,eye_y)-.005),tint=color)
+        ball['eyeSocket']=True
+        for top in [True,False]:
+            def arch(t):
+                X=x+sign*radius*cos(t)
+                Y=eye_y+(1 if top else -1)*radius*1.02*sin(t)
+                return X,Y,front(X,Y)-.008
+            points=[arch(pi*i/24) for i in range(25)]
+            rim=sweep(('Upper' if top else 'Lower')+' eyelid '+label,parent,fur,
+                points,lambda t:.011*(.28+.72*sin(pi*t)),
+                tint=lambda X,Y,Z:col(lid_color))
+            rim.shape_key_add(name='Basis')
+            close=rim.shape_key_add(name='Close')
+            # Shift each complete cross-section, retaining the rounded edge.
+            for i,(X,Y,Z) in enumerate(points):
+                w=sin(pi*i/24)
+                y=eye_y-.027*w
+                shift=xyz((0,y-Y,front(X,y)-front(X,Y)+.014*w))
+                for k in range(8):close.data[8*i+k].co+=shift
+
+    # A gently flattened, rounded triangle. Keep the lower edge embedded
+    # in the snout and let its silhouette describe the nose.
+    profile=[(-.090,.14,.016),(-.076,.50,.047),(-.036,.86,.078),
+             (.012,1,.089),(.058,.92,.076),(.084,.63,.051),(.091,.22,.026)]
+    form('Body_material_14',parent,nose,
+         [(nose_y+y,nose_width*w,d,0,nose_z) for y,w,d in profile],40)
+    line=[]
+    for i in range(-20,21):
+        x=i*.011
+        u=abs(x)/.22
+        y=mouth_y-.022*sin(pi*u)+.021*u**3
+        line.append((x,y,front(x,y)+.004))
+    sweep('Body_material_8',parent,lip,line,lambda t:.011*(.26+.74*sin(t*pi)**.45))
+    sweep('Dog philtrum',parent,lip,[(0,y,front(0,y)+.003)
+          for y in np.linspace(mouth_y-.005,nose_y-.055,14)],.008)
+
+
 def build_retriever(root,material,remove,rgba):
     for child in list(root.children):remove(child)
-    root['designRevision']='rado-retriever-v1'
+    root['designRevision']='rado-retriever-v2'
     root['coatFinish']='combed short golden pile, vertex occlusion, directional relief'
     root['coatColor']='#EAB573'
     root['expression']='quiet curiosity'
@@ -235,7 +304,7 @@ def build_retriever(root,material,remove,rgba):
     head_joint=empty('Rado neck pivot',body,(0,1.89,-.035))
     pile,rib,knit=map(textile,['pile','rib','jersey'])
     def fabric(name,color,roughness,**kw):return surface('Rado / '+name,color,roughness,material,**kw)
-    fur=fabric('honey undercoat','FFFFFF',.89,grain=pile,shaded=True,strength=.38)
+    fur=fabric('honey undercoat','FFFFFF',.89,grain=pile,shaded=True,strength=.23)
     wisp=fabric('soft down','FFFFFF',.95,shaded=True)
     red=fabric('red jersey','FFFFFF',.84,grain=knit,strength=.29,shaded=True)
     cream=fabric('soft white fabric','FFFFFF',.93,grain=knit,shaded=True)
@@ -246,8 +315,8 @@ def build_retriever(root,material,remove,rgba):
     ink=fabric('rolled black frame','272324',.37)
     shade=fabric('olive glass','303329',.19)
     pads=fabric('suede paw pads','7A4D3D',.80)
-    eye=fabric('dark brown iris','FFFFFF',.25,shaded=True)
-    nose=fabric('wet leather','FFFFFF',.38,shaded=True)
+    eye=fabric('black iris','FFFFFF',.58,shaded=True,spec=.025)
+    nose=fabric('felt nose','292427',.80,spec=.045)
     def col(hex):return Vector(rgba(hex)[:3])
     base,crown,muzzle,caramel,paw=map(col,['EAB573','F1C58B','F5D6A5','D69855','EFC38C'])
     def shoes(x,y,z):return blend(base,paw,.9-.26*ramp(0,.68,y))*(.82+.18*ramp(.0,.10,y))
@@ -283,6 +352,7 @@ def build_retriever(root,material,remove,rgba):
 
     # The forehead, stop, cheek pads and chin share one continuous contour.
     # The snout station controls projection independently of the cranial vault.
+    eye_x,eye_y=.347,2.667
     def skull(r,a):
         y,w,f,b,m=r
         x=w*sin(a);c=cos(a);u=abs(x)
@@ -294,7 +364,8 @@ def build_retriever(root,material,remove,rgba):
             cheeks=.068*below*bell(u-.485,.23)
             pads=.079*bell(y-2.232,.136)*bell(u-.158,.126)
             groove=.035*bell(y-(2.12-.025*bell(u-.134,.085)),.037)*bell(u,.262)
-            z+=c**.58*(m*exp(-(u/.490)**2.7)+cheeks+pads-.048*stop+.058*brow-groove)
+            z+=c**.58*(m*exp(-(u/.490)**2.7)+cheeks+.78*pads-.023*stop+.022*brow-.52*groove)
+            z=soften_socket(u,y,z,eye_x,eye_y)
         return (x,y,z)
     stations=[(1.87,.036,.251,-.207,.01),(1.898,.276,.46,.080,.150),
               (1.966,.482,.552,.364,.299),(2.054,.635,.616,.54,.350),
@@ -350,7 +421,7 @@ def build_retriever(root,material,remove,rgba):
             tint=blend(tint,caramel,.79*ramp(3.11,2.24,y)*ramp(.637,.819,u))
             occ+=.10*bell(y-2.1,.105)*bell(u,.225)*ramp(.74,.99,z)
             tint=Vector((tint.x*.974,tint.y*.838,tint.z*.735))
-            colors.append(tint*(1-min(.65,occ)))
+            colors.append(tint*(1-min(.65,occ)*.42))
         paint(obj,colors)
         # Comb from the stop outward, over the top of the skull to the nape.
         # Each triangle crosses at most one seam of the cylindrical ear chart.
@@ -381,51 +452,9 @@ def build_retriever(root,material,remove,rgba):
                 flap.data[v.index].co+=xyz(((2*i-3)*.068*weight,.038*weight,-.102*weight))
         mount(obj,head_joint)
         down(obj,head_joint,wisp,830 if i else 2310,'ear' if i else 'skull',12+i)
-    # Deep-set dark eyes, light-absorbing lash margin, lower and upper lids.
-    # The iris gradient and recessed pupil travel inside each eye's own pivot.
-    for sign,label in sides:
-        x=.347*sign;y=2.697;z=front(x,y)
-        def socket(t,a):
-            h=cos(t);dx=.098*sin(t)*sin(a)
-            return (x+dx,y+.109*h,z-.009+.066*sin(t)*cos(a)-sign*.350*dx)
-        def iris(X,Y,Z):
-            d=math.hypot(X-x,Y-y-.004)/.101
-            warm=ramp(.60,.82,d)*ramp(1,.88,d)
-            return blend(col('140D0B'),col('6A3F29'),warm*(.80-.32*(Y-y)/.101))
-        ob=loft('LabradorEye'+label,head_joint,eye,[pi*(1-(i+.08)/18.16) for i in range(19)],32,socket,
-                center=(x,y,z-.008),tint=iris)
-        ob['eyeSocket']=True
-        for top in [True,False]:
-            def arch(t):
-                X=x+sign*.101*cos(t)
-                Y=y+(.088 if top else -.086)*sin(t)-.006*cos(t)
-                return (X,Y,front(X,Y)-.006)
-            rim=sweep(('Upper' if top else 'Lower')+' eyelid '+label,head_joint,fur,
-                [arch(pi*i/24) for i in range(25)],lambda t:(.021 if top else .011)*(.32+.68*sin(pi*t)),
-                tint=lambda x,y,z:base*(.50 if top else .45))
-            if top:
-                bpy.context.view_layer.update()
-                shape(rim,'Close',lambda X,Y,Z:(0,-.139*max(0,1-((X-x)/.107)**2)**.6,.003))
-    # Broad nose leather with separate top, nostril alae, centre cleft and a
-    # shallow undercut. Dents are displaced into the mesh, not painted circles.
-    def nostril(x,y):
-        return bell(abs(x)-.094,.039)*bell(y-2.314-.29*(abs(x)-.094),.032)
-    def leather(r,a):
-        y,w,d,z=r
-        x=w*sin(a);c=cos(a)
-        z+=d*c
-        if c>0:z-=c**.33*(.051*nostril(x,y)+.011*bell(x,.013)*ramp(2.355,2.211,y))
-        return x,y,z
-    profile=[(2.214,.02,.014,1.065),(2.228,.066,.056,1.068),(2.275,.132,.093,1.079),
-             (2.317,.168,.108,1.078),(2.372,.163,.098,1.077),(2.417,.12,.062,1.071),(2.432,.035,.019,1.071)]
-    loft('Body_material_14',head_joint,nose,softpath(profile,5),64,leather,
-         tint=lambda x,y,z:blend(col('342823'),col('0B0807'),sat(1.8*nostril(x,y)+.27*ramp(2.35,2.23,y))))
-    line=[]
-    for j in range(39):
-        x=(j-19)*.010;y=2.126-.022*bell(abs(x)-.132,.082)+.006*ramp(.175,.2,abs(x))
-        line.append((x,y,front(x,y)+.002))
-    sweep('Body_material_8',head_joint,dark,line,lambda t:.010*(.2+.8*sin(t*pi)**.6))
-    sweep('Dog philtrum',head_joint,dark,[(0,y,front(0,y)+.004) for y in np.linspace(2.112,2.251,14)],.008)
+    puppy_expression(head_joint,front,fur,eye,nose,dark,col,
+                     eye_x=eye_x,eye_y=eye_y,radius=.134,lid_color='835132',
+                     nose_y=2.330,nose_z=1.083,nose_width=.143,mouth_y=2.153)
 
 
     # Wrap the rims around the actual exported crown. Project each sample onto

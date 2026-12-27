@@ -75,7 +75,7 @@ test('Siru has shaded apricot ear folds and both puppy noses fit their muzzle',(
   const nose=box(scene.getObjectByName('Body_material_14'))
   const gap=Math.abs(scene.getObjectByName('LabradorEyeL').position.x-scene.getObjectByName('LabradorEyeR').position.x)
   const ratio=nose.getSize(new Vector3()).x/gap
-  assert.ok(scene===rado?ratio>.48&&ratio<.52:ratio>.43&&ratio<.48,'nose width relative to pupil spacing')
+  assert.ok(scene===rado?ratio>.40&&ratio<.43:ratio>.37&&ratio<.40,'compact felt nose relative to pupil spacing')
   const center=nose.getCenter(new Vector3())
   const hit=new Raycaster(new Vector3(center.x,center.y,4),new Vector3(0,0,-1)).intersectObject(scene.getObjectByName('Body_material_3'),true)[0]
   assert.ok(hit&&nose.min.z<hit.point.z&&nose.max.z>hit.point.z,'nose is mounted into the muzzle')

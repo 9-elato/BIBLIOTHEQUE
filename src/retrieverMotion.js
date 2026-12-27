@@ -1,4 +1,5 @@
 import {DoubleSide,MathUtils,MeshPhysicalMaterial} from 'three'
+import {puppyDetail,softCoat} from './puppyMaterials.js'
 import {companionMotion} from './companionMotion.js'
 import {prepareDogGarments} from './dogGarments.js'
 
@@ -6,22 +7,16 @@ const {sin,cos,PI}=Math
 const {clamp,damp,smoothstep}=MathUtils
 const TAU=2*PI
 
-// Keep the photographically small reflection legible even in rooms that
-// only have ambient and hemisphere lights. The highlight uses the corneal
-// reflection vector, so it stays in the light as the head or viewer moves.
 function finish(source){
  const name=source.name
- const iris=name.endsWith('iris'),lens=name.endsWith('glass'),nose=name.endsWith('leather')
+ if(name.endsWith('iris')||name.endsWith('felt nose'))return puppyDetail(source)
+ const lens=name.endsWith('glass')
  const coat=name.endsWith('undercoat'),gold=name.endsWith('gold')
- const result=iris||lens||nose?new MeshPhysicalMaterial({name,color:source.color,vertexColors:!lens,roughness:source.roughness,metalness:0,
-  specularIntensity:iris?.84:.58,clearcoat:lens?.26:0,clearcoatRoughness:.23}):source.clone()
- if(lens){result.transparent=true;result.opacity=.94;result.side=DoubleSide}
+ const result=lens?new MeshPhysicalMaterial({name,color:source.color,roughness:source.roughness,
+  specularIntensity:.58,clearcoat:.26,clearcoatRoughness:.23,transparent:true,opacity:.94,side:DoubleSide}):source.clone()
  const down=name.endsWith('soft down'),knit=source.normalMap&&!coat
- if(iris||nose||lens||gold||coat||down||knit){
-  const effect=coat||down?`
-   float velvet=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-   outgoingLight+=diffuseColor.rgb*(0.057+0.10*velvet);
-  `:knit?`
+ if(lens||gold||coat||down||knit){
+  const effect=coat||down?softCoat:knit?`
    outgoingLight+=diffuseColor.rgb*.042;
   `:gold?`
    outgoingLight+=diffuseColor.rgb*.34;
@@ -30,14 +25,14 @@ function finish(source){
    vec3 softbox=normalize(vec3(-.34,.44,.67)+mat3(viewMatrix)*vec3(-.15,.2,.065));
    float glint=max(0.,dot(ray,softbox));
    float sky=clamp(dot(ray,mat3(viewMatrix)*vec3(0.,1.,0.)),0.,1.);
-   outgoingLight+=vec3(1.,.97,.93)*(${iris?'0.62*pow(glint,110.)+0.095*pow(glint,9.)+.046*sky*sky':lens?'0.10*pow(glint,8.)+.052*sky':'.05*pow(glint,14.)+.019*sky'});
+   outgoingLight+=vec3(1.,.97,.93)*(.10*pow(glint,8.)+.052*sky);
   `
   result.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',effect+'\n#include <opaque_fragment>')
    if(coat||knit)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
     #ifdef USE_NORMALMAP
-     diffuseColor.rgb*=1.+${coat?'.42':'.33'}*(texture2D(normalMap,vNormalMapUv).r-.5);
+     diffuseColor.rgb*=1.+${coat?'.20':'.33'}*(texture2D(normalMap,vNormalMapUv).r-.5);
     #endif`)
   }
   result.customProgramCacheKey=()=>name
@@ -66,7 +61,8 @@ export function prepareRetriever(scene){
  }
  for(const side of ['L','R']){
   const node=find('LabradorEye'+side)
-  eyes.push({node,scale:node.scale.clone(),lid:find('Upper_eyelid_'+side),ear:find('Rado_floppy_ear_'+side),tufts:find('Down_Rado_floppy_ear_'+side)})
+  eyes.push({node,scale:node.scale.clone(),position:node.position.clone(),lid:find('Upper_eyelid_'+side),
+   bottom:find('Lower_eyelid_'+side),ear:find('Rado_floppy_ear_'+side),tufts:find('Down_Rado_floppy_ear_'+side)})
  }
  const retriever={head:find('Rado_neck_pivot'),body:find('LabradorBody'),brush:find('Rado_feathered_tail'),floor:0,
   tufts:find('Down_Rado_feathered_tail'),distance:0,x:null,z:null,tilt:0,ear:0,speed:0}
@@ -109,7 +105,10 @@ export function animateRetriever(model,t,dt,moving,reading,sit,relax,bathFeet,ar
  const shut=1-(1-blink(t))*(1-.85*relax)
  for(const [i,eye] of model.eyes.entries()){
   eye.node.scale.y=eye.scale.y*(1-.96*shut)
+  eye.node.position.y=eye.position.y-.018*shut
+  eye.node.position.z=eye.position.z-.072*smoothstep(shut,.67,1)
   eye.lid.morphTargetInfluences[0]=shut
+  if(eye.bottom.morphTargetInfluences)eye.bottom.morphTargetInfluences[0]=shut
   eye.tufts.morphTargetInfluences[0]=eye.ear.morphTargetInfluences[0]=(.085*sin(t*2.8+i)+3*(rig.ear-rig.tilt)*(i?1:-1))*idle+.46*walk*sin(2*phase-.82+i*.26)
  }
  rig.body.position.set(.034*walk*sin(phase),.066*walk*sin(phase)**2,0)

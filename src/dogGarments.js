@@ -29,7 +29,8 @@ export function prepareDogGarments(model){
   }
   pieces.push({mesh,geometry,role,fabric,rest,armRest,arm,fromCopy:toCopy.clone().invert(),armToCopy:new Matrix4(),toMesh:new Matrix4()})
  })
- return {pieces,inverse,gravity:new Vector3(),point:new Vector3(),base:new Vector3(),anchored:new Vector3(),sway:0,hoodSway:0,last:[],updates:0}
+ const torsoOnly=pieces.every(p=>p.role==='torso'&&!p.arm)
+ return {pieces,torsoOnly,inverse,gravity:new Vector3(),point:new Vector3(),base:new Vector3(),anchored:new Vector3(),sway:0,hoodSway:0,last:[],updates:0}
 }
 
 function torso(point,sit){
@@ -47,6 +48,8 @@ export function updateDogGarments(model,time,dt,pose={},moving=false){
  if(!state?.pieces.length)return
  const copy=model.siru?.body??model.retriever?.body??model.copy,{point,base,anchored}=state
  const sit=MathUtils.clamp(pose?.amount||0,0,1),step=Math.min(.05,Math.max(0,dt))
+ // A singlet has no sleeve, scarf or drawstring to follow the arms or gravity.
+ if(state.torsoOnly&&state.last[0]===sit)return
  const flutter=model.retriever
   ?Math.sin(model.retriever.distance*Math.PI*2/1.28-.58)*.043*model.walk
   :model.siru?Math.sin(model.siru.phase*2*Math.PI-.54)*.045*model.walk:Math.sin(time*8)*.035

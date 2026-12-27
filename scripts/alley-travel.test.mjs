@@ -20,12 +20,16 @@ test('all three vehicles can leave their bay, travel the long connector and brak
   resetTransportParking();const p={...STATION.boarding,bodyYaw:0,character};assert.ok(boardTransport(p,world))
   for(let i=0;i<700&&p.ride.phase!=='stopped';i++)advanceTransport(p,{},1/30,world)
   assert.equal(p.ride.phase,'stopped');let topSpeed=0
-  for(const [x,z] of [[p.x,28.7],[-11.1,28.7],[-11.1,38],[-11.1,alleyZ(56)]]){
-   let frames=0;while(Math.hypot(x-p.x,z-p.z)>.6&&frames++<2200){const d=Math.hypot(x-p.x,z-p.z);advanceTransport(p,{x:(x-p.x)/d,z:(z-p.z)/d},1/30,world);assert.equal(p.ride.blocked,false,character+' blocked at '+p.x+','+p.z);topSpeed=Math.max(topSpeed,p.ride.speed)}
-   assert.ok(frames<2200,character+' reaches '+x+','+z)
-   for(let i=0;i<100;i++)advanceTransport(p,{},1/30,world)
-   assert.equal(p.ride.speed,0);assert.notEqual(rideSupport(p.x,p.z,p.ride.yaw,p.ride.kind,world),null)
+  const lane=p.x
+  assert.equal(p.ride.yaw,Math.PI)
+  for(let i=0;i<1600&&p.z<alleyZ(57.3);i++){
+   advanceTransport(p,{throttle:1,steer:0},1/30,world)
+   assert.equal(p.ride.blocked,false,character+' blocked at '+p.x+','+p.z)
+   topSpeed=Math.max(topSpeed,p.ride.speed)
   }
+  assert.ok(Math.abs(p.x-lane)<.01&&p.z>=alleyZ(57.3))
+  for(let i=0;i<100;i++)advanceTransport(p,{throttle:0,brake:true},1/30,world)
+  assert.equal(p.ride.speed,0);assert.notEqual(rideSupport(p.x,p.z,p.ride.yaw,p.ride.kind,world),null)
   assert.ok(topSpeed>VEHICLES[p.ride.kind].speed*.9,character+' can cruise outside pedestrian street')
  }
 })

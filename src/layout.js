@@ -31,7 +31,7 @@ export function genreOf(category) {
 export const ROOM_SPOTS = {
   ...BETWEEN_SPOTS,
   ...ARTS_SPOTS,
-  station:[STATION.boarding.x,STATION.boarding.z,0,-1.79],
+  station:[STATION.boarding.x,STATION.boarding.z,0,Math.PI],
   ...ALLEY_ROOM_SPOTS,
   ...Object.fromEntries(GARDEN_BATHS.map(({seat})=>[seat.id,[seat.entry.x,seat.entry.z,seat.level,Math.PI]])),
   'spa-garden':[18.5,29.38,-5.2,Math.PI],'spa-dry':[3.68,10.4,-5.2,-Math.PI/2],'spa-steam':[3.68,14.15,-5.2,-Math.PI/2],'spa-clay':[5.2,17.9,-5.2,-Math.PI/2],'spa-pool':[25.27,8.6,-5.2,Math.PI/2],'spa-deck':[20.2,22.4,-5.2,0],

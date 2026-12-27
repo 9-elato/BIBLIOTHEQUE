@@ -40,7 +40,7 @@ test('new characters carry their approved silhouettes, colors and attached props
  const ear=new Box3().setFromObject(saha.getObjectByName('Sculpted_ear_L')).getSize(new Vector3())
  assert.ok(ear.y>1.6&&ear.x>1.2,'large fennec ears')
  for(const name of ['Jindo_UFC_red_patch','Jindo_UFC_lettering','Jindo_curled_tail','Siru_folded_ear_L','Siru_folded_ear_R'])assert.ok(jindo.getObjectByName(name),name)
- assert.equal(jindo.getObjectByName('Jindo_red_wristband').parent.name,'LabradorArmL','wristband follows the anatomical right arm')
+ assert.ok(jindo.getObjectByName('Siru_scoop_neck')&&!jindo.getObjectByName('Jindo_red_wristband'))
  for(const id of ['LabradorFootball','Body_material_0','Body_material_1','Body_material_9'])assert.equal(jindo.getObjectByName(id),undefined)
  assert.equal(oat.getObjectByName('Oat_cream_tummy'),undefined,'belly color is part of the torso, not an offset plate')
  assert.ok(oat.getObjectByName('Pear_body').material.map,'cream belly is painted on the same beige torso')

@@ -1,0 +1,21 @@
+.app .winter-play{
+ display:grid;gap:5px;width:min(236px,calc(100vw - 32px));padding:7px 9px;
+ max-height:36dvh;overflow:auto;overscroll-behavior:contain;pointer-events:auto;
+ background:rgba(26,25,24,.94);color:#fff6e2;border:1px solid #ffe9c95e;
+ border-radius:15px;font-size:12px;line-height:1.4;word-break:keep-all;
+ box-shadow:0 5px 18px #110c0826
+}
+.app .winter-play>div{display:flex;align-items:center;gap:5px}
+.app .winter-play strong{font-size:13px;margin-inline:5px auto}
+.app .winter-play small{font:inherit;margin:3px}
+.app .winter-play button{
+ flex:1 0 auto;min-width:42px;min-height:42px;padding:5px 8px;touch-action:manipulation;
+ border-radius:9px;border:1px solid #fff1cd40;color:inherit;background:#fff6e510;font:inherit;cursor:pointer
+}
+.app .winter-play>div:first-child button{flex:none;min-height:36px;background:transparent;border-color:transparent}
+.app .winter-play button[aria-pressed=true],.app .winter-play button:hover:enabled{background:#fff0d4;color:#201c19}
+.app .winter-play button:disabled{opacity:.61}
+.app .context-actions:has(.winter-play) .interaction-hint[data-winter]{display:none}
+.app .context-actions:has(.winter-play) .transport-controls[data-kind=hover]{display:none}
+@media(max-width:500px){.app .winter-play{width:min(218px,calc(100vw - 24px))}}
+@media(max-height:490px){.app .winter-play{max-height:42dvh}.app .winter-play button{min-height:36px}}

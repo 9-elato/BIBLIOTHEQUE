@@ -11,7 +11,7 @@ import {candyFactoryAccess} from './candyFactoryState.js'
 export const CAFE_OFFSET=[0,alleyZ(60)]
 export const ALLEY_BOUNDS=[-37,8,alleyZ(58),alleyZ(117)]
 export const ALLEY_LANE=[-13,-3,alleyZ(70),alleyZ(115)]
-export const ALLEY_APPROACH=[-13.8,-7.4,26.9,alleyZ(58.5)]
+export const ALLEY_APPROACH=[-13.8,-3.25,26.9,alleyZ(58.5)]
 export const ALLEY_SHOPS=[
  {id:'leaky-cauldron',name:TAVERN_NAME,subtitle:'장작의 온기 곁에 머물다, 숨은 벽돌문 너머 작은 골목으로',kind:'pub',x:-9,z:65,w:12,d:10,turn:Math.PI,wall:'#684034',trim:'#30231e',roof:'#39312e',awning:'#494437',mark:'OLD INN · BRICK & WALNUT',height:3.8,floor:'#654a35',top:'#78583d',accent:'#b58b49'},
  {id:'candy-shop',name:byFilm.bonbon.name,subtitle:'황금 티켓 너머, 달콤한 상상이 만들어지는 곳',kind:'candy',x:1,z:99,w:17,d:8,turn:-Math.PI/2,wall:'#583025',trim:'#211e26',roof:'#242128',awning:'#f0aa83',mark:'수제 사탕',height:9.5,floor:'#a46a4c',top:'#eee0df',accent:'#9a5738',pink:'#dc9cbd',gold:'#d5b257'},
@@ -82,7 +82,15 @@ export function alleyZone(x,z){
  if(atExtension(x,z))return '작은 골목'
  const s=alleyInteriorAt(x,z)||ALLEY_SHOPS.find(s=>inside(x,z,shopBounds(s)));return s?.name||(inside(x,z,ALLEY_BOUNDS)?'작은 골목':inside(x,z,ALLEY_APPROACH)&&z>32?'골목 산책길':null)}
 export const ALLEY_ROOM_SPOTS={...filmSpots,candySecret:[...shopPoint(ALLEY_INTERIORS.find(s=>s.kind==='candy'),-17,-24),0,0],alley:[-8,alleyZ(73),0,Math.PI],...Object.fromEntries(ALLEY_SHOPS.map(s=>{const [x,z]=shopPoint(s,0,s.d/2-1.15);return [s.id,[x,z,0,-s.turn]]}))}
-export function alleyTerrainWeight(x,z){const distance=Math.min(...[ALLEY_BOUNDS,ALLEY_APPROACH,filmGround].map(r=>Math.max(r[0]-x,x-r[1],r[2]-z,z-r[3],0))),t=Math.min(1,distance/5);return t*t*(3-2*t)}
+export function alleyTerrainWeight(x,z){
+ // Bring the widened road back to the old meadow height by the centre trail.
+ const distance=Math.min(...[ALLEY_BOUNDS,ALLEY_APPROACH,filmGround].map(r=>{
+  const east=r===ALLEY_APPROACH?(x-r[1])*5/2.55:x-r[1]
+  return Math.max(r[0]-x,east,r[2]-z,z-r[3],0)
+ }))
+ const t=Math.min(1,distance/5)
+ return t*t*(3-2*t)
+}
 export function nearbyAlleyShop(s){if(Math.abs(s.level)>.15)return null;const room=alleyInteriorAt(s.x,s.z);if(room)return ALLEY_SHOPS.find(p=>p.id===room.id);return ALLEY_SHOPS.find(p=>{const [x,z]=shopPoint(p,0,p.d/2-1.15);return Math.hypot(s.x-x,s.z-z)<2.1})||null}
 // Leave room behind a third-person avatar for the camera to clear the door.
 export function factoryArrival(mode,offset=0){

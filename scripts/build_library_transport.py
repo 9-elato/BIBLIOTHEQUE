@@ -149,10 +149,10 @@ for x in PLAN['bayOffsets']:
 for side in [-1,1]:
  box('Boarding side',(side*PLAN['boardingWidth']/2,.009,PLAN['boardingZ']),(.025,.012,PLAN['boardingDepth']),green,.002)
  box('Boarding end',(0,.009,PLAN['boardingZ']+side*PLAN['boardingDepth']/2),(PLAN['boardingWidth'],.012,.025),green,.002)
-box('Shelf for helmets',(0,1.1,park+1.8),(2.3,.10,.32),wood)
-for x in [-.7,0,.7]:
- bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.15,location=pos((x,1.28,park+1.8)));finish(bpy.context.object,'Spare helmet',cream)
-box('Back rail',(0,.68,park+1.8),(6.3,.08,.08),green)
+# Open the far end all the way to the alley; only pavement markings in the exit.
+for x in PLAN['bayOffsets']:
+ for side in [-1,1]:
+  rod('Alley direction',(x+.24*side,.013,park+1.36),(x,.013,park+1.64),.021,green)
 rod('Ghost wind chime cord',(-2.75,2.76,park-.6),(-2.75,2.24,park-.6),.008,steel)
 bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=.17,location=pos((-2.75,2.13,park-.6)));finish(bpy.context.object,'Ghost flight emblem',cream)
 for x in [-2.81,-2.69]:box('Ghost eyes',(x,2.14,park-.76),(.025,.045,.02),rubber,.008)

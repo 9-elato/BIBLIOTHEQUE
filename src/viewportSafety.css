@@ -71,6 +71,10 @@
 .app .transport-controls{padding:0;gap:0;border-radius:15px;overflow:auto}
 .app .transport-controls .transport-toggle{display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;color:inherit;font-size:13px;min-height:44px;padding:8px 12px;width:100%;touch-action:manipulation}
 .app .transport-controls kbd{border-radius:7px;background:#eed4ab;color:#483922;padding:3px 6px}
+.app .pedal-speed{display:flex;align-items:center;gap:8px;padding:0 10px 5px;font-size:12px}
+.app .pedal-speed label{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+.app .pedal-speed input{display:block;width:100%;max-width:130px;min-width:0;min-height:30px;margin:0;padding:0;accent-color:#eac58f;touch-action:none}
+.app .pedal-speed button{min-width:44px;padding:6px;font-size:12px}
 .app .transport-options{padding:0 10px 8px;max-width:260px}
 .app .transport-options summary{cursor:pointer;min-height:30px;font-size:12px;line-height:1.6}
 .app .transport-options small{display:block;font-size:11px;margin-block:5px}

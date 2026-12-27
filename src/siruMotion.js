@@ -1,4 +1,5 @@
-import {MathUtils,MeshPhysicalMaterial,Vector3} from 'three'
+import {MathUtils,Vector3} from 'three'
+import {puppyDetail,softCoat} from './puppyMaterials.js'
 import {companionMotion} from './companionMotion.js'
 import {prepareDogGarments} from './dogGarments.js'
 
@@ -6,35 +7,21 @@ const {sin,cos,PI}=Math
 const {clamp,damp,smoothstep}=MathUtils
 const TAU=2*PI
 
-// White fleece needs a softer roll-off than the gold coat in the sun.
-// Use the existing lamps plus a broad rim and a small reflected window.
 function finish(source){
  const {name}=source
- const eye=name.endsWith('iris'),nose=name.endsWith('leather')
+ if(name.endsWith('iris')||name.endsWith('felt nose'))return puppyDetail(source)
  const fur=name.endsWith('undercoat')||name.endsWith('soft down')
- const m=eye||nose?new MeshPhysicalMaterial({name,color:source.color,vertexColors:true,
-  roughness:source.roughness,normalMap:source.normalMap,normalScale:source.normalScale,
-  specularIntensity:eye?.83:.48,clearcoat:0}):source.clone()
- const effect=eye||nose?`
-  vec3 ray=reflect(-normalize(vViewPosition),normal);
-  vec3 windowLight=normalize(vec3(-.33,.51,.74)+mat3(viewMatrix)*vec3(-.16,.2,.08));
-  float gleam=max(0.,dot(ray,windowLight));
-  float fill=max(0.,dot(ray,normalize(vec3(.14,-.78,.64))));
-  outgoingLight+=vec3(.97,.985,1.)*(${eye?'0.77*pow(gleam,134.)+.087*pow(gleam,12.)+.041*pow(fill,21.)':'.043*pow(gleam,16.)+.012*pow(fill,5.)'});
- `:fur?`
-  float velvet=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-  outgoingLight*=vec3(.932,.946,.97);
-  outgoingLight+=diffuseColor.rgb*vec3(.063,.071,.085)*(1.+1.14*velvet);
- `:'outgoingLight+=diffuseColor.rgb*.036;'
+ const m=source.clone()
+ const effect=fur?softCoat:'outgoingLight+=diffuseColor.rgb*.036;'
  m.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',effect+'\n#include <opaque_fragment>')
-  if(source.normalMap&&!nose)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+  if(source.normalMap)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
    #include <normal_fragment_maps>
    #ifdef USE_NORMALMAP
-    diffuseColor.rgb*=1.+${fur?'.45':'.32'}*(texture2D(normalMap,vNormalMapUv).r-.5);
+    diffuseColor.rgb*=1.+${fur?'.20':'.32'}*(texture2D(normalMap,vNormalMapUv).r-.5);
    #endif`)
  }
- m.customProgramCacheKey=()=>eye?'siru-eye':nose?'siru-nose':fur?'siru-pile':'siru-cotton'
+ m.customProgramCacheKey=()=>fur?'siru-pile':'siru-cotton'
  return m
 }
 
@@ -154,6 +141,7 @@ export function animateSiru(model,t,dt,moving,reading,sit,relax,bathFeet,arts,pl
   eye.node.position.copy(eye.position)
   eye.node.position.x+=.026*glance
   eye.node.position.y-=.019*shut
+  eye.node.position.z-=.072*smoothstep(shut,.67,1)
   eye.top.morphTargetInfluences[0]=eye.bottom.morphTargetInfluences[0]=shut
   const twitch=sin(12*t+i)*smoothstep(sin(t*1.45+3*i),.87,1)*.179
   const fold=s*(rig.lag-rig.tilt)*3.4+idle*twitch+.361*walk*sin(2*phase-.89+.19*i)+.047*rig.turn*s

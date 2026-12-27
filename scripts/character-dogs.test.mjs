@@ -14,7 +14,7 @@ async function load(stem){
 }
 const [rado,jindo]=await Promise.all(['labrador_arsenal','jindo_ufc'].map(load))
 
-test('small glossy dog eyes are inset into the satin face and crown glasses stay removable',()=>{
+test('black puppy eyes are inset into the soft face and crown glasses stay removable',()=>{
  for(const [id,scene] of [['labrador',rado],['jindo',jindo]]){
   const model=prepareLabrador(scene,id);model.copy.updateMatrixWorld(true)
   const head=model.copy.getObjectByName('Body_material_3')
@@ -23,8 +23,10 @@ test('small glossy dog eyes are inset into the satin face and crown glasses stay
    const hit=new Raycaster(new Vector3(c.x,c.y,3),new Vector3(0,0,-1)).intersectObject(head,true)[0]
    assert.ok(hit&&box.max.z-hit.point.z>0&&box.max.z-hit.point.z<.039,'small visible eye dome')
    assert.ok(box.min.z<hit.point.z,'eye base stays inside the face')
-   assert.ok(node.material.roughness>=.20&&node.material.roughness<=.35)
-   assert.ok(node.material.specularIntensity>.5&&node.material.specularIntensity<1)
+   assert.ok(node.material.roughness>=.55&&node.material.roughness<=.65)
+   assert.ok(node.material.specularIntensity<=.06)
+   const size=box.getSize(new Vector3())
+   assert.ok(Math.abs(size.y/size.x-1)<.05,'round silhouette')
   }
   const glasses=[];model.copy.traverse(o=>{if(o.name.startsWith('Rado_crown_sunglass'))glasses.push(o)})
   assert.equal(glasses.length,id==='labrador'?11:0)
@@ -46,21 +48,16 @@ test('both puppies have a broad stop, a short nose and a distinct lower jaw',()=
  assert.ok(tail(jindo).max.y>tail(rado).max.y+.28)
 })
 
-test('Siru has a compact rear curl and a lowered fabric hood with attached cords',()=>{
+test('Siru has a compact rear curl and a black sleeveless UFC tank',()=>{
  const tailBounds=new Box3().setFromObject(jindo.getObjectByName('LabradorTail'),true),tail=tailBounds.getSize(new Vector3())
  assert.ok(tail.x>.65&&tail.x<1.05&&tail.z>.70,'compact curl rises behind the body')
  assert.ok(Math.abs(tailBounds.getCenter(new Vector3()).x)<.20,'tail no longer wraps around one hip')
- const hood=jindo.getObjectByName('Jindo_lowered_hood_pouch'),size=new Box3().setFromObject(hood).getSize(new Vector3())
- assert.ok(size.x>1.30&&size.x<1.55&&size.y>.60,'soft rear pouch stays inside the shoulder span')
- const rim=jindo.getObjectByName('Jindo_hood_rolled_rim'),rimPoints=[]
- rim.traverse(n=>{if(n.isMesh){const p=n.geometry.attributes.position;for(let i=0;i<p.count;i++)rimPoints.push(new Vector3().fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld))}})
- const front=rimPoints.filter(p=>p.z>.35),back=rimPoints.filter(p=>p.z<-.35)
- assert.ok(Math.min(...front.map(p=>p.y))+.17<Math.max(...back.map(p=>p.y)),'hood slopes to a V above the strings')
- assert.ok(Math.max(...back.map(p=>p.y))>1.82,'fabric rises behind the neck')
- jindo.traverse(n=>{if(!n.isMesh||!n.name.startsWith('Hood_drawstring_eyelet'))return
-  const center=new Box3().setFromObject(n).getCenter(new Vector3())
-  assert.ok(Math.min(...rimPoints.map(p=>p.distanceTo(center)))<.04,'cord eyelet is sewn into the hood rim')
- })
+ const tank=jindo.getObjectByName('Body_material_6')
+ assert.ok(tank.material.name.includes('tank jersey'))
+ const cloth=tank.geometry.attributes.color
+ for(let i=0;i<cloth.count;i++)assert.ok(Math.max(cloth.getX(i),cloth.getY(i),cloth.getZ(i))<.05)
+ for(const side of ['L','R'])assert.ok(jindo.getObjectByName('Siru_armhole_'+side))
+ jindo.traverse(n=>assert.doesNotMatch(n.name,/hood|sleeve|cuff|cord|pocket|wristband/i))
 })
 
 test('Rado sleeve trim covers the mitten at the cuff instead of clipping into it',()=>{
@@ -74,12 +71,12 @@ test('Rado sleeve trim covers the mitten at the cuff instead of clipping into it
  }
 })
 
-test('sleeve roots overlap the actual torso surface without detached shoulder caps',()=>{
+test('sleeve and bare arm roots overlap the actual torso surface without detached shoulder caps',()=>{
  const ray=new Raycaster(),v=new Vector3()
- for(const [scene,prefix] of [[rado,'Arsenal_white_sleeve_'],[jindo,'Jindo_sweatshirt_sleeve_']]){
+ for(const [scene,prefix] of [[rado,'Arsenal_white_sleeve_'],[jindo,'Arm']]){
   const shirt=scene.getObjectByName('Body_material_6')
   for(const side of ['L','R']){
-   const sleeve=scene.getObjectByName(prefix+side),p=sleeve.geometry.attributes.position
+   const sleeve=scene.getObjectByName(prefix+side+(scene===jindo?'_material_0':'')),p=sleeve.geometry.attributes.position
    let overlap=0
    for(let i=0;i<p.count;i++){
     v.fromBufferAttribute(p,i).applyMatrix4(sleeve.matrixWorld)
@@ -92,13 +89,21 @@ test('sleeve roots overlap the actual torso surface without detached shoulder ca
   }
  }
 })
-test('inset eyes have a dark core, warm iris and an animated lash margin',()=>{
+test('eyes are ink black with one small high catchlight and two closing lids',()=>{
  for(const scene of [rado,jindo])for(const side of ['L','R']){
   const eye=scene.getObjectByName('LabradorEye'+side)
-  const a=eye.geometry.attributes.color
-  const reds=Array.from({length:a.count},(_,i)=>a.getX(i))
-  assert.ok(Math.min(...reds)<.01&&Math.max(...reds)>.045)
-  assert.ok(scene.getObjectByName('Upper_eyelid_'+side).morphTargetDictionary.Close===0)
+  const {color,position}=eye.geometry.attributes
+  let black=0,highlight=0
+  for(let i=0;i<color.count;i++){
+   const rgb=new Vector3().fromBufferAttribute(color,i)
+   if(Math.max(...rgb.toArray())<.012)black++
+   if(rgb.x>.85){
+    highlight++
+    assert.ok(position.getX(i)<0&&position.getY(i)>0,'highlight sits in the upper left')
+   }
+  }
+  assert.ok(black/color.count>.75&&highlight>0&&highlight/color.count<.15)
+  for(const edge of ['Upper','Lower'])assert.equal(scene.getObjectByName(edge+'_eyelid_'+side).morphTargetDictionary.Close,0)
  }
 })
 
@@ -125,9 +130,9 @@ test('ear roots share surface positions and smooth normals with the head',()=>{
  }
 })
 
-test('hoodie pocket and UFC patch follow the chest surface with a small sewn-on thickness',()=>{
+test('UFC patch follow the chest surface with a small sewn-on thickness',()=>{
  const shirt=jindo.getObjectByName('Body_material_6'),ray=new Raycaster()
- for(const [name,maxGap] of [['Jindo_UFC_red_patch',.040],['Jindo_kangaroo_pocket',.060]]){
+ for(const [name,maxGap] of [['Jindo_UFC_red_patch',.040]]){
   const object=jindo.getObjectByName(name),p=object.geometry.attributes.position
   for(let i=0;i<p.count;i++){
    const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(object.matrixWorld)
@@ -147,7 +152,8 @@ test('the golden coat has hanging ears and Siru has two softly folded ears',()=>
   const face=new Box3().setFromObject(jindo.getObjectByName('Body_material_3'),true)
   const color=floppy.geometry.attributes.color
   const light=Array.from({length:color.count},(_,i)=>color.getX(i))
-  assert.ok(Math.max(...light)>.8&&Math.min(...light)<.50)
+  assert.ok(Math.max(...light)>.8&&Math.min(...light)>.53&&Math.min(...light)<.62,
+   'ear folds stay caramel without deep shadows')
   assert.ok(f.min.y<2.12&&f.max.y<3.40,'retriever ears hang along the cheeks')
   assert.ok(f.getSize(new Vector3()).z>.80)
   assert.ok(u.max.y>face.max.y&&u.min.y<face.max.y-.31,'both ear roots meet the skull')
@@ -186,7 +192,9 @@ test('head, body, arms and tails retain balanced companion proportions in all vi
   for(const side of ['L','R']){
    const arm=new Box3().setFromObject(scene.getObjectByName('Arm'+side+'_material_0'))
    assert.ok(arm.min.y>torso.min.y+.139&&arm.max.y<torso.max.y+.05,'paws rest beside the waist')
-   assert.ok(arm.getSize(new Vector3()).y/bodyHeight>.32&&arm.getSize(new Vector3()).y/bodyHeight<.48)
+   const ratio=arm.getSize(new Vector3()).y/bodyHeight
+   // The bare foreleg includes the whole shoulder formerly hidden by the sleeve.
+   assert.ok(scene===jindo?ratio>.48&&ratio<.55:ratio>.32&&ratio<.48)
   }
   const tail=new Box3().setFromObject(scene.getObjectByName('LabradorTail'),true)
   assert.ok(tail.min.y<bodyHeight*.5&&tail.max.y<head.min.y+.20,'tail stays attached below the neck')
@@ -209,12 +217,12 @@ test('head, body, arms and tails retain balanced companion proportions in all vi
  }
 })
 
-test('tailored sleeves and Siru wristband follow the arms through walking and reading',()=>{
- for(const [id,scene,prefix] of [['labrador',rado,'Arsenal_white_sleeve_'],['jindo',jindo,'Jindo_sweatshirt_sleeve_']]){
+test('tailored sleeves and Siru paws follow the arms through walking and reading',()=>{
+ for(const [id,scene,prefix] of [['labrador',rado,'Arsenal_white_sleeve_'],['jindo',jindo,'Arm']]){
   const model=prepareLabrador(scene,id)
   try{
    for(const side of ['L','R']){
-    const sleeve=model.copy.getObjectByName(prefix+side)
+    const sleeve=model.copy.getObjectByName(prefix+side+(id==='jindo'?'_material_0':''))
     assert.equal(sleeve.parent,model.parts['Arm'+side].node)
     const local=sleeve.matrix.clone()
     animateLabrador(model,.5,1/60,true,true,0)
@@ -222,9 +230,8 @@ test('tailored sleeves and Siru wristband follow the arms through walking and re
     assert.deepEqual(sleeve.matrix.elements,local.elements,'fabric stays attached to the arm')
    }
    if(id==='jindo'){
-    assert.equal(model.copy.getObjectByName('Jindo_red_wristband').parent,model.parts.ArmL.node)
     assert.ok(model.copy.getObjectByName('Jindo_UFC_red_patch'))
-    assert.ok(model.copy.getObjectByName('Jindo_kangaroo_pocket'))
+    assert.ok(model.copy.getObjectByName('Siru_scoop_neck'))
    }else{
     assert.ok(model.copy.getObjectByName('Arsenal_shield_patch'))
     assert.ok(model.copy.getObjectByName('Arsenal_original_knitted_scarf'))

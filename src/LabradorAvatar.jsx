@@ -25,7 +25,8 @@ function PawContact({model,pose}){
    uniform.value.set(foot.node.position.x*model.scale,(offset+.095)*model.scale,1-Math.min(1,height*3.8))
   }
  },-.45)
- return <mesh ref={contact} position={[0,model.siru?.018:.008,0]} rotation={[-Math.PI/2,0,0]} raycast={()=>null} userData={{noCameraCollision:true}}>
+ // Keep both puppies' soft contact shadows above the raised hall inlay.
+ return <mesh ref={contact} position={[0,.018,0]} rotation={[-Math.PI/2,0,0]} raycast={()=>null} userData={{noCameraCollision:true}}>
   <planeGeometry args={[1.26,1.26]}/>
   <shaderMaterial transparent depthWrite={false} uniforms={uniforms} vertexShader={`
    varying vec2 p;

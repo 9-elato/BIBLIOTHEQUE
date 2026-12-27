@@ -28,7 +28,7 @@ test('Siru keeps the saved white dog, its wardrobe and a small mobile mesh budge
   assert.ok(span/width>.36&&span/width<.4)
   for(const e of m.eyes){
    const eyeWidth=bounds(e.node).getSize(new Vector3()).x
-   assert.ok(eyeWidth/span>.26&&eyeWidth/span<.30)
+   assert.ok(eyeWidth/span>.38&&eyeWidth/span<.41)
   }
   const sign=get('Jindo_UFC_red_patch')
   assert.ok(sign.material.color.r>sign.material.color.b*4&&get('Jindo_UFC_lettering'))
@@ -111,19 +111,19 @@ test('Siru locks alternating footfalls to the floor on a straight and gentle tur
  }
 })
 
-test('Siru’s layered hood and drawstrings follow motion while the chest patch stays sewn down',()=>{
+test('Tank binding and UFC patch stay sewn down through the walk cycle',()=>{
  const m=prepare()
  try{
   const items=m.garments.pieces,find=name=>items.find(p=>p.mesh.name===name)
-  const cord=find('Hood_drawstring_L'),rim=find('Jindo_hood_rolled_rim'),patch=find('Jindo_UFC_red_patch')
+  const pieces=['Siru_armhole_L','Siru_scoop_neck','Jindo_UFC_red_patch'].map(find)
+  assert.ok(items.every(p=>p.role==='torso'))
   const capture=p=>Array.from(p.geometry.attributes.position.array)
-  const old=[cord,rim,patch].map(capture)
+  const old=pieces.map(capture)
   for(let i=0;i<20;i++){
    animateLabrador(m,i/60,1/60,true,false,0)
    updateDogGarments(m,i/60,1/60,{},true)
   }
-  for(const [i,p] of [cord,rim].entries())assert.ok(capture(p).some((x,j)=>Math.abs(x-old[i][j])>.0005))
-  assert.deepEqual(capture(patch),old[2])
+  assert.deepEqual(pieces.map(capture),old)
   assert.notEqual(m.siru.curl.morphTargetInfluences[0],m.siru.curl.morphTargetInfluences[1])
  }finally{disposeLabrador(m)}
 })

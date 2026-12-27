@@ -1,3 +1,4 @@
+import {STATION} from './transportLayout.js'
 import {alleyZ} from './alleyPlacement.js'
 import {TavernExterior} from './Tavern.jsx'
 import React,{useContext,useMemo,useEffect,useLayoutEffect,useRef} from 'react'
@@ -21,6 +22,10 @@ function Shop({shop:s,time,weather,season,onOpen,player}){
  if(s.kind==='candy')return <CandyFront player={player} shop={s} time={time} season={season} snow={hasSnowCover(season,weather)} onOpen={onOpen}/>
  if(s.kind==='pub')return <TavernExterior shop={s} time={time} weather={weather} season={season} onOpen={onOpen}/>
 }
+// Continue the paved surface from the open edge, without drawing a second
+// floor through the station's boarding and parking markings.
+const [west,east,start,end]=ALLEY_APPROACH
+const approachPaving=[[west,STATION.rect[0],start,STATION.rect[3]],[west,east,STATION.rect[3],end]]
 function Cobblestones({rect,wet,snow}){
  const ref=useRef(),[l,r,b,f]=rect,cols=Math.floor((r-l)/.6),rows=Math.floor((f-b)/.48),count=cols*rows
  useLayoutEffect(()=>{const o=new THREE.Object3D(),c=new THREE.Color();for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){const i=row*cols+col;o.position.set(l+.3+col*.6+(row%2?.10:0),-.012,b+.24+row*.48);o.scale.set(.565,.036,.445);o.updateMatrix();ref.current.setMatrixAt(i,o.matrix);c.set(snow&&col%9===0?'#e4e9df':wet?'#8b9894':'#b4ab94').multiplyScalar(.9+(i%7)*.025);ref.current.setColorAt(i,c)}ref.current.instanceMatrix.needsUpdate=true;ref.current.instanceColor.needsUpdate=true;ref.current.computeBoundingSphere()},[l,r,b,f,cols,rows,wet,snow])
@@ -39,7 +44,7 @@ export default function VillageAlley({time,weather,onOpen,activeZone,player}){
  return <AlleyMaterials.Provider value={materials}><group name="village-alley">
  {(activeZone==='작은 골목'||ALLEY_SHOPS.some(s=>s.name===activeZone))&&<><Street season={season} time={time} weather={weather}/><Cobblestones rect={[-13,-3,alleyZ(115),alleyZ(136)]} wet={weather==='rain'} snow={snow}/></>}
  <StaticBatch revision={season+weather+time}>
-  <Box name="station-alley-path-bed" p={[(ALLEY_APPROACH[0]+ALLEY_APPROACH[1])/2,-.065,(ALLEY_APPROACH[2]+ALLEY_APPROACH[3])/2]} s={[ALLEY_APPROACH[1]-ALLEY_APPROACH[0],.13,ALLEY_APPROACH[3]-ALLEY_APPROACH[2]]} c={snow?'#e2e9df':'#a99f88'}/>
+  {approachPaving.map(([a,b,c,d])=><Box key={c} name="station-alley-path-bed" p={[(a+b)/2,-.065,(c+d)/2]} s={[b-a,.13,d-c]} c={snow?'#e2e9df':'#a99f88'}/>)}
   <Box p={[(l+r)/2,-.27,(b+f)/2]} s={[r-l,.44,f-b]} c={groundColor(season,weather)}/>
   {[-13.2,-2.8].map(x=><Box key={x} p={[x,.045,alleyZ(92.5)]} s={[.25,.09,45]} c={snow?'#e2e9df':'#b9b098'}/>)}
   {ALLEY_STREET_PROPS.map(p=><group key={p.id} position={[p.x,0,p.z]}>
@@ -48,7 +53,7 @@ export default function VillageAlley({time,weather,onOpen,activeZone,player}){
   <Box p={[-14.4,1.25,34.5]} s={[.09,2.5,.09]} c="#6d634c"/>
  </StaticBatch>
  <Sign text="작은 골목 ↓" sub="북카페 · 찰리와 초콜릿 공장 · 영화 골목" position={[-14.4,2.25,34.45]} rotation={[0,Math.PI,0]} width={2.6} height={.8}/>
- <Cobblestones rect={ALLEY_APPROACH} wet={weather==='rain'} snow={snow}/><Cobblestones rect={ALLEY_LANE} wet={weather==='rain'} snow={snow}/>
+ {approachPaving.map(rect=><Cobblestones key={rect[2]} rect={rect} wet={weather==='rain'} snow={snow}/>)}<Cobblestones rect={ALLEY_LANE} wet={weather==='rain'} snow={snow}/>
  {ALLEY_SHOPS.map(s=><Shop player={player} key={s.id} shop={s} time={time} weather={weather} season={season} onOpen={onOpen}/>)}
  {ALLEY_INTERIORS.filter(s=>s.name===activeZone).map(s=><AlleyInterior player={player} key={s.id} shop={s} time={time} season={season} onOpen={onOpen}/>)}
  {night&&[-12.2,-3.8].map((x,i)=><pointLight key={x} position={[x,3,alleyZ(78+i*26)]} intensity={5} color="#ffd49b" distance={11} decay={2}/>)}

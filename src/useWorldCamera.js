@@ -3,6 +3,7 @@ import {byFilm,atGate,roomZ} from './filmAlley/places.js'
 import {SKY_LEVEL,REALMS,stopById} from './dream/atlas.js'
 import {createCameraBoom,thirdPersonElevation} from './cameraBoom.js'
 import {transportCamera} from './transportPose.js'
+import {STATION} from './transportLayout.js'
 import {useEffect,useMemo,useRef} from 'react'
 import {reducedMotion,subscribeInterface} from './interfacePreferences.js'
 import {useThree} from '@react-three/fiber'
@@ -140,6 +141,25 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
      v.goal.lerp(v.point.set(s.x+sin*.59,v.eye.y+.64,s.z-cos*.59),overlook)
      v.look.lerp(v.point.set(s.x+sin*8,1.31,s.z-cos*8),overlook)
     }
+   }
+   if(s.ride&&s.ride.kind!=='hover'&&!special&&!manual&&!s.manualOrbit&&Math.abs(s.level)<.15){
+    // Keep the whole boom below the station fascia until the camera itself
+    // has left the roof. A high boom hits the roof just behind the saddle.
+    const edge=Math.max(Math.abs(s.x-STATION.x)-STATION.width/2,Math.abs(s.z-STATION.z-STATION.parkingZ)-2)
+    const mix=1-THREE.MathUtils.smoothstep(edge,5.5,10)
+    const reach=Math.min(5.2,distance)
+    if(mix>0)v.goal.lerp(v.point.set(s.x-sin*reach,2.19,s.z+cos*reach),mix)
+   }
+   if(p.winterTree&&current==='third'&&!s.manualOrbit&&!manual&&!moving.current){
+    // Frame the full fir, keeping the decorating player in the foreground.
+    v.goal.set(s.x-sin*distance,2.36,s.z+cos*distance)
+    v.look.set(s.x+sin*2,2.32,s.z-cos*2)
+   }else if(p.winterSnow&&current==='third'&&!s.manualOrbit&&!manual){
+    // Keep the ball visible beyond the player's head without turning the
+    // movement axes. Manual orbit still takes precedence.
+    v.goal.addScaledVector(v.point.set(cos,0,sin),distance*.49)
+    v.goal.y+=distance*.26
+    v.look.y-=.48
    }
    // Collision remains enabled even when automatic distance adjustment is off.
    d.elapsed+=delta;if(d.elapsed>.10||d.zone!==zone){collectCameraObstacles(scene,d.obstacles);d.elapsed=0;d.zone=zone}

@@ -6,6 +6,7 @@ import {artsSnapshot,plantStops} from './arts/collection.js'
 import {nearbyDreamStop} from './dream/atlas.js'
 import {groveAction} from './whisperGarden.js'
 import {spaActionAt} from './forestSpaLayout.js'
+import {winterInteraction} from './winterPlay.js'
 import {canBoardTransport} from './transportState.js'
 import {tavernActionAt} from './tavernState.js'
 import {LOBBY_FIXTURES} from './cinemaLobbyLayout.js'
@@ -33,7 +34,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   if(s.ride?.kind==='hover'){
     if(s.ride.altitude>.85)return null
     const action=interactionAt({...s,ride:null,level:s.ride.ground},{entranceOpen,gateReady,gateOpening,bookcases,heldBook,canPlace,world},false)
-    return action&&['seat','ladder','quiet','meadowRest','verandaTea','verandaMeditation'].includes(action.type)?{type:'wait',label:'지상으로 내려온 뒤 이용할 수 있어요'}:action
+    return action&&['winter','seat','ladder','quiet','meadowRest','verandaTea','verandaMeditation'].includes(action.type)?{type:'wait',label:'지상으로 내려온 뒤 이용할 수 있어요'}:action
   }
   if(!world?.realm&&transportFor(s.character)!=='hover'&&canBoardTransport(s))return {type:'transport',label:'이동수단 탑승'}
   if(s.ladder)return {type:'ladderExit',label:s.ladder.blocked?(s.ladder.phase==='boarding'?'탑승 경로 대기 중 · E 취소':'하차 공간 대기 중'):'W/S 오르내리기 · A/D 레일 사다리 이동 · E 내려오기'}
@@ -131,6 +132,8 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
     const shelf=bookcases.find(p=>near(p.x,p.z,2.25))
     if (shelf) return {type:'shelf',label:'장르 서가 열기',genre:shelf.genre}
   }
+  const winter=winterInteraction(s,world)
+  if(winter)return winter
   if (heldBook) return {type:'read',label:'들고 있는 책 읽기'}
   return null
 }

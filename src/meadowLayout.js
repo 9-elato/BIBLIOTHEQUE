@@ -20,7 +20,7 @@ export function meadowHeight(x,z){
  const cafeClearance=alleyTerrainWeight(x,z)*smooth((besideAnnex-2)/4)
  const garden=smooth(Math.max(0,-28-x,x+14,33-z,z-46)/6)
  const hill=smooth(Math.max(0,1-x,x-6,57-z,z-60)/7)
- return hillLevel*(1-hill)+hill*garden*stationWeight*(-.04*(1-cafeClearance)*smooth(z-32)+cafeClearance*blend*(2.8+2.1*Math.sin((z-35)*.038)+1.15*Math.sin(x*.047+z*.016)))
+ return hillLevel*(1-hill)*cafeClearance+hill*garden*stationWeight*(-.04*(1-cafeClearance)*smooth(z-32)+cafeClearance*blend*(2.8+2.1*Math.sin((z-35)*.038)+1.15*Math.sin(x*.047+z*.016)))
 }
 export function meadowRest(position){
  if(inCourtyard(position.x,position.z)||onAlleyGround(position.x,position.z))return null

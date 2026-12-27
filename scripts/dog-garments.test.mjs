@@ -11,7 +11,20 @@ const loader=new GLTFLoader().register(()=>({name:'cloth-test-images',loadTextur
 for(const [character,stem] of [['labrador','labrador_arsenal'],['jindo','jindo_ufc']]){
  const b=readFileSync(`public/models/${stem}.glb`)
  const {scene}=await loader.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')
- test(`${character}: shoulder stays sewn to the body while sleeves and cuffs follow a raised paw`,()=>{
+ if(character==='jindo')test('Siru: sleeveless jersey and bindings stay on the torso when the paws move',()=>{
+  const model=prepareLabrador(scene,character)
+  try{
+   assert.ok(model.garments.pieces.length&&model.garments.torsoOnly)
+   updateDogGarments(model,0,1/60,{})
+   const count=model.garments.updates
+   model.parts.ArmL.node.rotation.x-=.65
+   model.parts.ArmR.node.rotation.x+=.65
+   model.walk=1
+   updateDogGarments(model,1,1/60,{},true)
+   assert.equal(model.garments.updates,count)
+  }finally{disposeLabrador(model)}
+ })
+ if(character==='labrador')test(`${character}: shoulder stays sewn to the body while sleeves and cuffs follow a raised paw`,()=>{
   const model=prepareLabrador(scene,character),arm=model.parts.ArmL.node,ik=createCinemaArm(arm,character)
   try{
    const sleeve=model.garments.pieces.find(p=>p.role==='sleeve'&&p.arm===arm)
