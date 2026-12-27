@@ -58,7 +58,7 @@ export const SEATS=[
  ...CAFE_SEATS.map(([x,z],i)=>{const result=seat(`cafe-seat-${i}`,i<2?'북카페 창가 1인 소파':i===4?'북카페 벽난로 좌식':'북카페 프라이빗 소파',x,z,CAFE_SEAT_TURNS[i],0,i===4?.25:.63,0,.1*CAFE_SCALE,(i===4?.75:1.2)*CAFE_SCALE);if(i<2)result.entry={x,z:z+1.1*CAFE_SCALE};return result}),
  // Approach the open front corner from the doorway, not behind the footrest.
  ...PRIVATE_ROOMS.map(r=>({...seat(r.id,r.name+' 창가 소파',cafeX(r.x),cafeZ(r.z),r.turn,7.2,.63,0,0,2.1),entry:privatePoint(r,.55,1.4)})),
- ...CINEMA_CHAIRS.map((p,i)=>({...seat(`cinema-recliner-${i}`,'극장 리클라이너 '+(i+1),p.x,p.z,0,p.level,.65,0,0,1.7),recliner:true})),
+ ...CINEMA_CHAIRS.map((p,i)=>({...seat(`cinema-recliner-${i}`,'극장 리클라이너 '+p.code,p.x,p.z,0,p.level,.65,0,0,1.7),code:p.code,recliner:true})),
  {...seat(RAIN_BENCH.id,RAIN_BENCH.label,RAIN_BENCH.x,RAIN_BENCH.z,0,0,.61,0,.05),entry:RAIN_BENCH.entry},
  ...TAVERN_SEATS,
  ...BETWEEN_SEATS.map(([id,label,x,z,turn,floor])=>seat(id,label,x,z,turn,floor,.62,0,.08,1.17)),

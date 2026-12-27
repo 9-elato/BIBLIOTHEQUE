@@ -9,7 +9,7 @@ import {candyFactoryAccess} from '../candyFactoryState.js'
 import {TAVERN_FIXTURES} from '../tavernLayout.js'
 import {EXHIBITION_WALLS,PRIVATE_PARTITIONS,PRIVATE_ROOM_LAYOUT} from '../cafeUpperLayout.js'
 import {cinemaZ} from '../cafeExpansion.js'
-import {CINEMA_ROOM} from '../cinemaRoomLayout.js'
+import {CINEMA_ROOM,CINEMA_SEATS} from '../cinemaRoomLayout.js'
 import './shopMap.css'
 
 const rose='#e5b9ac',pond='#a6cdc9',cream='#fff7e6',brass='#b07739',sage='#c2cfaa'
@@ -62,8 +62,9 @@ function Fixtures({shop,floor}){
   case 'cafe':return <>
    {floor?<>{PRIVATE_ROOM_LAYOUT.map(r=><Rect key={r.id} x={-43} z={r.z} w={9.9} d={8.4} fill="#dce4cd"/>)}
     {[...PRIVATE_PARTITIONS,...EXHIBITION_WALLS].map(([l,r,t,b],i)=><Rect key={i} x={(l+r)/2} z={(t+b)/2} w={r-l} d={b-t} fill="#ad8963"/>)}</>:<>
-    <Rect x={-25} z={39.98} w={17.9} d={16} fill="#d6c7bd"/>
-    <Rect x={-25} z={cinemaZ(CINEMA_ROOM.screen+17)} w={8.5} d={.33} fill={brass}/>
+    <Rect x={-25} z={(32+cinemaZ(CINEMA_ROOM.front+17))/2} w={17.9} d={cinemaZ(CINEMA_ROOM.front+17)-32} fill="#d6c7bd"/>
+    <Rect x={-25} z={cinemaZ(CINEMA_ROOM.screen+17)} w={CINEMA_ROOM.screenWidth} d={.33} fill={brass}/>
+    {CINEMA_SEATS.map(([code,x,z])=><Rect key={code} x={x} z={cinemaZ(z+17)} w={2.1} d={1.7} r={.31} fill="#aa9181"/>)}
     <Rect x={-20} z={18.5} w={7} d={3.5} fill={rose}/>
     <Rect x={-16} z={22.25} w={.29} d={2.5} fill={brass}/>
     <Rect x={-25} z={26} w={4.2} d={2.2} fill={sage}/>
@@ -78,7 +79,7 @@ function labels(id,floor){
   case 'akari':return floor?[[3,-10,'찻자리'],[0,-7.2,'회랑'],[1,2,'아래층 약탕']]:[[0,-1.5,'약탕'],[6.42,7.35,'탕지기'],[0,11,'현관']]
   case 'bonbon':return [[0,-23,'보석 회랑'],[18,-21,'포장실'],[21,-16,'출구'],[-15,-10,'사탕 정원'],[7.7,7.4,'선착장'],[-18,12,'카카오'],[18,12,'제조실'],[10,22,'계단'],[-5.8,21,'분수'],[-5.8,31,'현관'],...(candyFactoryAccess.secret?[[-18,-24,'비밀 창고']]:[])]
   case 'pub':return [[0,-9,'벽돌문'],[-6,-1,'바'],[6.78,0,'벽난로'],[2,3,'테이블'],[0,9,'현관']]
-  case 'cafe':return floor?[...PRIVATE_ROOM_LAYOUT.map(r=>[-43,r.z,r.name]),[-23.9,23,'기획 전시실'],[-23.9,35,'전시 굿즈']]:[[-20,18.4,'주문'],[-25,26,'북카페'],[-20.77,22.42,'현관'],[-25,38,'영화관'],[-25,45.5,'스크린']]
+  case 'cafe':return floor?[...PRIVATE_ROOM_LAYOUT.map(r=>[-43,r.z,r.name]),[-23.9,23,'기획 전시실'],[-23.9,35,'전시 굿즈']]:[[-20,18.4,'주문'],[-25,26,'북카페'],[-20.77,22.42,'현관'],[-25,36.35,'영화관'],...CINEMA_SEATS.map(([code,x,z])=>[x,cinemaZ(z+17),code]),[-25,cinemaZ(CINEMA_ROOM.screen+15),'스크린']]
  }
 }
 function Drawing({shop,floor,position,detail=false}){

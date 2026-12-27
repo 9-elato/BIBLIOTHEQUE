@@ -1,4 +1,4 @@
-import {CINEMA_ROOM} from './cinemaRoomLayout.js'
+import {CINEMA_ROOM,CINEMA_SEATS,cinemaHeight} from './cinemaRoomLayout.js'
 import CinemaCarpet from './CinemaCarpet.jsx'
 import CinemaSpeakers from './CinemaSpeakers.jsx'
 import CinemaLobbyDetails from './CinemaLobbyDetails.jsx'
@@ -36,19 +36,24 @@ export default function CafeCinema({config,Sign}){
  <CinemaCurtain/>
  <CinemaLobbyDetails onPrepare={open}/>
  {cafeFilmPosters(config).slice(0,6).map(({url,title},i)=><group key={url} position={[-27.4+i*2,4.65,15.12]} scale={[1/CAFE_SCALE,1,1]}><CinemaPoster url={url} title={title} onOpen={open}/></group>)}
- <B p={[-23,3.25,CINEMA_ROOM.screen+.1]} s={[CINEMA_ROOM.screenWidth+.36,CINEMA_ROOM.screenWidth*9/16+.36,.12]} c="#111111"/>
+ <B p={[CINEMA_ROOM.centerX,CINEMA_ROOM.screenY,CINEMA_ROOM.screen+.1]} s={[CINEMA_ROOM.screenWidth+.36,CINEMA_ROOM.screenWidth*9/16+.36,.12]} c="#111111"/>
  {[-1,1].map(side=><group key={side}>
-  {[23.1,26.8,32.3,37.83].map(z=><group key={z} position={[-25+side*8.86,3.14,z]}>
+  {[23.5,29,33.5,39,43,48.5].map(z=><group key={z} position={[-25+side*8.86,3.14,z]}>
    <B s={[.09,5.34,1.72]} c="#493c3a"/>
    <B p={[-side*.055,0,0]} s={[.024,5.34,.046]} c="#b79661"/>
   </group>)}
-  <B p={[-25+side*8.77,.33,30.6]} s={[.15,.11,16.5]} c="#9b815b"/>
+  <B p={[-25+side*8.77,.33,42]} s={[.15,.11,17]} c="#9b815b"/>
  </group>)}
  <CafeCinemaScreen config={config}/><CinemaSpeakers/>
  {CINEMA_LOCAL_CHAIRS.map(([x,z,y],i)=><group key={i} position={[x,y,z]} scale={[1/CAFE_SCALE,1,1/(CAFE_SCALE*.65)]}>
- <CinemaRecliner id={`cinema-recliner-${i}`}/>
+ <CinemaRecliner code={CINEMA_SEATS[i][0]} id={`cinema-recliner-${i}`}/>
  </group>)}
  <points userData={{noCameraCollision:true}}><bufferGeometry><bufferAttribute attach="attributes-position" args={[stars,3]}/></bufferGeometry><pointsMaterial color="#f1d8a5" size={.035} sizeAttenuation depthWrite={false}/></points>
- {[-30.8,-16.5].map(x=><mesh key={x} position={[x,.025,33.35]} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><BlenderPropGeometry kind="plane" args={[.035,10.75]}/><meshBasicMaterial color="#bd965b"/></mesh>)}
+ {[-32.3,-17.7].map(x=><group key={x} userData={{noCameraCollision:true}}>
+  {Array.from({length:18},(_,i)=>{const z=22.6+i*1.55
+   return <mesh key={i} position={[x,cinemaHeight(z)+.018,z]}>
+    <BlenderPropGeometry kind="box" args={[.18,.026,.065]}/><meshBasicMaterial color="#ebc589"/>
+   </mesh>})}
+ </group>)}
  </group>
 }

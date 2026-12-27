@@ -3,7 +3,7 @@ import path from 'node:path'
 import {createServer} from 'vite'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const id=path.resolve('__movie-fixture.jsx').replaceAll('\\','/')
-const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import MovieJournal from '/src/MovieJournal.jsx';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';import '/src/inkPaper.css';import '/src/notebook.css';import '/src/controls.css';import '@fontsource/nanum-myeongjo/korean-400.css';import '@fontsource/nanum-myeongjo/korean-700.css';import '/src/journal.css';
+const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import MovieJournal from '/src/MovieJournal.jsx';import PanelMover from '/src/PanelMover.jsx';import '/src/style.css';import '/src/miniatureUi.css';import '/src/responsiveInterface.css';import '/src/viewportSafety.css';import '/src/inkPaper.css';import '/src/notebook.css';import '/src/controls.css';import '@fontsource/nanum-myeongjo/korean-400.css';import '@fontsource/nanum-myeongjo/korean-700.css';import '/src/journal.css';import '/src/filmAlley/film.css';
 createRoot(document.getElementById('root')).render(<div className="app"><div className="experience-backdrop"><div className="experience-dialog"><PanelMover name="영화 감상 수첩"/><MovieJournal/></div></div></div>);`
 const server=await createServer({plugins:[{name:'movie-verification',enforce:'pre',resolveId:x=>x==='/__movie-fixture.jsx'?id:null,load:x=>x===id?fixture:null,configureServer(s){s.middlewares.use(async(req,res,next)=>{if(req.url!=='/__movie-test')return next();res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml(req.url,'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/__movie-fixture.jsx"></script></body></html>'))})}}],server:{host:'127.0.0.1',port:5196,strictPort:true,watch:{ignored:['**/outputs/**']}}})
 await server.listen();const browser=await chromium.launch({channel:'msedge',headless:true})
@@ -40,7 +40,19 @@ try{
   await page.locator('.movie-case').nth(1).click();await press('이어서 쓰기')
   assert.equal(await personal.inputValue(),'둘째 영화의 초안')
   await press('← 영화 컬렉션');await press('← 영화 목록으로')
-  await page.getByRole('button',{name:'DVD 책등 진열',exact:true}).click();await page.locator('.movie-cabinet--spines').waitFor();assert.ok(await page.locator('.movie-cabinet').evaluate(e=>e.scrollWidth>e.clientWidth||e.clientWidth>600))
+  await page.getByRole('button',{name:'DVD 책등 진열',exact:true}).click();await page.locator('.movie-cabinet--spines').waitFor()
+  const cabinet=page.locator('.movie-cabinet--spines')
+  assert.equal(await cabinet.locator('button').count(),8)
+  assert.ok(await cabinet.evaluate(el=>{
+   const cases=[...el.children],last=cases.at(-1)
+   const fit=cases.every(c=>c.clientWidth>=40&&c.clientHeight>225)
+   const scrolls=el.scrollWidth>el.clientWidth
+   if(scrolls)el.scrollLeft=el.scrollWidth
+   const visible=last.getBoundingClientRect().right<=el.getBoundingClientRect().right+1
+   el.scrollLeft=0
+   return fit&&visible&&(innerWidth>390||scrolls)
+  }))
+  if(process.env.MANOR_SCREENSHOTS)await page.locator('.movie-cabinet--spines').screenshot({path:path.join(process.env.MANOR_SCREENSHOTS,'dvd-'+width+'.png')})
   await page.locator('.movie-case').first().click();await page.getByRole('button',{name:'기록 수정',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:'개인 감상',exact:true}).inputValue(),'소중한 감상 0');assert.equal(await page.locator('input[type=url]').count(),0);assert.equal(await page.locator('.reading-preferences').count(),0)
   await page.getByRole('textbox',{name:'개인 감상',exact:true}).fill('이어 쓴 감상')
   await page.getByLabel('개봉 연도').fill('1987')
@@ -69,14 +81,28 @@ try{
   assert.equal(await tickets.locator('button').count(),5)
   assert.match(await tickets.locator('button').first().innerText(),/다락방/)
   assert.match(await tickets.innerText(),/F열 7번/)
+  assert.ok(await tickets.locator('.journal-admission').first().evaluate(el=>el.clientHeight<220 && getComputedStyle(el.querySelector('.ticket-body')).writingMode==='horizontal-tb'))
   assert.ok(await tickets.evaluate(el=>el.scrollWidth<=el.clientWidth+2))
   if(process.env.MANOR_SCREENSHOTS)await tickets.screenshot({path:path.join(process.env.MANOR_SCREENSHOTS,'tickets-'+width+'.png')})
   await press('감독별 필모그래피')
+  // Editor must remain scoped to the director and keep groups on reload.
   const directory=page.locator('.director-index')
   await directory.locator('select').selectOption({label:'감독 하나 · 4편'})
-  assert.match(await directory.locator('button').first().innerText(),/1987/)
+  assert.match(await directory.locator('.director-list button').first().innerText(),/1987/)
   assert.ok(await directory.evaluate(el=>el.scrollWidth<=el.clientWidth+2))
-  await directory.locator('button').first().click()
+  await press('사진 · 소개 · 작품 그룹 편집')
+  await directory.getByLabel('감독 소개').fill('감독의 연출과 이야기')
+  await directory.locator('input[type=file]').setInputFiles(path.resolve('public/posters/amelie.jpg'))
+  await directory.locator('.director-bio img').waitFor()
+  for(const i of [0,1])await directory.getByPlaceholder('그룹 이름').nth(i).fill('연작')
+  await directory.getByRole('button',{name:'저장',exact:true}).click()
+  await page.reload();await press('감독별 필모그래피')
+  await directory.locator('select').selectOption({label:'감독 하나 · 4편'})
+  assert.match(await directory.innerText(),/감독의 연출과 이야기/)
+  assert.match(await directory.locator('.director-bio img').getAttribute('src'),/^data:image/)
+  await press('연작');assert.equal(await directory.locator('.director-list button').count(),2)
+  assert.ok(await directory.evaluate(el=>el.scrollWidth<=el.clientWidth+2))
+  await directory.locator('.director-list button').first().click()
   await page.locator('.movie-record-detail').waitFor()
   for(const scale of [1,1.3]){
    await page.locator('.app').evaluate((e,scale)=>e.style.setProperty('--font-scale',scale),scale)

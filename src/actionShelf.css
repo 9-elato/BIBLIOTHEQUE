@@ -1,0 +1,60 @@
+.inventory-kit section{margin:14px 0 20px;border-top:1px solid #27252130;padding-top:12px}
+.inventory-kit section h3{margin:0;font-size:15px}
+.inventory-kit section p{font-size:13px;line-height:1.6}
+.inventory-kit button{margin:0 5px 5px 0}
+#root .inventory-kit button[aria-pressed=true]{background:#23221f;color:#fff8e7}
+.inventory-kit details{margin:16px 0}
+.inventory-kit fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));column-gap:6px;min-width:0}
+.inventory-kit fieldset label{font-size:13px;word-break:keep-all}
+.inventory-kit fieldset input[type=checkbox]{flex:0 0 auto;margin:0}
+/* Keep the middle of the camera clear. The seat controls can still be dragged. */
+#root .app .context-actions .interaction-hint{
+ padding:0;box-shadow:none;background:none;border:0;width:auto;max-width:min(235px,68vw)
+}
+#root .app .context-actions .interaction-hint button{
+ font-size:12px;font-weight:500;line-height:1.35;padding:5px 10px;min-height:38px;gap:6px;border-radius:10px;
+ white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left
+}
+#root .app .interaction-hint kbd{font-size:11px;padding:3px 5px}
+#root .app .seat-status.movable-panel:not([data-spa]){
+ width:min(228px,calc(100vw - 20px));font-size:12px;line-height:1.45;padding:7px 10px;box-sizing:border-box
+}
+#root .app .seat-status.movable-panel:not([data-spa]) button{min-height:36px;font-size:12px;margin:2px 0;padding:5px 7px;line-height:1.35}
+#root .app .seat-status .panel-mover{margin:0;min-height:30px}
+#root .app .cinema-deck{
+ position:fixed;top:calc(env(safe-area-inset-top) + 68px);right:max(10px,env(safe-area-inset-right));
+ box-sizing:border-box;max-height:32dvh;overflow:auto;z-index:36;background:#1d1c1bee;color:#fff8e7;
+ border:1px solid #fff2cd42;border-radius:12px;box-shadow:0 4px 14px #0002;
+ padding:4px;max-width:calc(100dvw - 20px);width:max-content;font:12px/1.4 var(--ui-body,sans-serif)
+}
+#root .app .cinema-deck :is(.cinema-bar,.cinema-actions,.panel-mover){
+ display:flex;gap:3px;align-items:center;justify-content:space-between;margin:0;padding:0;min-height:0;
+ max-width:100%;border:0;background:none;box-shadow:none;flex-wrap:wrap
+}
+#root .app .cinema-deck .cinema-actions{margin-top:3px;flex-direction:row;flex-wrap:nowrap}
+#root .app .cinema-deck button{
+ display:flex;justify-content:center;align-items:center;width:auto;min-width:32px;min-height:36px;
+ font:inherit;font-size:12px;gap:4px;flex:1 0 auto;color:inherit;white-space:nowrap;
+ background:#fff2de12;border:0;border-radius:7px;box-shadow:none;padding:4px 6px;margin:0
+}
+#root .app .cinema-deck button:disabled{opacity:.5}
+#root .app .cinema-deck button:enabled:hover{background:#fff2de2b}
+#root .app .cinema-deck .panel-mover{width:auto;gap:0;color:inherit}
+#root .app .cinema-deck .panel-mover button{background:none;padding:3px}
+#root .app .cinema-deck .panel-mover span{display:inline;color:inherit;white-space:nowrap;font:600 12px monospace}
+#root .app .cinema-deck kbd{font:11px monospace;color:#e8ce99}
+#root .app .cinema-deck>[role=status]{display:block;padding:5px 6px 1px;color:#f1dfc4;font-size:11px}
+@media(max-width:720px){
+ #root .app:has(.cinema-deck) :is(.shop-mini,.welcome){display:none}
+ #root .app .seat-status.movable-panel:not([data-spa]):not([data-shifted]){
+  left:auto;right:9px;top:calc(115px + env(safe-area-inset-top));bottom:auto;transform:none;
+  max-height:clamp(91px,23dvh,180px);overflow:auto;width:min(195px,58vw)
+ }
+ #root .app .cinema-deck kbd{display:none}
+ #root .app .cinema-deck button{min-height:39px;min-width:36px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #root .app .cinema-deck{left:max(8px,env(safe-area-inset-left));right:auto;top:max(8px,env(safe-area-inset-top));width:min(245px,37vw);max-height:45dvh}
+ #root .app .cinema-deck kbd{display:none}
+ #root .app:has(.cinema-deck) .shop-mini{display:none}
+}

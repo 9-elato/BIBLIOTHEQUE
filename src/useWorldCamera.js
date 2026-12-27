@@ -91,15 +91,21 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
     v.goal.lerp(v.point.set(s.x+side,nearFire?2.27:edge?2.54:2.35,s.z+(nearFire?1.35:edge?1.61:1.42)),mix)
     v.look.lerp(v.point.set(-13.8,1.35,nearFire?-6.65:-5.9),mix)
    }
-   if(!special&&!manual&&s.seated?.phase==='seated'&&(lifestyle||walkingFirst&&prefs.autoLifestyle)){
+   let screening=null
+   if(!manual&&current==='first'&&s.seated?.seat.recliner&&s.seated.phase==='seated'){
+    screening=screenView(camera.aspect,s.x,s.z,s.seated.seat.level,cafeX(CINEMA_ROOM.centerX),cafeZ(cinemaZ(CINEMA_ROOM.screen+17)),CINEMA_ROOM.screenWidth*CAFE_SCALE,cafeZ(cinemaZ(40)))
+    v.goal.set(screening.x,screening.y,screening.z)
+    v.look.set(screening.x,screening.y,screening.z+10)
+   }else if(!special&&!manual&&s.seated?.phase==='seated'&&s.seated.seat.recliner&&third&&(lifestyle||!s.manualOrbit)){
+    // Keep both hands clear of the face. Orbit input still wins.
+    v.goal.set(s.x+.64,visualY*WORLD_HEIGHT_SCALE+2.12,s.z+3.55)
+    v.look.set(s.x,visualY*WORLD_HEIGHT_SCALE+.57,s.z)
+   }else if(!special&&!manual&&s.seated?.phase==='seated'&&(lifestyle||walkingFirst&&prefs.autoLifestyle)){
     const id=s.seated.seat.id
     if(id.startsWith('cafe-private-')){
      const elevation=[.84,1.25,.98][Number(id.at(-1))]
      v.goal.set(s.x+(third?1.05:-.22),7.2*WORLD_HEIGHT_SCALE+(third?2.14:1.63),s.z+(third?.68:0))
      v.look.set(s.x-9,7.2*WORLD_HEIGHT_SCALE+elevation,s.z)
-    }else if(s.seated.seat.recliner){
-     v.goal.set(s.x,visualY*WORLD_HEIGHT_SCALE+1.77,s.z-.24)
-     v.look.set(cafeX(-23),3.16,cafeZ(cinemaZ(39.2+17)))
     }
    }
    if(!special&&!manual&&lifestyle&&s.seated.seat.id.startsWith('conservatory-')){
@@ -174,7 +180,7 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
    if(prefs.shake&&!reduced&&!third&&!special&&moving.current)camera.position.y+=Math.sin(performance.now()*.008)*.008
    v.matrix.lookAt(camera.position,v.look,camera.up);v.quat.setFromRotationMatrix(v.matrix);if(snap||collisionSnap)camera.quaternion.copy(v.quat);else camera.quaternion.slerp(v.quat,blend)
    d.initialized=true;s.cameraSnap=false
-   const baseFov=prefs.fov+(third?3:0),desiredFov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov/2))/(third||special&&!walkingFirst?1:zoom.current)))
+   const baseFov=prefs.fov+(third?3:0),desiredFov=screening?.fov??THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov/2))/(third||special&&!walkingFirst?1:zoom.current)))
    if(Math.abs(camera.fov-desiredFov)>.03){camera.fov=reduced?desiredFov:THREE.MathUtils.damp(camera.fov,desiredFov,9*prefs.transitionSpeed,delta);camera.updateProjectionMatrix();invalidate()}
    avatar.current.visible=overlook<.52&&(third||special)&&camera.position.distanceTo(v.point.set(s.x,v.eye.y,s.z))>(s.level===SKY_LEVEL?1.64:.85)&&(!s.skyGaze||special)
    s.firstCameraVisible=current==='first'&&!s.ride&&!s.skyGaze&&!s.cinema
@@ -185,4 +191,5 @@ export default function useWorldCamera({mode,blocked,player,avatar,pose,moving,z
   },
  }
 }
-import {cafeX,cafeZ,cinemaZ} from './cafeExpansion.js'
+import {CINEMA_ROOM,screenView} from './cinemaRoomLayout.js'
+import {CAFE_SCALE,cafeX,cafeZ,cinemaZ} from './cafeExpansion.js'

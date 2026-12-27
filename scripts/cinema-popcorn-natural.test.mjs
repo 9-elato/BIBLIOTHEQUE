@@ -11,7 +11,7 @@ import {updateDogGarments} from '../src/dogGarments.js'
 import {fitCinemaBlanket} from '../src/cinemaBlanket.js'
 import {createCinemaHead,poseCinemaHead,restoreCinemaHead} from '../src/cinemaHeadPose.js'
 import {avatarHandNodes,avatarMouthPoint,createMouthProbe,createCupPose,poseCinemaCup,poseCinemaBucket} from '../src/avatarHandPose.js'
-import {cinemaSnackMotion,cinemaBodyRecline,returnCinemaSnack} from '../src/cinemaActions.js'
+import {cinemaSnackMotion,cinemaBodyRecline,returnCinemaSnack,POPCORN_PICK} from '../src/cinemaActions.js'
 test('popcorn sits up before reaching, takes three bites and returns without moving the recliner',()=>{
  const m=t=>cinemaSnackMotion({kind:'popcorn',elapsed:t})
  assert.equal(m(.3).reach,0);assert.ok(m(.3).upright>.7)
@@ -41,7 +41,9 @@ for(const character of CHARACTER_PROFILES.filter(c=>isDogFamily(c.id)||isFoxFami
   const motion=cinemaSnackMotion({kind:'popcorn',elapsed:t})
   poseCinemaHead(head,root,motion.lift);avatarMouthPoint(model.copy,character.id,inverse,mouth,probe)
   poseCinemaCup(cup,root.matrixWorld,mouth,0,cupPose);poseCinemaBucket(bucket,cupPose);bucket.updateWorldMatrix(true,false)
-  target.set(-.14,.18,-.08).applyMatrix4(bucket.matrixWorld).applyMatrix4(inverse).lerp(mouth,motion.lift);target.z+=.045*Math.sin(Math.PI*motion.lift);target.applyMatrix4(root.matrixWorld)
+  const lip=bucket.worldToLocal(mouth.clone().applyMatrix4(root.matrixWorld))
+  assert.ok(lip.y>.25||Math.hypot(lip.x,lip.z)>.2,character.id+' muzzle must stay outside the popcorn tub')
+  target.fromArray(POPCORN_PICK).applyMatrix4(bucket.matrixWorld).applyMatrix4(inverse).lerp(mouth,motion.lift);target.z+=.045*Math.sin(Math.PI*motion.lift);target.applyMatrix4(root.matrixWorld)
   poseCinemaArm(arm,target,motion.reach,true)
   if(dog)updateDogGarments(model,t,1/60,{amount:1,cinema:true},false)
   const attr=cloth.geometry.attributes.position;for(let i=0;i<attr.array.length;i++)attr.array[i]=resting.attributes.position.array[i]+(lower.attributes.position.array[i]-resting.attributes.position.array[i])*motion.upright

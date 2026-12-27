@@ -1,6 +1,11 @@
 import {isGhostFamily} from './avatarCharacters.js'
 export const cinemaSeatMotion=new Map()
 export const CINEMA_SNACK_DURATION={popcorn:6.6,cola:3.8}
+// Relative to the seated avatar. The wells and hand poses share these anchors.
+export const POPCORN_PARK=[.765,.31,.345]
+export const POPCORN_TILT=[-.30,0,.22]
+export const POPCORN_PICK=[-.15,.18,-.08]
+export const COLA_PARK=[-.73,.40,.48]
 export const CINEMA_STRAW_TIP=[0,.53,-.22]
 const GHOST_STRAW_TIP=[0,.53,-.43]
 // The ghost's flared sheet extends in front of its low face when reclining.

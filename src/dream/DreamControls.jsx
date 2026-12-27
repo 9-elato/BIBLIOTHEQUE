@@ -10,10 +10,10 @@ export const useDream=()=>useSyncExternalStore(subscribeDream,dreamSnapshot)
 export function useDreamPassage({teleport,experience,setTeleport,setExperience,setMode,stopJoy}){
  const [pilot,control]=useState(null)
  useEffect(()=>{if(experience!=='dream:flight')control(null)},[experience])
- const start=home=>{
+ const start=(home,guardian=dreamSnapshot().guardian)=>{
   stopJoy();setMode('third');setExperience('dream:flight')
   if(home)setTeleport(t=>({room:'estate',seq:t.seq+1}))
-  control({keys:{},x:0,z:home?23:3,y:home?25:14,yaw:Math.PI,home})
+  control({keys:{},x:0,z:home?23:3,y:home?25:14,yaw:Math.PI,home,guardian})
  }
  const touchDown=()=>{
   const spot=landingSpot(teleport.realm,pilot)
@@ -65,7 +65,7 @@ export function useDreamPassage({teleport,experience,setTeleport,setExperience,s
  }
  function flyTo(to){
   const dest=flightLanding(teleport.realm,to,teleport.origin)
-  if(dest&&!pending)travel({id:'flight',dest,started:performance.now()})
+  if(dest&&!pending)travel({id:'flight',guardian:dreamSnapshot().guardian,dest,started:performance.now()})
  }
  const flight=pending?.id==='flight'?pending:null
  return {enter,revisit,flyTo,flight,pilot,start,touchDown,cancel:()=>travel(null),transition:pending&&!flight&&<div role="status" className="dream-crossing">✧　{REALMS[pending.dest.realm]?.name||({snowWardrobe:'탈의실로 돌아가는 길',literaryShelf:'문학과 여행 서가로 돌아가는 길'}[pending.dest.room]||'다락으로 돌아가는 길')}</div>}

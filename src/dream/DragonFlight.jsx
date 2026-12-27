@@ -8,13 +8,13 @@ import {Dragon} from './Guardians.jsx'
 // Travel through the cloud layer between separately loaded islands. The
 // walker stays on safe ground until the destination scene is ready.
 export default function DragonFlight({ride,saddle}){
- const pivot=useRef(),mount=useRef(),camera=useThree(s=>s.camera),active=!!ride
+ const pivot=useRef(),mount=useRef(),camera=useThree(s=>s.camera),active=!!ride,guardian=ride?.pilot?.guardian||ride?.guardian
  useLayoutEffect(()=>{
   if(!active)return
   const fov=camera.fov
   if(saddle)saddle.current=mount.current.getObjectByName('Guardian')
   return()=>{if(saddle)saddle.current=null;camera.fov=fov;camera.updateProjectionMatrix()}
- },[active,camera,saddle])
+ },[active,camera,saddle,guardian])
  useFrame(({clock},dt)=>{
   const t=clock.elapsedTime,approach=ride?.arriving
   const u=ride?.started==null?0:MathUtils.smoothstep(performance.now()-ride.started,0,approach?2600:2400)
@@ -48,5 +48,5 @@ export default function DragonFlight({ride,saddle}){
   camera.position.set(x-distance*Math.sin(forward),SKY_LEVEL+y+8+distance*.24,z-distance*Math.cos(forward))
   camera.lookAt(x+Math.sin(forward)*4+c*2,SKY_LEVEL+y+.55,z+Math.cos(forward)*4-s*2)
  },-3.1)
- return <group ref={pivot} userData={{noCameraCollision:true}}><group ref={mount}><Dragon flying/></group></group>
+ return <group ref={pivot} userData={{noCameraCollision:true}}><group ref={mount}><Dragon flying guardian={guardian}/></group></group>
 }

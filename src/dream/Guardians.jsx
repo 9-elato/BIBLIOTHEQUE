@@ -1,4 +1,5 @@
-import React,{useMemo,useRef} from 'react'
+import {createPortal} from '@react-three/fiber'
+import React,{useEffect,useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {useLibraryModel} from '../useLibraryModel.js'
 import {prepareGuardian,animateGuardian} from './guardianMotion.js'
@@ -26,9 +27,45 @@ export function Wizard(){
  </group>
 }
 
-export function Dragon({small=false,flying=false,player,item}){
+// The midnight guardian has branching, gold-tipped antlers and a blue fan tail.
+function MidnightCrest({parts}){
+ return <>
+  {createPortal(<group>{[-1,1].map(s=><group key={s} scale={[s,1,1]}>
+   <Rod a={[.24,.29,-.1]} b={[.47,.68,-.31]} r={.051} c="#bf954e"/>
+   <Rod a={[.47,.68,-.31]} b={[.47,.84,-.52]} r={.033} c="#ecc77e"/>
+   <Rod a={[.36,.49,-.21]} b={[.32,.74,-.25]} r={.03} c="#ecc77e"/>
+   <Rod a={[.43,.61,-.27]} b={[.66,.73,-.38]} r={.027} c="#ecc77e"/>
+   <Ball p={[.47,.84,-.52]} r={.046} c="#ffda8e" m="lit"/>
+  </group>)}</group>,parts.Crown)}
+  {createPortal(<group>{[-1,1].map(s=><group key={s}>
+   {[0,1,2,3].map(i=><Ball key={i} p={[s*(.18+.046*i),1.26-.05*i,-.48-.091*i]} r={.041-i*.004} c="#f0bf77" m="lit"/>)}
+  </group>)}</group>,parts.Guardian)}
+ </>
+}
+export function Dragon({small=false,flying=false,player,item,guardian}){
  const {scene}=useLibraryModel(import.meta.env.BASE_URL+'models/valley_guardian.glb')
- const rig=useMemo(()=>prepareGuardian(scene,small,flying),[scene,small,flying])
+ const night=guardian==='night'
+ const rig=useMemo(()=>{
+  const next=prepareGuardian(scene,small,flying)
+  if(night){
+   // Never tint the GLB cache, the valley hatchling, or other riders.
+   const pigments=new Map()
+   next.root.traverse(o=>{
+    if(!o.isMesh)return
+    const tint=/^Sail|Plume/.test(o.name)?'#6577be':/^Eye|Crescent/.test(o.name)?'#ffe694':'#36487f'
+    if(!pigments.has(tint)){
+     const material=o.material.clone()
+     material.color.set(tint)
+     material.roughness=.52
+     pigments.set(tint,material)
+    }
+    o.material=pigments.get(tint)
+   })
+   next.pigments=pigments
+  }
+  return next
+ },[scene,small,flying,night])
+ useEffect(()=>()=>rig.pigments?.forEach(material=>material.dispose()),[rig])
  useFrame(({clock},dt)=>animateGuardian(rig,clock.elapsedTime,dt,player?.current,item),flying?-3.2:0)
  return <group scale={small?.51:flying?2.75:1.82}>
   {!flying&&<mesh position={[0,.009,0]} rotation={[-Math.PI/2,0,0]} raycast={()=>null}>
@@ -38,5 +75,6 @@ export function Dragon({small=false,flying=false,player,item}){
     fragmentShader="varying vec2 v;void main(){gl_FragColor=vec4(.04,.044,.085,.48*(1.-smoothstep(.14,1.,length(v))));}"/>
   </mesh>}
   <primitive object={rig.root} dispose={null}/>
+  {night&&<MidnightCrest parts={rig.parts}/>}
  </group>
 }

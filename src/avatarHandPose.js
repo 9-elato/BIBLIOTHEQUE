@@ -1,6 +1,6 @@
 import {Box3,Matrix4,Quaternion,Vector3,Euler} from 'three'
 import {isFoxFamily,isDogFamily} from './avatarCharacters.js'
-import {CINEMA_STRAW_TIP} from './cinemaActions.js'
+import {CINEMA_STRAW_TIP,POPCORN_PARK,POPCORN_TILT,COLA_PARK} from './cinemaActions.js'
 
 // The imported animals face +Z. Their authored *_L nodes are at -X, which
 // is the character's right; action names always use the character's viewpoint.
@@ -22,10 +22,13 @@ export function poseCinemaCup(cup,rootMatrix,mouth,lift,state,strawTip=CINEMA_ST
  s.rotation.setFromRotationMatrix(rootMatrix).invert()
  cup.quaternion.copy(s.rotation).multiply(s.worldRotation)
  s.origin.setFromMatrixPosition(rootMatrix)
- s.start.set(-.73,.40,.48).applyQuaternion(s.worldRotation).add(s.origin)
+ s.start.fromArray(COLA_PARK).applyQuaternion(s.worldRotation).add(s.origin)
  s.tip.fromArray(strawTip).applyQuaternion(s.worldRotation)
  s.target.copy(mouth).applyMatrix4(rootMatrix).sub(s.tip)
- s.world.copy(s.start).lerp(s.target,a).addScaledVector(s.forward,.32*Math.sin(Math.PI*a))
+ // Clear the rim vertically before moving the glass across the lap.
+ const travel=Math.max(0,(a-.12)/.88)
+ s.world.copy(s.start).lerp(s.target,travel).addScaledVector(s.forward,.32*Math.sin(Math.PI*travel))
+ s.world.y+=.095*Math.min(1,a/.12)*(1-travel)
  cup.position.copy(s.world).applyMatrix4(s.inverse)
  return cup
 }
@@ -37,8 +40,8 @@ export function poseCinemaBucket(bucket,state){
  state.world.set(0,.175,0).applyQuaternion(BUCKET_TILT).add(BUCKET_BASE).applyQuaternion(state.worldRotation).add(state.origin)
  bucket.position.copy(state.world).applyMatrix4(state.inverse)
 }
-const BUCKET_TILT=new Quaternion().setFromEuler(new Euler(-.3,0,.22))
-const BUCKET_BASE=new Vector3(.57,.345,.34)
+const BUCKET_TILT=new Quaternion().setFromEuler(new Euler(...POPCORN_TILT))
+const BUCKET_BASE=new Vector3(...POPCORN_PARK)
 
 export function createMouthProbe(){return {box:new Box3(),part:new Box3(),matrix:new Matrix4()}}
 // Transform the authored bounds directly into the accessory frame. Applying

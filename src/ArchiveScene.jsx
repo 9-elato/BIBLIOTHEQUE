@@ -257,7 +257,7 @@ function WalkControl({mapPlayer,shore,flying,saddle,showCoast,showFactory,trail,
       else if(action.type==='quiet')ui.onExperience(action.kind)
       else if(action.type==='place')ui.onPlaceNearby?.(action.target)
       else if(action.type==='stand'){s.skyGaze=false;s.cinema=false;s.verandaPending=null;if(s.seated?.spaDrink?.coaster&&s.seated.spaDrink.stage!=='parked'){s.seated.waitForCup=true}else if(requestSpaReturn(s.seated,true)){}else if(requestBookBarStand(s.seated)){}else if(s.seated?.snack){s.seated.pendingStand=true;s.seated.snack=returnCinemaSnack(s.seated.snack)}else s.seated=startStanding(s.seated,ui.world);if(s.ritual){s.ritual=null;ui.onExperience(null)}}
-      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;if(cameraSettings().autoLifestyle){s.walkingCamera={yaw:s.yaw,pitch:s.pitch,zoom:zoom.current};s.yaw=isOceanSeat(action.seat)?0:-action.seat.turn-.4;s.pitch=0}}}
+      else if(action.type==='seat'){const sitting=action.sitting||startSitting(s,action.seat,ui.world);if(sitting){if(action.seat.bathing)beginSpringVisit();s.skyGaze=false;s.seated=sitting;if(action.seat.recliner)s.manualOrbit=false;if(cameraSettings().autoLifestyle){s.walkingCamera={yaw:s.yaw,pitch:s.pitch,zoom:zoom.current};s.yaw=isOceanSeat(action.seat)?0:-action.seat.turn-.4;s.pitch=0}}}
       else if(action.type==='door'){
         // Do not swing the door through a visitor standing in its sweep.
         if(ui.entranceOpen&&s.z>10.1&&s.z<12.05&&Math.abs(s.x)<1.8)return
@@ -809,7 +809,7 @@ function ArchiveScene({genres,mapPlayer,shore,arrival,dragonFlight=false,onWorld
   useRainCorridorAudio(playerPosition,climate.weather)
 
   const reportZone=zone=>{setLocalZone(zone);onZone(zone)}
-  const outside=[...SEA_ZONES,'저택 정원','현관','잔디 동산','작은 골목','골목 산책길','정거장 대합실','정거장 정원','담쟁이 골목','어제의 정원','돌아오지 않는 오후'].includes(localZone)
+  const outside=!!dragonFlight?.pilot?.home||[...SEA_ZONES,'저택 정원','현관','잔디 동산','작은 골목','골목 산책길','정거장 대합실','정거장 정원','담쟁이 골목','어제의 정원','돌아오지 않는 오후'].includes(localZone)
   const inGreenhouse=localZone==='실내 온실'||inGarden(localZone)
   const inLounge=['지하 숲 라운지','숲 온천','지하 계단','벽난로 라운지','북바','다락방'].includes(localZone)
   const upperVisible=artsZone(localZone)||['중앙 계단','다락 계단','동쪽 잔디 들판','온실 계단'].includes(localZone)
@@ -831,6 +831,11 @@ function ArchiveScene({genres,mapPlayer,shore,arrival,dragonFlight=false,onWorld
   const unlock=()=>{if(!open)setOpen(true)}
   const venue=filmZone(localZone),away=!!venue
   const event=seasonEvent(season),light=sceneLighting({time,weather,season,outside,greenhouse:inGreenhouse,cozy:inLounge})
+  if(dragonFlight?.pilot?.home){
+   light.fogNear=Math.min(light.fogNear,55)
+   light.fogFar=Math.min(light.fogFar,150)
+   light.fog=light.horizon
+  }
   const groveActive=groveZones.includes(localZone)
   if(groveActive){
    const dark=time==='night'||time==='evening'
@@ -854,7 +859,7 @@ function ArchiveScene({genres,mapPlayer,shore,arrival,dragonFlight=false,onWorld
     {!map&&!inForestSpa&&<Suspense fallback={null}><BetweenWorld zone={localZone} player={playerPosition} pocket={pocket} season={resolvedSeason(season)} time={time} weather={weather} gateReady={gateReady} books={books} end={layout.end}/></Suspense>}
     {/* The walk-out spa uses its own hillside panorama below the estate terrain. */}
     <group visible={!inForestSpa&&!pocket}><VillageAlley player={playerPosition} time={time} weather={weather} onOpen={onExperience} activeZone={localZone}/></group>
-    <group visible={!inForestSpa&&!pocket&&!away}><TransportStation time={time}/><BookCafe door={cafeDoor} playerPosition={playerPosition} config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><RainCorridor weather={weather}/><HerbTeaCorner/><SeasonalOutdoors weather={weather} time={time}/><EstateLandscape end={layout.end} time={time} weather={weather}/><EastMeadow gardenDoor={gardenDoor} playerPosition={playerPosition} studyOpen={gateReady} end={layout.end} weather={weather}/></group>
+    <group visible={!inForestSpa&&!pocket&&!away}><TransportStation time={time}/><BookCafe door={cafeDoor} playerPosition={playerPosition} config={cafeConfig} books={books} onOpen={(kind='cafe')=>onExperience(kind)} time={time} weather={weather}/><RainCorridor weather={weather}/><HerbTeaCorner/><SeasonalOutdoors weather={weather} time={time}/><EstateLandscape flying={!!dragonFlight?.pilot?.home} end={layout.end} time={time} weather={weather}/><EastMeadow gardenDoor={gardenDoor} playerPosition={playerPosition} studyOpen={gateReady} end={layout.end} weather={weather}/></group>
     {inForestSpa&&(groveActive||localZone==='숲 노천탕')&&<Suspense fallback={null}>
      <WhisperGarden doors={thermalDoors} time={time} player={playerPosition}/>
     </Suspense>}

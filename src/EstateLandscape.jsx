@@ -3,6 +3,7 @@ import {SeasonContext} from './SeasonContext.js'
 import {SEA_RECT,SEA_LEVEL} from './seaWalk.js'
 import {STUDY_INLET} from './coastTerrainMath.js'
 import CafeWindowGarden from './CafeWindowGarden'
+import FlightLandscape from './FlightLandscape.jsx'
 import TerrainContinuity from './TerrainContinuity'
 import {ForestBanks} from './OutdoorTransitions.jsx'
 import CoastTerrain from './CoastTerrain'
@@ -17,7 +18,7 @@ import StaticBatch from './StaticBatch'
 import {Box as B} from './GroundFloor'
 // The same geography is seen from the garden and the walk-out basement:
 // north/west coast, east/south woodland, a pond below the eastern slope.
-export default function EstateLandscape({time,weather,end=45}){
+export default function EstateLandscape({time,weather,end=45,flying=false}){
  const season=useContext(SeasonContext),[west,east,north,south]=SEA_RECT
  const trees=useMemo(()=>estateTrees(end),[end]),rocks=useMemo(()=>Array.from({length:30},(_,i)=>({position:[i<18?-39+i*4.8:-39,-4.8+(i%3)*.3,i<18?-34:-28+(i-18)*5.8],scale:[3.2+Math.sin(i)*.7,3.1+(i%3),2.6+Math.cos(i)*.6],seed:i+3,waterLevel:-7,moss:i%4===0})).filter(r=>r.position[2]>-11||r.position[0]-r.scale[0]>STUDY_INLET[1]),[]),hills=useRef(),m= natureMood(time,weather,season),night=m.evening
  useLayoutEffect(()=>{
@@ -25,7 +26,8 @@ export default function EstateLandscape({time,weather,end=45}){
   for(let i=0;i<6;i++){o.position.set(130+i*8,-7,14+i*13);o.scale.set(20,16+(i%3)*6,25);o.rotation.set(0,i*.7,0);o.updateMatrix();hills.current.setMatrixAt(i,o.matrix)}
   for(const r of [hills]){r.current.instanceMatrix.needsUpdate=true;r.current.computeBoundingSphere()}
  },[weather,time])
- return <group><TerrainContinuity time={time} weather={weather}/><ForestBanks weather={weather}/><Meadow time={time} weather={weather}/>
+ return <group><TerrainContinuity time={time} weather={weather}/><ForestBanks weather={weather}/><Meadow time={time} weather={weather} flying={flying}/>
+ {flying&&<FlightLandscape season={season} weather={weather} time={time}/>}
  <CoastTerrain weather={weather}/><CafeWindowGarden weather={weather}/><ForestTrees positions={trees} weather={weather}/>
  <instancedMesh ref={hills} castShadow receiveShadow args={[null,null,6]}><sphereGeometry args={[1,16,10]}/><meshStandardMaterial color={m.far} roughness={1}/></instancedMesh>
  <NaturalRocks rocks={rocks}/>

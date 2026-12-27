@@ -1,4 +1,5 @@
-import {CAFE_SCALE,cafeX,cafeZ,cafeLocal,cinemaInside} from './cafeExpansion.js'
+import {CAFE_SCALE,cafeX,cafeZ,cafeLocal,cinemaInside,cinemaZ} from './cafeExpansion.js'
+import {CINEMA_ROOM} from './cinemaRoomLayout.js'
 import {GOODS_ISLAND,BOOK_BAYS,CURATION_CASE,MAGAZINE_RACK} from './cafeZoning.js'
 export const CAFE_BOUNDS=[cafeX(-34),cafeX(-16),cafeZ(15),cafeZ(31)]
 export const CAFE_LOCAL_SEATS=[[-18.5,26.2],[-18.5,28.7],[-25,26],[-21,26],[-23,29]]
@@ -60,7 +61,7 @@ export function inCafe(x,z){[x,z]=cafeLocal(x,z);return x>-34&&x<-16&&z>15&&z<31
 export function cafeWalk(x,z){
  if(cinemaInside(x,z))return true;
  [x,z]=cafeLocal(x,z)
- if(x>-34.35&&x<-15.65&&z>30.6&&z<48.35)return false
+ if(x>-34.35&&x<-15.65&&z>30.6&&z<cinemaZ(CINEMA_ROOM.front+17)+.35)return false
  if(x<=-34||x>=-12.75||z<=14.7||z>=31.3)return null
  // Keep the full avatar inside the garden path and clear of both doorway jambs.
  if(x>-16.4){if(z<15.35||z>30.65)return false;if(x< -15.5&&!(z>21+.23&&z<23.5-.23))return false;return !LOCAL_SOLIDS.some(({rect:[l,r,b,f]})=>x>l-.23&&x<r+.23&&z>b-.23&&z<f+.23)}

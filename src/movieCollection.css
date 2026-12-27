@@ -25,29 +25,60 @@
 .film-excerpt b {display:block;font:500 .85em var(--ui-body);font-variant-numeric:tabular-nums;margin-bottom:6px}
 #root .app .movie-collection .movie-view-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #root .app .movie-collection .movie-view-tabs button {min-height:44px;min-width:0;word-break:keep-all;white-space:normal;line-height:1.5}
-.film-tickets {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}
-#root .app .movie-collection .film-ticket,#root .app .movie-collection .director-index button {
- display:flex;align-items:stretch;justify-content:space-between;text-align:left;gap:12px;
- color:var(--ink,#111);border:1px solid var(--rule,#ccc);background:white;width:100%;padding:0;margin:0;box-shadow:none;
- min-width:0;overflow-wrap:anywhere;border-radius:5px;white-space:normal
+/* Use distinct ticket names. The alley's shop ticket has vertical writing. */
+.film-tickets {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px}
+#root .app .movie-collection button.journal-admission {
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) 26%;align-items:stretch;
+ padding:0;width:100%;min-width:0;background:#faf6e9;color:#1e1e1e;border:1px solid #bdb8ac;
+ border-radius:5px;font:12px/1.55 var(--ui-body,sans-serif);white-space:normal;text-align:left;
+ box-shadow:0 2px 3px #21170612;overflow-wrap:anywhere;word-break:keep-all;
 }
-#root .app .movie-collection .film-ticket>span:first-child {display:grid;gap:7px;padding:14px;min-width:0;flex:1;font-variant-numeric:tabular-nums}
-#root .app .movie-collection .film-ticket>span:last-child {position:relative;flex:0 0 27%;display:grid;align-content:center;justify-items:center;gap:8px;min-width:0;text-align:center;padding:7px;border-left:1px dashed #777;background:#f5f4ee;font-size:12px;border-radius:0 4px 4px 0}
-#root .app .movie-collection .film-ticket>span:last-child::before,
-#root .app .movie-collection .film-ticket>span:last-child::after {content:"";position:absolute;left:-8px;width:13px;height:7px;border:1px solid var(--rule,#ccc);background:white}
-#root .app .movie-collection .film-ticket>span:last-child::before {top:-1px;border-radius:0 0 10px 10px;border-top:0}
-#root .app .movie-collection .film-ticket>span:last-child::after {bottom:-1px;border-radius:10px 10px 0 0;border-bottom:0}
-#root .app .movie-collection .film-ticket>span:last-child b {font-variant-numeric:tabular-nums;font-weight:600}
-#root .app .movie-collection .film-ticket>span:last-child small {font-variant-numeric:tabular-nums;font-size:11px;line-height:1.4}
-#root .app .movie-collection .film-ticket strong {font:700 17px/1.5 var(--ui-heading)}
-#root .app .movie-collection .director-index button {align-items:center;padding:14px 6px;border-width:0 0 1px;border-radius:0;gap:8px}
-.director-index strong {flex:1}
-.director-index select {width:100%;max-width:100%}
-#root .app .movie-collection :is(.film-ticket,.director-index button):is([aria-pressed=true],:hover) {background:#eee;box-shadow:inset 3px 0 #222}
+#root .app .movie-collection .journal-admission:is(:hover,[aria-pressed=true]){border-color:#131313;box-shadow:0 0 0 1px #131313}
+.journal-admission .ticket-body,.journal-admission .ticket-stub{display:flex;flex-direction:column;min-width:0;justify-content:center;padding:12px;gap:4px;font-variant-numeric:tabular-nums}
+.journal-admission .ticket-heading{align-self:start;font:600 10px/1.6 monospace;letter-spacing:.06em;border-bottom:1px solid currentColor}
+.journal-admission .ticket-body strong{font:700 18px/1.4 var(--ui-heading,serif);margin:3px 0}
+.journal-admission .ticket-stub{position:relative;align-items:center;text-align:center;background:#252525;color:#fdf9ed;padding:10px 4px;gap:7px;font:11px/1.4 monospace;border-left:1px dashed #fdf9ed}
+.journal-admission .ticket-stub b{font-size:14px}
+.journal-admission .ticket-stub i{width:80%;height:21px;background:repeating-linear-gradient(90deg,#faf6e9 0 1px,transparent 1px 3px,#faf6e9 3px 5px,transparent 5px 6px,#faf6e9 6px 7px,transparent 7px 10px,#faf6e9 10px 13px,transparent 13px 15px)}
+.journal-admission .ticket-stub::before,.journal-admission .ticket-stub::after{content:"";position:absolute;left:-8px;width:14px;height:7px;border:1px solid #bdb8ac;background:#fff}
+.journal-admission .ticket-stub::before{top:-1px;border-radius:0 0 10px 10px;border-top:0}
+.journal-admission .ticket-stub::after{bottom:-1px;border-radius:10px 10px 0 0;border-bottom:0}
+.director-index :is(input,select,textarea){display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.director-bio{display:flex;gap:15px;align-items:start;margin:18px 0;overflow-wrap:anywhere}
+.director-bio>img,.director-bio>span{flex:none;width:74px;height:90px;border-radius:3px;object-fit:cover;display:grid;place-items:center;background:#242422;color:#fffaed;font:26px Georgia,serif}
+.director-bio h4,.director-bio p{margin:0 0 6px}
+.director-bio p{white-space:pre-line;margin-top:10px}
+.director-bio div>span{color:#646059;font-size:12px}
+.director-form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:14px;background:#f5f3ed}
+.director-groups,.director-form>div{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.director-index .director-list{margin-top:16px;border-top:1px solid #ccc}
+#root .app .movie-collection .director-list button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;padding:14px 4px;border:solid #ccc;border-width:0 0 1px;border-radius:0;gap:8px;background:transparent;color:#161616;text-align:left;width:100%;white-space:normal;overflow-wrap:anywhere}
+.director-list button span{font-size:12px;color:#69655e}
+.director-list em{display:table;font:12px/1.5 sans-serif;margin-top:4px;background:#edeae0;padding:2px 6px;border-radius:3px}
+#root .app .movie-collection .director-list button:is(:hover,[aria-pressed=true]){background:#f2efe7}
+#root .app .movie-collection .director-groups button[aria-pressed=true]{background:#222;color:white}
+@container (min-width:380px){
+ #root .app .movie-collection .movie-cabinet--spines button.movie-case{flex-basis:59px;min-width:59px;height:296px}
+ .movie-cabinet--spines .movie-case-art{margin:8px 10px;flex-basis:57px}
+}
 @container (min-width:610px){
  #root .app .movie-collection .movie-view-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-.app .movie-journal .movie-cabinet--spines button.movie-case{flex:0 0 60px;min-width:60px}
+#root .app .movie-collection .movie-cabinet--spines{
+ background:linear-gradient(#0c0b0a,#302f2c 80%,#111 94%,#544f48 99%,#2a2927);
+ padding:20px 10px 6px;gap:2px;align-items:end;scroll-padding:10px;border:8px solid #373431;border-top-color:#524f49;border-bottom:13px solid #292824;
+ box-shadow:inset 0 8px 15px #0009,0 4px 6px #0002;scrollbar-width:thin;scrollbar-color:#998f7d #26231f
+}
+#root .app .movie-collection .movie-cabinet--spines button.movie-case{
+ flex:0 0 43px;min-width:43px;height:268px;padding:0 0 5px;
+ background:linear-gradient(90deg,#080808bf,transparent 8%,#fff2 11%,transparent 21%,transparent 80%,#fff2 91%,#111c),var(--case-color);
+ border-radius:4px;border-block:4px solid #101010;box-shadow:1px 2px 3px #0008;transition:transform .18s ease;
+}
+#root .app .movie-cabinet--spines button.movie-case:is(:hover,:focus-visible,[aria-pressed=true]){transform:translateY(-7px);outline:1px solid #dcceae}
+.movie-cabinet--spines .movie-case-art{flex:0 0 48px;margin:6px;border:0;background:transparent}
+.movie-cabinet--spines .dvd-emblem{display:grid;place-items:center;height:100%;color:#dedbd2;border-block:1px solid #fff3}
+.movie-cabinet--spines .dvd-mark{font:10px/1.5 monospace;color:#fffaed;letter-spacing:.05em;text-align:center}
+.movie-cabinet--spines .dvd-mark i{display:block;letter-spacing:-.06em;font:bold italic 13px/1.4 Arial,sans-serif}
 .app .movie-journal .movie-cabinet button.movie-case{transition:background-color .15s,border-color .15s}
 .app .movie-journal :is(.movie-view-tabs,.movie-journal-tabs) button[aria-pressed=true]{background:#181818;color:#fff;border-color:#181818}
 .app .movie-journal .movie-cabinet .movie-case small.movie-case-meta{color:var(--ui-muted)}

@@ -77,7 +77,7 @@ export function interactionAt(s, {entranceOpen, gateReady, gateOpening=false, bo
   if(inCafe&&!cafeSeat){const browse=cafeBrowseAction(s);if(browse)return browse}
   if(s.level===0&&world?.verandaDoor&&near(-10.2,-6.7,2))return {type:'verandaDoor',label:world.verandaDoor.open?'바다 마루 문 닫기':'바다 마루 문 열기'}
   const seat=inCafe?cafeSeat:prepareSeat?prepared?.seat:nearbySeat(s,world)
-  if(seat)return {type:'seat',seat,sitting:prepared,label:seat.bathing?'따뜻한 숲 온천에서 반신욕하기':seat.label+(seat.canLie?'에서 쉬기':seat.recliner?'에서 영화 감상하기':heldBook?'에 앉아 읽기':'에 앉기')}
+  if(seat)return {type:'seat',seat,sitting:prepared,label:seat.bathing?'따뜻한 숲 온천에서 반신욕하기':seat.recliner?seat.code+' 좌석에 앉기':seat.label+(seat.canLie?'에서 쉬기':heldBook?'에 앉아 읽기':'에 앉기')}
   if(observe&&s.z>12.22)return observe
   const rest=meadowRest(s)
   if(rest&&Math.abs(s.level-rest.level)<.15)return {type:'seat',seat:rest,label:'잔디에 누워 하늘 보기'}

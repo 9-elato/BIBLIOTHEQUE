@@ -1,4 +1,6 @@
 import React,{useState} from 'react'
+import {importPoster} from './cafePoster.js'
+import useLibraryArchive from './useLibraryArchive.js'
 import {filmographies,movieRatingLabel,movieTickets,orderedScenes,sceneSeconds} from './movieDetails.js'
 
 function SeatFields({row,change}){
@@ -76,28 +78,87 @@ export function TicketCase({rows,selected,onSelect}){
  return <section aria-label="영화 티켓 보관함">
   <p>{tickets.length?'관람 티켓 '+tickets.length+'장':'관람한 영화를 저장하면 여기에 티켓이 모여요.'}</p>
   <div className="film-tickets">{tickets.map(({ticket,book,no})=>
-   <button type="button" className="film-ticket" key={book.id+'-'+no} aria-pressed={selected===book.id}
+   <button type="button" className="journal-admission" key={book.id+'-'+no} aria-pressed={selected===book.id}
     onClick={()=>onSelect(book.id)}>
-    <span><small>{ticket.date?.replaceAll('-','. ')||'날짜 미상'}　{no}회차</small>
-    <strong>{book.title}</strong><small>{[ticket.venue,ticket.companion].filter(Boolean).join(' · ')||book.director||'관람 정보 추가'}</small></span>
-    <span><b>{ticket.seat||'관람권'}</b><small>{movieRatingLabel(book.rating)}</small></span>
+    <span className="ticket-body">
+     <span className="ticket-heading">CINÉMA BOO　·　{no}회차</span>
+     <strong>{book.title}</strong>
+     <span>{ticket.date?.replaceAll('-','. ')||'날짜 미상'}</span>
+     <span>{[ticket.venue,ticket.companion].filter(Boolean).join(' · ')||book.director}</span>
+    </span>
+    <span className="ticket-stub">
+     <span>ADMIT 1</span>
+     <b>{ticket.seat||'관람권'}</b>
+     {book.rating>0&&<span>{movieRatingLabel(book.rating)}</span>}
+     <i aria-hidden="true"/>
+    </span>
    </button>)}</div>
  </section>
 }
 
-export function DirectorIndex({rows,selected,onSelect}){
+function DirectorCard({active,profile={},save,selected,onSelect,films}){
+ const [draft,edit]=useState(null),[busy,setBusy]=useState(false),[error,report]=useState(''),[filter,filterBy]=useState('')
+ const name=active.name,labels=profile.labels||{}
+ const watched=active.films.filter(r=>r.status==='관람').length
+ const groups=[...new Set(active.films.map(r=>labels[r.id]).filter(Boolean))]
+ const visible=groups.includes(filter)?active.films.filter(r=>labels[r.id]===filter):active.films
+ async function upload(file){
+  if(!file)return
+  setBusy(true);report('')
+  try{const photo=await importPoster(file,{maxEdge:480,quality:.82});edit(old=>({...old,photo}))}
+  catch(e){report(e.message)}
+  finally{setBusy(false)}
+ }
+ function apply(){
+  if(!save(draft))return
+  edit(null);filterBy('');report('')
+ }
+ return <>
+  <div className="director-bio">
+   {(draft||profile).photo?<img alt={name} src={(draft||profile).photo}/>:<span aria-hidden="true">{name.slice(0,1)}</span>}
+   <div><h4>{name}</h4><span>관람 {watched}편 · 보고 싶음 {active.films.length-watched}편</span>
+   {profile.bio&&!draft&&<p>{profile.bio}</p>}</div>
+  </div>
+  {name!=='감독 미입력'&&!draft&&<button className="director-edit" type="button" onClick={()=>edit({...profile,labels})}>사진 · 소개 · 작품 그룹 편집</button>}
+  {draft&&<div className="director-form">
+   <label>감독 사진<input type="file" accept="image/*" disabled={busy} onChange={e=>upload(e.target.files[0])}/></label>
+   {draft.photo&&<button type="button" disabled={busy} onClick={()=>edit({...draft,photo:''})}>사진 지우기</button>}
+   {error&&<p role="alert">{error}</p>}
+   <label>감독 소개<textarea rows={3} value={draft.bio||''} onChange={e=>edit({...draft,bio:e.target.value})}/></label>
+   <p>같은 그룹 이름을 적으면 작품이 묶입니다. 비우면 그룹에서 빠집니다.</p>
+   <datalist id="film-group-names">{[...new Set(films.map(r=>draft.labels[r.id]?.trim()).filter(Boolean))].map(g=><option key={g} value={g}/>)}</datalist>
+   {films.map(r=><label key={r.id}>{r.releaseYear} {r.title}
+    <input value={draft.labels[r.id]||''} list="film-group-names" placeholder="그룹 이름" maxLength={64}
+     onChange={e=>edit({...draft,labels:{...draft.labels,[r.id]:e.target.value}})}/>
+   </label>)}
+   <div><button type="button" disabled={busy} onClick={apply}>저장</button>
+   <button type="button" disabled={busy} onClick={()=>{edit(null);report('')}}>취소</button></div>
+  </div>}
+  {groups.length>0&&<div className="director-groups">{['',...groups].map(g=>
+   <button type="button" key={g} aria-pressed={g===(groups.includes(filter)?filter:'')} onClick={()=>filterBy(g)}>{g||'전체'}</button>)}</div>}
+  <div className="director-list">{visible.map(r=><button type="button" key={r.id} aria-pressed={r.id===selected} onClick={()=>onSelect(r.id)}>
+    <span>{r.releaseYear||'미상'}</span><strong>{r.title}{labels[r.id]&&<em>{labels[r.id]}</em>}</strong><span>{r.status}</span>
+  </button>)}</div>
+ </>
+}
+
+export function DirectorIndex({rows,records,selected,onSelect}){
  const groups=filmographies(rows)
  const [picked,choose]=useState('')
+ const archive=useLibraryArchive()
  const active=groups.find(g=>g.key===picked)||groups[0]
  if(!active)return <p>조건에 맞는 영화가 없어요.</p>
- const watched=active.films.filter(r=>r.status==='관람').length
+ const films=filmographies(records).find(g=>g.key===active.key).films
+ const save=({labels,bio,photo})=>archive.update(data=>{
+  const names=films.map(r=>[r.id,labels[r.id]?.trim()]).filter(([,name])=>name)
+  const profile={bio:bio?.trim(),photo,labels:Object.fromEntries(names)}
+  return {...data,filmDirectors:{...data.filmDirectors,[active.key]:profile}}
+ })
  return <section className="director-index">
   <label>감독별 필모그래피<select value={active.key} onChange={e=>choose(e.target.value)}>
    {groups.map(g=><option key={g.key} value={g.key}>{g.name} · {g.films.length}편</option>)}
   </select></label>
-  <p>내 컬렉션에서 관람 {watched}편 · 보고 싶음 {active.films.length-watched}편</p>
-  {active.films.map(r=><button type="button" key={r.id} aria-pressed={r.id===selected} onClick={()=>onSelect(r.id)}>
-    <small>{r.releaseYear||'연도 미상'}</small><strong>{r.title}</strong><span>{r.status}</span>
-  </button>)}
+  {archive.error&&<p role="alert">{archive.error}</p>}
+  <DirectorCard key={active.key} profile={archive.data.filmDirectors?.[active.key]} {...{active,films,save,selected,onSelect}}/>
  </section>
 }

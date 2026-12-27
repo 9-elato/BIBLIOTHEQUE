@@ -50,7 +50,7 @@ function* clickPathSteps(start,goal,world,maxNodes=Math.abs(start.level-goal.lev
  // Restart the search grid at the actual dogleg passage when crossing into
  // the cinema. A grid anchored in the cafe can miss the narrow seat aisles.
  // Both legs still use live wall, furniture and curtain collision checks.
- if(usePortal&&Math.abs(start.level)<.5&&Math.abs(goal.level)<.5&&cinemaInside(start.x,start.z)!==cinemaInside(goal.x,goal.z)){
+ if(usePortal&&Math.abs(start.level)<1.2&&Math.abs(goal.level)<1.2&&cinemaInside(start.x,start.z)!==cinemaInside(goal.x,goal.z)){
   const passage={x:cafeX(-30),z:cafeZ(32.5),level:0}
   const first=yield* clickPathSteps(start,passage,world,maxNodes,false)
   if(first){const last=yield* clickPathSteps(passage,goal,world,maxNodes,false);if(last)return [...first,...last]}

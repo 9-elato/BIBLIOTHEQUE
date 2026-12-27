@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo} from 'react'
 import {DataTexture,DoubleSide,RepeatWrapping,LinearMipmapLinearFilter,LinearFilter} from 'three'
-import {CINEMA_ROOM} from './cinemaRoomLayout.js'
+import {CINEMA_ROOM,CINEMA_RISER} from './cinemaRoomLayout.js'
 
 // Low-pile black wool. Share one repeating weave between the floor and the raised rows.
 function wool(){
@@ -23,11 +23,11 @@ function wool(){
 }
 function ramp(){
  const vertices=[],uv=[],normals=[]
- const points=[[22.2,0],[23,.36],[27,.36],[27.8,0]]
+ const points=CINEMA_RISER
  for(let i=1;i<points.length;i++){
   const [a,b]=[points[i-1],points[i]]
   const dz=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dz,dy)
-  for(const [x,[z,y]] of [[-33.6,a],[-33.6,b],[-16.4,a],[-16.4,a],[-33.6,b],[-16.4,b]]){
+  for(const [x,[z,y]] of [[-34,a],[-34,b],[-16,a],[-16,a],[-34,b],[-16,b]]){
    vertices.push(x,y,z)
    uv.push((x+34)/18,(CINEMA_ROOM.front-z)/(CINEMA_ROOM.front-CINEMA_ROOM.back))
    normals.push(0,dz/length,-dy/length)

@@ -21,7 +21,7 @@ export const TREASURES={
  lily:['유리 수련','폭포가 거꾸로 흐르는 날 연못에서 건진 꽃.'],
  scale:['비늘 장식','옛 둥지에서 찾은 장식. 손에 쥐면 미지근해진다.'],
  crystal:['자수정 조각','바위섬의 새벽을 간직하고 있다.'],
- feather:['수호자의 이름','아르엔. 섬들이 뿌리를 내리기 전부터 계곡을 지켜 온 이름.'],
+ feather:['수호자의 이름','라이트퓨리. 섬들이 뿌리를 내리기 전부터 계곡을 지켜 온 이름.'],
  compass:['길을 기억하는 나침반','바늘은 북쪽 대신 내가 돌아갈 다락방을 가리킨다.'],
  petal:['구름 꽃잎','닿는 순간 사라지는 구름을 꽃잎 한 장에 눌러 담았다.'],
  planetMap:['미지의 행성 지도','은빛 바닥 아래 흐르는 세 갈래 궤도.'],
@@ -32,6 +32,7 @@ const defaults=()=>({found:[],visited:[],display:[],note:'',climate:{},roofLight
 const unique=(a,valid)=>Array.isArray(a)?[...new Set(a.filter(k=>typeof k==='string'&&valid(k)))]:[]
 export function normalizeDream(raw){
  const s=defaults()
+ if(raw?.guardian==='night')s.guardian='night'
  if(['천창','수정구슬','별자리판','망원경'].includes(raw?.firstPath))s.firstPath=raw.firstPath
  if(raw?.starReminder)s.starReminder=true
  if(raw?.observations)s.observations=Object.fromEntries(PLANETS.filter(id=>typeof raw.observations[id]==='string').map(id=>[id,raw.observations[id]]))

@@ -9,7 +9,7 @@ export default function CinemaKit({player}){
  const [saved,setSaved]=useState(read),root=useRef(),lap=useRef()
  useEffect(()=>{const sync=()=>setSaved(read());window.addEventListener('library-records-dirty',sync);window.addEventListener('library-records-updated',sync);return()=>{window.removeEventListener('library-records-dirty',sync);window.removeEventListener('library-records-updated',sync)}},[])
  const kit=readCinemaKit(saved)
- useFrame(()=>{const p=player.current;root.current.visible=p.level>=0&&p.level<.6&&cinemaInside(p.x,p.z);lap.current.visible=Boolean(p.seated?.seat.id.startsWith('cinema-recliner-'))})
+ useFrame(()=>{const p=player.current;root.current.visible=p.level>=0&&p.level<1.2&&cinemaInside(p.x,p.z);lap.current.visible=Boolean(p.seated?.seat.id.startsWith('cinema-recliner-'))})
  return <group ref={root} visible={false} userData={{noCameraCollision:true}}>
 
   <group ref={lap} visible={false}>

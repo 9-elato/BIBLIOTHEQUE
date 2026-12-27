@@ -253,7 +253,7 @@ export function floorName(x,z,y){
  if(arts)return arts
  if(Math.abs(y-ROOF_REST.level)<.15&&ROOF_REGIONS.some(r=>inRect(x,z,r)))return '서쪽 지붕 정원'
  if(Math.abs(y)<.12&&onRainPaving(x,z))return '지붕 있는 회랑'
- if(cinemaInside(x,z)&&y<.6)return 'BOOk 안쪽 영화관'
+ if(cinemaInside(x,z)&&y<1.2)return 'BOOk 안쪽 영화관'
  if(privateInside(x,z)){if(Math.abs(y-7.2)<.18)return x>cafeX(-31.5)?'BOOk 2층 기획 전시실':'BOOk 2층 사색실';if(y>.18&&y<7.02)return 'BOOk 2층 계단';if(Math.abs(y)<.18)return 'BOOk 북카페'}
   if(x>8.4&&Math.abs(z-MEADOW_STAIRS.from[2])<1&&y>.12&&y<GALLERY_HEIGHT-.12)return '온실 계단'
   if(y<-.12&&y>BASEMENT_HEIGHT+.12)return '지하 계단'

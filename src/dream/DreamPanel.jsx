@@ -31,7 +31,7 @@ const hints={
 function clue(realm,s,zone){
  if(realm==='tower'&&s.found.includes('journal'))return '일지의 잉크가 손끝에 묻었다. 나선계단을 올라 관측실 북쪽 문을 찾아보자.'
  if(realm==='castle'&&s.found.includes('key'))return '열쇠가 미세하게 떨린다. 성을 지나 다리 끝에서 물소리가 들린다.'
- if(realm==='valley'&&s.found.includes('feather'))return '수호자 아르엔이 고개를 든다. 등에 올라 계곡을 돌아볼까?'
+ if(realm==='valley'&&s.found.includes('feather'))return '수호자 라이트퓨리이 고개를 든다. 등에 올라 계곡을 돌아볼까?'
  if(realm)return hints[realm]||REALMS[realm].description
  if(zone==='별빛 텐트 통로')return '벽에 걸린 지도가 희미하게 떨린다. 반대편 검은 소용돌이로 바람이 지나간다.'
  if(zone==='별빛 테라스')return '소파에 앉아 하늘을 올려다보거나 작은 망원경을 옮겨 별을 찾아보자.'
@@ -140,7 +140,7 @@ function LocalStory({p,s,season,read,walk,fly}){
  <button onClick={()=>tell(s.found.includes('journal')?'“위층 작업실을 지나 관측실 북쪽 문을 열어 보렴. 다리가 나타날 거야.”':'“가운데 있는 내 일지를 읽어 보렴. 잉크가 손끝에 묻어야 꼭대기 문이 열린단다.”')}>가장 높은 방에 대해 묻기</button>
  <button onClick={()=>tell('“떠 있는 남색 책을 열면 우주의 서재야. 읽고 돌아올 자리에 책갈피를 남겨 줄게.”')}>떠 있는 책에 대해 묻기</button><p>{msg}</p></>
  if(kind==='alchemy')return <Alchemy/>
- if(kind==='hatchling')return <><p>작은 용이 손끝에 코를 비빈다.</p><button onClick={()=>tell(id==='young'?'“아르엔은 오래전부터 저 동굴에서 섬을 지켰어. 먼저 이름을 물어봐.”':'“돌계단 위 열쇠를 챙겨. 꽃의 섬과 천문대를 지나 검은 바위로 오면 내 집이 보여.”')}>루미에게 길 묻기</button><p>{msg}</p></>
+ if(kind==='hatchling')return <><p>작은 용이 손끝에 코를 비빈다.</p><button onClick={()=>tell(id==='young'?'“라이트퓨리은 오래전부터 저 동굴에서 섬을 지켰어. 먼저 이름을 물어봐.”':'“돌계단 위 열쇠를 챙겨. 꽃의 섬과 천문대를 지나 검은 바위로 오면 내 집이 보여.”')}>루미에게 길 묻기</button><p>{msg}</p></>
  if(kind==='dragon')return <>
  <p>“밤마다 천창에 작은 불빛을 보냈지. 언젠가 누군가 먼 길을 따라와 친구의 소식을 들려줄 거라고 믿었거든.”</p>
  {s.found.includes('feather')&&<><p>“이솔과 나는 흩어진 섬들을 별빛으로 이었단다. 저기 날아오는 건 내 오랜 벗이야. 등에 올라 우리가 지켜 온 길을 돌아보겠니?”</p>

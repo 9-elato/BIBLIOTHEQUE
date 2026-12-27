@@ -5,12 +5,31 @@ import {mkdtemp,rm} from 'node:fs/promises'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {THREE,mountBookcase,visibleMeshes} from './bookcase-harness.mjs'
-import {CINEMA_ROOM,CINEMA_SPEAKERS} from '../src/cinemaRoomLayout.js'
-import {cafeX,cafeZ,cinemaZ,CINEMA_CHAIRS,cinemaCurtain} from '../src/cafeExpansion.js'
+import {CINEMA_ROOM,CINEMA_SPEAKERS,screenView} from '../src/cinemaRoomLayout.js'
+import {cafeX,cafeZ,cinemaZ,CINEMA_CHAIRS,cinemaCurtain,CAFE_SCALE,cinemaGround} from '../src/cafeExpansion.js'
 import {walkHeight,movePlayer} from '../src/navigation.js'
 import {ENTRANCE_SHELL} from '../src/entranceShell.js'
 import {findClickPath} from '../src/clickNavigation.js'
 const world={end:45,gateReady:true,entranceOpen:true}
+
+test('all coded seats have a flat approach and frame the entire projection at phone and desktop aspects',()=>{
+ const {screen,centerX,screenWidth,screenY}=CINEMA_ROOM
+ const screenZ=cafeZ(cinemaZ(screen+17)),screenX=cafeX(centerX),width=screenWidth*CAFE_SCALE
+ assert.deepEqual(CINEMA_CHAIRS.map(s=>s.code),['A1','A2','B1','B2','B3'])
+ for(const seat of CINEMA_CHAIRS){
+  for(const z of [-1,0,1.7])assert.equal(cinemaGround(seat.x,seat.z+z),seat.level)
+  for(const aspect of [320/844,390/740,1,16/9,21/9]){
+   const v=screenView(aspect,seat.x,seat.z,seat.level,screenX,screenZ,width,cafeZ(cinemaZ(40)))
+   const camera=new THREE.PerspectiveCamera(v.fov,aspect,.065,190)
+   camera.position.set(v.x,v.y,v.z)
+   camera.lookAt(v.x,v.y,screenZ);camera.updateMatrixWorld()
+   for(const h of [-1,1])for(const side of [-1,1]){
+    const p=new THREE.Vector3(screenX+side*width/2,screenY+h*screenWidth*9/32,screenZ).project(camera)
+    assert.ok(Math.abs(p.x)<.91&&Math.abs(p.y)<.69&&p.z<1,seat.code+' at '+aspect)
+   }
+  }
+ }
+})
 
 test('actual interior entrance returns block scenery rays without relying on culled facade',async()=>{
  const dir=await mkdtemp(path.resolve('outputs/entrance-finish-test-')),file=path.join(dir,'fixture.mjs')

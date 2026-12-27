@@ -1,5 +1,5 @@
 import {UPPER_BOUNDS,UPPER_STAIR_VOID,PRIVATE_ROOM_LAYOUT,PRIVATE_PARTITIONS,EXHIBITION_WALLS,UPPER_GUARDS,EXHIBITION_GOODS_RECT} from './cafeUpperLayout.js'
-import {CINEMA_ROOM} from './cinemaRoomLayout.js'
+import {CINEMA_ROOM,CINEMA_SEATS,cinemaHeight} from './cinemaRoomLayout.js'
 import {LOBBY_FIXTURES,lobbyFixtureRect} from './cinemaLobbyLayout.js'
 import {CINEMA_CURTAIN_LAYOUT} from './cinemaCurtainLayout.js'
 import {CAFE_OFFSET} from './villageLayout.js'
@@ -16,9 +16,9 @@ export function cinemaCurtainBlocks(x,z){
 export const CAFE_STAIR={id:'cafe',from:[cafeX(-33.2),0,cafeZ(29.4)],to:[cafeX(-33.2),7.2,cafeZ(17)],width:2,steps:40}
 // Annex depth is compressed independently; all physics and props use this mapping.
 export const cinemaZ=z=>32+(z-32)*.65
-export const CINEMA_LOCAL_CHAIRS=[[-25.2,27.9,0],[-20.8,27.9,0],[-28,24.1,.36],[-23,24.1,.36],[-18,24.1,.36]]
-export const CINEMA_CHAIRS=CINEMA_LOCAL_CHAIRS.map(([x,z,level])=>({x:cafeX(x),z:cafeZ(cinemaZ(z+17)),level}))
-export function cinemaGround(x,z){const [a,b]=cafeLocal(x,z),v=(b-32)/.65+15;return a>-33.65&&a<-16.35?.36*Math.max(0,Math.min(1,(v-22.2)/.8,(27.8-v)/.8)):0}
+export const CINEMA_LOCAL_CHAIRS=CINEMA_SEATS.map(([,x,z])=>[x,z,cinemaHeight(z)])
+export const CINEMA_CHAIRS=CINEMA_LOCAL_CHAIRS.map(([x,z,level],i)=>({code:CINEMA_SEATS[i][0],x:cafeX(x),z:cafeZ(cinemaZ(z+17)),level}))
+export function cinemaGround(x,z){const [a,b]=cafeLocal(x,z),v=(b-32)/.65+15;return a>-33.65&&a<-16.35?cinemaHeight(v):0}
 export const privateInside=(x,z)=>{const [a,b]=cafeLocal(x,z);return a>UPPER_BOUNDS[0]+.35&&a<UPPER_BOUNDS[1]-.35&&b>UPPER_BOUNDS[2]+.35&&b<UPPER_BOUNDS[3]-.35}
 export function cinemaFloor(x,z){const [a,b]=cafeLocal(x,z);const [l,r,n,s]=UPPER_STAIR_VOID;return privateInside(x,z)&&!(a>l&&a<r&&b>n&&b<s)}
 
@@ -42,9 +42,10 @@ export const privateSolids=[
  {id:'exhibition-goods',floor:7.2,rect:worldRect(EXHIBITION_GOODS_RECT)},
 ]
 export const cinemaSolids=[
+ {id:'cinema-screen-wall',floor:0,rect:worldRect([-34,-16,cinemaZ(CINEMA_ROOM.screen+17),cinemaZ(CINEMA_ROOM.front+17+.1)])},
  ...LOBBY_FIXTURES.map(f=>{const r=lobbyFixtureRect(f);return {id:'cinema-lobby-'+f.id,floor:0,rect:worldRect([r[0],r[1],cinemaZ(r[2]+17),cinemaZ(r[3]+17)])}}),
  ...[-31.06,-28.94].map((x,i)=>({id:'cinema-passage-wall-'+i,floor:0,rect:worldRect([x-.06,x+.06,31.12,32])})),
  ...[-31.02,-28.98].map((x,i)=>({id:'cinema-jamb-'+i,floor:0,rect:worldRect([x-.06,x+.06,30.87,31.17])})),
- ...CINEMA_CHAIRS.map((s,i)=>({id:`cinema-recliner-${i}`,floor:s.level,rect:[s.x-.8,s.x+.8,s.z-1.13,s.z+1.32]})),
+ ...CINEMA_CHAIRS.map((s,i)=>({id:`cinema-recliner-${i}`,floor:s.level,rect:[s.x-.97,s.x+.99,s.z-1.13,s.z+1.32]})),
  ...[[-34,-25,38.7,39],[-21,-16,38.7,39]].map((r,i)=>({id:'cinema-lobby-'+i,floor:0,rect:worldRect([r[0],r[1],cinemaZ(r[2]),cinemaZ(r[3])])})),
  ...[31,32].flatMap(z=>[[-34,-31,z-.12,z+.12],[-29,-16,z-.12,z+.12]].map((r,i)=>({id:'cinema-entry-'+z+'-'+i,floor:0,rect:worldRect(r)}))),...privateSolids]
