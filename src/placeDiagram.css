@@ -1,0 +1,20 @@
+.story-sketch {--path-gap:clamp(15px,4vw,27px);min-width:0;margin-block:12px;color:#25231f}
+.story-sketch header,.sketch-controls {display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#root .app .story-sketch svg {display:inline-block;vertical-align:middle;margin-right:3px;flex:none}
+#root .app .story-sketch small span {display:inline-flex;align-items:center;gap:2px;min-width:0}
+.story-sketch ol {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--path-gap);margin:10px 0 0;list-style:none;padding:12px;border:1px solid #27241f30;border-radius:7px;background:radial-gradient(#48433326 .8px,transparent .95px) 0 0 / 9px 9px,#faf9f5}
+.story-sketch li {position:relative;min-width:0}
+.story-sketch li:not([data-next=end])::after {content:"";position:absolute;top:50%;width:var(--path-gap);border-top:1px dashed #53504a;pointer-events:none}
+.story-sketch [data-next=east]::after {left:100%}
+.story-sketch [data-next=west]::after {right:100%}
+.story-sketch li[data-next=south]::after {top:100%;height:var(--path-gap);width:0;left:50%;border:0;border-left:1px dashed #53504a}
+#root .app .story-sketch ol button {display:grid;width:100%;min-width:0;height:100%;gap:3px;justify-items:start;justify-content:stretch;text-align:left;overflow-wrap:anywhere;white-space:normal;padding:9px;border-radius:5px;background:#fffef9;color:#25231f;border:1px solid #918f87;box-shadow:none}
+#root .app .story-sketch ol button:is(:hover,[aria-pressed=true]) {background:#22211f;border-color:#22211f;color:#fffdf4}
+#root .app .story-sketch button small {display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size: .82em;color:inherit;font-variant-numeric:tabular-nums}
+#root .app .story-sketch button b {font-size:1em;font-family:"Nanum Myeongjo",serif;line-height:1.5}
+.sketch-controls {justify-content:flex-start;margin:8px 0}
+.place-editor fieldset {scroll-margin-top:5rem}
+#root .place-chart .lit-scroll svg[data-picking=true] {cursor:crosshair}
+.place-pin-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.place-pin-actions p {margin:2px 0;flex-basis:100%}
+.place-pin-actions+ .place-chart {scroll-margin-top:6rem}

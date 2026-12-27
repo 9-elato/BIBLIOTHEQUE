@@ -14,6 +14,7 @@ import {applyAnalysisDraft} from './bookAnalysis.js'
 import {readingRange} from './literaryPlaces.js'
 import {reconcileSharedRecords} from './sharedRecordConflict.js'
 import LoanCard from './LoanCard.jsx'
+import {completionError} from './completionDate.js'
 import useEditorDraft from './useEditorDraft.js'
 const safeLink=value=>{try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:''}catch{return ''}}
 export default function BookLiteraryArchive({book,entry={},onSave,editable,privateSession=false,onDraftChange,aiAccess,library=[],archive={},view='all',expanded,focus,writeNote}){
@@ -43,7 +44,8 @@ export default function BookLiteraryArchive({book,entry={},onSave,editable,priva
  const update=patch=>change(v=>({...(historyOnly?data:v),...patch})),section=(key,patch)=>change(v=>({...v,sections:{...v.sections,[key]:{...v.sections?.[key],...patch}}}))
  const save=async()=>{setBusy(true);try{
  if(historyOnly){
-  if(data.history.some(h=>h.start&&h.end&&h.start>h.end)){setMessage('마친 날이 시작일보다 빠릅니다.');return}
+  const invalid=data.history.map(h=>completionError(h.end,h.start)).find(Boolean)
+  if(invalid){setMessage(invalid);return}
   const result=historyReview
   if(!result.ready){setMessage('같은 이력이 바뀌었습니다. 새 이력을 확인한 뒤 다시 저장해 주세요.');return}
   if(await onSave({history:result.value})===false){setMessage('저장하지 못했습니다. 작성한 내용을 유지합니다.');return}
@@ -89,8 +91,8 @@ export default function BookLiteraryArchive({book,entry={},onSave,editable,priva
   <button onClick={()=>resolveHistory('server')}>새 기록 사용</button>
   <button onClick={()=>resolveHistory('mine')}>내가 쓴 내용 유지</button>
  </div>}
- {entry.revisions?.length>0&&<details><summary>최근 저장 이력</summary>{[...entry.revisions].reverse().map(r=><p key={r.at}>{new Date(r.at).toLocaleString('ko-KR')} · {[...r.fields,...r.sections].join(', ')||'기록 저장'}</p>)}</details>}
+ {!historyOnly&&entry.revisions?.length>0&&<details><summary>최근 저장 이력</summary>{[...entry.revisions].reverse().map(r=><p key={r.at}>{new Date(r.at).toLocaleString('ko-KR')} · {[...r.fields,...r.sections].join(', ')||'기록 저장'}</p>)}</details>}
  </div>
- {editable&&<div className="record-submit"><span role="status">{historyOnly?message||draft.status:draft.status}</span><button className="accent" disabled={busy||historyOnly&&(!historyReview.ready||!draft.pending)} onClick={save}>{busy?'저장 중…':historyOnly?'독서 이력 저장':'문학 기록 저장'}</button></div>}
+ {editable&&(!historyOnly||draft.pending||message)&&<div className="record-submit"><span role="status">{historyOnly?message||draft.status:draft.status}</span><button className="accent" disabled={busy||historyOnly&&(!historyReview.ready||!draft.pending)} onClick={save}>{busy?'저장 중…':historyOnly?'독서 이력 저장':'문학 기록 저장'}</button></div>}
  </section>
 }

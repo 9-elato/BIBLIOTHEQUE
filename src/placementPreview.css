@@ -1,0 +1,31 @@
+#root .app .drawer .placement-editor {background:var(--sheet,#fff);color:var(--ink);border:0;border-top:1px solid var(--rule);border-radius:0;padding:16px 0;margin:18px 0;min-width:0;container-type:inline-size}
+.placement-editor :is(.place-choices,.place-destinations,.bay-control) {display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-block:8px}
+.placement-editor .bay-control {justify-content:space-between}
+#root .app .placement-editor :is(.place-choices,.place-destinations,.bay-control) button {width:auto;min-height:42px;margin:0;box-shadow:none;padding:6px 10px;font-size:var(--control-note,13px)}
+#root .app .placement-editor .place-choices button {flex:1}
+#root .app .placement-editor :is(.place-choices,.place-destinations) button[aria-pressed=true] {background:#191919;color:white}
+.placement-editor .place-guide {display:flex;align-items:center;gap:10px;cursor:grab;touch-action:none;user-select:none;scroll-margin-top:150px;margin-block:10px;overflow-wrap:anywhere}
+.placement-editor .place-guide:active {cursor:grabbing}
+.placement-editor .place-guide .book-model {display:block;flex:none;width:21px;height:62px;--cloth:#161616;--type:#fff;pointer-events:none}
+.placement-editor .place-guide small {display:block;color:var(--ui-muted)}
+.cabinet-preview,.table-layout {background:linear-gradient(#eee,#f4f4f4);border:1px solid #ccc;padding:6px;border-radius:5px}
+.cabinet-tier {display:grid;grid-template-columns:minmax(20px,6%) repeat(6,minmax(0,1fr));align-items:center;gap:3px;padding:6px 0 0;border-bottom:5px solid white;box-shadow:0 2px 3px #0002}
+.cabinet-tier>small {font-size:11px;line-height:1.2}
+#root .app .placement-editor .book-space {
+ position:relative;min-width:0;width:100%;height:clamp(73px,21cqi,96px);margin:0;padding:2px 0;display:flex;justify-content:center;
+ align-items:end;background:transparent;color:#777;border:1px dashed #ccc;border-radius:3px;box-shadow:none;font-size:15px
+}
+#root .app .placement-editor .book-space:disabled {background:transparent;border-color:transparent;opacity:.8;cursor:default}
+#root .app .placement-editor .book-space:not(:disabled):is(:hover,:focus-visible,[aria-pressed=true]) {border:2px solid var(--ink);background:#fff;color:#111}
+#root .app .placement-editor .book-space:not(:has(.book-model)) {align-items:center}
+.book-space .book-model {height:96%;width:min(90%,28px);border-radius:2px;box-shadow:2px 1px 3px #0002;--cloth:#ccc;display:block;pointer-events:none}
+.book-space:not(:disabled) .book-model {--cloth:#161616;--type:white}
+.book-space[data-mine=true][aria-pressed=false] .book-model {opacity:.28}
+#root .app .placement-editor .book-model .bound-type {inset:4px 1px;padding:0;justify-content:start;overflow:hidden}
+#root .app .placement-editor .book-model .bound-type .spine-title {font-size:11px;letter-spacing:0}
+#root .app .placement-editor .book-model .spine-author {display:none}
+.table-layout {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;background:#ddd}
+.table-layout[data-stacks=true] {grid-template-columns:repeat(2,minmax(0,1fr))}
+.table-layout .book-space .book-model {width:50px;background:var(--cloth);color:var(--type,#111);overflow:hidden}
+.table-layout .book-model img {width:100%;height:100%;object-fit:contain}
+#root .app .table-layout .cover-fallback {display:grid;place-items:center;height:100%;padding:3px;background:none;font:600 11px/1.4 var(--ui-heading);overflow-wrap:anywhere}

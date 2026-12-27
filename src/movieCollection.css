@@ -17,6 +17,36 @@
 .app .movie-cabinet--spines .movie-case-title,.movie-cabinet--spines .movie-case-title{writing-mode:vertical-rl;align-self:center;flex:1;color:white;min-height:0;padding:10px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(14px * var(--font-scale,1));letter-spacing:.08em}
 .movie-cabinet--spines .movie-case-meta{display:none!important}.movie-empty{padding:24px;border:1px dashed #ccc;border-radius:12px;text-align:center}.movie-record-detail{scroll-margin-top:80px;padding-top:14px}.movie-record-detail h3{overflow-wrap:anywhere}
 .movie-journal [hidden]{display:none!important}
+.film-field {border-top:1px solid var(--rule,#ddd);padding:8px 0;margin:10px 0}
+.film-field summary {padding:9px 0;cursor:pointer;font-weight:600}
+.movie-journal .film-field fieldset {min-width:0;border:1px solid var(--rule,#ddd);border-radius:6px;margin:12px 0;padding:12px}
+.film-field [aria-invalid=true] {outline:1px solid #97352c}
+.film-excerpt {font:400 calc(15px * var(--reading-scale,1))/var(--line-height,1.8) var(--ui-heading);white-space:pre-wrap;overflow-wrap:anywhere}
+.film-excerpt b {display:block;font:500 .85em var(--ui-body);font-variant-numeric:tabular-nums;margin-bottom:6px}
+#root .app .movie-collection .movie-view-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#root .app .movie-collection .movie-view-tabs button {min-height:44px;min-width:0;word-break:keep-all;white-space:normal;line-height:1.5}
+.film-tickets {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}
+#root .app .movie-collection .film-ticket,#root .app .movie-collection .director-index button {
+ display:flex;align-items:stretch;justify-content:space-between;text-align:left;gap:12px;
+ color:var(--ink,#111);border:1px solid var(--rule,#ccc);background:white;width:100%;padding:0;margin:0;box-shadow:none;
+ min-width:0;overflow-wrap:anywhere;border-radius:5px;white-space:normal
+}
+#root .app .movie-collection .film-ticket>span:first-child {display:grid;gap:7px;padding:14px;min-width:0;flex:1;font-variant-numeric:tabular-nums}
+#root .app .movie-collection .film-ticket>span:last-child {position:relative;flex:0 0 27%;display:grid;align-content:center;justify-items:center;gap:8px;min-width:0;text-align:center;padding:7px;border-left:1px dashed #777;background:#f5f4ee;font-size:12px;border-radius:0 4px 4px 0}
+#root .app .movie-collection .film-ticket>span:last-child::before,
+#root .app .movie-collection .film-ticket>span:last-child::after {content:"";position:absolute;left:-8px;width:13px;height:7px;border:1px solid var(--rule,#ccc);background:white}
+#root .app .movie-collection .film-ticket>span:last-child::before {top:-1px;border-radius:0 0 10px 10px;border-top:0}
+#root .app .movie-collection .film-ticket>span:last-child::after {bottom:-1px;border-radius:10px 10px 0 0;border-bottom:0}
+#root .app .movie-collection .film-ticket>span:last-child b {font-variant-numeric:tabular-nums;font-weight:600}
+#root .app .movie-collection .film-ticket>span:last-child small {font-variant-numeric:tabular-nums;font-size:11px;line-height:1.4}
+#root .app .movie-collection .film-ticket strong {font:700 17px/1.5 var(--ui-heading)}
+#root .app .movie-collection .director-index button {align-items:center;padding:14px 6px;border-width:0 0 1px;border-radius:0;gap:8px}
+.director-index strong {flex:1}
+.director-index select {width:100%;max-width:100%}
+#root .app .movie-collection :is(.film-ticket,.director-index button):is([aria-pressed=true],:hover) {background:#eee;box-shadow:inset 3px 0 #222}
+@container (min-width:610px){
+ #root .app .movie-collection .movie-view-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 .app .movie-journal .movie-cabinet--spines button.movie-case{flex:0 0 60px;min-width:60px}
 .app .movie-journal .movie-cabinet button.movie-case{transition:background-color .15s,border-color .15s}
 .app .movie-journal :is(.movie-view-tabs,.movie-journal-tabs) button[aria-pressed=true]{background:#181818;color:#fff;border-color:#181818}

@@ -2,7 +2,7 @@ import {currentSession,readingNow,noteFields} from './readingArchive.js'
 import {localDateKey} from './activityRecords.js'
 
 export function statusPatch(current,status,today=localDateKey()){
- return {status,completed:status==='완독'?(current.completed||today):''}
+ return {status,completed:status==='완독'?(current.completed??today):''}
 }
 
 // Accept earlier free-form positions ("2장", "서문") as well as page numbers.

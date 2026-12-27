@@ -1,4 +1,6 @@
 import DatedNotes from './DatedNotes.jsx'
+import CompletionDate from './CompletionDate.jsx'
+import {fullDate,completionError} from './completionDate.js'
 import NotebookSpread from './NotebookSpread.jsx'
 import React,{useState} from 'react'
 import {Bookmark} from 'lucide-react'
@@ -29,7 +31,7 @@ export default function ReadingRecord({book,entry,editable,onSave,expanded,focus
  },[expanded,focus,values.status])
  const changed=Object.keys(updates).length>0
  const pageError=position.error&&Object.hasOwn(updates,'progress')?position.error:''
- const dateError=values.completed&&values.started>values.completed?'완독일이 시작일보다 빠릅니다.':''
+ const dateError=completionError(values.completed,values.started)
  const invalid=pageError||dateError
  const feedback=!editable?'읽기 전용':error?'저장 실패':conflicts.length?'변경 내용 확인 필요':
   draft.blocked||draft.status.includes('실패')?draft.status:invalid?(pageError?'쪽수 확인 필요':'날짜 확인 필요'):
@@ -104,8 +106,8 @@ export default function ReadingRecord({book,entry,editable,onSave,expanded,focus
    {pageError&&<p id={warningId} className="record-warning" role="alert">{pageError}</p>}
    {position.percent!=null&&<div className="reading-progress"><Bookmark size={14}/><progress value={position.page} max={book.pages} aria-label="독서 진도"/><span>{position.page} / {book.pages}쪽 · {position.percent}%</span></div>}
    {values.status!=='읽고 싶음'&&<div className="reading-dates">
-    <label>독서 시작일<input type="date" max={values.completed||undefined} aria-invalid={!!dateError} aria-describedby={dateError?warningId+'-date':undefined} value={values.started} onChange={e=>change({started:e.target.value})}/></label>
-    {values.status==='완독'?<label>완독일<input type="date" min={values.started||undefined} aria-invalid={!!dateError} aria-describedby={dateError?warningId+'-date':undefined} value={values.completed} onChange={e=>change({completed:e.target.value})}/></label>:
+    <label>독서 시작일<input type="date" max={fullDate(values.completed)||undefined} aria-invalid={!!dateError} aria-describedby={dateError?warningId+'-date':undefined} value={values.started} onChange={e=>change({started:e.target.value})}/></label>
+    {values.status==='완독'?<CompletionDate value={values.completed} start={values.started} warning={dateError?warningId+'-date':undefined} onChange={completed=>change({completed})}/>:
      <span>{beginAgain(book.status,values.status)?(entry?.history?.length||1)+1:number||1}번째 읽기{values.status==='재독'?' · 재독':''}</span>}
    </div>}
    {dateError&&<p id={warningId+'-date'} className="record-warning" role="alert">{dateError}</p>}

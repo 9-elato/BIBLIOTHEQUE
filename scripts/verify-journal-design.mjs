@@ -68,7 +68,8 @@ try{
   assert.equal(await page.locator('.memory-cards button').count(),1)
   await click('독서 기록')
   await page.locator('.activity-ledger button').filter({hasText:'겨울의 끝'}).first().click()
-  await click('독서 이력')
+  assert.equal(await button('독서 이력').count(),0)
+  await click('기록 읽기 · 이전 회차')
   await expand()
   await shot('card','.loan-card')
   const notes=page.locator('.loan-notes')
@@ -78,7 +79,7 @@ try{
    const family=getComputedStyle(e).fontFamily
    return family.includes('Nanum Myeongjo')&&(await document.fonts.load('400 16px "Nanum Myeongjo"','한글')).length>0
   }))
-  await notes.getByRole('button',{name:'기록 쓰기'}).click()
+  await notes.getByRole('button',{name:'읽기 전후의 생각 쓰기'}).click()
   const input=page.locator('.reading-record').getByLabel('읽기 전의 생각',{exact:true})
   await input.fill('새로운 첫인상')
   await input.blur()

@@ -5,9 +5,7 @@ import {activityBooks,positionInBook} from '../recordWorkflow.js'
 import {CoverImage} from '../CoverImage.jsx'
 import {recentBook} from '../recentBook.js'
 export {rememberBook} from '../recentBook.js'
-import {ReadingPreferences} from '../InterfaceSettings.jsx'
 
-import LocalReader from '../LocalReader.jsx'
 export function currentBook(books,archive){
  const last=recentBook()
  return books.find(b=>String(b.id)===last)||activityBooks(books,archive)[0]
@@ -67,21 +65,4 @@ export function PocketShelf({books,archive,open,add,page,editable,explore}){
   </div>
   {list.length>count&&<button type="button" onClick={()=>more(n=>n+24)}>더 보기</button>}
  </section>
-}
-
-export function PocketReading({book,entry,write}){
- const j=entry?.journal
- return <article className="pocket-reading record-info">
-  <div><Cover book={book}/><Progress book={book} entry={entry}/></div>
-  {book.quote&&<blockquote>{book.quote}</blockquote>}
-  {book.notes&&<p>{book.notes}</p>}
-  {j?.before&&<><h3>읽기 전의 생각</h3><p>{j.before}</p></>}
-  {j?.question&&<><h3>읽으며 떠오른 질문</h3><p>{j.question}</p></>}
-  {j?.after&&<><h3>책을 덮은 뒤의 생각</h3><p>{j.after}</p></>}
-  {j?.free&&<><h3>자유 기록</h3><p>{j.free}</p></>}
-  {j?.entries?.filter(n=>n.text).map(n=><section key={n.id}><small>{n.day}</small><p>{n.text}</p></section>)}
-  {!book.quote&&!book.notes&&!j?.question&&!j?.after&&!j?.free&&!j?.entries?.some(n=>n.text)&&<p>인용문과 감상을 남기면 이곳에서 이어 읽을 수 있어요.</p>}
-  <button type="button" className="accent" onClick={write}>기록 쓰기</button>
-  <LocalReader key={book.id}/><ReadingPreferences/>
- </article>
 }

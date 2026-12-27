@@ -57,7 +57,7 @@ function Explorer({books:input,archive,onArchive,owner,onSelect}){
  <h4>작품 나란히 보기</h4>{rows.map(b=><article key={b.id}>{work(b)}<p>{[b.firstYear,b.era,b.genre].filter(Boolean).join(' · ')}</p>{['topics','motifs','style'].map(k=>b[k]&&<p key={k}>{fields[k]} · {b[k]}</p>)}</article>)}</>}</>}
  {tab==='연대표'&&<>{owner&&<form onSubmit={e=>{e.preventDefault();const id=crypto.randomUUID();if(onArchive(a=>({...a,chronicle:{...a.chronicle,[id]:{id,...Object.fromEntries(new FormData(e.target))}}})))e.target.reset()}}><div className="literary-meta"><label>연도<input name="value" required type="number"/></label><label>역사적 사건<input name="label" required/></label></div><button>사건 추가</button></form>}
  {times.map(t=><div className="lit-event" key={t.id}><b>{t.value}</b>　{t.open?<button onClick={t.open}>{t.label}</button>:<>{t.label} {owner&&<button onClick={()=>onArchive(a=>({...a,chronicle:Object.fromEntries(Object.entries(a.chronicle).filter(([k])=>k!==t.id))}))}>삭제</button>}</>}</div>)}{!times.length&&<p>최초 출간 연도나 판본 연도를 기록해 보세요.</p>}</>}
- {tab==='세계 지도'&&<React.Suspense fallback={<p>지도를 펴는 중…</p>}><LiteraryMap {...{books,archive,owner,onSelect}}/></React.Suspense>}
+ {tab==='세계 지도'&&<React.Suspense fallback={<p>지도를 펴는 중…</p>}><LiteraryMap {...{books,archive,owner,onSelect,onArchive}}/></React.Suspense>}
  {tab==='문학의 우주'&&<Universe {...{books,star,focus,work,archive,owner,write}}/>}</>
 }
 function Universe({books,star,focus,work,archive,owner,write}){

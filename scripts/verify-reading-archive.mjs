@@ -70,6 +70,7 @@ try{
   await click('내 기록')
   assert.notEqual(await input('독서 상태').inputValue(),'완독')
   await input('독서 상태').selectOption('완독')
+  await input('완독일 입력 방식').selectOption('date')
   await input('완독일').fill('2025-12-07')
   await click('기록 닫기')
   await page.reload()

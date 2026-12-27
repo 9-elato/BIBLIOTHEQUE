@@ -1,4 +1,5 @@
 import {CINEMA_ROOM} from './cinemaRoomLayout.js'
+import CinemaCarpet from './CinemaCarpet.jsx'
 import CinemaSpeakers from './CinemaSpeakers.jsx'
 import CinemaLobbyDetails from './CinemaLobbyDetails.jsx'
 import CinemaCurtain from './CinemaCurtain.jsx'
@@ -15,7 +16,7 @@ import {cafeFilmPosters} from './cinemaMedia.js'
 import CafeCinemaScreen from './CafeCinemaScreen.jsx'
 export function CinemaRoomShell(){
  const depth=CINEMA_ROOM.front-CINEMA_ROOM.back,center=(CINEMA_ROOM.front+CINEMA_ROOM.back)/2
- return <group> <B p={[-25,-.1,center]} s={[18,.2,depth]} c="#b2a087"/>
+ return <group> <CinemaCarpet/>
   <B p={[-30,6.5,14.5]} s={[2,.2,1.1]} c="#302d2a"/>
  <B p={[-25,6.5,center]} s={[18,.25,depth+.4]} c="#171a1e"/>
  {[-34,-16].map(x=><B key={x} p={[x,3.2,center]} s={[.15,6.4,depth]} c="#302d2a"/>)}
@@ -47,7 +48,6 @@ export default function CafeCinema({config,Sign}){
  {CINEMA_LOCAL_CHAIRS.map(([x,z,y],i)=><group key={i} position={[x,y,z]} scale={[1/CAFE_SCALE,1,1/(CAFE_SCALE*.65)]}>
  <CinemaRecliner id={`cinema-recliner-${i}`}/>
  </group>)}
- <mesh receiveShadow><bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array([-33.6,0,22.2,-16.4,0,22.2,-33.6,.36,23,-16.4,0,22.2,-16.4,.36,23,-33.6,.36,23,-33.6,.36,23,-16.4,.36,23,-33.6,.36,27,-16.4,.36,23,-16.4,.36,27,-33.6,.36,27,-33.6,.36,27,-16.4,.36,27,-33.6,0,27.8,-16.4,.36,27,-16.4,0,27.8,-33.6,0,27.8]),3]}/><bufferAttribute attach="attributes-normal" args={[new Float32Array(Array.from({length:18},()=>[0,1,0]).flat()),3]}/></bufferGeometry><meshStandardMaterial color="#66564b" roughness={1} side={2}/></mesh>
  <points userData={{noCameraCollision:true}}><bufferGeometry><bufferAttribute attach="attributes-position" args={[stars,3]}/></bufferGeometry><pointsMaterial color="#f1d8a5" size={.035} sizeAttenuation depthWrite={false}/></points>
  {[-30.8,-16.5].map(x=><mesh key={x} position={[x,.025,33.35]} rotation={[-Math.PI/2,0,0]} userData={{noCameraCollision:true}}><BlenderPropGeometry kind="plane" args={[.035,10.75]}/><meshBasicMaterial color="#bd965b"/></mesh>)}
  </group>

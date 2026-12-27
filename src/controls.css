@@ -54,10 +54,6 @@
 #root .app .drawer .notebook-switch button[aria-pressed=true]{
  background:var(--soft);color:var(--ink);font-weight:600;border-color:var(--rule)
 }
-#root .app .pocket-reading .reading-preferences{
- margin-top:16px;padding:4px 0;background:none;border-radius:0;border:0;border-top:1px solid var(--rule)
-}
-#root .app .drawer .pocket-reading .reading-preferences summary{font:var(--control-type)/1.5 var(--ui-body);color:var(--ui-muted);min-height:44px;padding:12px 0}
 #root .app .drawer .record-submit button:disabled {background:var(--soft);border-color:var(--rule);color:var(--ui-muted);opacity:1}
 #root .app .drawer .record-submit span{font-size:var(--control-note)}
 #root .app .drawer .record-submit{border-color:var(--rule)}

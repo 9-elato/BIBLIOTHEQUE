@@ -35,9 +35,9 @@ export function readingStateEntry(entry={},book,previousStatus,today=new Date().
  const history=[...(entry.history||[])],changed=previousStatus!==book.status
  if(changed&&book.status!=='읽고 싶음'){
   const last=history.at(-1),open=last&&!last.end&&last.status!=='완독'&&last.status!=='읽기 포기'
-  const row={...(open?last:{id:crypto.randomUUID(),start:book.status==='완독'?'':today,notes:''}),status:book.status,end:book.status==='완독'?book.completed||today:book.status==='읽기 포기'?today:''}
+  const row={...(open?last:{id:crypto.randomUUID(),start:book.status==='완독'?'':today,notes:''}),status:book.status,end:book.status==='완독'?book.completed||'':book.status==='읽기 포기'?today:''}
   if(open)history[history.length-1]=row;else history.push(row)
- }else if(!changed&&book.status==='완독'&&book.completed&&history.at(-1)?.status==='완독'&&history.at(-1).end===entry.meta?.completed){
+ }else if(!changed&&book.status==='완독'&&book.completed!=null&&history.at(-1)?.status==='완독'&&history.at(-1).end===entry.meta?.completed){
   history[history.length-1]={...history.at(-1),end:book.completed}
  }
  return {...entry,history,meta:readingMetadata(entry,book)}

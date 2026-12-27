@@ -37,7 +37,7 @@
 #root .app .pocket-current .pocket-cover .cover-fallback {font-size:12px}
 #root .app .drawer .book-preview-pair .detail-book::before {content:none}
 #root .app .drawer .record-match mark {background:#e3e3e3;color:#161616}
-#root .app .drawer :is(.book-placement,.reading-progress,.reading-dates,.record-filters,.local-reader) {color:var(--ui-muted)}
+#root .app .drawer :is(.book-placement,.reading-progress,.reading-dates,.record-filters) {color:var(--ui-muted)}
 #root .app .drawer .reading-progress progress {accent-color:var(--ink)}
 #root .app .drawer .literary-index {border:1px solid var(--rule);background:var(--sheet);border-radius:6px}
 #root .app .drawer .literary-index>summary {font:600 var(--control-type)/1.5 var(--ui-body);color:var(--ink)}
@@ -154,3 +154,15 @@
  #root .app .drawer .movie-view-tabs button {flex-basis:110px}
  .shelf-resume div:first-child {flex-basis:100%}
 }
+#root .app .drawer .book-detail-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+.round-nav {display:flex;justify-content:flex-end;margin:0 0 10px}
+#root .app .drawer .round-nav button {min-height:42px;font-size:var(--control-note);margin:0;padding:6px 12px;box-shadow:none}
+#root .app .drawer .loan-notes>p,#root .app :is(.drawer,.experience-dialog) :is(.reading-record,.literary-archive,.book-editor-layout,.movie-journal) :is(.read-text,textarea) {
+ font-size:calc(16px * var(--reading-scale,1));line-height:var(--line-height,1.85)
+}
+#root .app .completion-date {display:flex;align-items:end;gap:6px;flex-wrap:wrap;min-width:0;grid-column:1/-1}
+#root .app .completion-date label {min-width:0;flex:1 1 107px;margin:0}
+#root .app .completion-date :is(input,select,button) {min-width:0;margin:0;min-height:44px;max-width:100%;box-sizing:border-box}
+#root .app .completion-date input {flex:1 1 133px;width:0}
+#root .app .completion-date select {width:100%}
+#root .app .completion-date button {width:auto;padding-inline:14px}

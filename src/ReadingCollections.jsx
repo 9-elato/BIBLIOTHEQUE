@@ -1,4 +1,5 @@
 import BoundSpine from './BoundSpine.jsx'
+import {completionLabel} from './completionDate.js'
 import {bookSpinePixels,bookHeight} from './bookAppearance.js'
 import React,{useMemo,useState} from 'react'
 import {buildArchive,drawerNames,ledgerEntries,noteFields,readingAlbum,statusLabel,yearSummary} from './readingArchive.js'
@@ -8,7 +9,7 @@ import {Usage} from './AnalysisAccess.jsx'
 import {suggestions,unseen} from './bookSuggestions.js'
 import {localDateKey} from './activityRecords.js'
 
-const dateRange=r=>[r.start,r.end].filter(Boolean).join(' – ')||r.date||'날짜 미기록'
+const dateRange=r=>[r.start,r.end?completionLabel(r.end):r.status==='완독'?'완독일 미정':''].filter(Boolean).join(' – ')||r.date||'날짜 미기록'
 function openRound(open,row,field,noteId=row.noteId){
  open(row.book.id,{tab:row.current&&field!=='history'?'record':'history',session:row.id,field,noteId})
 }
@@ -102,7 +103,7 @@ function Album({sessions,archive,onArchive,owner,open}){
  </section>
 }
 function Calendar({sessions,open,tower}){
- const years=useMemo(()=>ledgerEntries(tower?sessions.filter(r=>r.status==='완독').map(r=>({...r,start:'',reading:{},end:r.end||r.date})):sessions),[sessions,tower])
+ const years=useMemo(()=>ledgerEntries(tower?sessions.filter(r=>r.status==='완독').map(r=>({...r,start:'',reading:{}})):sessions),[sessions,tower])
  const [chosen,setYear]=useState(null),[page,setPage]=useState(null)
  const today=localDateKey(),list=[...new Set([today.slice(0,4),...years.keys()])].sort().reverse()
  const year=chosen!==null&&list.includes(chosen)?chosen:list.find(y=>years.has(y))??list[0]
@@ -128,6 +129,8 @@ function Calendar({sessions,open,tower}){
    <p>완독 {summary.completed.length}회　재독 {summary.reread.length}회　중단 {summary.stopped.length}회</p>
    <div className="ledger-picker">
     {year&&<select aria-label="월별 페이지" value={month} onChange={e=>setPage(e.target.value)}>
+     {months.has('')&&<option value="">연도만 기록 · {months.get('').length}건</option>}
+     {month==='all'&&<option value="all">연간 완독 목록</option>}
      {Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')).map(m=><option key={m} value={m}>{Number(m)}월 · {months.get(m)?.length||0}건</option>)}
     </select>}
     <button aria-pressed={month==='all'} onClick={()=>setPage(month==='all'?null:'all')}>{month==='all'?'월별 보기':'연간 완독 목록'}</button>

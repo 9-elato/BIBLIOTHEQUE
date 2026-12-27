@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {importPoster,posterSource} from './cafePoster.js'
+import {FilmMemories,SceneNotes,ScreeningFields} from './FilmArchive.jsx'
 import {MOVIE_FORMATS} from './movieDetails.js'
 export function MoviePoster({src,title}){
  const [failed,setFailed]=useState(false)
@@ -8,16 +9,18 @@ export function MoviePoster({src,title}){
  if(!source)return null
  return failed?<span role="status">포스터를 불러오지 못했습니다. 다른 이미지 파일을 올려주세요.</span>:<img className="journal-poster" src={source} alt={`${title||'영화'} 포스터`} loading="lazy" onError={()=>setFailed(true)}/>
 }
-export default function MovieRecordFields({draft,onChange,onBusy,disabled=false}){
+export default function MovieRecordFields({draft,onChange,onBusy,disabled=false,shared=false}){
  const [message,setMessage]=useState(''),ticket=useRef(0),record=draft.id||''
  useEffect(()=>()=>{ticket.current++},[record])
  const field=(key,value)=>onChange({[key]:value})
  const format=draft.format||'free'
  return <>
+ {shared&&<ScreeningFields draft={draft} patch={onChange}/>}
+ <label>개봉 연도<input inputMode="numeric" placeholder="연도만" maxLength={4} value={draft.releaseYear||''} onChange={e=>field('releaseYear',e.target.value.replace(/\D/g,''))}/></label>
  <label>기록 형식<select value={format} disabled={disabled} onChange={e=>field('format',e.target.value)}>{MOVIE_FORMATS.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
  <label>한 줄 감상<input maxLength={200} value={draft.summary||''} onChange={e=>field('summary',e.target.value)} placeholder="이 영화를 한 문장으로 기억한다면"/></label>
  <div className="movie-detail-grid"><label>남은 감정<input value={draft.mood||''} onChange={e=>field('mood',e.target.value)} placeholder="여운, 설렘, 먹먹함…"/></label><label>키워드<input value={draft.tags||''} onChange={e=>field('tags',e.target.value)} placeholder="성장, 여행, 우정…"/></label></div>
- <details open={format==='scene'||undefined}><summary>기억할 장면과 대사</summary><label>장면<textarea rows={3} value={draft.scene||''} onChange={e=>field('scene',e.target.value)}/></label><label>대사<textarea rows={2} value={draft.quote||''} onChange={e=>field('quote',e.target.value)}/></label></details>
+ <SceneNotes draft={draft} patch={onChange}/>
  <details open={format==='questions'||undefined}><summary>나에게 남긴 질문</summary><label>영화를 보고 떠오른 질문<textarea rows={3} value={draft.question||''} onChange={e=>field('question',e.target.value)}/></label><label>다시 볼 때 살펴보고 싶은 것<textarea rows={2} value={draft.revisit||''} onChange={e=>field('revisit',e.target.value)}/></label></details>
  <fieldset disabled={disabled} className="movie-poster-fields"><legend>포스터 이미지</legend>
  <label>파일 선택<input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{
@@ -31,5 +34,5 @@ export default function MovieRecordFields({draft,onChange,onBusy,disabled=false}
  </>
 }
 export function MovieDetailsView({record}){
- return <div className="movie-details"><MoviePoster src={record.poster} title={record.title}/>{record.summary&&<p><strong>{record.summary}</strong></p>}{(record.mood||record.tags)&&<p>{[record.mood,record.tags].filter(Boolean).join(' · ')}</p>}{[['scene','기억할 장면'],['quote','기억할 대사'],['question','남긴 질문'],['revisit','다시 볼 때']].map(([key,label])=>record[key]&&<div key={key}><h4>{label}</h4><p className="read-text">{record[key]}</p></div>)}</div>
+ return <div className="movie-details"><MoviePoster src={record.poster} title={record.title}/><FilmMemories record={record}/>{record.summary&&<p><strong>{record.summary}</strong></p>}{(record.mood||record.tags)&&<p>{[record.mood,record.tags].filter(Boolean).join(' · ')}</p>}{[['scene','기억할 장면'],['quote','기억할 대사'],['question','남긴 질문'],['revisit','다시 볼 때']].map(([key,label])=>record[key]&&<div key={key}><h4>{label}</h4><p className="read-text">{record[key]}</p></div>)}</div>
 }

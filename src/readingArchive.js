@@ -32,7 +32,7 @@ export function beginAgain(from,to){
 }
 export function changeReading(values,status,today=localDateKey()){
  const reset=beginAgain(values.status,status)
- return {status,completed:status==='완독'?values.completed||today:'',
+ return {status,completed:status==='완독'?values.completed??today:'',
   ...(reset?{notes:'',quote:'',rating:0,progress:'',before:'',question:'',after:'',free:'',entries:[]}:{}),
   started:reset||!values.started?(readingNow(status)?today:''):values.started}
 }
@@ -66,7 +66,7 @@ export function saveReadingEntry(entry={},previous,book,patch={},today=localDate
  const row=(!reset&&history[index])||{id:crypto.randomUUID(),start:readingNow(book.status)?today:'',notes:''}
  const started=patch.started??row.start??''
  const done=book.status==='완독',stopped=statusLabel(book.status)==='중단'
- const end=done?book.completed||today:stopped?(statusLabel(row.status)==='중단'&&row.end||today):''
+ const end=done?book.completed||'':stopped?(statusLabel(row.status)==='중단'&&row.end||today):''
  const next={...row,start:started,end,status:book.status,reread:row.reread||book.status==='재독'}
  if(!reset&&index>=0)history[index]=next
  else if(book.status!=='읽고 싶음'||book.notes||book.quote||patch.before||patch.question||patch.free||patch.after||patch.entries?.length)history.push(next)
@@ -114,13 +114,13 @@ export function ledgerEntries(sessions){
   const entries=(row.reading.entries||[]).filter(n=>n.text.trim()&&n.day)
   const events=[row.start,row.end,dateOf(row.reading.updatedAt),...entries.map(n=>n.day)].filter(Boolean)
   const dates=new Set(events.map(d=>d.slice(0,7)))
-  if(!dates.size)dates.add('')
+  if(!dates.size||row.status==='완독'&&!row.end)dates.add('')
   for(const date of dates){
    const year=date.slice(0,4),month=date.slice(5)
    if(!years.has(year))years.set(year,new Map())
    const months=years.get(year)
    if(!months.has(month))months.set(month,[])
-   const noteId=entries.find(n=>n.day.startsWith(date))?.id
+   const noteId=date.length===7?entries.find(n=>n.day.startsWith(date))?.id:undefined
    months.get(month).push({...row,month,noteId,date:events.filter(d=>d.startsWith(date)).sort().at(-1)||''})
   }
  }
@@ -129,7 +129,7 @@ export function ledgerEntries(sessions){
 }
 export function yearSummary(sessions,year){
  const belongs=s=>s.slice(0,4)===year
- const completed=sessions.filter(r=>r.status==='완독'&&belongs(r.end||r.date))
+ const completed=sessions.filter(r=>r.status==='완독'&&belongs(r.end||''))
  const stopped=sessions.filter(r=>statusLabel(r.status)==='중단'&&belongs(r.end||r.date))
  const reread=sessions.filter(r=>(r.reread||r.status==='재독'||r.round>1)&&belongs(r.start||r.date))
  // Multiple completions of a single edition in one year occupy one physical spine.
@@ -155,5 +155,5 @@ export function roundNotice(values,entry={}){
  const fields={...entry.journal,...values}
  const count=Object.keys(noteFields).filter(k=>fields[k]?.trim()).length+(fields.entries||[]).filter(n=>n.text?.trim()).length
  const active=currentSession(values,entry)
- return '이전 회차를 보관할까요?\n'+(values.started||active?.start||'시작일 미상')+' ~ '+(values.completed||active?.end||'진행 중')+' · 글 '+count+'건\n이력에서 다시 볼 수 있습니다. 새 회차의 진도와 메모, 별점이 비워집니다.'
+ return '이전 회차를 보관할까요?\n'+(values.started||active?.start||'시작일 미상')+' ~ '+(values.completed||active?.end||(values.status==='완독'?'완독일 미정':'진행 중'))+' · 글 '+count+'건\n내 기록에서 다시 볼 수 있습니다. 새 회차의 진도와 메모, 별점이 비워집니다.'
 }

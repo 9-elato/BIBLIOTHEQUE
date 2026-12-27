@@ -28,7 +28,7 @@ export async function requestBookAnalysis(db,book,sections,spoilers,access={},si
 
 export function freeAnalysisPrompt(book,sections,spoilers='none',page='',entry={}){
  const missing=Object.keys(fields).filter(k=>!entry.meta?.[k])
- const schema={bookTitle:book.title,bookAuthor:book.author||'',meta:Object.fromEntries(missing.map(k=>[k,''])),sections:sections.map(key=>({key,text:'',sources:[]})),characters:[{name:'',alias:'',role:'',intro:'',importance:'주요',group:''}],relations:[{from:'이름',to:'이름',kind:'',label:'',evidence:'명시',event:''}],places:[{name:'',type:'배경',role:'',people:'',lat:'',lon:'',url:''}],references:[{title:'',url:''}]}
+ const schema={bookTitle:book.title,bookAuthor:book.author||'',meta:Object.fromEntries(missing.map(k=>[k,''])),sections:sections.map(key=>({key,text:'',sources:[]})),characters:[{name:'',alias:'',role:'',intro:'',importance:'주요',group:''}],relations:[{from:'이름',to:'이름',kind:'',label:'',evidence:'명시',event:''}],places:[{name:'',type:'배경',reality:'unknown',role:'',people:'',lat:'',lon:'',url:''}],references:[{title:'',url:''}]}
  const edition=Object.fromEntries(['publisher','translator','isbn','edition','publicationYear','originalTitle'].map(k=>[k,entry.meta?.[k]||book[k]||'']).filter(([,v])=>v))
  const v=book.volumeContext
  let instruction=''
@@ -39,11 +39,13 @@ export function freeAnalysisPrompt(book,sections,spoilers='none',page='',entry={
    instruction+='이전 완독 자료 '+JSON.stringify(v.prior.map(m=>[m.no,m.title]))+'와 현재 권만 비교해 synthesis에 '+(v.type==='split'?'한 작품으로 발전하는 주제와 인물의 변화를 종합':'독립 작품들의 공통점과 차이, 인물 및 배경의 연속성을 설명')+'하세요. 근거가 부족하면 생략하세요. '
   }
  }
- return instruction+'한국어 문학 조사. 판본 단서 '+JSON.stringify(edition)+' 기재한 책과 판본을 구별하고 원문 식별 정보를 그대로 유지하세요. '+(spoilers==='none'?'읽기 전. 모든 필드에서 주요 사건·결말·반전·숨은 관계 제외. 소개에 공개된 인물만.':spoilers==='reading'?'해당 판본 '+page+'쪽까지 확인 가능한 내용만. 쪽수 불확실 시 도입부만.':'선택한 범위는 작품 전체. 결말 포함 가능.')+' 확인한 사실과 해석을 구분하고 출처 없는 정보는 비우세요. 개인 감상 금지. 작품 국가와 작가 국적, 확립된 사조와 비평적 연관성, 작품 시대와 출간 연도를 구분하세요. 여러 값은 쉼표로 구분. '+missing.map(k=>k+'='+fields[k]).join(', ')+' . overview 개요와 서사, period 시대·사회·문화, setting 실제 장소와 상징, events 사건은 하나씩 줄바꿈, themes 주제·상징·질문, author 작가. 각 sources 및 분류의 references는 실제 확인한 {title,url} 목록. 인물 중요도 중심/주요/주변, 관계 from/to는 이름, kind는 '+kinds.join('/')+', evidence는 명시/해석/검토 필요. places에 실제 배경과 작가의 출생·활동 도시를 각각 넣고, type은 배경/상징/작가 출생지/작가 활동지/작가 국적으로 구분. 좌표는 근거 URL이 있을 때만 십진수로 작성. 작가 관련 장소는 scope를 none으로 표시. 빈 예시는 제외하고 아래 JSON 하나만 반환하세요.\n'+JSON.stringify(schema)
+ return instruction+'한국어 문학 조사. 판본 단서 '+JSON.stringify(edition)+' 기재한 책과 판본을 구별하고 원문 식별 정보를 그대로 유지하세요. '+(spoilers==='none'?'읽기 전. 모든 필드에서 주요 사건·결말·반전·숨은 관계 제외. 소개에 공개된 인물만.':spoilers==='reading'?'해당 판본 '+page+'쪽까지 확인 가능한 내용만. 쪽수 불확실 시 도입부만.':'선택한 범위는 작품 전체. 결말 포함 가능.')+' 확인한 사실과 해석을 구분하고 출처 없는 정보는 비우세요. 개인 감상 금지. 작품 국가와 작가 국적, 확립된 사조와 비평적 연관성, 작품 시대와 출간 연도를 구분하세요. 여러 값은 쉼표로 구분. '+missing.map(k=>k+'='+fields[k]).join(', ')+' . overview 개요와 서사, period 시대·사회·문화, setting 실제 장소와 상징, events 사건은 하나씩 줄바꿈, themes 주제·상징·질문, author 작가. 각 sources 및 분류의 references는 실제 확인한 {title,url} 목록. 인물 중요도 중심/주요/주변, 관계 from/to는 이름, kind는 '+kinds.join('/')+', evidence는 명시/해석/검토 필요. places에 작품 속 장소를 등장 순서로 넣고 작가의 출생·활동 도시를 따로 넣으세요. reality는 실제 장소 real, 가상 장소 fictional, 불확실하면 unknown. type은 배경/상징/작가 출생지/작가 활동지/작가 국적으로 구분. 좌표는 실제 장소에 근거 URL이 있을 때만 십진수로 작성. 작가 관련 장소는 scope를 none으로 표시. 빈 예시는 제외하고 아래 JSON 하나만 반환하세요.\n'+JSON.stringify(schema)
 }
 export function parseFreeAnalysis(raw,book,eligible=keys,scope='none',page=''){
  if(typeof raw!=='string'||raw.length>90000)throw Error('90,000자 이하의 JSON 분석을 붙여넣어 주세요.');
- let value;try{value=JSON.parse(raw.trim().replace(/\\([:.])/g,'$1').replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''))}catch{throw Error('JSON 형식의 답변 전체를 붙여넣어 주세요.');}
+ const answer=raw.trim().replace(/\\([:.])/g,'$1')
+ const blocks=Array.from(answer.matchAll(/\x60\x60\x60(?:json)?\s*(\{[\s\S]*?\})\s*\x60\x60\x60/gi))
+ let value;try{value=JSON.parse(blocks.length===1&&!answer.startsWith('{')?blocks[0][1]:answer)}catch{throw Error('JSON 형식의 답변 전체를 붙여넣어 주세요.')}
  const normal=v=>String(v||'').normalize('NFKC').trim();
  if(normal(value?.bookTitle)!==normal(book.title)||normal(value?.bookAuthor)!==normal(book.author))throw Error('책 제목 또는 저자가 현재 책과 다릅니다. 이 책의 질문으로 다시 분석해 주세요.');
  if(value.sections==null)value.sections=[];if(!Array.isArray(value.sections))throw Error('sections 배열이 없습니다.');

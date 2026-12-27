@@ -4,6 +4,7 @@ import {RecordSaveStatus} from './AccountSync.jsx'
 import useEditorDraft from './useEditorDraft.js'
 import {recordAccount,draftStorage} from './recordStorage.js'
 import {draftKey} from './editorDrafts.js'
+import {ScreeningFields} from './FilmArchive.jsx'
 import MovieCollection from './MovieCollection.jsx'
 import {readMovieJournal,movieRows,saveMovie,deleteMovie} from './movieJournal.js'
 import {localDateKey} from './activityRecords.js'
@@ -46,6 +47,7 @@ function MovieEditor({draftId,initial,uploading,setUploading,onClose,onSaved}){
    {draft.status==='관람'&&<label>관람일<input type="date" value={draft.date||''} onChange={e=>patch({date:e.target.value})}/></label>}
    <label>별점<select value={draft.rating} onChange={e=>patch({rating:Number(e.target.value)})}><option value={0}>미평가</option>{Array.from({length:10},(_,i)=>(i+1)/2).map(v=><option key={v} value={v}>{movieRatingLabel(v)}</option>)}</select></label>
   </div>
+  <ScreeningFields draft={draft} patch={patch}/>
   </div>
   <div className="movie-notes">
   <label>{draft.format==='short'?'덧붙이는 감상 (선택)':'개인 감상'}<textarea rows={draft.format==='short'?2:4} value={draft.notes||''} onChange={e=>patch({notes:e.target.value})}/></label>
@@ -71,7 +73,7 @@ export default function MovieJournal({title=''}){
  const open=(key,initial)=>{setMessage('');setWriting({key,initial});root.current?.scrollIntoView({block:'start'})}
  const close=()=>{setWriting(null);if(current)focusDetail()}
  const back=()=>{
-  const previous=root.current?.querySelector('.movie-case[aria-pressed="true"]')
+  const previous=root.current?.querySelector('.movie-collection :is(.movie-case,.film-ticket,.director-index button)[aria-pressed="true"]')
   setSelected(null);setMessage('')
   requestAnimationFrame(()=>{previous?.focus({preventScroll:true});(previous||root.current)?.scrollIntoView({block:'nearest'})})
  }
@@ -84,7 +86,7 @@ export default function MovieJournal({title=''}){
  {current&&<article ref={detail} tabIndex={-1} className="movie-record-detail" aria-label={current.title+' 감상 기록'}>
   <div className="journal-actions"><button onClick={back}>← 영화 목록으로</button><button className="accent" onClick={()=>open(editKey,current)}>{hasDraft(editKey)?'이어서 쓰기':'기록 수정'}</button></div>
   {message&&<p role="status">{message}</p>}
-  <h3>{current.title}</h3><p>{[current.director,current.status,current.status==='관람'&&current.date,movieRatingLabel(current.rating)].filter(Boolean).join(' · ')}</p>
+  <h3>{current.title}</h3><p>{[current.director,current.releaseYear,current.status,current.status==='관람'&&current.date,movieRatingLabel(current.rating)].filter(Boolean).join(' · ')}</p>
   <MovieDetailsView record={current}/><p className="read-text">{current.notes}</p>
   <button onClick={()=>{if(confirm('이 영화 기록과 수정 중인 초안을 삭제할까요?'))try{deleteMovie(current.id);draftStorage().removeItem(storageKey(editKey));setSelected(null);setMessage('삭제했습니다.')}catch(e){setMessage(e.message)}}}>기록 삭제</button>
  </article>}

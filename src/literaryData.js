@@ -18,7 +18,7 @@ export function extras(value,scope,page){
  const rows=(key,keys)=>Array.isArray(value[key])?value[key].filter(x=>x&&typeof x==='object').slice(0,150).map(x=>({...pick(x,keys),scope:Object.hasOwn(levels,x.scope)?x.scope:scope,page:clean(x.page)||page,origin:'AI'})).filter(x=>visible(x,scope,page)):[]
  const characters=rows('characters',['name','alias','role','intro','importance','group']).filter(x=>x.name)
  const relations=rows('relations',['from','to','label','kind','evidence','event']).filter(r=>r.from&&r.to&&r.label).map(r=>({...r,kind:kinds.includes(r.kind)?r.kind:'간접',evidence:evidence.slice(1).includes(r.evidence)?r.evidence:'검토 필요'}))
- const places=rows('places',['name','type','role','lat','lon','url','people']).filter(x=>x.name).map(x=>({...x,type:Object.hasOwn(placeTypes,x.type)?x.type:x.type==='상징 공간'?'상징':'배경',verified:false}))
+ const places=rows('places',['name','type','reality','role','lat','lon','url','people']).filter(x=>x.name).map(x=>({...x,reality:['real','fictional'].includes(x.reality)?x.reality:'unknown',type:Object.hasOwn(placeTypes,x.type)?x.type:x.type==='상징 공간'?'상징':'배경',verified:false}))
  return {meta,characters,relations,places}
 }
 export function mergeExtras(entry,result){
@@ -36,8 +36,10 @@ export function mergeExtras(entry,result){
  for(const p of result.places||[])if(!places.some(v=>p.type===v.type&&norm(v.name)===norm(p.name)))places.push({...p,id:crypto.randomUUID()})
  return {...entry,meta,origins,characters,relations,places,pending,references:[...new Map([...(entry.references||[]),...(result.references||[])].map(s=>[s.url,s])).values()]}
 }
+export const canPin=p=>p.type!=='상징'&&p.reality!=='fictional'
+export const realPlace=p=>canPin(p)&&(p.verified===true||p.reality==='real'&&(p.origin!=='AI'||p.confirmedReal===true))
 export function located(p){
- return p.verified&&p.type!=='상징'&&String(p.lat??'').trim()!==''&&String(p.lon??'').trim()!==''&&Math.abs(+p.lat)<=90&&Math.abs(+p.lon)<=180
+ return p.verified===true&&canPin(p)&&String(p.lat??'').trim()!==''&&String(p.lon??'').trim()!==''&&Math.abs(+p.lat)<=90&&Math.abs(+p.lon)<=180
 }
 export function seriesData(entries){
  const characters=[],relations=[]

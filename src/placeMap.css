@@ -20,7 +20,7 @@
 #root .app :is(.drawer,.experience-dialog) :is(.map-tools,.map-filters,.map-register,.map-book) button:is([aria-pressed=true],:hover) {
  background:var(--ink);color:white
 }
-.map-filters button:not([data-place=""])::before,.map-register button::before {
+.map-filters button:not([data-place=""])::before,.map-register button[data-real=true]::before {
  content:"";flex:none;display:inline-block;width:.7em;height:.7em;border-radius:50%;background:currentColor;box-sizing:border-box;margin-right:4px
 }
 #root .literary-map [data-place="작가 출생지"]::before {transform:rotate(45deg);border-radius:0;border:2px solid currentColor;background:none}

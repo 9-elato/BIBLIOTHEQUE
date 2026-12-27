@@ -1,5 +1,5 @@
 import {SheetHandle,compactScreen} from './mobile/SheetHandle.jsx'
-import LocalReader from './LocalReader.jsx'
+import {completionLabel} from './completionDate.js'
 import {checkNames} from './workGroups.js'
 import {shelfWithEdits,writeShelfEdit} from './personalShelf.js'
 import {RecordSaveStatus} from './AccountSync.jsx'
@@ -108,7 +108,7 @@ import React,{useState,useEffect,useMemo,useRef} from 'react'
 import {db} from './backend.js'
 
 import {Maximize2,Minimize2,Star,BookOpen,Plane,Users,Settings,Sun,CloudRain,Moon,Search,X,Plus,Check,Copy,ArrowLeft,BarChart3,MessageCircle,Save,Trash2,ExternalLink,Eye,DoorOpen,Home,Library,Lock,Map} from 'lucide-react'
-import {PocketShelf,PocketReading,currentBook,rememberBook} from './mobile/PocketShelf.jsx'
+import {PocketShelf,currentBook,rememberBook} from './mobile/PocketShelf.jsx'
 import DisplayOptions from './mobile/DisplayOptions.jsx'
 
 import SceneBoundary from './SceneBoundary'
@@ -357,14 +357,14 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  </div>
  {pocket&&!onExplore&&<div hidden={Boolean(current)||adding}>{quickShelf}</div>}
  {panel==='books'&&<div hidden={Boolean(current)||adding}><LibraryShelf genres={genres} books={books} placements={placementState.placements} archive={archive.data} onArchive={archive.update} onPlacements={placementState.replace} onSelect={openFromShelf} onAdd={()=>registerBook('읽고 싶음')} owner={canEditShelf} initialGenre={shelfGenre}/></div>}{archive.error&&isOverlay&&<p role="alert">{archive.error}</p>}
- {current&&!editing&&<><div className="reader-summary"><h2>{current.title}</h2><span>{[current.author,current.category].filter(Boolean).join(' · ')}</span>{(placementState.error||placementNotice)&&<small role="status">{placementState.error||placementNotice}</small>}<RecordSaveStatus/></div><BookDetailTabs key={current.id} bookId={current.id} reading={pocket} initialTab={pocket?(writing?'record':'read'):origin?.tab||(panel==='activities'?'record':undefined)}>{(tab,writeNote)=><>
- {tab==='read'&&<PocketReading book={current} entry={archive.data.books[current.id]} write={writeNote}/>}
+ {current&&!editing&&<><div className="reader-summary"><h2>{current.title}</h2><span>{[current.author,current.category].filter(Boolean).join(' · ')}</span>{(placementState.error||placementNotice)&&<small role="status">{placementState.error||placementNotice}</small>}<RecordSaveStatus/></div><BookDetailTabs key={current.id} bookId={current.id} initialTab={pocket?(writing?'record':'history'):origin?.tab||(panel==='activities'?'record':undefined)}>{(tab,writeNote)=><>
+
  <div className="record-info" hidden={tab!=='info'}>
- {tab==='info'&&<LocalReader key={current.id}/>}
+
   <NotebookSpread labels={['책과 표지','작품 정보']}>
    <div>
     <div className="book-preview-pair"><div className="detail-book" style={{background:current.color}}>{current.cover?<CoverImage url={current.cover} title={current.title}/>:<><h3>{current.title}</h3><p>{current.author}</p></>}</div><div className="book-preview-spine" style={{'--book-color':current.color||'#536354','--book-width':`${bookSpinePixels(current.pages)}px`}}>{spineSource(current.spine)?<img src={spineSource(current.spine)} alt={current.title+' 책등'}/>:current.title}</div></div>
-    <div className="stats-tile">{statusLabel(current.status)} · {current.rating?`★ ${current.rating}/5`:'별점 없음'}{current.completed?` · ${current.completed}`:''}</div>
+    <div className="stats-tile">{statusLabel(current.status)} · {current.rating?`★ ${current.rating}/5`:'별점 없음'}{current.status==='완독'?` · ${current.completed?completionLabel(current.completed):'완독일 미정'}`:''}</div>
     <div className="editor-buttons book-tools">{!onExplore&&<button onClick={()=>{setHeldBook(current.id);close()}}><BookOpen size={15}/>책 들고 돌아가기</button>}{heldBook===current.id&&<button onClick={()=>setHeldBook(null)}><Library size={15}/>책 돌려놓기</button>}<a className="button" href={discussionLink(current)} target="_blank" rel="noopener noreferrer">독서 토론 <ExternalLink size={14}/></a></div><button className="book-favorite" disabled={!canEditShelf} aria-pressed={Boolean(archive.data.books[current.id]?.favorite)} onClick={()=>archive.update(a=>({...a,books:{...a.books,[current.id]:{...a.books[current.id],favorite:!a.books[current.id]?.favorite}}}))}><Star size={14}/>{archive.data.books[current.id]?.favorite?'아끼는 책 전시에서 빼기':'아끼는 책으로 전시'}</button>
    </div>
    <div>
@@ -372,11 +372,11 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
      ['원제',current.originalTitle],['ISBN',current.isbn],['판본',current.edition],['최초 출간',current.firstYear],
      ['국가',current.country],['원어',current.language],['장르',current.genre],['역자',current.translator],
      ['출판사',current.publisher],['페이지 수',current.pages?`${current.pages}쪽`:null],['키워드',current.keywords],
-     ['소장 판본 출판 연도',current.publicationYear],['독서 상태',statusLabel(current.status)],['완독 날짜',current.completed],
+     ['소장 판본 출판 연도',current.publicationYear],['독서 상태',statusLabel(current.status)],['완독 날짜',current.status==='완독'?completionLabel(current.completed):''],
      ['분류',current.category]
     ].filter(([,value])=>value).map(([label,value])=><div key={label}><b>{label}</b><span>{value}</span></div>)}</div>
     {placementState.error&&<p className="help-text">{placementState.error}</p>}
-    {canEditShelf&&<BookPlacementEditor genres={genres} key={current.id} book={current} placements={placementState.placements} onPlace={place}/>}
+    {canEditShelf&&<BookPlacementEditor books={books} genres={genres} key={current.id} book={current} placements={placementState.placements} onPlace={place}/>}
     <p className="help-text">독서 시간 {Math.floor((readingTimes[current.id]||0)/60)}분 {Math.floor((readingTimes[current.id]||0)%60)}초</p>
     <BookAladinLink book={current} editable={canEditShelf}/>
    </div>

@@ -1,12 +1,13 @@
 import React,{useRef,useState} from 'react'
 import atlas from 'world-atlas/countries-110m.json'
 import {feature,mesh} from 'topojson-client'
-import {hasPoint,moveView,project,routeView,unproject,viewport,world} from './literaryPlaces.js'
+import {hasPoint,moveView,project,routeView,splitCoastline,unproject,viewport,world} from './literaryPlaces.js'
+import {located} from './literaryData.js'
 import './placeMap.css'
 
 const line=points=>'M'+points.map(([lon,lat])=>[(lon+180)*2,(90-lat)*2].map(n=>n.toFixed(2)).join(',')).join('L')
 const land=feature(atlas,atlas.objects.land).features.flatMap(f=>f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates)
- .map(poly=>poly.map(ring=>line(ring)+'Z').join('')).join('')
+ .map(poly=>poly.flatMap(splitCoastline).map(ring=>line(ring)+'Z').join('')).join('')
 const borders=mesh(atlas,atlas.objects.countries,(a,b)=>a!==b).coordinates.map(line).join('')
 const BaseMap=React.memo(function BaseMap(){
  return <>
@@ -30,7 +31,7 @@ const closer=(v,p)=>{
 }
 
 export default function PlaceMap({places,active,onSelect,onPick,focus,route=[]}){
- const [view,setView]=useState(()=>focus&&hasPoint(focus)?closer(world,focus):routeView(route))
+ const [view,setView]=useState(()=>focus&&hasPoint(focus)?closer(world,focus):route.length>1?routeView(route):world)
  const lastFocus=useRef(focus)
  React.useEffect(()=>{
   if(!onPick&&focus&&focus!==lastFocus.current&&hasPoint(focus))setView(v=>closer(v,focus))
@@ -80,7 +81,7 @@ export default function PlaceMap({places,active,onSelect,onPick,focus,route=[]})
   e.stopPropagation()
  }
  const {x,y,k}=view
- const pins=places.filter(hasPoint).sort((a,b)=>Number(a.key===active)-Number(b.key===active))
+ const pins=places.filter(onPick?hasPoint:located).sort((a,b)=>Number(a.key===active)-Number(b.key===active))
  const current=pins.find(p=>p.key===active),point=current&&project(current)
  const caption=current?.name?.trim()
  const pinX=point&&(point.x-x)*k+360,pinY=point&&(point.y-y)*k+180
@@ -93,7 +94,7 @@ export default function PlaceMap({places,active,onSelect,onPick,focus,route=[]})
    {route.length>1&&<button type="button" onClick={()=>setView(routeView(route))}>경로 맞춤</button>}
   </div>
   <div className="lit-scroll">
-   <svg viewBox={[x-360/k,y-180/k,720/k,360/k].join(' ')} tabIndex="0" aria-label={onPick?'장소 위치 선택':'문학 세계 지도'}
+   <svg data-picking={Boolean(onPick)} viewBox={[x-360/k,y-180/k,720/k,360/k].join(' ')} tabIndex="0" aria-label={onPick?'장소 위치 선택':'문학 세계 지도'}
     onPointerDown={down} onPointerMove={move} onPointerUp={up} onLostPointerCapture={e=>pointers.current.delete(e.pointerId)}
     onKeyDown={navigate}>
     <BaseMap/>

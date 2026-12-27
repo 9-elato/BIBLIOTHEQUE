@@ -24,6 +24,13 @@ test('actual interior entrance returns block scenery rays without relying on cul
   for(const x of [-1,0,1])assert.ok(hits([x,5.9,10.9],[0,0,1],1).length,'lintel must close upper gap')
   assert.equal(hits([0,1.5,10.9],[0,0,1],1).length,0,'the working door opening stays clear')
   await mounted.dispose();mounted=await mountBookcase(CinemaRoomShell,{})
+  const rug=mounted.scene.getObjectByName('cinema-black-rug')
+  assert.equal(rug.children.length,2)
+  for(const part of rug.children){
+   assert.equal(part.material.color.getHexString(),'1b1b1d')
+   assert.equal(part.material.roughness,1)
+   assert.equal(part.material.bumpMap,rug.children[0].material.map)
+  }
   for(const z of [22.5,28,31,33.9,CINEMA_ROOM.front-.6])for(const side of [-1,1])assert.ok(hits([-25,3,z],[side,0,0],9.2).length,'side wall extends to new screen')
   for(const x of [-32,-25,-18]){assert.ok(hits([x,3,CINEMA_ROOM.front-1],[0,0,1],1.6).length,'new end wall');assert.ok(hits([x,3,CINEMA_ROOM.front-1],[0,1,0],4).length,'ceiling meets new end');assert.ok(hits([x,1,CINEMA_ROOM.front-1],[0,-1,0],1.2).length,'floor reaches new end')}
   await mounted.dispose();mounted=await mountBookcase(CinemaSpeakers,{})

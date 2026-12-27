@@ -1,4 +1,4 @@
-import {idFor,located,norm,split,visible} from './literaryData.js'
+import {canPin,idFor,located,norm,split,visible} from './literaryData.js'
 import {positionInBook} from './recordWorkflow.js'
 
 export const hasPoint=p=>located({...p,verified:true})
@@ -24,6 +24,48 @@ export function mapEntries(books,archive,showAll=false){
   }
   return rows.map(p=>({...p,book,key:JSON.stringify([book.id,p.id])}))
  })
+}
+
+// Change only the selected book's saved location. Metadata suggestions become
+// independent place entries on the first confirmed pin.
+export function setMapPin(archive,target,point){
+ const id=target.book.id,entry=archive.books[id]||{},places=[...entry.places||[]]
+ if(!canPin(target)||point&&!hasPoint(point))return archive
+ let index=places.findIndex(p=>p.id===target.id)
+ if(target.seed){
+  if(!point||places.some(p=>p.type===target.type&&norm(p.name)===norm(target.name)))return archive
+  index=places.length
+  places.push({id:target.id,type:target.type,name:target.name,scope:'none'})
+ }
+ const old=places[index]
+ if(!old||!canPin(old)||old.name!==target.name||old.type!==target.type)return archive
+ places[index]={...old,lat:point?.lat??'',lon:point?.lon??'',verified:Boolean(point),reality:'real',confirmedReal:true}
+ return {...archive,books:{...archive.books,[id]:{...entry,places}}}
+}
+
+// The atlas joins the east and west edges at ±180°. Close each fragment
+// on its own side so SVG never draws a chord across the whole world.
+export function splitCoastline(ring){
+ const parts=[[]]
+ for(const [lon,lat] of ring){
+  const part=parts.at(-1),previous=part.at(-1)
+  if(previous&&Math.abs(previous[0]-lon)>180){
+   const edge=previous[0]>0?180:-180
+   const y=Math.abs(lon)===180?lat:previous[1]
+   part.push([edge,y])
+   parts.push([[-edge,y]])
+  }
+  parts.at(-1).push([lon,lat])
+ }
+ if(parts.length>1)parts[0]=parts.pop().concat(parts[0])
+ for(const part of parts){
+  const start=part[0],end=part.at(-1)
+  if(start&&Math.abs(start[0]-end[0])>180){
+   const pole=start[1]>0?90:-90
+   part.push([end[0],pole],[start[0],pole])
+  }
+ }
+ return parts
 }
 
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
