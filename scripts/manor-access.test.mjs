@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {lastVisit,arrivalStep,HALL} from '../src/arrival.js'
-import {checkRecords,randomKey,seal,unseal,pinProof,cleanKey,validKey,remember,remembered} from '../src/manorAccess.js'
+import {checkRecords,randomKey,seal,unseal,cleanKey,validKey,readerId,validReaderId,validPassword,browserHandle} from '../src/manorAccess.js'
 import {recordStorage,openVault,recordSnapshot,draftStorage} from '../src/recordStorage.js'
 import {writeShelfEdit,shelfWithEdits} from '../src/personalShelf.js'
 
@@ -33,14 +33,21 @@ test('backup round trip, authentication failure and record format validation',as
  assert.equal(cleanKey(key.match(/.{8}/g).join('-')),key)
  assert.equal(validKey(key),true)
 })
-test('device registry excludes the proof, recovery key and active ticket',async()=>{
+test('reader IDs allow dots without accepting email, leading zeros are preserved, only a device handle is stored',()=>{
  const map=new Map()
  globalThis.localStorage={setItem:(k,v)=>map.set(k,v),getItem:k=>map.get(k)}
- const offer={id:'one',name:'reader',device:randomKey(),ticket:randomKey(),vaultKey:randomKey(),recovery:randomKey(),proof:await pinProof('0307')}
- remember(offer)
- assert.deepEqual(remembered(),[{id:'one',name:'reader',device:offer.device}])
- await assert.rejects(pinProof('307'))
- assert.notEqual(await pinProof('0308'),offer.proof)
+ try{
+  assert.equal(readerId('  Reader.1  '),'reader.1')
+  assert.equal(validReaderId('Reader.1'),true)
+  assert.equal(validReaderId('시루'),true)
+  assert.equal(validReaderId('user@example.org'),false)
+  assert.equal(validPassword('001729'),true)
+  for(const bad of [172912,'00172','0001729',' 01729','01a234'])assert.equal(validPassword(bad),false)
+  const device=browserHandle()
+  assert.equal(device,browserHandle())
+  assert.ok(validKey(device))
+  assert.deepEqual([...map],[['manor-browser-v2',device]])
+ }finally{delete globalThis.localStorage}
 })
 test('shelf edits remain private and drafts cannot cross between libraries',()=>{
  globalThis.window=new EventTarget()

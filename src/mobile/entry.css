@@ -1,3 +1,12 @@
+.reader-door .pin-fields input,.manor-settings .pin-fields input{letter-spacing:.23em;padding-inline:4px;box-sizing:border-box}
+.reader-door .pin-pad{width:min(100%,320px);margin:3px auto}
+.reader-door form p,.reader-door [role=alert]{margin:0 0 6px;overflow-wrap:anywhere;word-break:keep-all}
+.reader-door .reader-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:0 5px;border-top:1px solid #ded3c0;margin-top:12px;padding-top:3px}
+.game-launch.manor-door .reader-actions .door-link{padding-inline:5px;font-size:13px}
+.reader-door summary{cursor:pointer;font-size:13px;color:#67533b;line-height:2.8}
+.reader-door small{font-size:12px;color:#685c4b}
+.reader-door :is(input,select){box-sizing:border-box;max-width:100%}
+.reader-door form{min-width:0;grid-template-columns:minmax(0,1fr)}
 /* The photograph and the two paths into the library are the whole invitation. */
 .manor-door .launch-header{margin:0 0 12px;min-height:44px}
 .manor-door{ -webkit-tap-highlight-color:#eee9dc17 }
@@ -92,6 +101,17 @@
 @media(max-width:1024px),(max-height:530px){
  .game-launch .display-compact{gap:0}
  .game-launch .display-compact>button span{display:none}
+}
+@media(max-width:767px),(pointer:coarse) and (max-width:1180px){
+ .manor-door:has(.reader-door) .launch-header{visibility:hidden}
+ #root .reader-door .pin-fields input{letter-spacing:.2em;padding-inline:3px}
+ #root .reader-door .reader-actions{gap:0}
+ #root .reader-door .reader-actions button{font-size:12px}
+ #root .manor-door .reader-door[data-sheet] .door-back{min-height:36px;padding-block:0}
+ #root .manor-door .reader-door[data-sheet] h2{margin:0 0 7px}
+ #root .manor-door .reader-door[data-sheet] form{gap:5px}
+ #root .manor-door .reader-door[data-sheet] .enter-manor{margin:4px 0}
+ #root .reader-door[data-sheet] .recovery-input input[type=file]{width:100%;min-width:0;overflow:hidden}
 }
 @media(orientation:landscape) and (max-height:530px){
  #root .manor-card .door-options{grid-template-columns:1fr 1fr}

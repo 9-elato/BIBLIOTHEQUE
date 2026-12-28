@@ -71,11 +71,11 @@ test('standalone setup preserves leading zeros, rejects guesses, and keeps the P
 })
 test('shared code only reads the public allowlist, private editing requires the owner',()=>{
  const sql=readFileSync('supabase/short-code-sharing.sql','utf8')
- assert.doesNotMatch(sql,/p_pin|create (?:or replace )?function public\.unlock_shared_notes/i)
- assert.match(sql,/drop function if exists public\.unlock_shared_notes/)
- assert.match(sql,/owner_id=public\.shared_owner\(p_ticket\)/)
+ assert.match(sql,/unlock_shared_notes[\s\S]*revoke all on function %s from public,anon,authenticated/)
+ assert.match(sql,/if caller=entry.owner_id then[\s\S]*insert into public.shared_edit_sessions/)
+ assert.match(sql,/owner_id=caller and login_ticket=ticket_hash/)
  assert.match(sql,/s\.expires>now\(\)/)
  const read=sql.split('function public.read_shared_catalog(p_code text)')[1].split('$$;')[0]
- assert.match(read,/select public_data from public.shared_catalogs/)
+ assert.match(read,/select library_access.preview\(public_data\) from public.shared_catalogs/)
  assert.doesNotMatch(read,/private_data|token|notes/)
 })

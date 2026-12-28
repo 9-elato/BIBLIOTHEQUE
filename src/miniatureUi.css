@@ -94,3 +94,9 @@ button svg.lucide,a svg.lucide{flex:none;width:1.25rem;height:1.25rem;aspect-rat
 .share-access article{border-bottom:1px solid #decfb8;padding:12px 0;overflow-wrap:anywhere}
 .share-access details{margin:20px 0;padding:14px;border:1px solid #cdb795;border-radius:12px}
 .share-access summary{cursor:pointer;font-weight:700}
+.share-link,.share-manager details[open]{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.share-manager{border-bottom:1px solid #cdb795;margin-bottom:16px;padding-bottom:16px}
+.share-access :is(input,button){min-height:42px;min-width:0;max-width:100%;box-sizing:border-box}
+.share-access :is(form,label){grid-template-columns:minmax(0,1fr)}
+.share-access p{word-break:keep-all;overflow-wrap:anywhere}
+.share-access .share-manager details summary{flex-basis:100%}

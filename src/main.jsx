@@ -142,7 +142,6 @@ import BookEditor from './BookEditor.jsx'
 import SoundCaption from './SoundCaption.jsx'
 import ResponsiveInterface from './ResponsiveInterface.jsx'
 import InterfaceSettings from './InterfaceSettings.jsx'
-const OWNER=import.meta.env.VITE_OWNER_UID
 const KEY='virtual-library-v1'
 const CHAR_KEY='mll-character'
 const AREAS=[['estate','저택 정원'],['main','중앙 홀'],['corridor','북쪽 복도'],['lounge','벽난로 라운지'],['stacks','서가'],['stairs','중앙 계단'],['mezzanine','2층 갤러리'],['conservatory','실내 온실'],['reading','북바'],['salon','2.5층 살롱'],['attic','다락방']]
@@ -151,10 +150,10 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  const {ArchiveScene,PerformancePanel,Experiences,ArtsPanel,BookHoverInfo,TransportControls,playerNear}=scene||{}
  const archive=useLibraryArchive()
  const pin=session?.manor
- const catalogOwner=!!(db&&!pin&&session?.user?.id&&session.user.id===OWNER)
+ const catalogOwner=!!(db&&pin?.managesCatalog)
  const [publicMode,setPublicMode]=useState(false)
  const publisher=catalogOwner&&publicMode
- const personal=!!(pin||db&&!publisher)
+ const personal=!!((pin||db)&&!publisher)
  const sourceBooks=useRef(initialBooks||[])
  const [cafeNotice,setCafeNotice]=useState(null);const [cafeConfig,setCafeConfig]=useState(()=>{try{return {...DEFAULT_CAFE,...JSON.parse(recordStorage.getItem('mll-book-cafe')||'{}')}}catch{return DEFAULT_CAFE}});const saveCafe=value=>{try{recordStorage.setItem('mll-book-cafe',JSON.stringify(value));setCafeConfig(value)}catch{alert('북카페 설정을 저장하지 못했습니다.');return false}};const [pickedBlanket,setPickedBlanket]=useState(false),[chair,setChair]=useState(null),[overrideCover,setCover]=useState(null)
  const blanket=isThermalSeat(chair?.id)?false:chair?(overrideCover??(pickedBlanket||coveredByDefault(chair.id))):pickedBlanket
@@ -202,7 +201,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
    place(heldBook,spot);
  };
 
- useEffect(()=>{if(initialWrites.current.has(CHAR_KEY)){if(recordStorage.getItem(CHAR_KEY)!==character)recordStorage.setItem(CHAR_KEY,character)}else initialWrites.current.add(CHAR_KEY)},[character]);useEffect(()=>{if(initialWrites.current.has('mll-world-note')){if(recordStorage.getItem('mll-world-note')!==noteText)recordStorage.setItem('mll-world-note',noteText)}else initialWrites.current.add('mll-world-note')},[noteText]);useEffect(()=>{if(launchBlocked||!db||pin&&!pin.catalog)return;let active=true;const fetch=async()=>{const {data,error}=await db.from('books').select('*').order('created_at',{ascending:true});if(active&&!error&&data){sourceBooks.current=data;if(personal){setBooks(shelfWithEdits(data));setBooksReady(true);return}if(publisher){const flags=JSON.parse(recordStorage.getItem(BOOK_IMPORT_KEY)||'{}');if(!flags.books20261126){const missing=missingRequestedBooks(data).map(b=>({...b,completed:null}));if(missing.length){const saved=await db.from('books').upsert(missing,{onConflict:'id',ignoreDuplicates:true});if(saved.error){console.warn('Requested books import pending');setBooks(data);setBooksReady(true);return}data.push(...missing)}recordStorage.setItem(BOOK_IMPORT_KEY,JSON.stringify({...flags,books20261126:true}))}}setBooks(data);setBooksReady(true)};};fetch();const timer=setInterval(()=>{if(document.visibilityState==='visible')fetch()},15000);window.addEventListener('focus',fetch);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',fetch)}},[launchBlocked,publisher])
+ useEffect(()=>{if(initialWrites.current.has(CHAR_KEY)){if(recordStorage.getItem(CHAR_KEY)!==character)recordStorage.setItem(CHAR_KEY,character)}else initialWrites.current.add(CHAR_KEY)},[character]);useEffect(()=>{if(initialWrites.current.has('mll-world-note')){if(recordStorage.getItem('mll-world-note')!==noteText)recordStorage.setItem('mll-world-note',noteText)}else initialWrites.current.add('mll-world-note')},[noteText]);useEffect(()=>{if(launchBlocked||!db||pin&&!pin.catalog)return;let active=true;const fetch=async()=>{const {data,error}=await db.from('books').select('*').order('created_at',{ascending:true});if(active&&!error&&data){sourceBooks.current=data;if(personal){setBooks(shelfWithEdits(data));setBooksReady(true);return}if(publisher){const flags=JSON.parse(recordStorage.getItem(BOOK_IMPORT_KEY)||'{}');if(!flags.books20261126){const missing=missingRequestedBooks(data).map(b=>({...b,completed:null}));if(missing.length){const saved=await pin.writeBooks('import',missing);if(saved.error){console.warn('Requested books import pending');setBooks(data);setBooksReady(true);return}data.push(...missing)}recordStorage.setItem(BOOK_IMPORT_KEY,JSON.stringify({...flags,books20261126:true}))}}setBooks(data);setBooksReady(true)};};fetch();const timer=setInterval(()=>{if(document.visibilityState==='visible')fetch()},15000);window.addEventListener('focus',fetch);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',fetch)}},[launchBlocked,publisher])
  const analysis=useAnalysisService(db,session,archive,books)
  const account=recordAccount()
  const winterPlay=useMemo(createWinterPlay,[account])
@@ -231,7 +230,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
    if(session?.user)savePrivateBookNotes(book)
    setBooks(writeShelfEdit(sourceBooks.current,book.id,session?.user?{...publicBook(book),status:book.status}:book))
   }catch(e){alert('기록을 저장하지 못했습니다. 편집한 내용을 확인해 주세요. '+e.message);return false}
- }else if(publisher){try{savePrivateBookNotes(book)}catch(e){alert('개인 감상 저장 실패: '+e.message);return false}const {error}=await db.from('books').upsert(publicBook(book));if(error){alert('저장 실패: '+error.message);return false;}const {data}=await db.from('books').select('*').order('created_at',{ascending:true});if(data)setBooks(data);else setBooks(rows=>[...rows.filter(b=>b.id!==book.id),publicBook(book)])}else {const next=isNew?[...books,book]:books.map(x=>x.id===book.id?book:x);try{recordStorage.setItem(KEY,JSON.stringify(next))}catch{alert('브라우저 저장 공간이 부족합니다. 책등 이미지 크기를 줄이거나 불필요한 이미지를 제거해 주세요.');return false}setBooks(next);}if(!archive.update(a=>{
+ }else if(publisher){try{savePrivateBookNotes(book)}catch(e){alert('개인 감상 저장 실패: '+e.message);return false}const {error}=await pin.writeBooks('save',[publicBook(book)]);if(error){alert('저장 실패: '+error.message);return false;}const {data}=await db.from('books').select('*').order('created_at',{ascending:true});if(data)setBooks(data);else setBooks(rows=>[...rows.filter(b=>b.id!==book.id),publicBook(book)])}else {const next=isNew?[...books,book]:books.map(x=>x.id===book.id?book:x);try{recordStorage.setItem(KEY,JSON.stringify(next))}catch{alert('브라우저 저장 공간이 부족합니다. 책등 이미지 크기를 줄이거나 불필요한 이미지를 제거해 주세요.');return false}setBooks(next);}if(!archive.update(a=>{
   const entry=saveReadingEntry(a.books[book.id],previous,book)
   // The registration form already wrote these fields to the original book store.
   delete entry.journal.notes;delete entry.journal.quote;delete entry.journal.rating
@@ -239,7 +238,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
   const peers=link?Object.entries(a.books).filter(([id,e])=>id!==book.id&&e.volume?.id===link.id).map(([,e])=>e):[]
   return saveVolume(a,book.id,link?checkNames(entry,peers,message=>window.confirm(message)):entry,link)
  }))return false;analysis.complete(previous,book,registered);setSelected(book.id);setAdding(false);setEditing(false);document.querySelector('.drawer')?.scrollTo(0,0);setPlacementNotice(isNew?'서가에 새 책을 꽂았습니다.':'수정한 기록을 저장했습니다.');return true}
- async function deleteBook(id){if(!canEditShelf)return false;if(personal)writeShelfEdit(sourceBooks.current,id,null);else if(publisher){const {error}=await db.from('books').delete().eq('id',id);if(error){alert(error.message);return false}}const remaining=books.filter(x=>x.id!==id);if(!db&&!personal){try{recordStorage.setItem(KEY,JSON.stringify(remaining))}catch{alert('삭제 결과를 저장하지 못했습니다. 다시 시도해 주세요.');return false}}archive.update(a=>saveVolume(a,id,null,null));setBooks(remaining);if(heldBook===id)setHeldBook(null);setSelected(null);setEditing(false);return true}
+ async function deleteBook(id){if(!canEditShelf)return false;if(personal)writeShelfEdit(sourceBooks.current,id,null);else if(publisher){const {error}=await pin.writeBooks('remove',id);if(error){alert(error.message);return false}}const remaining=books.filter(x=>x.id!==id);if(!db&&!personal){try{recordStorage.setItem(KEY,JSON.stringify(remaining))}catch{alert('삭제 결과를 저장하지 못했습니다. 다시 시도해 주세요.');return false}}archive.update(a=>saveVolume(a,id,null,null));setBooks(remaining);if(heldBook===id)setHeldBook(null);setSelected(null);setEditing(false);return true}
  const close=()=>{setSelected(null);setAdding(false);setEditing(false);setPanel('')};async function copyText(t){try{await navigator.clipboard.writeText(t);setCopyDone(true);setTimeout(()=>setCopyDone(false),1800)}catch{window.prompt('아래 내용을 복사해 주세요',t)}}
  const [recordMenuOpen,setRecordMenuOpen]=useState(false);
  const thermalRoom=SPA_ROOMS.find(r=>r.name===zone)
@@ -356,7 +355,7 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
  {!isThermalSeat(chair?.id)&&!chair?.recliner&&!chair?.bathing&&(blanket||chair)&&<MovableHud className="blanket-action" name="담요 안내 창"><button onClick={toggleBlanket}><kbd>B</kbd> {blanket?"담요 내려놓기":"담요 덮기"}</button></MovableHud>}
  </>}
  {groveZones.slice(1).includes(zone)&&<WhisperJournal key={pin?.id||session?.user?.id||'guest'}
-  owner={pin?'manor:'+pin.id:session?.user?.id?'user:'+session.user.id:'guest'} box={pin?.garden}
+  owner={pin?(pin.linked?'user:':'manor:')+pin.id:'guest'} box={pin?.linked?undefined:pin?.garden}
   station={experience?.startsWith?.('whisper:')?experience.slice(8):null} close={()=>setExperience(null)}/>}
  {experience==='shop-map'||experience?.startsWith?.('whisper:')?null:experience?.startsWith?.('film:')?<FilmPanel ride={rideWorm} key={experience} station={experience.slice(5)} time={time} open={setExperience} close={()=>setExperience(null)}/>:experience==='shore'?<ShoreControls state={shore} change={setShore} leave={spot=>{if(Array.isArray(spot))setTeleport(t=>({room:'sirocco',seq:t.seq+1,spot}));setExperience(null)}}/>:experience?.startsWith?.('between:')?<BetweenPanel playerNear={playerNear} key={experience} id={experience.slice(8)} zone={zone} time={time} weather={weather} books={books} read={id=>{setHeldBook(id);setExperience(null);readHeldBook(id)}} jump={jump} open={setExperience} close={()=>setExperience(null)} records={()=>{setExperience(null);page('activities')}}/>:experience==='bookbar'||experience?.startsWith?.('arts:')?<ArtsPanel weather={weather} id={experience==='bookbar'?'pair':experience.slice(5)} zone={zone} season={season} time={time} books={books} heldBook={heldBook} read={id=>{setHeldBook(id);setExperience(null);readHeldBook(id)}} close={()=>setExperience(null)} jump={jump} open={id=>setExperience('arts:'+id)} seated={!!seatStatus} third={()=>setMode('third')}/>:experience==='dream:flight'?<FlightControls realm={realm} dream={dream} land={()=>setExperience(null)}/>:experience?.startsWith?.('dream:')?<DreamPanel ride={startRide} key={experience} id={experience.slice(6)} fly={()=>{setMode('third');setExperience('dream:flight')}} teleport={teleport} zone={zone} season={season} seated={!!seatStatus} enter={dream.enter} close={()=>setExperience(null)} read={()=>{setExperience(null);page('books')}}/>:experience?.startsWith?.('forest-spa-')?<ForestSpaPanel enter={dream.enter} character={character} station={experience.slice(11)} season={season} weather={weather} time={time} onSeason={chooseSeason} onWeather={setWeather} onTime={setTime} books={books} onRead={id=>{setHeldBook(id);setExperience(null);readHeldBook(id)}} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('candy-factory-')?<CandyFactoryPanel station={experience.slice(14)} season={season} time={time} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('alley-')?<AlleyShopPanel id={experience.slice(6)} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('quiet-spring')?<SpringRestPanel kind={experience} onClose={()=>setExperience(null)}/>:experience?.startsWith?.('quiet-')?<QuietActivityPanel kind={experience} weather={weather} onClose={()=>setExperience(null)}/>:experience&&<Experiences book={books.find(b=>b.id===heldBook)} kind={experience} onClose={()=>setExperience(null)}/>}
  {isOverlay&&<div className="drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><aside className="drawer" data-notebook={notebook||undefined} data-panel-kind={adding||editing?'editor':current?'reader':panel} role="dialog" aria-modal="true" aria-label="서가 기록"><SheetHandle initial={.88}/><div className="drawer-tools">
@@ -432,19 +431,17 @@ export default function App({session,arrival,initialBooks,launchBlocked=false,on
 <CameraSettings/><h3>이동 시점</h3><div className="choice-row">{[['first','1인칭'],['third','3인칭']].map(([v,n])=><button key={v} className={mode===v?'chosen':''} onClick={()=>{setMapOpen(false);setMode(v)}}>{n}</button>)}</div><p className="help-text">시간과 날씨는 가상 서재의 연출입니다. 방 이동은 우측 상단 지도를 이용하세요.</p><ShortcutGuide/></>},
  {id:'share',label:'계정·공유',content:<>
  {(pin||!session?.user)&&<ManorSettings manor={pin} db={db}/>}
- {!pin&&db&&<details open={Boolean(session?.user)}><summary>기존 이메일 계정</summary>
-  <AccountSettings db={db} session={session} owner={catalogOwner}/>
-  {catalogOwner&&<button onClick={()=>{
-   if(!publisher&&!confirm('공개 서재 관리로 전환할까요? 이 모드에서는 책 정보가 방문자에게도 공개됩니다. 개인 감상은 계속 비공개입니다.'))return
+ {catalogOwner&&<AccountSettings publisher={publisher} onSwitch={next=>{
    setSelected(null);setHeldBook(null);setEditing(false);setAdding(false)
-   setBooks(publisher?shelfWithEdits(sourceBooks.current):sourceBooks.current)
-   setPublicMode(!publisher)
-  }}>{publisher?'개인 서가로 돌아가기':'공개 서재 관리로 전환'}</button>}
+   setBooks(next?sourceBooks.current:shelfWithEdits(sourceBooks.current))
+   setPublicMode(next)
+  }}/>}
+ {db&&<details open={new URLSearchParams(location.search).has('share')}><summary>{pin?'내 기록 공유 · ':''}공유 서가 열기</summary>
+  <ShareAccess db={db} session={session} books={publisher?shelfWithEdits(sourceBooks.current):books}/>
  </details>}
- <details open={new URLSearchParams(location.search).has('share')}><summary>공유받은 서가 열기{session?.user&&(!pin||pin.linked)?' · 내 목록 공유':''}</summary>
-  <ShareAccess db={db} session={session} books={books}/>
- </details>
- {!pin&&<><SyncStatus/>{publisher&&<LegacyBookImport db={db} owner={publisher} onImported={()=>window.dispatchEvent(new Event('focus'))}/>}</>}<button onClick={()=>copyText(window.location.href)}><Copy size={15}/>{copyDone?'링크가 복사되었습니다':'친구 초대 링크 복사'}</button></>}
+ {!pin&&<SyncStatus/>}
+ {publisher&&<LegacyBookImport db={db} owner={pin} onImported={()=>window.dispatchEvent(new Event('focus'))}/>}
+ <button onClick={()=>copyText(window.location.href)}><Copy size={15}/>{copyDone?'링크가 복사되었습니다':'친구 초대 링크 복사'}</button></>}
  ]}/></>}
 
  {panel==='music'&&<RecordShelf selection={recordSelection} onSelect={selectRecord} tracks={recordTracks}/>}

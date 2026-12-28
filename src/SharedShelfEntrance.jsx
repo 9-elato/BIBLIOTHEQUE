@@ -11,7 +11,7 @@ export default function SharedShelfEntrance({db,back}){
  }
  return <main className="shared-entrance">
   <section className="drawer" aria-label="공유받은 서가"><SheetHandle/>
-   <button type="button" onClick={leave}>← 입장 방법 선택</button>
+   <button type="button" onClick={leave}>← 로그인으로</button>
    <ShareAccess db={db} draftRef={drafts}/>
   </section>
  </main>

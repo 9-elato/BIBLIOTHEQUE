@@ -1,5 +1,10 @@
 -- Update only the conflict response. No records or PINs are changed.
 begin;
+do $$ begin
+ if to_regprocedure('public.reader_share(text,jsonb)') is not null then
+  raise exception 'This legacy migration is superseded by short-code-sharing.sql. The new owner-only revision checks are already installed.';
+ end if;
+end $$;
 create or replace function public.save_shared_records(p_code text,p_token text,p_revision bigint,p_public jsonb,p_private jsonb)
 returns jsonb language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare entry public.shared_catalogs%rowtype; v_books jsonb; v_films jsonb;

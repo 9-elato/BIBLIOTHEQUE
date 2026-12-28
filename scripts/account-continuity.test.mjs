@@ -3,12 +3,27 @@ import assert from 'node:assert/strict'
 import {prepareBrowserImport} from '../src/browserRecords.js'
 import {mergeRecords} from '../src/recordMerge.js'
 import {currentReview,recordReviewer} from '../src/recordReview.js'
-import {randomKey,startManor,unseal} from '../src/manorAccess.js'
+import {previousEdits,randomKey,startManor,unseal} from '../src/manorAccess.js'
 import {recordStorage,recordSnapshot,setRecordAccount,applySnapshot} from '../src/recordStorage.js'
 
 const notes='mll-private-book-notes-v1',books='mll-personal-books-v1',archive='mll-library-archive-v1',films='mll-movie-journal-v1'
 const snapshot=payload=>Object.fromEntries(Object.entries(payload).map(([key,value])=>[key,JSON.stringify(value)]))
 const read=(records,key)=>JSON.parse(records[key])
+test('first ID login reconciles only unsynced changes for the original account',()=>{
+ const disk=new Map([
+  ['library-sync-base:a',JSON.stringify({[notes]:'{}',[books]:'{}',[archive]:'{}'})],
+  ['library-account:a:'+notes,'{"one":"unsynced"}'],['library-account:b:'+notes,'{"two":"other"}'],
+  ['library-account:a:'+books,'{}'],[films,'guest']
+ ])
+ const storage={getItem:key=>disk.get(key)??null}
+ const remote={[notes]:'{"one":"server"}',[books]:'{"b":1}',[archive]:'{"year":2026}',future:'untouched'}
+ const result=previousEdits('a',remote,storage)
+ assert.deepEqual(result.before,{...remote,[notes]:'{}'})
+ assert.deepEqual(result.after,{...remote,[notes]:'{"one":"unsynced"}'})
+ assert.equal(previousEdits('b',remote,storage),null)
+ disk.set('manor-reconciled:a','1')
+ assert.equal(previousEdits('a',remote,storage),null)
+})
 test('explicit import keeps account writing, guest-only private fields, older local books and deletions',()=>{
  const account=snapshot({[notes]:{a:{notes:'keep',quote:''}},[books]:{removed:null},[films]:{gone:{id:'gone',deleted:true}}})
  const guest=snapshot({[books]:{a:{notes:'old',quote:'unwanted'},b:{notes:'personal',quote:'quote',rating:4},removed:{title:'old'}},

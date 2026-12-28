@@ -3,7 +3,7 @@ import {BackupContents} from './BackupPanel.jsx'
 import RecordReview from './RecordReview.jsx'
 import BrowserRecordImport from './BrowserRecordImport.jsx'
 import {PinFields,RecoveryCard,RecoveryInput} from './ManorDoor.jsx'
-import {randomKey,cleanKey,validKey,remember,pinProof} from './manorAccess.js'
+import {randomKey,cleanKey,validKey,validPassword,browserHandle} from './manorAccess.js'
 import {RecordSaveStatus} from './AccountSync.jsx'
 import {hasBrowserLock,setBrowserLock} from './mobile/browserLock.js'
 
@@ -49,32 +49,33 @@ export default function ManorSettings({manor,db}){
  const recovery=cleanKey(key)
  const list=async()=>setDevices((await manor.api('devices')).devices||[])
  const reset=async()=>{
-  if(pin!==again||!validKey(recovery))throw Error('복구 키와 새 접속 번호를 확인하세요.')
+  if(!validPassword(pin)||pin!==again||!validKey(recovery))throw Error('복구 키와 새 비밀번호 6자리를 확인하세요.')
   if(!confirm('모든 기기의 연결이 해제되고 새 복구 키가 발급됩니다. 진행할까요?'))return
   if(!await manor.sync())throw Error('서버 저장을 먼저 확인하세요.')
-  const newRecovery=randomKey(),device=randomKey()
-  const auth=await manor.api('reset',{proof:await pinProof(pin),recovery,newRecovery,device,label:navigator.platform})
-  manor.stop();setNext(newRecovery);remember({...auth,device});setKey('');setPin('');setAgain('')
+  const newRecovery=randomKey()
+  await manor.api('reset',{username:manor.username,password:pin,recovery,newRecovery,device:browserHandle(),label:navigator.platform})
+  manor.stop();setNext(newRecovery);setKey('');setPin('');setAgain('')
  }
  return <section className="manor-settings"><h3>{manor.name}</h3>
  <p>{manor.linked?'기존 계정의 원본 기록에 연결됨':'개인 도서관 · 이 기기 연결됨'}</p>
- <p>다른 PC나 모바일에서는 ‘입장 방법 → 다른 기기 연결’에서 복구 키와 접속 번호를 한 번 입력하세요.</p>
+ <p>다른 기기에서도 아이디 <strong>{manor.username}</strong>와 6자리 비밀번호로 입장할 수 있습니다.</p>
  <RecordSaveStatus/>
  <RecordReview sync={manor.sync}/>
  <fieldset disabled={busy||!!next}><button onClick={()=>run(()=>manor.sync())}>지금 동기화</button>
  <BrowserRecordImport sync={manor.sync} manor={manor} db={db}/>
  <details><summary>암호화 백업 저장</summary><BackupContents/><p>개인 기록, 편지 본문과 수집 기록을 포함합니다. 다른 계정, 공용 원본과 기기의 전자책 파일은 제외합니다.</p><button onClick={()=>run(()=>manor.backup())}>암호화 백업 저장</button></details>
  <button onClick={()=>run(()=>manor.logout())}>로그아웃</button>
- <p>접속 번호 변경, 기록 복원, 기기 해제에는 복구 키가 필요합니다.</p>
+ <details><summary>비밀번호 변경 · 복원 · 기기 관리</summary>
+ <p>비밀번호 변경, 기록 복원, 기기 해제에는 복구 키가 필요합니다.</p>
  <RecoveryInput value={key} setValue={setKey}/>
- <details><summary>4자리 접속 번호 변경</summary>
- <PinFields pin={pin} setPin={setPin} confirm={again} setConfirm={setAgain}/>
- <button onClick={()=>run(reset)}>번호 변경 및 복구 키 교체</button></details>
+ <details><summary>6자리 비밀번호 변경</summary>
+ <PinFields digits={6} pin={pin} setPin={setPin} confirm={again} setConfirm={setAgain}/>
+ <button disabled={!validPassword(pin)||pin!==again||!validKey(recovery)} onClick={()=>run(reset)}>비밀번호 변경 및 복구 키 교체</button></details>
  <details><summary>백업에서 복원</summary><input type="file" accept=".json" onChange={e=>setFile(e.target.files[0])}/>
  <button disabled={!file||!validKey(recovery)} onClick={()=>run(()=>manor.restore(file,recovery))}>검증 후 복원</button></details>
  <button onClick={()=>run(list)}>연결된 기기 확인</button>
  {devices.map(d=><p key={d.id}>{d.label} · {new Date(d.seen).toLocaleString('ko-KR')} {d.id===manor.deviceId?'이 기기':<button onClick={()=>run(async()=>{if(!validKey(recovery))throw Error('기기 해제에는 복구 키를 입력하세요.');if(!confirm('선택한 기기의 접속을 해제할까요?'))return;await manor.api('revoke',{id:d.id,recovery});await list()})}>연결 해제</button>}</p>)}
- </fieldset>{status&&<p role="alert">{status}</p>}
+ </details></fieldset>{status&&<p role="alert">{status}</p>}
  {next&&<dialog ref={resetDialog} className="manor-reset" onCancel={e=>e.preventDefault()} onKeyDown={e=>e.stopPropagation()}><RecoveryCard value={next} done={()=>location.reload()}/></dialog>}
  </section>
 }

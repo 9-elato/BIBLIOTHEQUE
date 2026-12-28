@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {sheetRatio,surfacePointers,zoomScroll,zoomView} from '../src/mobile/gestures.js'
-import {entryMethod,loginEmail,setLoginEmail,maskedEmail} from '../src/mobile/rememberLogin.js'
+import {preferredReader} from '../src/manorAccess.js'
 
 const touch=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY,button:0,isPrimary:pointerId===1})
 test('pinching takes over an edit, a third touch is ignored and lifting cannot commit the abandoned drag',()=>{
@@ -46,22 +46,14 @@ test('sheet resize clamps while keeping arbitrary intermediate finger heights',(
  assert.equal(sheetRatio(12,390),.36)
  assert.equal(sheetRatio(900,390),1)
 })
-test('registered PIN login has priority and the optional account hint survives only until forgotten',()=>{
- assert.equal(entryMethod('ready',1,'reader@example.test'),'login')
- assert.equal(entryMethod('checking',1,''),'login')
- assert.equal(entryMethod('missing',0,'reader@example.test'),'email')
- assert.equal(entryMethod('ready',0,''),'access')
- assert.equal(entryMethod('ready',0,'reader@example.test'),'link')
- assert.equal(entryMethod('offline',1,'reader@example.test'),'login')
- assert.equal(loginEmail(),'')
- const memory=new Map()
- globalThis.localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
- assert.equal(setLoginEmail(' reader@example.test '),true)
- assert.equal(loginEmail(),'reader@example.test')
- assert.equal(maskedEmail(loginEmail()),'r•••@example.test')
- setLoginEmail('')
- assert.equal(memory.size,0)
- delete globalThis.localStorage
+test('only the previous public ID may be preselected from the current directory',()=>{
+ globalThis.localStorage={getItem:k=>k==='manor-last-reader'?'reader.1':null}
+ try{
+  assert.equal(preferredReader(['시루','reader.1']),'reader.1')
+  assert.equal(preferredReader(['시루','다른아이디']),'')
+  assert.equal(preferredReader(['시루']),'시루')
+  assert.equal(preferredReader([]),'')
+ }finally{delete globalThis.localStorage}
 })
 test('home screen assets work from the repository path and allow both orientations',async()=>{
  const manifest=JSON.parse(readFileSync('public/library.webmanifest','utf8'))
